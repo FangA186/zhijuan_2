@@ -35,3 +35,7 @@ numpy==2.5.4
 # local ffmpeg is used for decoding/encoding and music cues).
 edge-tts==7.3.1
 imageio-ffmpeg==0.8.1
+
+# Image and PDF layout/extraction helpers used by reference_layout and draft_first
+pillow==12.3.0
+pypdf==6.19.0
