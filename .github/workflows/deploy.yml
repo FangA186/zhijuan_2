@@ -1,0 +1,113 @@
+name: 部署到生产服务器（Docker Compose）
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Python line-count gate & deploy script syntax
+        run: |
+          python3 tools/check_code_lines.py
+          bash -n deploy/deploy.sh deploy/backup-db.sh deploy/migrate-db.sh
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Build Web frontend
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Upload built Web dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist/
+          retention-days: 3
+
+  deploy:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built Web dist
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist/
+
+      - name: Configure SSH deploy key
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          test -n "${SERVER_HOST}" || { echo "Missing secret SERVER_HOST" >&2; exit 1; }
+          test -n "${SERVER_SSH_KEY}" || { echo "Missing secret SERVER_SSH_KEY" >&2; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${SERVER_SSH_KEY}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${SERVER_HOST}" >> ~/.ssh/known_hosts
+
+      - name: Sync application source & built Web dist to server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          TARGET_USER="${SERVER_USER:-ubuntu}"
+          ssh -i ~/.ssh/deploy_key "${TARGET_USER}@${SERVER_HOST}" "mkdir -p /opt/zhijuan/apps/web/dist"
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            --filter='P /.env' \
+            --filter='P /data/***' \
+            --filter='P /secrets/***' \
+            --filter='P /backups/***' \
+            --filter='P /logs/***' \
+            --filter='P /apps/***' \
+            --include='/deploy/***' \
+            --include='/services/***' \
+            --include='/contracts/***' \
+            --include='/configs/***' \
+            --include='/skills/***' \
+            --include='/database/***' \
+            --include='/data/***' \
+            --include='/tools/***' \
+            --include='/requirements-runtime.lock' \
+            --include='/.dockerignore' \
+            --exclude='*' \
+            ./ "${TARGET_USER}@${SERVER_HOST}:/opt/zhijuan/"
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            apps/web/dist/ "${TARGET_USER}@${SERVER_HOST}:/opt/zhijuan/apps/web/dist/"
+
+      - name: Run remote Docker Compose deploy & health check
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          TARGET_USER="${SERVER_USER:-ubuntu}"
+          ssh -i ~/.ssh/deploy_key "${TARGET_USER}@${SERVER_HOST}" \
+            "chmod +x /opt/zhijuan/deploy/*.sh && bash /opt/zhijuan/deploy/deploy.sh --skip-git"

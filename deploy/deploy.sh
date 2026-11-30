@@ -2,37 +2,39 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/zhijuan}"
-TARGET_REF="${1:-main}"
+MODE="${1:---skip-git}"
 COMPOSE_FILE="${APP_DIR}/deploy/docker-compose.prod.yaml"
 ENV_FILE="${APP_DIR}/.env"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8000/v1/health}"
 
 if [ ! -f "${ENV_FILE}" ]; then
-  echo "[deploy] Missing ${ENV_FILE}. Copy deploy/.env.prod.example first." >&2
+  echo "[deploy] Missing ${ENV_FILE}. Copy deploy/.env.prod.example to ${ENV_FILE} and fill secrets first." >&2
   exit 1
 fi
 
 cd "${APP_DIR}"
-PREV_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo 'none')"
-echo "[deploy] Current commit: ${PREV_SHA}, target: ${TARGET_REF}"
+mkdir -p "${APP_DIR}/data/postgres" "${APP_DIR}/data/rabbitmq" "${APP_DIR}/data/runtime" \
+         "${APP_DIR}/secrets" "${APP_DIR}/logs" "${APP_DIR}/backups"
+chmod 700 "${APP_DIR}/secrets" "${APP_DIR}/backups"
 
-echo "[deploy] 1/6 Backing up PostgreSQL (if running)..."
+echo "[deploy] 1/5 Backing up PostgreSQL (if running)..."
 bash "${APP_DIR}/deploy/backup-db.sh"
 
-echo "[deploy] 2/6 Fetching and checking out ${TARGET_REF}..."
-git fetch --tags origin
-if git show-ref --verify --quiet "refs/remotes/origin/${TARGET_REF}"; then
-  git checkout "${TARGET_REF}"
-  git pull --ff-only origin "${TARGET_REF}"
+if [ "${MODE}" != "--skip-git" ] && [ -d "${APP_DIR}/.git" ]; then
+  echo "[deploy] 2/5 Pulling git ref ${MODE}..."
+  git fetch --tags origin
+  if git show-ref --verify --quiet "refs/remotes/origin/${MODE}"; then
+    git checkout "${MODE}"
+    git pull --ff-only origin "${MODE}"
+  else
+    git checkout "${MODE}"
+  fi
 else
-  git checkout "${TARGET_REF}"
+  echo "[deploy] 2/5 Using workspace synced by CI/CD (--skip-git)."
 fi
-NEW_SHA="$(git rev-parse --short HEAD)"
-echo "[deploy] Checked out commit: ${NEW_SHA}"
 
-echo "[deploy] 3/6 Ensuring PostgreSQL & RabbitMQ containers are healthy..."
-mkdir -p "${APP_DIR}/data/postgres" "${APP_DIR}/data/rabbitmq" "${APP_DIR}/logs"
-docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d
+echo "[deploy] 3/5 Starting PostgreSQL & RabbitMQ and running migrations..."
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d postgres rabbitmq
 for _ in $(seq 1 30); do
   if docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" exec -T postgres pg_isready -q 2>/dev/null; then
     break
@@ -41,35 +43,21 @@ for _ in $(seq 1 30); do
 done
 bash "${APP_DIR}/deploy/migrate-db.sh"
 
-echo "[deploy] 4/6 Syncing Python venv & building Web frontend..."
-if [ ! -x "${APP_DIR}/.venv/bin/python" ]; then
-  python3 -m venv "${APP_DIR}/.venv"
-fi
-"${APP_DIR}/.venv/bin/pip" install -q --upgrade pip
-"${APP_DIR}/.venv/bin/pip" install -q -r "${APP_DIR}/requirements-runtime.lock"
+echo "[deploy] 4/5 Building backend image (BuildKit cache) & starting full Docker stack..."
+DOCKER_BUILDKIT=1 docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" build api
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d --remove-orphans
 
-if [ -d "${APP_DIR}/apps/web" ]; then
-  (cd "${APP_DIR}/apps/web" && npm ci --no-audit --no-fund && npm run build)
-fi
-
-echo "[deploy] 5/6 Syncing systemd units & restarting services..."
-for unit in zhijuan-api.service zhijuan-worker.service zhijuan-scheduler.service; do
-  sudo install -m 0644 "${APP_DIR}/deploy/systemd/${unit}" "/etc/systemd/system/${unit}"
-done
-sudo systemctl daemon-reload
-sudo systemctl enable zhijuan-api zhijuan-worker zhijuan-scheduler
-sudo systemctl restart zhijuan-api zhijuan-worker zhijuan-scheduler
-
-echo "[deploy] 6/6 Running health check (${HEALTH_URL})..."
-for i in $(seq 1 15); do
+echo "[deploy] 5/5 Verifying API health (${HEALTH_URL})..."
+for _ in $(seq 1 25); do
   if curl -fsS -m 3 "${HEALTH_URL}" >/dev/null 2>&1; then
-    echo "[deploy] SUCCESS (${PREV_SHA} -> ${NEW_SHA})"
-    systemctl is-active zhijuan-api zhijuan-worker zhijuan-scheduler
+    echo "[deploy] SUCCESS! Container status:"
+    docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" ps
+    docker image prune -f >/dev/null 2>&1 || true
     exit 0
   fi
   sleep 2
 done
 
-echo "[deploy] FAILED health check! Inspect logs with: journalctl -u zhijuan-api -n 80" >&2
-echo "[deploy] To rollback: git checkout ${PREV_SHA} && sudo systemctl restart zhijuan-api zhijuan-worker zhijuan-scheduler" >&2
+echo "[deploy] FAILED health check! Recent API logs:" >&2
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" logs --tail=60 api >&2
 exit 1

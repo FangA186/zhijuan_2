@@ -1,6 +1,21 @@
-# Production infrastructure for Zhijuan (PostgreSQL 18 + RabbitMQ 4).
-# All ports bind strictly to 127.0.0.1; never expose DB/MQ to the public internet.
+# Full containerized production stack for Zhijuan.
+# All exposed ports bind strictly to 127.0.0.1; host Caddy terminates public HTTPS.
+# Business/worker containers never mount Docker socket.
 name: zhijuan-prod
+
+x-backend-common: &backend-common
+  image: zhijuan-backend:latest
+  restart: unless-stopped
+  env_file:
+    - /opt/zhijuan/.env
+  volumes:
+    - /opt/zhijuan/data/runtime:/app/.runtime
+    - /opt/zhijuan/secrets:/app/secrets:ro
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
 
 services:
   postgres:
@@ -37,3 +52,26 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
+
+  api:
+    <<: *backend-common
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    command: ["python", "-m", "uvicorn", "services.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *backend-common
+    command: ["celery", "-A", "services.worker.jobs:app", "worker", "--pool=threads", "--concurrency=2", "--without-gossip", "--without-mingle", "--without-heartbeat", "--loglevel=INFO"]
+
+  scheduler:
+    <<: *backend-common
+    command: ["python", "-m", "services.worker.scheduler"]

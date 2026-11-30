@@ -1,0 +1,51 @@
+# Zhijuan backend runtime image (FastAPI + Celery Worker + Scheduler)
+# Base layer caches OS packages, LibreOffice, Poppler, CJK fonts, and ffmpeg.
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:${PATH}" \
+    ZHIJUAN_PDFTOTEXT_PATH=/usr/bin/pdftotext \
+    ZHIJUAN_PDFTOPPM_PATH=/usr/bin/pdftoppm \
+    ZHIJUAN_FC_MATCH_PATH=/usr/bin/fc-match
+
+# Use Tencent Cloud Ubuntu mirror for fast, reliable builds in mainland China
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|https://mirrors.cloud.tencent.com/ubuntu/|g; s|http://security.ubuntu.com/ubuntu/|https://mirrors.cloud.tencent.com/ubuntu/|g' \
+      /etc/apt/sources.list.d/ubuntu.sources && \
+    apt-get update -qq && \
+    apt-get install -y -qq --no-install-recommends \
+      ca-certificates curl ffmpeg fontconfig \
+      python3 python3-venv python3-pip \
+      poppler-utils \
+      libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-common \
+      fonts-noto-cjk fonts-noto-cjk-extra fonts-wqy-zenhei fonts-wqy-microhei \
+      fonts-arphic-ukai fonts-arphic-uming fonts-liberation fonts-dejavu-core && \
+    fc-cache -f && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Python dependency layer (rebuilt only when requirements-runtime.lock changes)
+COPY requirements-runtime.lock /app/requirements-runtime.lock
+RUN python3 -m venv /opt/venv && \
+    /opt/venv/bin/pip install --no-cache-dir -i https://mirrors.cloud.tencent.com/pypi/simple \
+      --trusted-host mirrors.cloud.tencent.com \
+      -r /app/requirements-runtime.lock
+
+# Application source layer (fast incremental rebuilds)
+COPY services /app/services
+COPY contracts /app/contracts
+COPY configs /app/configs
+COPY skills /app/skills
+COPY database /app/database
+COPY data /app/data
+COPY tools /app/tools
+
+RUN mkdir -p /app/.runtime /app/secrets && \
+    chown -R ubuntu:ubuntu /app
+
+USER ubuntu
+EXPOSE 8000
+
+CMD ["python", "-m", "uvicorn", "services.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
