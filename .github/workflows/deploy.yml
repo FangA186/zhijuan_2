@@ -91,6 +91,8 @@ jobs:
             --filter='P /apps/***' \
             --include='/deploy/***' \
             --include='/services/***' \
+            --include='/reference_code/***' \
+            --include='/quality/***' \
             --include='/contracts/***' \
             --include='/configs/***' \
             --include='/skills/***' \

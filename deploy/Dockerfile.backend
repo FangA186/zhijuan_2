@@ -35,6 +35,8 @@ RUN python3 -m venv /opt/venv && \
 
 # Application source layer (fast incremental rebuilds)
 COPY services /app/services
+COPY reference_code /app/reference_code
+COPY quality /app/quality
 COPY contracts /app/contracts
 COPY configs /app/configs
 COPY skills /app/skills
@@ -42,7 +44,7 @@ COPY database /app/database
 COPY data /app/data
 COPY tools /app/tools
 
-RUN mkdir -p /app/.runtime /app/secrets && \
+RUN mkdir -p /app/.runtime /app/secrets /app/uploads && \
     chown -R ubuntu:ubuntu /app
 
 USER ubuntu

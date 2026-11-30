@@ -29,5 +29,12 @@ uploads/
 vendor/
 test_*-work/
 deploy/secrets/
+secrets/
+backups/
+logs/
+data/postgres/
+data/rabbitmq/
+data/runtime/
+data/uploads/
 教材单词图片/
 教材单词图片_非课程教学备份/
