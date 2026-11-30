@@ -10,8 +10,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     ZHIJUAN_PDFTOPPM_PATH=/usr/bin/pdftoppm \
     ZHIJUAN_FC_MATCH_PATH=/usr/bin/fc-match
 
-# Use Tencent Cloud Ubuntu mirror for fast, reliable builds in mainland China
-RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|https://mirrors.cloud.tencent.com/ubuntu/|g; s|http://security.ubuntu.com/ubuntu/|https://mirrors.cloud.tencent.com/ubuntu/|g' \
+# Use Tencent Cloud Ubuntu mirror over HTTP for initial apt bootstrap (packages are GPG-verified)
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://mirrors.cloud.tencent.com/ubuntu/|g; s|http://security.ubuntu.com/ubuntu/|http://mirrors.cloud.tencent.com/ubuntu/|g' \
       /etc/apt/sources.list.d/ubuntu.sources && \
     apt-get update -qq && \
     apt-get install -y -qq --no-install-recommends \
