@@ -41,7 +41,7 @@ for sql_file in "${SQL_DIR}"/[0-9][0-9][0-9]_*.sql; do
     continue
   fi
   echo "[migrate] APPLY ${base}"
-  run_psql < "${sql_file}"
+  { cat "${sql_file}"; printf '\nCOMMIT;\n'; } | run_psql
   run_psql -q -c "INSERT INTO schema_migrations (filename) VALUES ('${base}');"
 done
 
