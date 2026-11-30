@@ -10,6 +10,7 @@ x-backend-common: &backend-common
     - /opt/zhijuan/.env
   volumes:
     - /opt/zhijuan/data/runtime:/app/.runtime
+    - /opt/zhijuan/data/uploads:/app/uploads
     - /opt/zhijuan/secrets:/app/secrets:ro
   depends_on:
     postgres:

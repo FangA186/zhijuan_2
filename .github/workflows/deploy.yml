@@ -35,6 +35,8 @@ jobs:
 
       - name: Build Web frontend
         working-directory: apps/web
+        env:
+          VITE_API_BASE_URL: /v1
         run: |
           npm ci --no-audit --no-fund
           npm run build

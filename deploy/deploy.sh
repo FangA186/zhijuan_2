@@ -14,7 +14,7 @@ fi
 
 cd "${APP_DIR}"
 mkdir -p "${APP_DIR}/data/postgres" "${APP_DIR}/data/rabbitmq" "${APP_DIR}/data/runtime" \
-         "${APP_DIR}/secrets" "${APP_DIR}/logs" "${APP_DIR}/backups"
+         "${APP_DIR}/data/uploads" "${APP_DIR}/secrets" "${APP_DIR}/logs" "${APP_DIR}/backups"
 chmod 700 "${APP_DIR}/secrets" "${APP_DIR}/backups"
 
 echo "[deploy] 1/5 Backing up PostgreSQL (if running)..."

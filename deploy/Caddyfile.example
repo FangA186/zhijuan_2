@@ -5,9 +5,17 @@
 
 zhijuan.vip {
     encode gzip zstd
-    root * /opt/zhijuan/apps/web/dist
-    try_files {path} /index.html
-    file_server
+    handle /v1/* {
+        request_body {
+            max_size 64MB
+        }
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        root * /opt/zhijuan/apps/web/dist
+        try_files {path} /index.html
+        file_server
+    }
     header {
         X-Content-Type-Options nosniff
         X-Frame-Options SAMEORIGIN
