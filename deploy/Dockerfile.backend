@@ -42,6 +42,7 @@ COPY configs /app/configs
 COPY skills /app/skills
 COPY database /app/database
 COPY data /app/data
+COPY install /app/install
 COPY tools /app/tools
 
 RUN mkdir -p /app/.runtime /app/secrets /app/uploads && \
