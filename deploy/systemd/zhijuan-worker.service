@@ -1,0 +1,19 @@
+[Unit]
+Description=Zhijuan Celery Worker Service
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/zhijuan
+EnvironmentFile=/opt/zhijuan/.env
+ExecStart=/opt/zhijuan/.venv/bin/celery -A services.worker.jobs:app worker --pool=threads --concurrency=2 --without-gossip --without-mingle --without-heartbeat --loglevel=INFO
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

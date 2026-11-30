@@ -1,0 +1,27 @@
+# 等 zhijuan.vip ICP 备案通过并完成 DNS A 记录解析到服务器公网 IP 后启用：
+#   sudo cp /opt/zhijuan/deploy/Caddyfile.example /etc/caddy/Caddyfile
+#   sudo systemctl enable --now caddy
+# Caddy 会自动为 zhijuan.vip 与 api.zhijuan.vip 申请并续期免费 HTTPS 证书。
+
+zhijuan.vip {
+    encode gzip zstd
+    root * /opt/zhijuan/apps/web/dist
+    try_files {path} /index.html
+    file_server
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+}
+
+api.zhijuan.vip {
+    encode gzip zstd
+    request_body {
+        max_size 64MB
+    }
+    reverse_proxy 127.0.0.1:8000
+    header {
+        X-Content-Type-Options nosniff
+    }
+}
