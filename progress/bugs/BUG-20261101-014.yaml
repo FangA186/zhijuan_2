@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261101-014
+title: 参考来源读取失败被当成已选择标准版式
+status: FIXED
+module: draft-first
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- reference-layout
+- native_bridge
+- F3
+symptom: 参考来源读取失败被当成已选择标准版式
+reproduction:
+- 见独立报告F3与reproduction.json
+root_cause: 读取异常统一返回None；无选择事实仍标STANDARD_SELECTED
+resolution: 来源状态保持UNKNOWN/UNSUPPORTED/READ_FAILED；标准选择独立API与版本记录；最终参考导出必须有实际compiled
+  binding。已测API/门禁，页面完整失败分支待解锁。；最终页面验收已补齐：原会话内容v6/评分v9/布局v3/绑定v3六文件READY，内容/实际分值/答案/旧spec/旧文件字节未变。恢复、显式标准和无分值确认在独立副本实测。
+affected_files:
+- services/draft_first/input.py
+- services/draft_first/layout_profile.py
+- apps/web/src/lib/draftLayout.ts
+- services/draft_first/repository_standard_layout.py
+- apps/web/src/pages/conversation/DraftLayoutPanel.tsx
+regression:
+- 90 passed, 15 subtests passed；生产原版式未通过
+- acceptance-runs/draft-reference-layout-production-20261102/final-regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/isolated-db/layout-tests.log
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+verified_at: '2026-11-02'
+verification: 本样卷生产、Chrome页面/390点击/六文件下载和WPS对照通过，详见20261102新报告；教学终审不代签。
+evidence_refs:
+- acceptance-runs/draft-reference-layout-repair-20261101/REPORT.md
+- acceptance-runs/draft-reference-layout-repair-20261101/regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+- acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+- acceptance-runs/draft-reference-layout-production-20261102/browser-final/browser-download-verification.json
+events:
+- 本轮仅部分修复，未关闭缺陷；历史冻结数据未改
+- 2026-11-02：实现与HTTP/文件层推进，完整GUI/WPS因系统锁屏未签收，保持OPEN。
+- 2026-11-02：系统解锁后已补实际页面与WPS验证；此前待验说明保留为历史检查点，以本报告为当前结论。
+source_hashes: {}

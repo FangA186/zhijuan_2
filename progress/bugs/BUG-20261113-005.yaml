@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261113-005
+title: 打印入口隐式采用标准排版且独立作答区输出标签横线
+status: FIXED
+module: draft-first/print-preview
+updated_at: '2026-11-13'
+task_ids:
+- DEV-25
+keywords:
+- 标准初稿
+- 原卷版式
+- 作答区
+- 横线
+symptom: 选择Word/PDF时未绑定原卷便输出标准初稿；独立作答区同时打印标签、短横线及附加长横线。
+reproduction:
+- 此前实际会话layout.selected与job为空，学生文件显示标准初稿。
+- 8个answer_space含作答区与下划线；render_student另追加长线。
+root_cause: 打印入口直接调用通用artifact接口；作答区通用渲染未区分留白与横线。 后续真实调用发现留白渲染与word_quality/template_quality.fragments仍要求作答区标签的文字检查不一致。
+resolution: 打印改用原卷布局任务且不回退标准；最新版本读取；纯标签横线节点显示/渲染为等行数空白；精简入口并提升renderer版本。 补齐共享留白语义和Word/PDF结构完整性检查，检查真实行数/高度/书签，不以标签文字判断空白；打印优先无模型重建已有映射。
+affected_files:
+- apps/web/src/lib/referencePrintPreview.ts
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/pages/conversation/DraftWorkspaceTools.tsx
+- apps/web/src/pages/conversation/DraftPrintPreview.tsx
+- apps/web/src/pages/conversation/PaperNodeView.tsx
+- services/draft_first/blank_answer_space.py
+- services/draft_first/render_student.py
+- services/draft_first/template_answer_space.py
+- services/draft_first/layout_versions.py
+- services/draft_first/blank_space_contract.py
+- services/draft_first/word_quality.py
+- services/draft_first/template_quality.py
+regression:
+- 27项前端回归、5项后端、前端构建及200行检查
+- 1440/390浏览器真实UI和隔离任务响应回放
+verified_at: '2026-11-13'
+verification: 17项定向回归、构建、实际Chrome新版Word下载通过；另有PDF提取顺序006 OPEN，不代签整体版式
+evidence_refs:
+- acceptance-runs/reference-print-only-20261113/report.md
+- acceptance-runs/reference-print-live-20261113/report.md
+- acceptance-runs/blank-integrity-fix-20261113/report.md
+events:
+- 2026-11-13 用户确认新题按原卷版式生成，删除工具入口与横线，按授权实施。
+- 2026-11-13 20:24 真实任务49784425-0e9d-4fee-b7c3-5c4c8456695e映射成功但8处留白被判内容缺失；重新打开，未追加模型调用。
+- 2026-11-13 留白修复后真实重建c7e68254-7b01-4552-8da1-12d84eb03aee完成，attempts空，Word浏览器下载完成。
+source_hashes: {}

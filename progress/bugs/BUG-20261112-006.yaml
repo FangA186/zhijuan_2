@@ -1,0 +1,32 @@
+schema_version: 1
+status: FIXED
+module: draft-first/generation-version
+updated_at: '2026-11-12'
+task_ids:
+- DEV-25
+verified_at: '2026-11-12'
+verification: 真实SQL/HTTP及Worker合成运行通过，未调用付费模型
+source_hashes: {}
+id: BUG-20261112-006
+title: 新一轮生成在成功前覆盖上一版试卷规格
+keywords:
+- 重新生成
+- spec
+- 旧版式
+- 版本
+- source hash
+symptom: 新一轮生成在成功前覆盖上一版试卷规格
+root_cause: 生成准入立即更新draft_first_sessions.spec，失败时旧内容仍对应新规格。
+resolution: 新spec只保存在任务冻结输入中；成功完成时才与新内容一起切换。
+reproduction:
+- 生成新配置后在完成前读旧spec，并模拟FAILED后再次读取旧内容与spec。
+affected_files:
+- services/draft_first/repository_jobs.py
+- services/draft_first/layout_state.py
+regression:
+- acceptance-runs/six-step-authoring-20261112/integration.py
+evidence_refs:
+- acceptance-runs/six-step-authoring-20261112/report.md
+- acceptance-runs/six-step-authoring-20261112/integration.log
+events:
+- 2026-11-12 六步流程审查发现旧版本切换遗漏，完成修复和数据库回滚验证；不同于历史字体/版本列接线问题。

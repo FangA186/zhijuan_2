@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261028-007
+title: 授权重排文件的页眉小方框（缺字）已修复
+status: FIXED
+module: reference_layout/native_headers
+affected_files:
+- services/reference_layout/native_headers.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 方框
+- tofu
+- 页眉
+- VML
+- 重排
+symptom: 授权重排后的学生卷第 1 页顶部出现两个小方框；原卷页 1 没有。
+reproduction:
+- 会话 1087af28 授权渲染；对比 source-page1.png 与 regenerated-page8-clean.png
+- 解包生成的 docx：word/header1.xml 中有 0.75pt/0.85pt 的 v:rect，却被塞入整句竖排文字
+root_cause: rebuild_header 对任意尺寸的 VML shape 都追加 textbox 与“装订线/学校姓名班级”标签；源页眉里 0.75pt
+  的细线被塞进整句文字，渲染成小方框。
+resolution: 只有宽 ≥20pt 且高 ≥8pt 的 shape 才追加 textbox；细线保持纯矩形，不再写入文字。
+regression:
+- .venv/bin/python -m pytest tests/test_native_header_relations.py tests/test_native_header_strip.py
+  -q
+verification: 重渲染后第 1 页方框消失（final-page1-header-fixed.png）；7 项页眉单测通过；文件仍标记需复核。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/final-page1-header-fixed.png
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/source-page1.png
+events:
+- 2026-10-28 发现并修复；同日重渲染验证。
+source_hashes:
+  services/reference_layout/native_headers.py: 18092accec477f349a8a08eecd6c346c743b1958d264db2e9450003bb2f27850

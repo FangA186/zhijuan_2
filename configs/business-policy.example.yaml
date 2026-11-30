@@ -44,26 +44,26 @@ publication:
   require_render_approval: true
 models:
   planner:
-    provider: deepseek
-    model_id: REPLACE_WITH_VERIFIED_DEEPSEEK_MODEL_ID
+    provider: custom:totokens
+    model_id: deepseek-flash
   author:
-    provider: deepseek
-    model_id: REPLACE_WITH_VERIFIED_DEEPSEEK_MODEL_ID
+    provider: custom:totokens
+    model_id: deepseek-flash
   solver:
-    provider: deepseek
-    model_id: REPLACE_WITH_VERIFIED_DEEPSEEK_MODEL_ID
+    provider: custom:totokens
+    model_id: deepseek-flash
   reviewer:
-    provider: deepseek
-    model_id: REPLACE_WITH_VERIFIED_DEEPSEEK_MODEL_ID
+    provider: custom:totokens
+    model_id: deepseek-flash
   exam_reviewer:
-    provider: deepseek
-    model_id: REPLACE_WITH_VERIFIED_DEEPSEEK_MODEL_ID
+    provider: custom:totokens
+    model_id: deepseek-flash
 secrets: 使用 secret reference，禁止在该文件保存真实密钥。
 document_version: '1.3'
 ai_runtime:
   agent_framework: hermes
-  model_provider: deepseek
-  connection_mode: direct_official_api
+  model_provider: custom:totokens
+  connection_mode: local_budget_proxy_responses
   additional_agent_frameworks: []
   automatic_provider_fallback: false
   auxiliary_provider_policy: same_provider_or_disabled

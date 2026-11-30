@@ -1,0 +1,61 @@
+schema_version: 1
+id: BUG-20261001-022
+title: 模板解析漏掉语言表达大题且未识别带前缀答案标题
+status: FIXED
+module: exam/template-parser
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 语言表达
+- short_answer
+- 答案解析部分
+- ANSWER_HEADER_REGEX
+- 题号覆盖
+symptom: 公开搜索卷页眉中“七、语言表达”没有成为大题，答案页首部“答案解析部分”未被识别为题面边界，答案区题号继续进入题面结构并产生覆盖冲突；另有带地区/年级/学年/学科前缀及纯学科前缀的答案册标题未命中独立答案册拦截。
+reproduction:
+- 使用Astra独立检查的公开PDF元数据：db8e模板11页，题页覆盖1至9页，答案区从第10页开始；第8页正式标题是“七、语言表达”，第9页为“八、材料作文”。
+- 第10页提取文本第2行的单独标题是“答案解析部分”；本回归只使用安全标题元数据和合成占位正文，不读取答案内容。
+- Astra上传的合成DOCX首标题为“上海市高一语文参考答案”，之前API解析complete=true、review_items=[]并允许confirmation；该初始失败快照不含真实试卷正文。
+- Astra后续只读核对答案专册第1页第3行独立标题“语文参考答案”，未保存答案正文；仅学科前缀同样未命中原答案边界。
+root_cause: RuleTemplateParser缺少“语言表达”short_answer类型词；最初只识别独立答案标题，没有在共享边界判断中识别页首带学科及地区/年级/学年上下文或仅带学科前缀的纯答案册标题。
+resolution: 将“语言表达/语言表达题”加入旧模板解析的short_answer标题词汇；以共享is_answer_boundary判断独立章节答案标题和前五段的纯答案册标题，后者需有学科及地区/年级/学年上下文，或前缀严格等于学科名；排除含/附/及参考答案的整卷标题及普通题干提及。RuleTemplateParser.parse与template-search结构切割调用同一判断；未增补分值、来源地区或试卷页数推断。
+affected_files:
+- services/exam/template_parser.py
+- services/exam/template_parser_answers.py
+- services/template_search/structure.py
+- tests/test_template_parser_boundaries.py
+- tests/test_template_search_structure.py
+- tests/fixtures/dev08-astra-complete-synthetic.pdf
+- tests/fixtures/dev08-astra-summary-only-synthetic.pdf
+regression:
+- .venv/bin/python -m unittest tests.test_template_parser_boundaries tests.test_template_search_structure
+  tests.test_multi_image_template_parser -v
+- .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-01'
+verification: 最新离线parser/structure/multi-image回归15项通过；确认“语言表达”归short_answer、带地区/年级/学年和纯学科标题的答案册阻止题面混入、含答案整卷和题干提及仍保留。Astra早先安全重解析的11页真实卷为8大题且question-body
+  complete=true，但逐题分值待核、source_region未知并有结构review blockers，不是可确认搜索候选；本答案标题修复不会补造地区/分值。合成答案册API复验仍待Astra执行。
+evidence_refs:
+- acceptance-runs/dev-08/search/bug-search-BUG-20261001-022.json
+- acceptance-runs/dev-08/search/bug-search-BUG-20261001-022-prefix-recurrence.json
+- acceptance-runs/dev-08/search/answer-title-prefix-20261001.json
+- acceptance-runs/dev-08/astra/search3-source-headings-review.json
+- acceptance-runs/dev-08/astra/search3-answer-header-only.json
+- acceptance-runs/dev-08/astra/search3-source-reparse-astra-r2.json
+- acceptance-runs/dev-08/astra/answer-only-prefix-source-initial.json
+- acceptance-runs/dev-08/astra/search3-answer-only-exact-header.json
+- acceptance-runs/dev-08/search/worker-result-diagnostics-3c3c4e45.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：修前执行DEV-08 Bug检索；区分BUG-20261001-006摘要卷完整性、BUG-20261001-013预览失败与本次section/答案页边界根因。
+- 2026-10-01：Astra提供实际页眉元数据后，以确切标题扩充共享边界并补short_answer标题词汇；未读取或保存答案正文。
+- 2026-10-01：离线回归通过；候选完整性与来源地区仍由原有门禁决定。
+- 2026-10-01：Astra合成DOCX/API重测发现前缀纯答案册仍complete=true并可确认；复用BUG022修复共享前五段答案标题边界。初始失败快照保留；当前API复验待Astra执行。
+- 2026-10-01：Astra补充答案专册只有“语文参考答案”的确切页首标题元数据；共享判定增加纯学科前缀但仅限开头标题区。未读取或保存答案正文。
+- 2026-10-01：Notion同步由父代理负责，本记录不表示同步完成。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/exam/template_parser.py: c904b97ea8c64b97df7961d9b5630e2337b9b42672815cb5d35e1119bd8e8482
+  services/exam/template_parser_answers.py: a2688a81f8d4ac51728f0d11cb479536ec8262acc3fbd48c8e12923a05192f30
+  tests/test_template_parser_boundaries.py: 842aafc442c0c546d0cc734ee0df8a24ecb462c15a445c2440c098fc946fa4f8
+  tests/test_template_search_structure.py: c61213e32b87e3cc32f601d3f513af44f44f549f73553b7f890fde92e59aa0ca

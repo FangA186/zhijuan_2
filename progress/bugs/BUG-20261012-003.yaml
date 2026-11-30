@@ -1,0 +1,44 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+verified_at: '2026-10-12'
+verification: Sol前端10项定向检查/build通过。Astra实际Chrome教师角色桌面与375x667验证摘要滚动到底、右栏滚动到PDF、翻页1到2并内部滚到4；历史手选提示/当前摘要隔离与刷新保留，切回当前9c7a272b/8887167f再刷新保持当前。Network只读GET200，无本次组件异常；旧Issues未扩展。
+regression:
+- node --test tests/frontend_conversation_files.test.mjs tests/frontend_conversation_feedback.test.mjs
+- cd apps/web && npm run build
+- 'Chrome native CUA: desktop and 375x667, teacher, no send/upload'
+source_hashes:
+  apps/web/src/pages/conversation/ConversationFiles.tsx: 562992281dd81f729fefbab009adfdc572ad6821c1577b48deeed56f42ed9cee
+  apps/web/src/pages/conversation/ConversationStructureSummary.tsx: ef8e122a28ba53c7713b9f32a8196aca6ea9f672a99d1711b4baa40d8dfb2cc2
+  apps/web/src/pages/conversation/conversationFileSelection.ts: cc8a93428559114eccb2648122be332bc7f726a6f5113be2a5f68a3225a260fc
+  apps/web/src/types/conversation.ts: 3c657d6ff1c26e163266142173471d1d399ba16cbd95d531689f267bf0a50f59
+  tests/frontend_conversation_files.test.mjs: 523154c3620e17b24992090ac97f1a5131778a603f170d810522aa7d7d5203e3
+events:
+- 2026-10-12：根据用户截图及当前调用链定位；保留历史未提交修改，无额外模型调用。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-preview-20261012/change-impact.md
+- acceptance-runs/workbench-preview-20261012/report.md
+- acceptance-runs/workbench-preview-20261012/runtime.json
+- acceptance-runs/workbench-preview-20261012/files-readback.json
+id: BUG-20261012-003
+title: 右侧模板摘要挤占预览且同版本历史文件被误选
+module: workbench/files-preview
+keywords:
+- 模板
+- 滚动
+- PDF
+- template_id
+symptom: 右侧待确认列表占满视口，生成模板在下方无法方便查看；不同模板均v1时默认选旧PDF。
+reproduction:
+- 现有会话e20db5f3-f312-5238-8e12-7565759cca9d，v10，仅只读查看空白模板与能力。
+root_cause: 文件头无收缩边界，摘要全部展开；默认files[0]未关联当前structure模板身份。
+resolution: 摘要默认折叠且有界滚动；右侧整体可滚动，预览保留最小高度；按template_id与version匹配当前PDF，手选历史文件显式标注。
+affected_files:
+- apps/web/src/pages/conversation/ConversationFiles.tsx
+- apps/web/src/pages/conversation/ConversationStructureSummary.tsx
+- apps/web/src/pages/conversation/conversationFileSelection.ts
+- apps/web/src/types/conversation.ts
+- tests/frontend_conversation_files.test.mjs

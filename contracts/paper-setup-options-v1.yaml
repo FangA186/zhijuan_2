@@ -1,0 +1,33 @@
+contract: paper-setup-options-v1
+scope: DEV-25 additive optional setup; existing drafts remain unchanged
+answer_template:
+  upload: POST /v1/workbench/sessions/{sid}/answer-sheet-template
+  download: GET /v1/workbench/sessions/{sid}/answer-sheet-template
+  auth: existing local_teacher boundary; not production RBAC
+  body: [target_version, filename, content_base64]
+  remove: filename=null and content_base64=null; no source-byte deletion
+  headers: [Idempotency-Key]
+  media: [DOC, DOCX, PDF, PNG, JPEG]
+  limits: existing 50MB upload; visual template PDF <=16 pages; model page images <=6MB
+  upload_model_calls: 0
+  generation: frozen asset identity and SHA in server spec; explicit model authorization for layout read/binding
+  fallback: forbidden; known binding failure marks card failed, independent student files remain eligible
+  unknown: RECONCILING; no automatic replay; interrupted jobs cannot publish late artifacts
+paper_delivery:
+  mode: [separate, combined, paper_only]
+  combined_reference_id: ready original reference asset belonging to current session/template
+  combined: require current answer areas on generation, confirmation and artifact admission; reference layout required
+  paper_only: answer on the student paper; ignore both answer-card template selections; keep normal layout options
+  artifacts: combined and paper_only deliver student DOCX/PDF and teacher DOCX/PDF without a separate answer card
+question_styles:
+  mode: exclusive
+  ids: dynamic teacher-adopted style IDs; legacy IDs remain supported
+  advice: see six-step-authoring-v1.yaml; suggestion is not automatically adopted
+  percent: integer 1..100; unique styles; total <=100
+  denominator: independently answerable leaf questions plus parents with independent answer areas/options
+  rounding: largest remainder including an unrestricted remainder bucket; deterministic style order
+  generation: only saved/adopted styles enter the explicit generation step; structural tags must meet quotas
+  semantic_quality: REVIEW until actual content is reviewed; tag count is not semantic proof
+compatibility:
+  omitted_settings: separate default card and no style quota
+  config_changes: take effect only in a newly generated content version

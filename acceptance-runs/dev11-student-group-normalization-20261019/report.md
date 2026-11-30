@@ -1,0 +1,9 @@
+# DEV-11 学生作者可选材料组空字符串归一
+
+OFFLINE_PASS；未重启、未请求模型、未修改真实输出或运行时状态。
+
+真实已完成学生作者run_5ecfe088c2be4c71be54efd734bafcdd仅含public，但多余空material_group_id不满足minLength。全作者已有normalize_author_output，只在匹配唯一冻结local_id且骨架没有组绑定时去掉生成空字符串；学生角色遗漏了该步骤。现在学生解码在严格validate_student_candidate之前复用此函数，后续validate_student不变。
+
+定向回归结果见tests.log：学生/全作者归一、学生生成/worker/隐私；预期绑定、未知ID、无骨架的空值仍失败；非空及错误类型不被修改；private根字段与嵌套答案继续失败。无合同放宽，无私有字段过滤，无题面或答案修改。200行门禁通过。
+
+真实已完成输出解码及可信题型/分值/图形/范围检查由主任务继续。502 upstream_result_unknown修订run不由本修复改变或重发。BUG-20261019-006；此前失败需保留。

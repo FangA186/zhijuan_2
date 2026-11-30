@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261027-006
+title: 附件用途默认规则把试卷说明当成参考模板，结构解析必然失败
+status: FIXED
+module: workbench/uploads
+affected_files:
+- apps/web/src/pages/conversation/uploadPurposeSelection.ts
+- services/workbench/structures.py
+- services/workbench/structure_feedback.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [参考卷, 附件用途, template, supplementary, EMPTY_SECTIONS, 试卷说明, 结构解析失败]
+symptom: >-
+  同一提示词、同一套文件，新建会话后结构解析失败：任务 error_code 为
+  HERMES_OUTPUT_INVALID:TemplateStructureV1:ValueError，页面只显示“结构输出未通过格式或一致性校验”。
+reproduction:
+- 会话 34f47b95-dd72-5241-b825-1804b9482483：上传长郡语文试题与试卷说明两份 DOCX。
+- 文件用途被存成 试卷说明=template、长郡试题=supplementary；模板 bundle 仅 2 页。
+- 模型输出 sections=[]，并说明来源是考试说明/大纲。
+root_cause: >-
+  前端 reconcileUploadPurposes 以“第一份文档”作为参考卷，附件选择顺序改变就会对调用途；
+  服务端只校验“一份 DOCX 参考卷”，无法发现它其实是说明文档；空 sections 又只映射到笼统格式错误。
+resolution: >-
+  默认用途改为文件名语义：说明/要求/大纲/细目/评分标准视为补充资料，优先选试题/试卷/真题/模拟等作为参考卷，
+  用户显式选择仍优先；空结构改为 EMPTY_SECTIONS，页面提示核对附件用途后再解析。
+regression:
+- tests/frontend_upload_purposes.test.mjs（4 例：说明文档不抢参考卷、顺序无关、仅说明文档时回退、显式选择保留）
+- tests/test_workbench_structure_contract.py（空 sections 返回 EMPTY_SECTIONS）
+verified_at: '2026-10-27'
+verification: >-
+  真实会话用“编辑要求与材料”对调用途后重新解析成功：v6、3 大题 / 21 小问、150 分 / 150 分钟、ready_for_input；
+  1 次调用 122,706 tokens；前端 4 项与后端 2 项测试通过，tsc/build 通过。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/README.md
+- acceptance-runs/dev21-upload-purpose-20261027/evidence.json
+- acceptance-runs/dev21-upload-purpose-20261027/reparsed-session.png
+events:
+- 2026-10-27 用户反馈“同样提示词又报错”后定位为附件用途对调；同日修复并重新解析成功。
+source_hashes:
+  apps/web/src/pages/conversation/uploadPurposeSelection.ts: 38e683e3dc5182bae5c695234ce6e6e67652dd48b95f91e6464b6693ef3ba72c
+  services/workbench/structures.py: 1ace693293d9a826a61e81414a1113898de740443e12bdaa7727a3010de8b862
+  services/workbench/structure_feedback.py: 3626add7541f785f997f0faa5535fc8312e2915c30e379f608799576c2f5513f
+  tests/frontend_upload_purposes.test.mjs: 8f45654c9ab723042d22daf1df3f1414fac9859ba5feeaeca85054d9dc40f874
+  tests/test_workbench_structure_contract.py: a65a38aeecec4440953784b53f9eb5025dd917de0f9566cc4b4435aa26669c4f

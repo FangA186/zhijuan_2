@@ -9,7 +9,6 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from fastapi import APIRouter
-from services.hermes_adapter.adapter import HermesDeepSeekAdapter
 
 from .health_gateway_probes import _probe_author, _probe_budget, _probe_solver
 from .health_probes import (
@@ -44,7 +43,7 @@ def _config_signature() -> tuple:
         os.getenv("HERMES_API_KEY"),
         os.getenv("HERMES_SOLVER_API_BASE_URL"),
         os.getenv("HERMES_SOLVER_API_KEY"),
-        os.getenv("ZHIJUAN_DEEPSEEK_MODEL_ID", "deepseek-chat"),
+        os.getenv("ZHIJUAN_GPT_MODEL_ID", "deepseek-flash"),
         settings.deepseek_model_id,
         runtime_id(),
         heartbeat_ttl_seconds(),
@@ -154,21 +153,33 @@ def _probe_all() -> dict:
         "components": components,
     }
 
+def _agent_health() -> tuple[str, dict]:
+    """Report the configured agent engine's health without a billed model call."""
+    from services.agent_runtime import get_agent_runner
+    if settings.agent_engine == "deepseek_harness":
+        adapter = get_agent_runner(
+            "deepseek_harness",
+            dsh_bin=settings.dsh_bin or None,
+            base_url=settings.dsh_base_url or None,
+            api_key=settings.dsh_api_key or None,
+            default_model=settings.deepseek_model_id,
+        )
+    else:
+        adapter = get_agent_runner(settings.agent_engine, default_model=settings.deepseek_model_id)
+    return settings.agent_engine, dict(adapter.health())
+
+
 @router.get("/health")
 @router.get("/healthz")
 @router.get("/v1/health")
 def liveness():
-    adapter = HermesDeepSeekAdapter(
-        api_key=settings.deepseek_api_key,
-        base_url=settings.deepseek_base_url,
-        default_model=settings.deepseek_model_id,
-    )
-    health = adapter.health()
+    engine, health = _agent_health()
     return {
         "status": "HEALTHY",
         "service": settings.app_title,
         "version": settings.app_version,
-        "hermes": health,
+        "engine": engine,
+        "agent": health,
         "generation": generation_configuration(),
     }
 
@@ -184,6 +195,6 @@ def readiness():
         status = "NOT_READY"
     return {
         "status": status,
-        "model_configured": bool(settings.deepseek_api_key),
+        "model_configured": bool(settings.deepseek_model_id and settings.hermes_api_key),
         "generation": generation,
     }

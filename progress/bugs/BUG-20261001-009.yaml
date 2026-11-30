@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261001-009
+title: 搜索用量把供应商元数据相加为错误数字
+status: FIXED
+module: frontend/template-search
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 搜索用量
+- service_tier
+- server_tool_use
+- object Object
+symptom: Astra实际搜索后页面显示service_tier 0standard和server_tool_use 0[object Object]。
+reproduction:
+- 通过真实DeepSeek搜索产生包含字符串及嵌套对象的usage，页面把所有顶层字段都参与相加。
+root_cause: 前端错误地将供应商usage声明为纯数字字典，聚合未检查类型，JavaScript发生隐式字符串转换。
+resolution: usage改为unknown值字典；仅累计已知token字段的非负有限数值，忽略元数据，缺失用量不补零。
+affected_files:
+- apps/web/src/types/regionalTemplate.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplateSearchPanel.tsx
+- apps/web/src/pages/foolproof-setup/wizard/templateSearchUsage.ts
+- tests/frontend_template_search_usage.test.mjs
+regression:
+- node --test tests/frontend_template_search_usage.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-01'
+verification: GPT-6-Astra Max独立Chrome真实复测通过；补充提示刷新完整恢复且0 POST，用量仅显示数值token，未出现元数据字符串拼接。
+evidence_refs:
+- acceptance-runs/dev-08/search-usage-bug-receipt.json
+- acceptance-runs/dev-08/astra/live-search-02-cancelled.json
+- acceptance-runs/dev-08/astra/chrome-prompt-restoration-r2.json
+- acceptance-runs/dev-08/astra/chrome-prompt-refresh-network.json
+- acceptance-runs/dev-08/astra/chrome-narrow-usage-and-prompt-fixed.png
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 Astra真实浏览器发现；根代理先Bug检索，再修共享聚合函数并执行回归。
+- 2026-10-01 Astra独立真实复测通过并保存桌面/窄屏与网络证据。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  apps/web/src/types/regionalTemplate.ts: 74faa246a45cb64b7111d045e85a47db61d6ab9cfb619b583e99c00b9b224db2
+  apps/web/src/pages/foolproof-setup/wizard/TemplateSearchPanel.tsx: 524757e80e11331326f867cb2d372b25bbc52da1bcffb5e2db6072596d83e6ed
+  apps/web/src/pages/foolproof-setup/wizard/templateSearchUsage.ts: 98ce007ebb0a8ae48d243f4a52e055db3413adec6588b42ebe763a46b0af3b62
+  tests/frontend_template_search_usage.test.mjs: 91e2e895a2009bd89c4f4513e2356a4a7c4d502d00baf0f7d085419ce1d904b9

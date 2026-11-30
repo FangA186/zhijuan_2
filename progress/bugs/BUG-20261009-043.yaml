@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261009-043
+title: 定位原件后长卷桌面原件面板停留在视口外
+status: OPEN
+module: web/template-editor-original-panel-layout
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- TemplateEditorBody
+- TemplateOriginalPanel
+- source-location
+- sticky-panel
+- mobile-auto-scroll
+symptom: Astra在主卷长画布第17题点击“定位原件第8页”后原件切到第8页，但desktop源面板的rect.top=-8396、bottom=-7821且viewport高1000，用户无法看到定位结果；窄屏定位展开面板后也可能仍停留在长画布当前位置。
+reproduction:
+- 真实浏览器失败证据：acceptance-runs/dev-08/ai-template-editor-20261009/astra/primary-source-location-after-click.json和同目录PNG。viewport 1440×1000；原件面板rect在可视区域上方，图片请求已切换至第8页。
+- 修前结构：TemplateEditorBody把原件作为长页面grid的末尾普通grid item；点击原文定位仅更新anchor和showOriginal，不固定desktop面板也不改变mobile滚动位置。
+root_cause: 编辑器body通过外层overflow-y-auto滚动长画布，原件grid item没有sticky/self-start/最大高度和内部滚动；mobile布局单列下原件在画布及source review之后，展开本身不会将其带入可视区。
+resolution: desktop lg断点原件grid item使用sticky top、self-start、viewport-bounded max-height和独立垂直滚动；mobile在showOriginal与anchor定位后由产品代码自动smooth-scroll到展开的原件面板。TemplateOriginalPanel的文件选择、页码和完整性checkbox状态逻辑保持原样。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+- tests/frontend_template_editor_layout.test.mjs
+regression:
+- node --test tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: 8/8布局Harness测试、Web生产build和200行门禁通过；实际浏览器点击/可见性检查待Astra部署后复验。未宣称APP-E2E通过。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/primary-source-location-after-click.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/primary-source-location-after-click.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search-original-panel-043.json
+events:
+- '2026-10-09：root分配BUG-20261009-043；定位TemplateSourcePane别名后确认实际组件为TemplateOriginalPanel.tsx，修复只修改TemplateEditorBody布局与新回归；source panel自身逻辑保持不变。'
+source_hashes: {}

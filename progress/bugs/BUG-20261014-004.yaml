@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261014-004
+title: 正常蓝图规划混入历史补齐指令导致模型误判阶段
+status: FIXED
+module: workbench/planning
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- blueprint_design
+- template_completion
+- additional_prompt
+- 阶段混淆
+symptom: 已补齐23叶题后正常规划仍索要fields_to_complete，返回补齐阶段冲突并误把课次当单元。
+reproduction:
+- 普通规划job60123ca4-5a04-4ace-99bb-9677d67f76c3的最终conflicts称未提供fields_to_complete并拒绝已完整结构。
+root_cause: 普通planning_input无显式阶段，收集user消息时将后端guidance自动补齐提示再次写入additional_prompt。
+resolution: 显式blueprint_design与空template_completion要求；仅过滤可信内部guidance消息ID；完整模板重试也重建真实业务要求，覆盖旧草稿污染；允许目录集合注明课次含义。
+affected_files:
+- services/blueprint/planner.py
+- skills/exam-planner/SKILL.md
+- services/workbench/template_completion.py
+- services/workbench/guidance_submission.py
+- tests/test_planner_phase_requirements.py
+regression:
+- .venv/bin/python -m unittest tests.test_planner_phase_requirements -v
+- 相关40项定向测试，日志phase-after.log；子代理独立只读复核。
+verified_at: '2026-10-14'
+verification: 定向40项通过，独立复核通过，API/Worker/调度器已重载；真实重试被上游缺terminal中断，未得到可用于验证阶段修复的最终蓝图。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/checkpoint.md
+- acceptance-runs/full-paper-page-20261013/planning-failure.json
+- acceptance-runs/full-paper-page-20261013/phase-before.log
+- acceptance-runs/full-paper-page-20261013/phase-after.log
+- acceptance-runs/full-paper-page-20261013/blueprint-unknown.json
+events:
+- 2026-10-14按用户完整出卷授权定向修复，不改题型分值或放宽范围。
+source_hashes:
+  services/blueprint/planner.py: 98a2adcf0a58bd04e13444688b699b6bfbfb471c1a4f6f2883b50a049c19699c
+  services/workbench/template_completion.py: b206952501ad0311d47651de4aa2c298695ad603c3d12612d364a3d107c74854
+  services/workbench/guidance_submission.py: 110040d21afabf400ef3783a9e10c028e3ad093353e2808406b1562adbc4c922
+  tests/test_planner_phase_requirements.py: f06b718bd900d27cb26f3563ad888b34487b12b80f4a4175ba3493dbde4864f5

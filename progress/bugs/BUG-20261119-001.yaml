@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261119-001
+title: 原模板学生预览在正式排版视觉复核时被自动缩小字号
+status: FIXED
+module: draft-first/visual-layout
+updated_at: '2026-11-19'
+task_ids: [DEV-25]
+keywords: [模板字号, 孤行, 视觉复核, 正式学生卷, 原位预览]
+symptom: 教师已查看的模板预览和正式候选使用不同的题干字号，视觉复核为短尾行多次改版。
+reproduction:
+- 比较同内容 v2、评分 v1 的当前初稿与任务 0077f30e 正式候选，并查看已应用的版式修改。
+root_cause: 旧正式映射采用独立渲染路径，复核角色获准覆盖字号和段距；原预览内容及样式没有作为最终学生文件绑定。
+resolution: 统一初稿与正式候选的原位 Word 渲染，绑定原件、公开内容、评分与教师格式；PDF 从该 Word 转换。视觉复核合约和运行隔离只允许报告，旧格式覆盖不能进入新候选。重新准备保留旧任务及用量。
+affected_files:
+- services/draft_first/canonical_student_word.py
+- services/draft_first/draft_word_preview.py
+- services/draft_first/layout_preview.py
+- services/draft_first/word_inplace/preview_v2/styles.py
+- services/draft_first/layout_review_loop.py
+- services/draft_first/layout_edit_contract.py
+- services/draft_first/layout_binding_seal.py
+- services/agent_runtime/dsh/layout_tool_output.py
+- skills/layout-visual-reviewer/SKILL.md
+regression:
+- PC 教师按原卷、当前初稿和旧正式候选比对 Word 字号与分值，保留旧短尾行和三轮修复的失败证据。
+- 冻结真实输入重放当前初稿和正式 Word，核对文件指纹及原样式角色。已登记模型不能提交字号和变相间距修改的回归用例，尚未执行这些新增测试。
+verified_at: '2026-11-19'
+verification: PC Chrome 教师对同一实际授权样卷本地重建，新版候选 Word 与当前初稿和刷新重读字节相同，受影响题干均为原模板 12 磅。候选 Word/PDF 200，机械检查通过；未执行付费视觉复核或定稿。
+evidence_refs:
+- acceptance-runs/template-canonical-word-20261118/report.md
+- acceptance-runs/template-canonical-word-20261118/live.md
+- acceptance-runs/template-canonical-word-20261118/before-desktop.json
+- acceptance-runs/template-canonical-word-20261118/after-desktop.json
+- acceptance-runs/template-canonical-word-20261118/frozen-export-read.json
+events:
+- 2026-11-19 旧任务三轮自动修改后仍因短尾行暂停。原模板和初稿的对应 7 道题为 12 磅，旧正式候选有 6 道 11 磅及 1 道 10.5 磅；累计 8 次模型运行、1,174,957 tokens 为历史用量。
+- 2026-11-19 旧路径按映射重组原件属于 BUG-20261114-016 的历史复发；本条另跟踪视觉复核对字号和间距的覆盖及同版本学生文件身份。
+- 2026-11-19 桌面本地重建返回 202，候选刷新后仍与当前初稿相同；新 Word/PDF 机械 PASS，真实视觉与正式签收未执行。
+source_hashes: {}

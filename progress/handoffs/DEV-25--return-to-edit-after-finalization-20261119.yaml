@@ -1,0 +1,37 @@
+schema_version: 1
+task_id: DEV-25
+session_id: return-to-edit-after-finalization-20261119
+created_at: '2026-11-19T11:20:00+08:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+  - apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/finalizeWorkspace.css
+  - acceptance-runs/return-to-edit-after-finalization-20261119/report.md
+summary: 定稿文件首屏新增“修改试卷”与“返回分值设置”，复用步骤导航的回调与记录；返回不清理确认/不重发任务；改题沿用现有编辑表单与后端 apply_edit
+next_action: 浏览器实测整链路（首屏可见与键盘可达、返回编辑选题改题应用、旧定稿失效后重新定稿并下载新文件、只读角色与并发冲突）；用户当前试卷留给本人操作
+completed:
+- DraftSixStepFlow：传 onBack(navigate(4))/onEdit(navigate(3)) 给 FinalizeWorkspace
+- FinalizeWorkspace：定稿视图标题行放“修改试卷”+“返回分值设置”，页脚返回分值移入标题行避免重复，保留预览切换；非文件视图页脚仍可返回分值
+- WorkbenchFlow 旧流程补 onEdit(navigate(2))
+- npm run build 通过；前端导航/定稿 24 例 + 后端改题写入 18 例回归通过
+pending:
+- 浏览器未实测：未做真实点击、刷新停留、控制台错误、端到端改题→新定稿→新下载
+- 未触发付费命题/定稿/发布；真实会话写入留给教师
+- 未提交 Notion 同步（本轮为纯前端导航，未改业务状态）
+decisions:
+- 返回（修改试卷/返回分值）只切步骤与 sessionStorage 记录，不清确认编号、不还原历史、不重发任务
+- 复用现有 DraftPaperStage + PaperOperationPanel + 后端 apply_edit，不新增写入接口
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/return-to-edit-after-finalization-20261119/report.md
+scope_patterns:
+- apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+- apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/finalizeWorkspace.css

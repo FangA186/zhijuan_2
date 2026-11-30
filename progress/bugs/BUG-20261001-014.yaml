@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261001-014
+title: solver隔离网关拒绝新公开题目结构字段
+status: FIXED
+module: hermes-adapter/solver-boundary
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- solver-entry
+- public-question
+- template_slot_id
+- material_group_id
+- strict-allowlist
+symptom: 模板生成的共享材料题根节点与子题含section/order/template字段，solver-entry将它们当成未知字段，在模型准入前返回400。
+reproduction:
+- 用DEV-08材料组公开题面调用validate_solver_run；新公共字段被QUESTION_KEYS精确相等检查拒绝。
+- 修前检索结果及并发覆盖说明见acceptance-runs/dev-08/generation/solver-search-receipt.json。
+root_cause: 隔离网关QUESTION_KEYS仍只包含基础题面字段；public-question合同已增加可选结构字段，但网关未同步，造成合法学生可见投影被拒绝。
+resolution: 只放行public-question schema已有的6个可选结构字段，并校验字符串长度及顺序范围；保持additional keys拒绝与所有层级private/answer字段拒绝。
+affected_files:
+- services/hermes_adapter/isolation_gateway.py
+- tests/test_solver_public_projection.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_solver_public_projection tests.hermes_adapter_cases_1 tests.hermes_adapter_cases_2 tests.test_dev08_generation tests.test_dev08_generation_boundaries tests.test_blind_isolation tests.test_solver_output tests.test_review_workflow -v
+verified_at: '2026-10-01'
+verification: 44项离线测试PASS，含共享材料组公开准入、额外字段与private字段拒绝、每个叶子ID答案的受信复核；未调用模型，实际重启后的live solver链路由Astra另验。
+evidence_refs:
+- acceptance-runs/dev-08/generation/solver-search-receipt.json
+- acceptance-runs/dev-08/generation/solver-projection-20261001.md
+- tests/test_solver_public_projection.py
+events:
+- 2026-10-01：修前检索后核对public contract与隔离网关字段集，确认是投影allowlist不同步。
+- 2026-10-01：按现有schema收窄同步6个可选元数据字段；保留额外键与私有答案负测，44项离线回归通过。
+source_hashes:
+  services/hermes_adapter/isolation_gateway.py: 729fc1a9a57f2c82969a87df4bbd957bea7407d55cfbd0b05d9c696562ee6a54
+  tests/test_solver_public_projection.py: 5670ec94f1ae877d277e8db04265b785da2e868a96c74a5502af379cc4158eec

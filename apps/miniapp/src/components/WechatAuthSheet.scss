@@ -1,0 +1,168 @@
+@import '../styles/tokens.scss';
+
+.zj-wx-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  background: rgba(17, 19, 21, 0.48);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.zj-wx-sheet {
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zj-wx-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zj-wx-app-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: $ink;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-wx-app-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-wx-app-tag {
+  font-size: 13px;
+  color: $muted;
+}
+
+.zj-wx-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $ink;
+  margin-top: 2px;
+}
+
+.zj-wx-sub {
+  font-size: 12px;
+  color: $muted;
+  margin-top: -6px;
+}
+
+.zj-wx-form {
+  border-top: 1px solid $line-soft;
+  border-bottom: 1px solid $line-soft;
+  margin: 4px 0;
+}
+
+.zj-wx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  gap: 12px;
+  border-bottom: 1px solid $line-soft;
+}
+
+.zj-wx-row-last {
+  border-bottom: none;
+}
+
+.zj-wx-label {
+  width: 48px;
+  font-size: 14px;
+  color: $ink;
+  flex-shrink: 0;
+}
+
+.zj-wx-avatar-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background: transparent;
+  padding: 6px 0;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.zj-wx-avatar-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: $raised;
+}
+
+.zj-wx-avatar-placeholder {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: $raised;
+  border: 1px solid $line;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-wx-pick-hint {
+  font-size: 13px;
+  color: $muted;
+}
+
+.zj-wx-nick-input {
+  flex: 1;
+  height: 44px;
+  text-align: right;
+  font-size: 14px;
+  color: $ink;
+}
+
+.zj-wx-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.zj-wx-btn-cancel {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  background: #f2f3f5;
+  color: $ink;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-wx-btn-allow {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-wx-btn-disabled {
+  opacity: 0.55;
+}

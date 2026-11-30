@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261014-007
+title: 材料组子题旧轮换考点覆盖最终组设计并缺少断句防泄题说明
+status: FIXED
+module: exam/author-input
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- child_slots
+- 文言翻译
+- 断句
+- design_brief
+- 材料组
+symptom: 文言组父规划指定咏雪和陈太丘与友期行，子题输入仍含轮换诗歌考点，生成诗句翻译且缺少真正比较题；断句目标句在共享材料中已带正确标点。 同类slot007识记填空的目标诗句也在共享原文中完整给出。
+reproduction:
+- 测试代理只读slot006公开题面与父设计：父knowledge_ids为咏雪/陈太丘与友期行，child仍包含峨眉山月歌等旧轮换考点；实际翻译小题转为诗句。
+- 修前3项定向用例中2项失败，证明author_input原样传递旧子考点且无组设计/断句约束。
+root_cause: template_slots先轮换子题知识点；bind_design只更新父语义和子难度；author_input原样传入child旧考点，作者Skill未明确组设计优先及断句公开材料不提供答案。
+resolution: 仅在材料组作者输入副本中，最终design_brief存在时让子题knowledge_ids/target_topic继承父最终设计；保留所有冻结结构字段与原蓝图。输入/Skill明确两篇比较、指定文言翻译和断句目标所有public位置不含正确标点。
+  对已复现同类识记/默写填空增加同组公开材料不能直接提供目标答案、引用对应目标应挖空的说明。 独立复核发现reviewer直接调用方仍携带旧child主题，提取final_group_design纯函数供author_input和review_candidate共用，保留运行时修订号联动且不改ctx原slot。
+affected_files:
+- services/exam/generation_context.py
+- skills/question-author/SKILL.md
+- tests/test_author_group_design.py
+- services/exam/question_review.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_author_group_design
+  tests.test_dev08_generation tests.test_english_generation_integration -v
+verified_at: '2026-10-14'
+verification: OFFLINE_PASS：13项定向检查通过；只验证输入及冻结结构/隔离行为。代码修复检查点的slot006尚待修订；后续人工修订结果见下，不将其作为新策略真实生成或重新盲解证据。
+  最终本卷已完成23/23：主代理通过既有revise_candidate对slot006/007作版本化人工修订至revision2，旧检查/审批失效，其他6组revision1；本地重新渲染，无重跑模型。学生DOCX/PDF已通过页面预览下载，PDF11页逐页视觉检查无缺字/重叠，file-checks全部true且23题；最终服务重启ready后刷新成卷v24、PDF仍正常。新输入策略本身仅离线验证，本卷整体仍REVIEW，不声明新盲解或学科PASS。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/group-author-before.log
+- acceptance-runs/full-paper-page-20261013/group-author-after.log
+- acceptance-runs/full-paper-page-20261013/group-author-impact.md
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/full-paper-page-20261013/group-reviewer-before.log
+- acceptance-runs/full-paper-page-20261013/question-correction-receipt.json
+- acceptance-runs/full-paper-page-20261013/final/file-checks.json
+- acceptance-runs/full-paper-page-20261013/15-final-pdf-preview.jpg
+- acceptance-runs/full-paper-page-20261013/16-final-after-restart.jpg
+events:
+- 2026-10-14 主代理仅授权author_input/Skill根因小修；禁止新增单题队列/路由/UI或重启运行中的任务。
+- 2026-10-14 主代理明确追加同类slot007识记/默写填空泄题提示与一条离线检查；不修改实际产物。
+- 2026-10-14 同步reviewer直接调用方；新增作者/审核者考点一致且repair revision不变的测试。初始测试fixture误用了Mock保留参数spec，已改正并保留失败日志，最终13项通过。
+- 2026-10-14 本卷slot006/007经既有版本化人工修订保存revision2，其他组保持；本地重新渲染并在页面核对下载，重启后成卷v24持续可用。未重跑模型，overall仍REVIEW。
+source_hashes:
+  services/exam/generation_context.py: a1348d4640ef4fb600ae7f4187e2b21dd937d916cf59db1cf29fd19c5025e723
+  tests/test_author_group_design.py: 2935e26489f35a755fee1e22727259ef26f4509f3f7b8e6e78d8cd7ab4b7e322
+  services/exam/question_review.py: 714983b90cd80366bf3f2110dba35143e70613a6ed26bd6b78b2e7ed529d7e07

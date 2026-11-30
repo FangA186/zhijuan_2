@@ -1,3 +1,8 @@
+@import './pages/conversation/conversationAnimations.css';
+@import './pages/conversation/taskFeedback.css';
+@import './components/workbenchSelect.css';
+@import './styles/themeDarkBase.css';
+@import './styles/themeDarkPages.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -34,3 +39,13 @@
   padding: 0 2px;
   vertical-align: middle;
 }
+
+.live-paper .docx-wrapper {
+  background: transparent;
+  padding: 0;
+}
+.live-paper .docx-wrapper > section.docx {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .18);
+  margin: 0 auto 12px;
+}
+.live-paper .docx-wrapper > section.docx:last-child { margin-bottom: 0; }

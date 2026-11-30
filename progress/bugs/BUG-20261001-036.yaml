@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261001-036
+title: 复核输入缺候选Schema且分值单位不明造成错误修订建议
+status: FIXED
+module: exam/reviewer-input
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 复核输入缺候选Schema
+- 分值单位不明造成错误修订建议
+symptom: 真实复核把合法答案字段误认schema多余字段，且将百分分当实际分并错误相加。
+reproduction:
+- 真实复核把合法答案字段误认schema多余字段，且将百分分当实际分并错误相加。
+root_cause: 仅给reviewer自身output_schema，未给待审candidate_schema；未明确百分分单位，模型混用两个合同。
+resolution: 受信复核输入分别给candidate_schema和review output_schema，写明score_x100单位；Skill区分结构校验与语义建议，不放宽候选Schema。
+affected_files:
+- services/exam/question_review.py
+- skills/question-reviewer/SKILL.md
+- tests/test_review_workflow.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_dev08_generation tests.test_review_workflow
+  tests.test_planner_allowed_knowledge tests.test_planner_agent tests.test_dev08_generation_boundaries
+  -q
+verified_at: '2026-10-01'
+verification: Astra第五轮真实规划10项及第二轮真实生成内容绑定9项功能检查通过：原文篇目、约600字、3/3/10分及语言子题目标正确；没有合同误用/100倍分值。整卷COMPLETED且均待教师复核，教学准确性/设问/评分仍REVIEW，不表示正式审批或出版通过。
+evidence_refs:
+- acceptance-runs/dev-08/generation/author-review-contract-receipt.json
+- acceptance-runs/dev-08/generation/chinese-slot2-schema-diagnostic.json
+- acceptance-runs/dev-08/generation/chinese-slot2-review-diagnostic.json
+- acceptance-runs/dev-08/generation/author-review-contract-tests.log
+- acceptance-runs/dev-08/astra/generation-input-contract-astra-r2.json
+- acceptance-runs/dev-08/astra/chinese-generation-02-content-and-binding.json
+- acceptance-runs/dev-08/astra/chinese-planning-round5-verified.json
+events:
+- 2026-10-01 实际验收失败后先检索Bug并核对生产调用链；保留旧失败输出和费用状态，不改为通过。
+source_hashes:
+  services/exam/question_review.py: 4299b8ff08a64bd5358ad8e08fec6719fcefab80e8adcdb0aa065f5b3884a2fc
+  tests/test_review_workflow.py: 88a2ac377dbf141700b122f7180d3eefe3a4c2518a5764ac74a93913207070da

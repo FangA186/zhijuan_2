@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261103-006
+title: 初稿侧栏混合改题评分版式下载且缺少明确下一步
+status: FIXED
+module: workbench/draft-navigation
+updated_at: '2026-11-04'
+task_ids:
+- DEV-25
+keywords:
+- 右侧按钮
+- 初稿
+- 评分
+- 下一步
+- 三栏布局
+symptom: 教师找不到下一步入口，改题输入与评分、版式、下载同时堆在侧栏，需人工解释操作顺序。
+reproduction:
+- 用户2026-11-03截图及连续询问输入框/下一步位置；随后批准UI效果图要求实现。
+root_cause: 初稿编辑页承载多个阶段操作，导航只有可点击进度标签而无明确顺序动作；版式说明长且抢占内容区。
+resolution: 按批准图分离四步，新增题号目录和上下文改题面板、顶部工具弹窗、底部只读下一步；评分检查独立页，定稿下载保留原权限与API。 后续将步骤2/3/4底部记录/操作统一迁到顶部入口，第一步和旧流程保持。
+  用户随后要求步骤一也迁移，现初稿模式全部步骤顶部统一入口；旧流程保持。
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/DraftPaperStage.tsx
+- apps/web/src/pages/conversation/DraftStepNavigation.tsx
+- apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+- apps/web/src/pages/conversation/DraftWorkspaceTools.tsx
+- apps/web/src/pages/conversation/DraftScoringStage.tsx
+- apps/web/src/pages/conversation/PaperOperationPanel.tsx
+- apps/web/src/pages/conversation/CustomerFinalizePanel.tsx
+- apps/web/src/pages/conversation/draftWorkspace.css
+- apps/web/src/pages/conversation/DraftFlowUtilities.tsx
+regression:
+- tests/frontend_draft_workspace.test.mjs
+- tests/frontend_draft_roots.test.mjs
+- tests/frontend_draft_panels.test.mjs
+- tests/frontend_draft_utilities.test.mjs
+verified_at: '2026-11-04'
+verification: 35项前端检查、构建、行数门禁通过；真实页面导航、选题、输入、只读、390px与刷新HTTP200通过，完整刷新无新控制台错误。未调用计费模型或改业务内容。
+  2026-11-04后续12项检查、构建和实际三步入口/标签切换/材料表单/只读/窄屏通过。 步骤一迁移另有6项检查和真实页面证据。
+evidence_refs:
+- docs/design/workbench-20261103/approved.png
+- acceptance-runs/workbench-ui-20261103/REPORT.md
+- acceptance-runs/workbench-ui-20261103/editor-desktop.png
+- acceptance-runs/workbench-ui-20261103/clean-load.json
+- acceptance-runs/workbench-utilities-20261104/REPORT.md
+- acceptance-runs/workbench-utilities-20261104/browser-check.json
+- acceptance-runs/step1-utilities-20261104/REPORT.md
+events:
+- 本轮先按用户批准的UI改版实施；finish因任务历史Bug检索将本轮纳入Bug闭环，补做检索并如实记录，未声称该检索发生于实现之前。
+- 查BUG-20261102-004为旧流程默认入口问题，与本次初稿侧栏阶段混杂根因不同，新增本ID。
+- 2026-11-04：用户要求移除步骤2/3/4底部两个记录/操作块；迁到顶部操作与记录dialog。保留原按钮、角色门禁和未提交表单。
+- 2026-11-04：按用户新要求，步骤一也移除底部更多操作与处理记录，四个步骤统一使用顶部入口；材料编辑打开/取消、390px和刷新验证通过。
+source_hashes: {}

@@ -1,0 +1,28 @@
+schema_version: 1
+task_id: DEV-08
+session_id: 20261009-parse-progress-polling
+summary: 解析阶段进度与终态规划轮询定向交付
+work_type: BUGFIX
+bug_ids:
+- BUG-20261009-045
+completed:
+- 真实阶段与已等待时间显示
+- 历史终态停止规划轮询
+- 失败退避与超时、旧响应隔离
+- 15项前端/build/200行/diff
+- 实际浏览器历史任务读取及375组件操作
+pending:
+- 用户这次AI输出校验失败未重新解析
+- 整体DEV-08历史验收仍未完成
+decisions:
+- 不启动子代理或新模型调用
+- 只读取原任务状态，未知不允许新计费规划
+failed_approaches:
+- 原Chrome页面操作被用户连续打断，改独立IAB验证
+- 组件验收入口直接导入Vite优化模块缺createRoot，改正常依赖导入后成功
+evidence_refs:
+- acceptance-runs/dev-08/parse-progress-polling-20261009/report.md
+- acceptance-runs/dev-08/parse-progress-polling-20261009/tests.log
+- acceptance-runs/dev-08/parse-progress-polling-20261009/build.log
+- acceptance-runs/dev-08/parse-progress-polling-20261009/live-status.json
+next_action: 用户在下一次主动上传时使用进度卡；保留既有解析失败记录

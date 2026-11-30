@@ -1,0 +1,28 @@
+# Rejected initial binding — bounded independent diagnostics
+
+Pure helper: services.workbench.native_binding_diagnostics.binding_diagnostics(source, frozen_structure, candidate, limit=60). It returns a versioned source/structure/candidate hash-bound failure list with safe source IDs, trusted owner IDs, source-only label hints and explicit diagnostic_only=true/adopted=false. It does not modify its inputs, files, database, model candidate or accepted records. Production feedback must reconstruct it from the persisted known candidate and trusted frozen source, never from this report or a hand-edited acceptance artifact.
+
+Known persisted job ce5d006e-ae98-4bf1-a1ec-f91e5a4ac4f4 has 197 bindings/221 roles. Current report contains 43 bounded findings, including repeated consequences of the same underlying issue; it is not a count of independent defects. No source question sentences, answers, private reasoning or model prose are emitted.
+
+Required repairs/updated source contracts:
+- xml-p91 has three source-proven circled leaf questions. Existing selectors use backticks and wrong option paths. The allowed frozen leaf owners are q16.1.1/q16.1.2/q16.1.3; their roles must migrate consistently to prompt atoms under the new source-proven circled capability.
+- Sixteen paragraphs now have more source parts after trusted tab segmentation: xml-p6/9/16/17/19/21/22/29/31/33/75/81/85/86/139/147. Required and previous part counts are recorded. Old indexes are not compared as though they still identified the same source segment. The model must use fresh inventory rather than blindly preserve old arrays.
+- Eight source-only option labels are immediately followed by unique image relations: xml-p19 parts 0/1/3/5, xml-p21 parts 0/2, xml-p22 parts 0/2. Trusted hints require null text selectors, matching A-D image option path ending /0 and no fabricated text component. Invented AB/CD option identities cannot substitute for labels. Hints come from the same fixed-option service helper, not candidate assertions.
+- Eight current trusted prelude parts must use exact context selectors without component roles, including seat label, term/title, metrics, atomic masses (including the source-proven continuation) and section headings. Moving these out of q1 requires dense reindexing of the remaining question atoms.
+- q17 parent owner is missing while all children and its shared material exist. xml-p94 has Word numPr and no literal leading 17 in its text. Feedback requires parent question-heading coverage, label_owner_id=null, preservation of original numPr and body-only public text; it does not invent a source prefix or weaken parent coverage.
+
+Four earlier apparent label-owner errors were service pattern limitations: Unicode numbering followed by a digit, two whitelisted structural bracket prefixes and the project marker. Independent review confirms the new narrowly bounded parser capability; current diagnostics no longer report those four as model errors. Material order and dense index scans found no additional current issue beyond the required repairs, but this is not acceptance of the candidate.
+
+In-memory compiler probes were explicitly diagnostic copies only. They established successive blockers at parent coverage, source option-label/body handling and trusted prelude binding. No copy was adopted, written to the database or represented as a real model result. The persisted candidate digest remains bound in known-candidate-diagnostics.json. Full acceptance requires a fresh real response to pass every compiler guard.
+
+37 focused regressions PASS, including six diagnostic tests, source circles/numbering/textbox/tab/fixed-option/image-occurrence guards. Evidence: binding-diagnostics-tests.log and known-candidate-diagnostics.json. No paid call, service action or database write was performed.
+
+## Final choice/display-ratio matrix
+
+The new initial-choice and scientific display-frame contracts are now included through native_binding_diagnostics_assets.py. The final helper call at limit=100 returns 99 distinct findings with truncated=false, including every one of the 34 incorrect scientific display ratios. Duplicate consequences with identical safe metadata are coalesced; initial choice coverage is prioritized before repeated diagram hints. The full persisted candidate remains unchanged and hash-bound.
+
+The old response has ten compound option-ID findings; seven choice leaves lack valid consecutive option coverage (q1/q3/q7/q10/q14/q19.6/q20.1.1). A non-choice owner q20.1.2 must use prompt components rather than options; p91 also supplies three invalid-owner consequences. Every ratio hint includes exact paragraph/rId, trusted Word display extent, source crop and the expected rounded display ratio, without source pixels or prose. Current private image geometry is authoritative; old intrinsic-pixel ratios must not be frozen.
+
+The same-part lowercase a/b/c composite at xml-p145 was additionally checked directly against the unchanged source; its source-option layout proof passes with the actual frozen owner and lowercase option paths. This is not an additional backend blocker. Current stable source contracts already cover the eight system context parts, sixteen changed tab-part layouts, source-proven fixed labels, circled leaves, parent auto-numbering and actual option case.
+
+The new matrix and privacy/coverage tests passed with relevant initial-choice/lowercase/private-image-geometry regressions: 22 tests PASS in binding-choice-ratio-tests.log. The final independent conclusion is no newly identified material backend blocker beyond the repair matrix. This does not certify the next model output or adopt a diagnostic copy; the real fresh response must pass all compiler/adoption gates.

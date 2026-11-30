@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261018-004
+title: 原卷附件保存READY被误报为结构已提取可出卷
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [附件, READY, 结构解析, 可出卷, structure_status]
+symptom: 上传仍在隔离结构解析时附件卡显示格式结构已提取可出卷。
+reproduction:
+  - 主线程真实浏览器上传原卷，解析任务RUNNING而原文件保存READY，文档附件卡提前显示可出卷。
+root_cause: ConversationFileCapsule直接把文件存储READY解释为结构解析成功及出卷准入；messageSteps仅凭guidance存在伪造已核对步骤，AgentSteps默认成功文案与勾选图标；guidance在有原件无结构且预处理失败时落回待上传默认值。
+resolution: snapshot新增绑定当前会话与模板的structure_status安全投影，附件文档和图片卡共用已接收、提取中、待核对、失败、结构就绪状态；移除可出卷误导，文件下载状态保持原含义。
+affected_files:
+  - services/workbench/guidance.py
+  - apps/web/src/pages/conversation/messageSteps.ts
+  - apps/web/src/pages/conversation/ConversationAgentSteps.tsx
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - tests/test_upload_failure_guidance.py
+  - tests/frontend_message_status.test.mjs
+  - services/workbench/snapshot.py
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/pages/conversation/ConversationFileCapsule.tsx
+  - apps/web/src/pages/conversation/attachmentStatus.ts
+  - tests/frontend_attachment_status.test.mjs
+  - tests/test_attachment_structure_status.py
+regression:
+  - node --test tests/frontend_attachment_status.test.mjs
+  - ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=empty .venv/bin/python -m unittest tests.test_attachment_structure_status tests.test_workbench_snapshot_projection -v
+  - npm run build --prefix apps/web
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev-11-attachment-status-20261018/report.md
+events:
+  - '2026-10-18 主线程刷新确认附件失败状态正确，继续发现预处理失败仍伪造完成分析和要求核对且提示待上传；改用当前处理状态、删除无凭据核对步骤、保留原件已接收并显示解析失败待修复。新增回归5项前端及13项后端通过；004此前已同步Notion，本次更新需新指纹同步。'
+  - '2026-10-18 主线程浏览器复现；完成3项前端与7项后端离线回归、构建和行数门禁；浏览器复验与Notion同步待主线程处理。'
+source_hashes: {}

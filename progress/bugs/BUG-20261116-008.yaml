@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261116-008
+title: 双栏Word离线转换出现选项表格越界及页码域异常
+status: OPEN
+module: draft-first/word-render
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+keywords:
+- 双栏
+- 选项表格
+- 越界
+- 页码
+symptom: 项目字体配置转换页图右栏选项延伸出页面，页码显示17/18等异常。
+reproduction:
+- 当前17858字节Word用项目docx_to_pdf转换，project-render/page-1.png等页图可见；WPS未复验。
+root_cause: 待核对表格宽度与双栏可用宽度、原页码域继承；不以猜测根因登记修复。
+resolution: 未修复；保留实际转换证据，禁止将题号通过外推整卷打印通过。
+affected_files:
+- services/draft_first/choice_layout.py
+- services/draft_first/word_inplace/page_fields.py
+regression: []
+verified_at: '2026-11-16'
+verification: OPEN；离线转换可视失败，WPS未测。
+evidence_refs:
+- acceptance-runs/ascii-question-numbering-20261116/report.md
+- acceptance-runs/ascii-question-numbering-20261116/project-render/page-1.png
+events:
+- 2026-11-16 题号视觉检查发现转换缺陷，另记OPEN；本轮不扩展修复。
+source_hashes: {}

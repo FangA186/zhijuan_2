@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261019-001
+title: 原生单文字容器年级学科合并标题缺少有限公开元数据绑定
+status: FIXED
+module: workbench
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [native_metadata, grade_subject_label, combined_heading, xml-p2]
+symptom: 原生结构已具六图与公开原子闭包，但三年级语文单一文字容器只能绑定null，并保留该段unresolved，无法进入正常模板确认。
+reproduction:
+- session 90d500d0-2e7a-54d9-b98a-9e1150918887 的xml-p2合并标题待核对。
+- 旧合同只有独立grade_label和subject_label，无法在一个part内表达有限合并标题。
+root_cause: 公开context原子及严格合同缺少年级加学科的有限派生值；现有普通结构修改会移除原生验证记录，不能作为安全修复入口。
+resolution: 新增context/grade_subject_label，仅由确认的公开年级与学科无分隔拼接；教师入口核对会话版本与源manifest哈希，只修复首题之前唯一的完整文字精确相等单part空绑定，清除该段唯一unresolved。全部manifest与公开形状重新编译，既有save_structure使授权与蓝图失效；活动或未知任务拒绝修改。
+affected_files:
+- services/reference_layout/native_context.py
+- services/reference_layout/native_parser_contract.py
+- services/workbench/native_template_workflow.py
+- services/workbench/native_metadata.py
+- services/workbench/native_projection.py
+- services/api/routes/workbench_structure_repair_routes.py
+- contracts/native-template-bindings-v1.schema.json
+- contracts/template-structure-v1.schema.json
+- skills/template-structure-parser/SKILL.md
+- apps/web/src/lib/apiWorkbench.ts
+- apps/web/src/types/conversation.ts
+- apps/web/src/pages/conversation/NativeLayoutStatus.tsx
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+- tests/test_native_metadata.py
+regression:
+- 47项定向离线测试通过，无跳过；前端构建通过；200行门禁通过。
+- 合成OOXML实际渲染包含新公开标题与题面，源私有答案排除；不改变原会话对象。
+- 年级学科不匹配、活动任务、源hash过期、缺少对应unresolved与会话版本冲突均拒绝。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-metadata-20261019/report.md
+- acceptance-runs/dev11-native-metadata-20261019/tests.log
+events:
+- 2026-10-19 本地实现与离线验证完成，未重启运行时；浏览器和真实源采用由主任务执行。Notion待同步。
+source_hashes: {}

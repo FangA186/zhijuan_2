@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261027-007
+title: 解析上游流未返回终态时页面没有具体原因，也没有明显重试入口
+status: FIXED
+module: workbench/structure_feedback
+affected_files:
+- services/workbench/structure_feedback.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [解析失败, HERMES_RECONCILED_TERMINAL, stream, 上游, 重试, 参考卷]
+symptom: >-
+  会话 54d2fb1a 结构解析失败，页面只显示“参考卷解析失败 · 待修复”，任务 error 为空；
+  状态面板显示“模型运行 结果未知 · 待核对”，用户不知道是文件问题还是服务问题。
+reproduction:
+- 上传 39 页长郡语文 docx（用途正确：模板），解析 run run_e7486c66… 以 failed 结束。
+- 运行状态 error 为 Codex Responses stream did not emit a terminal response，output 为空、usage 为空。
+- 任务 error_code=HERMES_RECONCILED_TERMINAL，但 structure_feedback 的错误映射没有该键，task.error 为 null。
+root_cause: >-
+  上游流在终态前中断属于外部故障；产品侧只把它归类为“已核对终态失败”，没有对应文案，
+  也没有针对“无输出的终态失败”的一键重试，用户只能自己找入口。
+resolution: >-
+  为 HERMES_RECONCILED_TERMINAL 增加明确文案：“上游解析调用已终止且没有返回内容（网络或服务中断）；
+  原件与要求已保留，可重新解析。” 已用“编辑要求与材料→保存→确认重新解析”成功重试。
+  一键重试入口尚未实现，已在交接中列为后续项。
+regression:
+- tests/test_template_task_progress_projection.py（终态流失败返回可执行文案）
+verified_at: '2026-10-27'
+verification: >-
+  重试任务 847bd6a5… 成功：会话 v6、3 大题 / 22 小问、150 分 / 150 分钟、ready_for_input；
+  重试计费 121,100 tokens；投影测试 6 项通过。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/README.md
+- acceptance-runs/dev21-upload-purpose-20261027/retry-terminal-stream.json
+- acceptance-runs/dev21-upload-purpose-20261027/session-54d2fb1a-retried.png
+events:
+- 2026-10-27 第二次解析失败后定位为上游流中断；补齐文案并完成重试。
+source_hashes:
+  services/workbench/structure_feedback.py: ccf06d1d846cad3840b6709510f22687c1ca1fb4d060084e65b42609dac420b2
+  tests/test_template_task_progress_projection.py: 7d58a947bacee897d21905abb5c054ddfebd74148c95296e8009e65ef26081ea

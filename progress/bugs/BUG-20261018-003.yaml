@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261018-003
+title: 原生模板已具备草稿准入但工作台不展示就绪状态
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [native_layout, DRAFT_ONLY_READY, snapshot, 原生草稿]
+symptom: 原生编译器保存DRAFT_ONLY_READY，学生模式可进入原生准入，但会话API未投影状态，页面只识别旧参考版式LOCKED路径。
+reproduction:
+  - 检查snapshot返回字段没有native_template或安全的native_layout，旧ReferenceLayoutCard只读取reference_layout。
+  - 原生模板编译后页面不能区分未准备与仅学生草稿就绪。
+root_cause: 原生系统准入记录未接入教师安全投影及现有对话页面。
+resolution: 新增只读native_layout白名单，核对结构digest和未批准状态；页面展示草稿就绪、无答案及盲解核验边界，隐藏不适用的旧手工版式卡，不改变准入或发布规则。
+affected_files:
+  - services/workbench/native_projection.py
+  - services/workbench/snapshot.py
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/pages/conversation/NativeLayoutStatus.tsx
+  - apps/web/src/pages/conversation/ConversationMessages.tsx
+  - tests/test_native_layout_projection.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=empty .venv/bin/python -m unittest tests.test_native_layout_projection tests.test_native_proposal_strict_schema tests.test_native_template_workflow tests.test_student_native_flow tests.test_native_parser_images tests.test_workbench_snapshot_projection -v
+  - npm run build --prefix apps/web
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev-11-native-proposal-20261018/report.md
+  - acceptance-runs/dev-11-native-proposal-20261018/offline-tests.log
+  - acceptance-runs/dev-11-native-proposal-20261018/frontend-build.log
+events:
+  - '2026-10-18 初次修前检索被另一条Bug记录events格式阻断；格式修复后检索留存，24项离线回归与前端构建通过；浏览器与Notion同步待主线程处理。'
+source_hashes: {}

@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261027-016
+title: 大题分值与小题分值不一致时整卷结构被拒，没有确定性补齐
+status: FIXED
+module: workbench/structure_score_normalization
+affected_files:
+- services/workbench/structure_score_normalization.py
+- services/hermes_adapter/final_payload.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 分值
+- score_x100
+- 大题分
+- 补齐
+- 均分
+symptom: 三年级英语第二次解析报「小题分值合计与大题分值不一致」，整卷结构作废；输出里多个听力大题给了 5 分，但其 5 个小题分值为 null。
+reproduction:
+- GET run run_08a06bc3… 的 output，逐 section 求叶题分值和
+- 运行 validate_structure 得到上述错误
+root_cause: 模型只给大题总分的场景很常见；校验要求可确定的题分之和等于大题分，缺少“可整除均分/置空待补”的确定性处理。
+resolution: 新增 normalize_score_closure：全部叶题分未知且大题分可被题数整除时均分；已知但合计不符时把大题分置空（待教师/补齐步骤确认），绝不臆造分值。
+regression:
+- .venv/bin/python -m pytest tests/test_structure_score_normalization.py -q
+verified_at: '2026-10-28'
+verification: 英语卷第三次解析成功：2 大题 12+45 题；听力大题按 5 分÷5 题均分为每题 1 分，无法整除的保持待确认。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_structure_score_normalization.py
+events:
+- 2026-10-28 00:04 英语卷解析成功。
+source_hashes:
+  services/workbench/structure_score_normalization.py: 35e3f0b957fdb70112c1fab8c8bc258e5e4feec9b81a36992327f3e63e993f06
+  services/hermes_adapter/final_payload.py: 164dea7fa4dae7ed15f428bd28f25093df452e188d7d7b3f6974831e86d5d298

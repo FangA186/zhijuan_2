@@ -1,0 +1,118 @@
+.ppt-page {
+  display: flex;
+  flex-direction: column;
+  background: var(--base);
+  color: var(--ink);
+}
+.ppt-page .ppt-main {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  width: 100%;
+  padding: 64px 24px 88px;
+  background: var(--base);
+}
+.ppt-hero { text-align: center; margin: 0 auto 28px; max-width: 680px; }
+.ppt-heading {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.ppt-hero-sub { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.ppt-composer-card {
+  max-width: 820px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 8px 30px #1b23240d;
+}
+.ppt-composer-form { display: flex; flex-direction: column; gap: 10px; }
+.ppt-composer-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  transition: border-color .15s, box-shadow .15s;
+}
+.ppt-composer-box:focus-within {
+  border-color: var(--control-edge);
+  box-shadow: 0 0 0 3px rgba(88, 122, 106, 0.13);
+}
+.ppt-composer-box.has-error { border-color: #c85c4e; }
+.ppt-composer-topic { padding: 14px 16px 10px; }
+.ppt-composer-topic input {
+  width: 100%; border: 0; background: transparent;
+  font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--ink); outline: none;
+}
+.ppt-composer-divider { height: 1px; margin: 0 16px; background: var(--line); opacity: .75; }
+.ppt-composer-source { padding: 10px 16px 8px; }
+.ppt-composer-source textarea {
+  width: 100%; min-height: 88px; border: 0; resize: none; background: transparent;
+  font-size: 14px; line-height: 1.6; color: var(--ink); outline: none;
+}
+.ppt-composer-topic input::placeholder,
+.ppt-composer-source textarea::placeholder { color: var(--muted); opacity: .82; }
+.ppt-files-strip { padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
+.ppt-files-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ppt-file-chip {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+  padding: 5px 8px 5px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--base); font-size: 12px; color: var(--ink);
+}
+.ppt-file-icon { color: #587a6a; flex-shrink: 0; }
+.ppt-file-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ppt-file-reading { color: var(--muted); }
+.ppt-file-chip select {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  color: var(--ink); font-size: 12px; padding: 2px 6px;
+}
+.ppt-file-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.ppt-file-remove:hover:enabled { background: var(--raised); color: var(--ink); }
+.ppt-composer-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; padding: 10px 14px 12px 16px;
+}
+.ppt-composer-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ppt-tool-pill,
+.ppt-slides-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--base);
+  font-size: 13px; color: var(--ink); transition: background .15s, border-color .15s;
+}
+.ppt-tool-pill { cursor: pointer; }
+.ppt-tool-pill:hover:enabled { background: var(--raised); border-color: #cfd3d8; }
+.ppt-tool-pill:disabled { opacity: .48; cursor: not-allowed; }
+.ppt-pill-count {
+  font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px;
+  border-radius: 6px; background: #edf3ef; color: #2b5441;
+}
+.ppt-slides-pill:focus-within { border-color: var(--control-edge); background: var(--panel); }
+.ppt-slides-pill.is-invalid { border-color: #c85c4e; background: #fff9f8; }
+.ppt-slides-pill input {
+  width: 34px; border: 0; border-radius: 5px; background: var(--panel); text-align: center;
+  font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums;
+  color: var(--ink); padding: 2px 0; outline: none; box-shadow: inset 0 0 0 1px var(--line);
+}
+.ppt-slides-unit { color: var(--muted); }
+.ppt-composer-submit-group { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.ppt-cost-hint { margin: 0; font-size: 12px; color: var(--muted); }
+.ppt-send-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 9px;
+  background: var(--ink); color: #ffffff; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background .15s;
+}
+.ppt-send-btn:hover:enabled { background: #3e444a; border-color: #3e444a; }
+.ppt-send-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ppt-validation-row { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 2px; }
+.ppt-field-error { margin: 0; font-size: 12px; color: #9c3529; }
+.ppt-page .ppt-composer-box input:focus-visible,
+.ppt-page .ppt-composer-box textarea:focus-visible { outline: none; }

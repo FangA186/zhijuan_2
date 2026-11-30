@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261009-012
+title: 点击完成表格编辑会冒泡并立即重新打开编辑
+status: FIXED
+module: apps/web/template-document-editor
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- table-editor
+- event-bubbling
+- stopPropagation
+symptom: 点击表格内“完成表格编辑”会同时触发父容器进入编辑的click处理器，编辑状态立即重新打开。
+reproduction:
+- 修前运行 frontend/reproduce-011-012.mjs，table_editing_reopens_after_finish_click为true。
+- 修后 frontend_template_editor_layout.test.mjs模拟冒泡，结束编辑后按钮不再出现。
+root_cause: 完成按钮只将本地editing设为false，点击继续冒泡到设置editing=true的外层div。
+resolution: 完成按钮处理器先stopPropagation再关闭编辑状态。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBlock.tsx
+- tests/frontend_template_editor_layout.test.mjs
+regression:
+- node --test tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 表格事件冒泡定向回归通过，前端构建通过。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/failure-before-011-012.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-012.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：可运行组件探针复现按钮状态立即重开；使用stopPropagation后回归通过。
+source_hashes: {}

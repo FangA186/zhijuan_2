@@ -1,0 +1,56 @@
+schema_version: 1
+task_id: DEV-07
+session_id: api-reload-timeout-20260929-001
+created_at: '2026-09-29T14:40:04+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/lib/apiBase.ts
+  - apps/web/src/pages/FoolproofSetup.tsx
+  - apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+  - docs/local-development.md
+  - tests/frontend_readiness_timeout.test.mjs
+  - tools/start-local.zsh
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 93
+summary: API重载卡死与页面无限等待已修复
+next_action: 后端代码变更后核对活动任务再手动重启托管API
+bug_ids:
+- BUG-20260929-004
+completed:
+- 修前 Bug 检索与复现完成；证实托管 Uvicorn 热重载卡在 Shutting down，页面就绪/草稿请求无超时。
+- 核对活动任务和待投递消息均为0后，仅恢复本机8000服务；新进程无热重载，readyz与草稿GET恢复。
+- 前端在超时后显示失败与重试；桌面及390px浏览器、离线故障模拟、构建和行数检查通过。
+- Bug本地记录已写入，Notion页面创建、回读与同步指纹登记完成。
+pending:
+- 真实计费规划与生成未执行；其他部署环境未验证。
+decisions:
+- launchctl托管API去掉uvicorn --reload；后端代码变更需在核对无活动任务后显式重启。
+failed_approaches:
+- 首次浏览器异常统计把无活动任务的预期404计为错误；按API契约区分后复测通过。
+evidence_refs:
+- acceptance-runs/dev-07/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/src/app/useAppState.ts
+- apps/web/src/lib/apiBase.ts
+- apps/web/src/pages/FoolproofSetup.tsx
+- apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+- docs/local-development.md
+- tests/frontend_readiness_timeout.test.mjs
+- tools/start-local.zsh
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  apps/web/src/app/useAppState.ts: 1f5956887c6abf85d77af7560d44bac5c6acd7333e96f58452ae1de11cabfccc
+  apps/web/src/lib/apiBase.ts: 19cb2331dc199164b1d757a626ebfdef8c363081017f038a6f8550625c6f9f39
+  apps/web/src/pages/FoolproofSetup.tsx: 962aa24bb7e12d7bacc5ea6201ac32fde64406905b66b8741a273b86fbe6dbce
+  apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts: b1d5de8891d1564427ce67c93b8b13fcb96f4e70d98308c95c7c1e4bf32eb0c0
+  docs/local-development.md: f9cf1d8d8fe9b3e3fcb5a18ac1aab1df17e79d06cc7a175964c1dabed1c172b3
+  tests/frontend_readiness_timeout.test.mjs: 2ad2f0d70f78a4857ad3df596873d35c18fee55ddda0d07f853717ab32fd070f
+  tools/start-local.zsh: ac77d6a486682f6ef1fbe14c7dc2361ce9ebe9a7b0e31ede8e7c48a9cca60e37
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

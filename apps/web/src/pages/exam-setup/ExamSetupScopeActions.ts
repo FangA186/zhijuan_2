@@ -26,6 +26,10 @@ export function useExamSetupScopeActions({
 
   const beginScopeSwitch = (nextSpec: ExamSpec) => {
     if (!scopeContext) return;
+    if ((nextSpec.taught_scope?.topics || []).length === 0) {
+      setSpec(nextSpec);
+      return;
+    }
     const partition = scopeSwitchPartition(nextSpec.taught_scope, scopeContext);
     setPendingScopeSwitch({
       nextSpec,
@@ -39,17 +43,10 @@ export function useExamSetupScopeActions({
     const grade_label = gradeLabelForStage(newStage, 1);
     const subject_label = spec.subject_label.replace(/^(小学|初中|高中)/, '') || '数学';
     beginScopeSwitch({
-      ...spec,
-      stage: newStage,
-      grade_label,
-      stage_year: 1,
+      ...spec, stage: newStage, grade_label, stage_year: 1,
       subject_code: subjectCodeFromLabel(subject_label) || spec.subject_code,
-      subject_label,
-      material_id: undefined,
-      textbook_cover: undefined,
-      textbook: null,
-      module: null,
-      title: spec.title,
+      subject_label, material_id: undefined, textbook_cover: undefined,
+      textbook: null, module: null, title: spec.title,
     });
   };
   const confirmScopeSwitch = (mode: ScopeSwitchMode) => {
@@ -60,9 +57,12 @@ export function useExamSetupScopeActions({
     setSpec(applied);
     setPendingScopeSwitch(null);
     void generateBlueprintForSpec(applied);
-    setScopeNotice(mode === 'clear'
-      ? '已清除随旧教材/模板带入的失效范围项，仅保留手动补充项；请重新勾选范围并确认。'
-      : '保留了全部旧范围项，但旧教材章节可能不属于新学段；请逐项核对勾选并重新确认考查范围。');
+    const notices: Record<ScopeSwitchMode, string> = {
+      reset: '已清空全部旧考查范围；请从新教材中重新勾选范围并确认。',
+      clear: '已清除随旧教材/模板带入的失效范围项，仅保留手动补充项；请重新勾选范围并确认。',
+      keep: '保留了全部旧范围项，但旧教材章节可能不属于新学段；请逐项核对勾选并重新确认考查范围。',
+    };
+    setScopeNotice(notices[mode]);
   };
   const handleAddTopic = () => {
     if (!spec || !scopeContext || !topicInput.trim()) return;

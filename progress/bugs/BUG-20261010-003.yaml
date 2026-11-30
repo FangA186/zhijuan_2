@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261010-003
+title: 工作台消息发送因幂等列错表及路由返回变量未定义而500
+status: FIXED
+module: workbench/message-admission
+updated_at: '2026-10-10'
+task_ids:
+  - DEV-09
+keywords:
+  - workbench messages
+  - '500'
+  - request_hash
+  - UndefinedColumn
+  - 未定义 message
+symptom: 工作台发送消息返回 HTTP 500；上传失败后会话快照残留 QUEUED 任务时还可能继续拦截新消息。
+reproduction:
+  - admit_message 查询 workbench_commands.request_hash，但该表没有此列；request_hash 实际存于 workbench_messages。
+  - send_message 丢弃 admit_message 返回值，随后读取未定义的 message 变量。
+  - 活动状态只读会话快照，无法识别快照 QUEUED 与 generation_jobs 中 FAILED 终态不一致。
+root_cause: 消息幂等校验查询了错误的数据表，且路由未绑定 admission 返回值；任务活动判断信任可能过期的会话快照。
+resolution: 幂等 hash 改从 workbench_messages.message_id/request_hash 读取；对快照 task ID 在同一事务内锁定并读取 generation_jobs 实际状态，只有实际或无记录时保留的快照状态为活动态才阻止新消息；路由保存 admission 返回值后再处理会话不存在。
+affected_files:
+  - services/workbench/repository.py
+  - services/api/routes/workbench_routes.py
+  - tests/test_workbench_message_admission.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_workbench_message_admission -v
+verified_at: '2026-10-10'
+verification: 完全 fake DB/HTTP 最小回归 3/3 PASS；父代理 runtime-receipt 确认当前 API/worker/dispatcher READY，未向运行 API发送POST。
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/runtime-receipt.json
+  - progress/generated/bug-search/DEV-09.json
+events:
+  - 2026-10-10 按 DEV-09 执行本轮修前检索；命中历史相关记录后按本次 schema/调用链核对。
+  - 2026-10-10 修复持久消息 hash 查询、返回值处理和 stale task 的权威状态读取；不清理用户任务或改数据库结构。
+source_hashes: {}

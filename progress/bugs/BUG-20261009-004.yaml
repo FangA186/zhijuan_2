@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261009-004
+title: 桌面答案折叠入口随原件对照隐藏
+status: FIXED
+module: apps/web/template-document-editor
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- teacher-answers
+- disclosure
+- original-panel
+symptom: 桌面默认折叠原件对照时，教师参考答案折叠入口也被其父aside隐藏，无法独立打开。
+reproduction:
+- 修前TemplateSourceReview位于showOriginal控制的aside内部，showOriginal为false时与原件预览一同隐藏。
+- 修后frontend_template_editor_layout.test.mjs验证原件aside可隐藏而答案入口仍在可见画布列。
+root_cause: 原件预览与答案及待核对区被放在同一折叠容器中。
+resolution: 将答案和待核对区移到画布下方独立区域，原件对照继续由自己的按钮控制。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+- tests/frontend_template_editor_layout.test.mjs
+regression:
+- node --test tests/frontend_template_editor_layout.test.mjs
+verified_at: '2026-10-09'
+verification: 组件树回归通过。桌面与390px真实浏览器验收由Astra继续核对。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-004.json
+events:
+- 2026-10-09：核对旧JSX折叠容器并调整层级，答案折叠入口不再依赖原件对照展开状态。
+source_hashes: {}

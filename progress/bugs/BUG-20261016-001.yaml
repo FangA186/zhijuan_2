@@ -1,0 +1,50 @@
+schema_version: 1
+id: BUG-20261016-001
+title: 原生Word回填继承固定行高和旧局部格式导致裁字、字号污染及题图跨页
+status: FIXED
+module: reference-layout/native-fill
+updated_at: '2026-10-16'
+task_ids:
+- DEV-11
+keywords:
+- Word
+- OOXML
+- 行高
+- 裁切
+- 字号
+- 下划线
+- 空白页
+- 分页
+symptom: 首份整卷v2中材料三表格出现半字/半方框，Q20局部字体巨大、Q10随机下划线，第三页空白；后续v5仍把Q20题干与唯一判断表拆至两页。
+reproduction:
+- 使用已授权三年级Word和本轮开发内容构建development-v2，查看student-render/page-2.png及page-3.png。
+- 程序审计发现11行exact行高14.15pt、上下padding12pt，35个非空单元格字形高度超可用区域；第三页正文glyph和图片数均0。
+- v5实物表格可读但Q20题干/表头在第二页、四条判断在第三页。
+root_cause: 初版按旧run字符长度比例分配新文字，误继承旧空格字号与语义强调；固定exact行高无法容纳字体和内边距；w:t中的换行未转换w:br；题干/图和紧凑单行表缺少keepNext/cantSplit约束，尾空段生成空白页。
+resolution: 按原可见正文主导字体字号重建新run，清旧局部b/u/em并精确应用新强调；显式换行转w:br；表格行高改atLeast、不缩字号，去除无内容尾段；题干keepNext、Q20表cantSplit、材料表重复表头。源原件、v2/v5失败产物保留。
+affected_files:
+- services/reference_layout/native_fill.py
+- services/reference_layout/native_text.py
+- services/reference_layout/native_package.py
+- tools/reference_layout_poc/test_native_fill.py
+regression:
+- .venv/bin/python -m unittest tools.reference_layout_poc.test_native_fill -v：7项通过，完整日志tests-guard-v6/parser.log。
+- tools.reference_layout_audit对development-v6实际文件检查：固定行高与空白正文页风险清零、3表6图保留、无glyph越物理页界；专用副本编辑正文并保存重读通过。
+- gpt-6-astra查看v5全部学生页与v6受影响2/3页；v6第一页PNG与已查看v5相同。裁字、随机格式和题干/表分离均不再出现。
+verified_at: '2026-10-16'
+verification: PASS
+evidence_refs:
+- acceptance-runs/native-word-20261016/astra-layout-review.md
+- acceptance-runs/native-word-20261016/compiler-report.md
+- acceptance-runs/native-word-20261016/audit/development-v2/report.md
+- acceptance-runs/native-word-20261016/audit/development-v6/report.md
+- acceptance-runs/native-word-20261016/bug-search-native-layout.json
+events:
+- 2026-10-16 v2首次实物被Astra判硬FAIL，保留失败PDF及单页图；与BUG-20261014-008的默认单栏/framePr路径不同根，单独登记。
+- 2026-10-16 v5修正主体问题后仍发现Q20分页分离，v6再次修复；只验本轮固定源样卷，不宣称通用生产成卷通过。
+- 2026-10-16 Notion MCP在本会话不可用，保留待同步，不登记虚假同步指纹。
+source_hashes:
+  services/reference_layout/native_fill.py: a6650ca97347ccb75062b43ef6132a8a32679938477359c8af2d751113e7da9b
+  services/reference_layout/native_text.py: 434cca6b8dedb8faf8beb174ed344d3aeb63719021616efcc7560417fe7e0931
+  services/reference_layout/native_package.py: 276222036d434aacf36b35589750e5785542f1d202381d2828031abfcbeb7344
+  tools/reference_layout_poc/test_native_fill.py: 3545cbf83e88934cd3f219cfa888995bf0b2485404a64570b7902e0ac4ee809b

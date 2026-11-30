@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261028-001
+title: DOCX 正文块部分无法锚定到渲染页，版式因此不可锁定
+status: OPEN
+module: reference_layout/extract
+affected_files:
+- services/reference_layout/extract.py
+- services/reference_layout/docx_block_anchors.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- DOCX
+- 版式
+- 锚定
+- DOCX_BLOCK_UNLOCATED
+- 锁版
+- REVIEW_REQUIRED
+symptom: DOCX 试卷的版式抽取能产出页与元素，但部分正文块没有唯一对应的渲染行，状态固定为 REVIEW_REQUIRED，元素角色未分类、版式无法锁定，随后生成被门禁阻止。
+reproduction:
+- 三数（.doc 转 docx）：未锚定 57 块；湖南：122 块；长郡：更多。
+- 运行 reference-layout/prepare 后读取 state.reference_layout.layout.pages 与 issues
+root_cause: 原实现只接受“整段文本完整出现在单个 PDF 行内”。换行段落、表格单元格、图片题注与 A/B/C/D 选项连写都会失配；短标签（题号/一/二）在多处出现，无法唯一匹配。剩余缺口还包含：题注重复拼接、选项跨行顺序、全角/数学符号差异。
+resolution: 已做：新增 docx_block_anchors——整行精确匹配优先，其次只接受“连续多行拼出整段”的唯一匹配，并用文档顺序游标消歧；歧义短标签保持留空。EXTRACTION_VERSION
+  升到 reference-layout-ocr-v4 强制重建。未做：表格/题注/选项连写的模糊归一与角色分类；锁版仍需绑定模型或教师逐元素确认。
+regression:
+- .venv/bin/python -m pytest tests/test_docx_block_anchors.py -q
+verification: v4 实测未锚定：三数 57→38（100 块）、湖南 122→39（306 块）、长郡 48（384 块）；两份版式重建为 v4 且仍为
+  REVIEW_REQUIRED，未锁版。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- tests/test_docx_block_anchors.py
+events:
+- 2026-10-28 首版多行锚定上线并实测；残余缺口已定位到表格/题注/选项连写与短标签歧义。
+source_hashes:
+  services/reference_layout/extract.py: f84bd644a906e248e7529aad500385ba1b3f90da180247c1c69985b8b5926a8c
+  services/reference_layout/docx_block_anchors.py: d079a9e39c65c8315d52ffe4bb99a611498de2fdfd6620685e932579a1be2480

@@ -1,0 +1,50 @@
+schema_version: 1
+id: BUG-20261023-001
+title: 对话输入框拦截粘贴后只读文本导致文件无法加入附件
+status: FIXED
+module: conversation/clipboard
+updated_at: '2026-10-23'
+task_ids:
+- DEV-12
+keywords:
+- clipboard
+- paste
+- 微信复制文件
+- onPaste
+- 文件粘贴
+symptom: 在知卷对话输入框粘贴复制的文件时无附件，既有onPaste强制取消默认行为却只读取text/plain。
+reproduction:
+- 复制DOCX或图片，在对话输入框粘贴；浏览器提供Files文件载荷，旧实现仍只插入文本。
+- 隔离回归before-tests.log保留原实现失败；原生微信来源待用户自行复制粘贴验证。
+root_cause: useFileMentions.onPaste只读取text/plain，没有处理clipboardData.files/items，FileMentionEditor到Composer也没有追加待发送文件的回调。
+resolution: 优先读取标准文件载荷，items作files的兼容后备；图片无扩展名时命名，复用待发送文件列表、权限、用途和@引用。10个/15MB/支持后缀/空文件检查整批失败保留原草稿；不可读剪贴板给出提示，不自动上传、发送或读取本机路径。
+affected_files:
+- apps/web/src/pages/conversation/clipboardAttachments.ts
+- apps/web/src/pages/conversation/useFileMentions.ts
+- apps/web/src/pages/conversation/FileMentionEditor.tsx
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- tests/frontend_clipboard_attachments.test.mjs
+- tests/frontend_file_mention_composer.test.mjs
+regression:
+- 26项Node定向测试PASS，包含原纯文本/IME/@引用与新增Files/items、无权限、空文件、大小数量、类型伪装和原文字保留。
+- 前端build及全项目200行检查PASS。
+- Chrome真实页面用合成ClipboardEvent验证待发送DOCX/图片、用途切换、移除入口、390px无溢出、无POST和控制台错误；不是原生微信实测。
+verified_at: '2026-10-23'
+verification: PASS_BROWSER_EVENTS_NATIVE_WECHAT_NOT_RUN
+evidence_refs:
+- acceptance-runs/dev12-paste-files-20261023/before-tests.log
+- acceptance-runs/dev12-paste-files-20261023/after-tests.log
+- acceptance-runs/dev12-paste-files-20261023/build.log
+- acceptance-runs/dev12-paste-files-20261023/code-lines.log
+- acceptance-runs/dev12-paste-files-20261023/report.md
+- acceptance-runs/dev12-paste-files-20261023/browser-events.json
+events:
+- 2026-10-23 用户要求支持微信复制的Word文件直接粘贴，同时提供另一聊天的纯要求出卷缺口说明。
+- 2026-10-23 用户明确要求由本人复制粘贴验证，停止操作微信/系统剪贴板；页面仅合成事件验收。
+source_hashes:
+  apps/web/src/pages/conversation/clipboardAttachments.ts: 971f5751db2bd0d0f03dd39629edfc85ed032defc1af52a2049320bfd254252d
+  apps/web/src/pages/conversation/useFileMentions.ts: 7e1b7553c53109161f4a98ab6ea4544139fe6ff5a1917ae86c7f93b9d6cfa78c
+  apps/web/src/pages/conversation/FileMentionEditor.tsx: cf02f8ce1b2f5bd08dbf0e9d9cd6752e3fe841552c3c4c5a178d85387f8b2225
+  apps/web/src/pages/conversation/ConversationComposer.tsx: 441492b0ac65649fca5fecce86976598e89f4d37118fdb0592544c43c28219d3
+  tests/frontend_clipboard_attachments.test.mjs: 7008bf7401e1b1561c4bb95f5dc62b31bf18cfc79d1e048cdafadd49c72ab03f
+  tests/frontend_file_mention_composer.test.mjs: d6806c27d1f9688dfd83a3cffa7cf5d185862857135cab726d0d3f31a50d5cd1

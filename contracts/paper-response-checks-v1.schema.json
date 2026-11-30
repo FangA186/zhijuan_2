@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["node_id", "status", "location_node_ids", "evidence"],
+    "additionalProperties": false,
+    "properties": {
+      "node_id": {"type": "string", "minLength": 1, "maxLength": 120},
+      "status": {"enum": ["PASS", "FAIL", "REVIEW"]},
+      "location_node_ids": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {"type": "string", "minLength": 1, "maxLength": 120}
+      },
+      "evidence": {"type": "string", "minLength": 1, "maxLength": 300}
+    }
+  }
+}

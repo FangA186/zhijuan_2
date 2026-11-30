@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261018-014
+title: 修复角色允许空绑定且冻结过期图片观察导致合同相互矛盾
+status: FIXED
+module: workbench/hermes_adapter
+updated_at: '2026-10-18'
+task_ids:
+- DEV-11
+keywords:
+- template_structure_repair
+- native_binding_proposal
+- unresolved
+- NoneType
+symptom: 带图的真实repair返回native_binding_proposal=null；服务strict_proposal对None调用get而报NoneType，未形成可用绑定。
+reproduction:
+- run_b3564b91a7cf4bd7a17434f45339aebe completed，旧结构unresolved含OCR不足/无学生分节/同段多选项观察；修复规则要求unresolved全部冻结，原始扫描Skill又允许无法确认时返回null。
+- 真实结果proposal为null，guard_repair_result触发AttributeError。
+root_cause: 原始扫描和已有绑定修复共用可空输出合同；未区分不可变题目事实与可以被新图像/绑定证据解决的解析观察。
+resolution: 新repair_protocol_version=2使用隔离template_structure_repair角色及非空proposal严格schema，原扫描角色仍允许显式不支持。只允许删已限定图片/共行选项/学生分节观察，评分时长等其余事项不能删改。None提案明确ValueError而非程序异常。新增角色沿既有隔离parser、预算、回执和终态链，旧job角色与费用不变。
+affected_files:
+- services/workbench/structure_repair.py
+- services/workbench/structure_repair_observations.py
+- services/workbench/structure_repair_runtime.py
+- services/workbench/structure_runtime.py
+- services/hermes_adapter/adapter.py
+- services/hermes_adapter/final_payload.py
+- services/hermes_adapter/vision_input.py
+- tools/deepseek_json_contract.py
+- tools/live_budget_responses.py
+- tools/live_budget_receipts.py
+- tests/test_structure_repair_protocol.py
+regression:
+- 33项定向离线测试通过，含新角色隔离/非空schema/有限观察删除/前置图片数量审计/旧role兼容和绑定保护
+- check_code_lines.py通过
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-repair-protocol-20261018/tests.log
+- acceptance-runs/dev11-page-generation-20261018/report.md
+events:
+- 2026-10-18 FIXED为合同与异常处理；旧真实run仍FAILED，新协议真实效果待验证，不伪造READY或最终学生卷。
+source_hashes: {}

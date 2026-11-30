@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261101-001
+title: 教师答案将复合题组标题当成必需独立作答题
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 答案
+- 定稿
+- 版本
+symptom: 教师答案将复合题组标题当成必需独立作答题
+reproduction:
+- 无独立作答区的题组标题被列入强制答案集合，实际子题齐全仍失败。
+root_cause: 无独立作答区的题组标题被列入强制答案集合，实际子题齐全仍失败。
+resolution: 复用answer_nodes区分题组标题和可作答节点；缺子题及重复/未知答案继续拒绝。
+affected_files:
+- services/draft_first/render_teacher.py
+regression:
+- 参见acceptance-runs/draft-first-final-verification-20261101/full-regression.log与REPORT.md
+verified_at: '2026-11-01'
+verification: 定向回归与本次验收证据通过；不代教学或外网生产签收。
+evidence_refs:
+- acceptance-runs/draft-first-final-verification-20261101/REPORT.md
+- acceptance-runs/draft-first-final-verification-20261101/full-regression.log
+- acceptance-runs/draft-first-final-verification-20261101/FINAL-STATE.json
+events:
+- 继续网页验收发现并修复，旧失败任务保留。
+source_hashes:
+  services/draft_first/render_teacher.py: ac3d621b8f18c3377547fa2423e28bdae737feadaae9c3ddea551784b5efaa37

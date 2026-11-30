@@ -28,11 +28,14 @@ candidate.schema.json 结构；不输出 verified、审批或发布状态。
 
 本 Skill 由 Hermes 执行，默认使用 DeepSeek；不调用或安装 LangChain、LangGraph。模型、阶段、题目版本、工具权限和修订额度来自后端批准的配置，不能由 Skill 自行扩大。角色使用同一 model_id 时标记 SAME_MODEL，不声明异构验证；无法确认时返回待复核，不变更审批与发布条件。
 
+听力槽位必须在 `private.listening_script` 返回教师朗读稿；非听力槽位返回空字符串。听力稿仅供教师，不生成音频，不得出现在 public 题面或答案中。
+
 ## 结构与分值边界
 
 - 每次只生成输入题槽的一道题；严格保留 local_id、kind 与 score_x100。
 - score_x100 是分值的百分之一整数单位：100 表示 1 分，不是 100 分。参考答案的 rubric 各项 score_x100 之和必须等于题目的 score_x100。
 - 输出仅为一个可解析 JSON 对象，最外层只有 public 和 private；private.answers 必须是数组，包含当前题目对应的一个答案对象。
+- 答案对象只能使用 output_schema 定义的字段，修订也不能添加 solution_note、备注或自报检查字段；需要解释时写入已定义的 solution 文本块。
 - 输入如提供 output_skeleton，它只规定结构，不提供题目或答案。填写所有空白文字，选择正确的稳定选项 ID，不添加题干外的回复、Markdown 围栏或自报通过字段。
 - 空白文字段必须填写或删除：text 块的 text 不得是空字符串；若某一段只有公式，直接输出 math 块，不要在它前后保留空的 text 块。
 - 需要 1～5 算筹纵式图时，只能在题面或选项输出 `{"type":"diagram","spec":{"kind":"counting_rods","values":[1,2,3,4,5]}}`，由受信服务按数值画图并签发 asset_id；不得自行编造 asset_id、SVG、图片 URL 或图已生成的声明。
@@ -49,3 +52,10 @@ candidate.schema.json 结构；不输出 verified、审批或发布状态。
 - 以冻结slot.target_topic为本题的具体主考点；整本教材范围只提供边界，不得改成其他容易生成的考点。
 - same_paper_questions仅含当前任务已生成的公开题干摘要，用于避免重复，不是历史题库。不要重复相同方程、条件组合、情境或仅替换问法/数字；遇到IN_PAPER_DIVERSITY失败应重新设计本题。
 - 同一考点再次出现时遵守槽位中的差异要求；题型、分值、课程范围保持冻结值。
+- 模板只约束大题顺序、题型、题数、分值和难度，不复制参考卷题目或答案；现代文材料须原创。教师指定古诗文作品的真实原文引用与复制参考卷设问分别判断。
+- 若slot.chinese_binding.kind为poetry，引用allowed_works中作品的真实原文并注明作品，自行设计新设问与答案，不写仿古文章替代指定作品、不伪造名家原文；不能确认原句时明确待核。若为essay，只能按教师提供的writing_prompt与theme_prompt命题。
+- 作文文体、字数限定与主题属于教师要求；保留“约”“不少于”“不超过”等限定词的含义，不把“约600字”改成“不少于600字”。
+- 若slot.kind为material_group，输出一个候选：public根题型为material_group且分值为0，根prompt按上述诗文/现代文规则提供共享材料，children严格对应child_slots；每个叶子小题用各自local_id/kind/score_x100和相同material_group_id/material_ids。private.answers按每个叶子local_id各输出一次，根节点不输出答案。
+- 材料组的最终 design_brief、knowledge_ids 和 target_topic 决定整组及子题考查内容；child_slots 的编号、题型、分值和材料绑定必须保留，旧轮换考点不能覆盖最终组设计。文言翻译只取组内指定文言材料；要求对比阅读时必须设置需结合两篇才能回答的比较问题，不能只并列两篇各自设问。
+- 断句题的目标句在所有 public 共享材料、子题和选项中均不得先展示正确标点或断句答案；需要引用时仅展示无标点目标句，正文其他部分可保留标点。题干明确断点数量，正确断法与依据仅写入 private 答案。
+- 识记或默写填空的目标答案不得在同组共享材料或其他 public 题面直接给出；引用原文时将对应目标挖空，保留其他内容，完整目标答案仅写入 private。

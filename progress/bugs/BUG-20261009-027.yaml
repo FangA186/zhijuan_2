@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261009-027
+title: 来源预处理不完整时仍可能进入付费解析调用
+status: FIXED
+module: template_documents/worker-source-preflight
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- source_bundle
+- complete
+- preprocessing_errors
+- fail-closed
+- parser-budget
+symptom: Worker读取source_bundle后未检查complete/errors，segments即使来自缺页、未读取页面或失败图像转换也可能被分段并送给template_parser。
+reproduction:
+- 合成Worker回归分别提供complete=false或complete=true但errors非空的bundle；两种状态都必须在parse_chunk首次调用前终止为FAILED，并保留上载原件及既有草稿。
+- 真实source失败由source_bundle.complete/errors持久化；本修复验证无model调用与job错误码，不调用计费服务。
+root_cause: run_parse_job只信bundle的segments列表并据此算chunks；source_bundle的complete和errors字段没有进入模型调用前置条件。
+resolution: bundle缺失complete=true或errors非空时设FAILED/TEMPLATE_SOURCE_PREPROCESS_INCOMPLETE，使用简短公开错误且不输出源文/异常细节，立即返回、不安排模型调用。source preprocessing生成或读取失败继续fail closed。
+affected_files:
+- services/template_documents/worker.py
+- tests/test_template_worker_source_incomplete.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_worker_source_incomplete -v
+- PostgreSQL/API/Worker Dedicated FakeParser集成未触发source失败或外部模型；未发起paid model run。
+verified_at: '2026-10-09'
+verification: incomplete/errors两种bundle条件本地回归通过；未执行实际付费解析。source conversion产生真实incomplete的主样本由root管理。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-source-incomplete-027.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+events:
+- 2026-10-09：root分配BUG-20261009-027。新增模型准入前complete/errors硬校验，未绕过来源完整性断言。
+source_hashes: {}

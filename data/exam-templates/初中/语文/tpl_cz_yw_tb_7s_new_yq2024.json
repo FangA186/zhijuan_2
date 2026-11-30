@@ -1,0 +1,111 @@
+{
+  "id": "tpl_cz_yw_tb_7s_new_yq2024",
+  "template_id": "tpl_cz_yw_tb_7s_new_yq2024",
+  "name": "统编版七年级语文上册2024新教材期中结构（延庆模式）",
+  "stage": "初中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "七年级",
+  "term": "上册",
+  "purpose": "期中",
+  "material_ids": [
+    "b24847a7-753a-4e6a-9014-05ee4b854f11"
+  ],
+  "is_new_edition": true,
+  "total_score": 100,
+  "total_score_x100": 10000,
+  "duration_minutes": 150,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、基础·运用（共14 分）",
+      "question_type": "solution",
+      "count": 7,
+      "score_each_x100": 200,
+      "total_score_x100": 1400,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、古诗文阅读（共22 分）",
+      "question_type": "material_group",
+      "count": 12,
+      "score_each_x100": 100,
+      "total_score_x100": 2200,
+      "item_scores_x100": [
+        100,
+        100,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、整本书阅读（5 分）",
+      "question_type": "material_group",
+      "count": 4,
+      "score_each_x100": 1000,
+      "total_score_x100": 4000,
+      "item_scores_x100": [
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、现代文阅读（共19 分）",
+      "question_type": "material_group",
+      "count": 6,
+      "score_each_x100": 300,
+      "total_score_x100": 1900,
+      "item_scores_x100": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        400
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "五、写作（40 分）",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-YQ-2024-10",
+    "source_title": "延庆区2024-2025学年第一学期期中试卷 七年级语文 (2024.10新教材)",
+    "local_path": "reference-papers/初中/语文/统编版/七年级/上册/b24847a7-753a-4e6a-9014-05ee4b854f11/期中/SRC-BJ-YQ-2024-10/paper.pdf",
+    "verified_pages": "1-8"
+  }
+}

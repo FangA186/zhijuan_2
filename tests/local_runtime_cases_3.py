@@ -19,16 +19,13 @@ class ActiveJobQueryTests(unittest.TestCase):
 
 class SpawnCommandShapeTests(unittest.TestCase):
     def test_start_generation_spawns_worker_with_locked_flags(self):
-        """start-generation 必须使用实施计划 §6.3 锁定的 Worker 命令形状。"""
+        """start-generation 必须使用DEV-16 单任务线程池及原 ACK/事件参数。"""
         # 复现 start_generation 内部构造的 worker 命令（与 spawn_process 传参一致）。
-        command = [
-            str(lr.ROOT / ".venv/bin/celery"), "-A", "services.worker.jobs:app", "worker",
-            "--pool=solo", "--concurrency=1", "--without-gossip",
-            "--without-mingle", "--without-heartbeat", "--loglevel=INFO",
-        ]
+        from tools.local_worker_command import worker_command
+        command = worker_command(lr.ROOT)
         self.assertTrue(command[0].endswith(".venv/bin/celery"))
         self.assertIn("services.worker.jobs:app", command)
-        self.assertIn("--pool=solo", command)
+        self.assertIn("--pool=threads", command)
         self.assertIn("--concurrency=1", command)
         self.assertIn("--without-gossip", command)
         self.assertIn("--without-mingle", command)

@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261103-002
+title: PDF部分可提取文字导致同页听力题视觉内容遗漏
+status: FIXED
+module: template-documents
+updated_at: '2026-11-03'
+task_ids:
+- DEV-25
+keywords:
+- PDF
+- OCR
+- mixed page
+- 听力缺题
+symptom: 原 PDF 第2页可见听力8–20，原生文字提取只有后续单选，旧流程跳过该页OCR。
+reproduction:
+- 原 PDF 第2页可见听力8–20，原生文字提取只有后续单选，旧流程跳过该页OCR。
+root_cause: 仅在原生文字少于阈值时OCR，错误地将非空文本当作整页完整；轮廓和Form字形也不一定表现为page.images。
+resolution: 原生PDF逐页全文OCR补充原生文本，结构解析按同页来源去重；DOCX转换PDF不重复OCR。
+affected_files:
+- services/template_documents/source_pdf.py
+- skills/template-structure-parser/SKILL.md
+regression:
+- tests/test_pdf_composite_repair.py
+- tests/test_draft_render.py
+- tests/test_draft_text_tables.py
+verified_at: '2026-11-03'
+verification: 同一8页PDF重新预处理/解析恢复听力8–20；原件确实缺失的q30仍保留缺失标记。
+evidence_refs:
+- acceptance-runs/pdf-composite-repair-20261103/REPORT.md
+- acceptance-runs/pdf-composite-repair-20261103/final-verification.json
+- acceptance-runs/pdf-composite-repair-20261103/regression.log
+events:
+- 检索旧记录BUG-20261001-006、022后确认根因不同；保留旧记录。
+source_hashes: {}

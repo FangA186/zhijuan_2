@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261123-002
+title: 原模板语文初稿的拼音续行在 WPS 中字距不均
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-23'
+task_ids: [DEV-32]
+keywords: [拼音, WPS, 声调, 续行, 宋体, 西文字体]
+symptom: WPS 中带调拼音部分沿用宋体，与网页预览的字宽和断行明显不同。
+reproduction: [取用户指定的当前 Word 初稿，检查语段和读音选择题的 run 字体，比较 WPS 第一页。]
+root_cause: 模板预览续行和材料段在空段上应用角色样式，插入文字后复制模板字体，遗漏对新插入拼音的处理。
+resolution: 先写入正文，再在生成段落的角色样式路径独立处理拼音字串，并更新渲染版本。
+affected_files: [services/draft_first/word_inplace/preview_v2/blocks.py, services/draft_first/word_inplace/preview_v2/styles.py, services/draft_first/word_inplace/preview_v2/pinyin_runs.py, services/draft_first/word_inplace/preview_v2/__init__.py, tests/test_draft_pinyin.py]
+regression: [WPS 首页目视及本机真实下载件 XML 对照，检查字体、分栏、图片及文字不变。, 拼音、原位编辑与预览角色样式 24 项测试通过。]
+verified_at: '2026-11-23'
+verification: 本机下载、离线渲染与 WPS 第一页核对通过。
+evidence_refs: [acceptance-runs/word-pinyin-wps-20261123/report.md]
+events: [2026-11-23 复现后修正生成顺序和拼音字体，已回读正式预览入口。]
+source_hashes: {}

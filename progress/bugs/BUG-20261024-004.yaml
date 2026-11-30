@@ -1,0 +1,32 @@
+schema_version: 1
+status: FIXED
+module: workbench/contracts
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+verified_at: '2026-10-24'
+source_hashes: {}
+id: BUG-20261024-004
+title: 结构大题与父题标识同名导致有效层级被唯一性检查拒绝
+keywords:
+- section-question-id
+- namespace
+- material-group
+symptom: 一年级语文返回大题s2及其父题s2；题目之间并无重复，但共享ID集合拒绝整份结构。
+reproduction:
+- 一年级语文返回大题s2及其父题s2；题目之间并无重复，但共享ID集合拒绝整份结构。
+root_cause: 不同结构命名空间碰撞；材料组引用的是唯一父题，可无歧义转换而旧实现只拒绝。
+resolution: 仅无原生绑定且题目ID本身唯一时，为与大题同名的题目分配稳定内部ID并同步所有材料成员引用。题号、分值、层级不变；真正重复题目ID或已有绑定均不改写，继续拒绝。
+affected_files:
+- services/workbench/structure_identifiers.py
+- services/hermes_adapter/final_payload.py
+- tests/test_structure_identifiers.py
+regression:
+- 定向pytest与前端node回归，见报告，不包括未通过的完整成卷验收。
+verification: 源对象不变、映射幂等、歧义仍拒绝回归通过；一年级语文新独立上传已COMPLETED，后续绑定UNKNOWN另记。
+evidence_refs:
+- acceptance-runs/dev12-schema-stages-20261024/regression.log
+- acceptance-runs/dev12-schema-stages-20261024/stage-history.json
+- acceptance-runs/dev21-six-paper-frozen-20261024/schema-parity-live.json
+events:
+- 2026-10-24 用户明确要求同源Schema与独立阶段，禁止放宽校验；旧失败和费用保留。

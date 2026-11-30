@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261001-021
+title: 搜索已正常结束却因模型尾声非JSON误记为执行失败
+status: FIXED
+module: hermes-adapter/template-search
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- template_search
+- completed
+- final output
+- JSON
+- trusted records
+symptom: 第三轮Hermes原生状态completed=true且有真实用量，最终文字不是JSON，通用适配器把整轮搜索记为FAILED。
+reproduction:
+- 对该轮已停止容器的运行状态库只读计算json_valid/output长度，验证native completed=true、output非JSON；不读取原始输出和推理。
+root_cause: 搜索复用了其他角色的最终JSON消费合同，但候选从受信工具数据库读取，根本不消费模型结尾candidate_ids；结束文字格式被错误当作业务结果事实。
+resolution: 仅精确template_search角色及隔离授权、已验证同一native completed=true且非partial时返回空模型payload；worker仍只根据可信原件记录结算，未知、失败、取消及未结算工具不放行；其他角色保留严格JSON合同。
+affected_files:
+- services/hermes_adapter/http_runner.py
+- services/hermes_adapter/final_payload.py
+- tests/test_template_search_final_contract.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_template_search_final_contract
+  tests.test_hermes_runs_transport tests.test_template_search_worker
+verified_at: '2026-10-01'
+verification: 25项适配器和worker回归PASS；涵盖自然语言不能编造候选、其他角色/授权仍严格JSON、partial/未知/取消不能成功。新真实轮待验，旧第三轮记录不改写。
+evidence_refs:
+- acceptance-runs/dev-08/search/bug-search-BUG-20261001-019.json
+- acceptance-runs/dev-08/search/worker-result-diagnostics-3c3c4e45.json
+- docs/decisions/DEV-026-regional-template-generation.md
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 复用协作者本任务修前检索回执；与BUG019遗漏元数据根因分开登记。
+- 2026-10-01 Astra独立评估搜索专用结果合同边界后，根代理实现并通过正负回归；未更改真实原件完整性规则。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/hermes_adapter/http_runner.py: 91047011e6d989d2e6cf9545e780803bdf22a80352996da65f9487e4e73f61a7
+  services/hermes_adapter/final_payload.py: d78575092e695a70f0edefe727184ff61b933b71943d5b26ff23a22a6e0baeca
+  tests/test_template_search_final_contract.py: 26f4b53556209787dee4af28438d1e8a83919ca967b312ee26c9cb4bd963a294

@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261014-008
+title: 上传参考卷版式被默认单栏成卷丢弃
+status: OPEN
+module: reference-layout/rendering
+updated_at: '2026-10-14'
+task_ids:
+- DEV-11
+keywords:
+- 参考版式
+- 单栏
+- 分栏
+- DOCX
+- PDF
+- 图片
+symptom: 用户上传双栏参考图，输出默认单栏11页；页数/题目区域/题头和答题空间未以原件为基准。
+reproduction:
+- 现有session bc1153eb-9fb8-5cdd-aad7-cf849c598478参考图与旧学生卷对照，用户明确判版式不合格。
+root_cause: 轻量结构只保存纸张/栏数/字号，structure_runtime剥离空间信息；空白和最终输出独立Document()重排，未保留原件几何和内容容量。
+resolution: 实施中：本地版式提取、候选复原/锁定、同模板填题与实际溢出检查。2026-10-14晚修复两个P1：颜色过滤OCR漏读经raw/filtered空间合并补回（q12/q13块恢复，raw行间去重带置信度门控防手写大框吞印刷行）；复原预览句尾截断定位为framePr hRule=exact下LibreOffice丢弃超框宽字形，按行框宽度上限收敛字号并报PREVIEW_FONT_SIZE_SHRUNK。
+affected_files:
+- services/workbench/structure_runtime.py
+- services/workbench/generated_paper.py
+- services/workbench/blank_template.py
+- services/reference_layout/ocr_rows.py
+- services/reference_layout/image_vision.py
+- services/workbench/reference_layout_preview.py
+regression:
+- acceptance-runs/reference-layout-20261014/fix-20261014-ocrmerge/validation-summary.json
+- acceptance-runs/reference-layout-20261014/fix-20261014-ocrmerge/visual-page3-tails-complete.png
+- acceptance-runs/reference-layout-20261014-verify-retry/report.md
+verified_at: ''
+verification: NOT_RUN
+evidence_refs:
+- docs/plans/2026-10-14-reference-layout-fidelity.md
+- docs/decisions/DEV-034-reference-layout-fidelity.md
+- acceptance-runs/full-paper-page-20261013/final/contact-1.jpg
+events:
+- 2026-10-14 用户否定旧版式结果，批准保存方案后开始实施；仅计划内测试。
+- 2026-10-14 修复OCR合并与句尾截断后真实浏览器重试本地提取job COMPLETED：候选98/92/31区域，页序建议含约第12题，教师私有预览page2含q12块、page3句尾完整；聚焦测试30项OK。整体缺陷仍OPEN：三格式样本、23题按区填入、锁定成卷未验。Notion卡片本轮未同步（本会话无Notion MCP），保留待同步。
+source_hashes: {}

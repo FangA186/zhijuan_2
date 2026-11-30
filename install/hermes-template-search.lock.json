@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "base_image_id": "sha256:25f3374666b543fa94810427215c04b1fd7d570d5216dc61d7574fe39a495bc6",
+  "hermes_commit": "f97608f178d1ffeca59860195ab7da295f7c8e5f",
+  "image_id": "sha256:86a2a0dd95ed6aedef7cd63ed2bb7031381fcfa97aa74da1edfea2a64d931822",
+  "architecture": "arm64",
+  "os": "linux",
+  "extra_packages": {
+    "mcp": "2.0.0",
+    "httpx2": "2.7.0",
+    "starlette": "1.3.1"
+  },
+  "dockerfile_sha256": "29ba724aab3b9f87e51c06015c3cbb71b29aba6405ec6ff02a173ba43403a7dd",
+  "built_at": "2026-09-30T18:11:17.811599+00:00",
+  "runtime_verified": true,
+  "runtime_verification_evidence": "acceptance-runs/dev-08/container-preflight-04.json"
+}

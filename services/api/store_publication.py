@@ -10,12 +10,19 @@ class ExamStorePublicationMixin:
         import time
         from datetime import datetime
 
-        # Gate Check: no unresolved FAIL or REVIEW
+        if self.spec.get("generation_mode", "full") == "student_only":
+            raise ValueError("学生卷草稿未执行答案核验，不能正式发布")
+        # Gate Check: unknown status and skipped execution never pass.
         for c in self.candidates:
             local_id = c.get("public", {}).get("local_id")
             val = self.validation.get(local_id, {})
             status = val.get("overall_status", "REVIEW")
             is_adjudicated = local_id in self.adjudications
+            if status not in {"PASS", "FAIL", "REVIEW"} or val.get("answer_verification") == "NOT_RUN":
+                raise ValueError(f"题目 #{local_id} 检查未知或未执行，不能发布")
+            if any(rule.get("execution_status", "COMPLETED") != "COMPLETED"
+                    or rule.get("status") not in {"PASS", "FAIL", "REVIEW"} for rule in val.get("rule_checks", [])):
+                raise ValueError(f"题目 #{local_id} 存在未执行或未知检查，不能发布")
             if status == "FAIL":
                 raise ValueError(f"题目 #{local_id} 存在严重阻断错误 (FAIL)，严禁发布！")
             if status == "REVIEW" and not is_adjudicated:

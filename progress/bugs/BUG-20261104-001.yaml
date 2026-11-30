@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261104-001
+title: 步骤一材料与基本信息分散且长表单阻碍要求核对
+status: FIXED
+module: workbench/requirements-ui
+updated_at: '2026-11-04'
+task_ids:
+- DEV-25
+keywords:
+- 步骤一
+- 表单
+- 简报
+- 教材
+- 用途
+symptom: 用户不希望在步骤一逐项填写长表单，教材材料与确认要求分散且用途入口难找。
+reproduction:
+- 用户提供真实步骤一截图并批准对话+简报设计图。
+root_cause: 初稿第一步沿用两个内部页面及整屏GuidanceFields表单，未围绕自然语言命题和来源核对组织操作。
+resolution: 新增两栏要求工作区、紧凑来源和点改单项简报；复用原提交契约、校验和角色门禁，来源未就绪和未发送输入不允许生成。
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+- apps/web/src/pages/conversation/DraftRequirementsStage.tsx
+- apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+- apps/web/src/pages/conversation/DraftRequirementSources.tsx
+- apps/web/src/pages/conversation/DraftBriefEditor.tsx
+- apps/web/src/pages/conversation/draftRequirements.css
+regression:
+- tests/frontend_requirements_brief.test.mjs
+- tests/frontend_draft_guidance.test.mjs
+verified_at: '2026-11-04'
+verification: 18项前端检查、构建、行数检查与真实会话点改/范围/预览/用途/只读/390px通过；未触发新上传或计费生成，不代签整卷验收。
+evidence_refs:
+- docs/design/requirements-20261104/approved.png
+- acceptance-runs/requirements-ui-20261104/REPORT.md
+- acceptance-runs/requirements-ui-20261104/browser-check.json
+events:
+- 与BUG-20261015-005固定默认值伪造问题不同；本次为材料/确认界面组织，继续保留未知字段不猜值约束。
+source_hashes: {}

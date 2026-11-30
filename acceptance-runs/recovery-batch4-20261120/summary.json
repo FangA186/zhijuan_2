@@ -1,0 +1,121 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "deadlocks": 0,
+  "auto_replays": 0,
+  "private_leaks": 0,
+  "model_calls_live": 0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "grade_subject": "小学语文",
+      "batch": "Batch1",
+      "name": "多文件局部隔离容错",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "可读PDF保留，损坏TXT局部隔离"
+    },
+    {
+      "id": "S02",
+      "grade_subject": "初中历史",
+      "batch": "Batch1",
+      "name": "Word/PDF独立交付解耦",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "PDF失败仅阻断word_pdf定稿，Word预览资产保留"
+    },
+    {
+      "id": "S03",
+      "grade_subject": "初中地理",
+      "batch": "Batch1",
+      "name": "RECONCILING只读核对解锁",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "GET核对终态解锁，0重放"
+    },
+    {
+      "id": "S04",
+      "grade_subject": "小学英语",
+      "batch": "Batch2",
+      "name": "70+与嵌套节点4D树完整",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "4D树与前序书签完整(13节点)"
+    },
+    {
+      "id": "S05",
+      "grade_subject": "高中数学",
+      "batch": "Batch3",
+      "name": "有限修复降级PARTIAL",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "重复缺题触发Tier 3 PARTIAL保底"
+    },
+    {
+      "id": "S06",
+      "grade_subject": "高中物理",
+      "batch": "Batch3",
+      "name": "403与余额不足诊断拆解",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "auth=DSH_PROVIDER_AUTH_FAILED, balance=DSH_PROVIDER_BALANCE_INSUFFICIENT, proxy=DSH_LOCAL_PROXY_AUTH_FAILED"
+    },
+    {
+      "id": "S07",
+      "grade_subject": "初中化学",
+      "batch": "Batch4",
+      "name": "受控单题node_patch自愈",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "最小切片单题自愈，非目标hash 100%不变"
+    },
+    {
+      "id": "S08",
+      "grade_subject": "高中生物",
+      "batch": "Batch4",
+      "name": "node_patch越界拒收降级",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "拦截越界补丁并0重试降级PARTIAL"
+    },
+    {
+      "id": "S09",
+      "grade_subject": "初中语文",
+      "batch": "Batch4",
+      "name": "隐私红线阻断降级与补丁",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "私密答案泄漏红线阻断补丁与PARTIAL降级"
+    },
+    {
+      "id": "S10",
+      "grade_subject": "小学音乐",
+      "batch": "Batch4",
+      "name": "非标准Word AI槽位映射兜底",
+      "passed": true,
+      "deadlock": false,
+      "auto_replay": false,
+      "private_leak": false,
+      "detail": "默认关闭开关保底拦截；开启后通过AI槽位识别与4D验收"
+    }
+  ]
+}

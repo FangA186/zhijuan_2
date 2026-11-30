@@ -1,0 +1,70 @@
+schema_version: 1
+id: BUG-20261012-005
+title: 独立会话解析完成后无法通过对话继续确认规划和生成整卷
+status: OPEN
+module: workbench/full-generation-flow
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+keywords:
+- 独立会话
+- 命题规格
+- 模板确认
+- 规划
+- 生成试卷
+- workflow
+symptom: 当前会话已有完整结构与空白文件，但spec为空，后续规格、确认、规划、生成没有绑定该会话；旧保护只显示未接通，不能完成业务。
+reproduction:
+- 当前会话e20db5f3-f312-5238-8e12-7565759cca9d v10：解析COMPLETED，spec=null，can_generate=false。
+root_cause: 规格store、规划存储与worker以及模板选择固定current；工作台仅有单操作命令且没有持久授权与完成后续接、成卷文件登记。BUG-20261012-004修复的是误报和错误全局调用保护，未实现该业务链路。
+resolution: 已部署按exam_id持久规格/模板选择/规划/生成、受限advance_workflow及后台幂等接续、学生和独立教师听力文件登记；补齐旧upload
+  metadata和同一命令schema校验。代码及隔离测试通过，真实完整出卷尚未验收通过，保持OPEN。
+affected_files:
+- services/api/store.py
+- services/api/store_state.py
+- services/exam/planning_service.py
+- services/api/planning_repository.py
+- services/worker/planning.py
+- services/workbench/command_worker.py
+- services/workbench/command_runtime.py
+- services/workbench/commands.py
+- services/workbench/generation_workflow.py
+- services/workbench/generation_reconcile.py
+- services/workbench/generated_paper.py
+- services/workbench/progress.py
+- services/workbench/snapshot.py
+- services/hermes_adapter/final_payload.py
+- services/hermes_adapter/schema_validator.py
+- services/hermes_adapter/workbench_arguments.py
+- services/template_search/confirmations.py
+- services/template_documents/service.py
+- apps/web/src/pages/conversation/useConversation.ts
+regression:
+- 当前68项既有定向回归、19项工作流fake、14项前端定向与build记录见本轮报告；最终相关模块定向检查通过，不合并重复计数。
+- 真实专用测试库zhijuan_workbench_flow_20261012_test：4项PASS；全部禁止网络/fake模型，旧upload fixture不再人工补corrections_version。
+- 当前真实Chrome教师自然语言→spec/template→planning→generation7/76；7题不代替完整76题签收。
+verified_at: ''
+verification: 真实当前会话v20保存初三/上册/90min/120分spec revision1并确认模板，规划真实完成，v21自动生成19组共76题；已保存7题均REVIEW。第4组authorrepair2中转502
+  upstream_result_unknown，913UNKNOWN且无usage，workflow v22 RECONCILING，不自动重发。已请求用户另开验收批次授权，尚未答复。桌面/375x667真实进度与SSE重连验收通过；成卷4文件尚未生成/验收。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-full-flow-20261012/change-impact.md
+- docs/decisions/DEV-031-session-conversation-generation.md
+- acceptance-runs/workbench-full-flow-20261012/report.md
+- acceptance-runs/workbench-full-flow-20261012/astra-review.md
+- acceptance-runs/workbench-full-flow-20261012/live-reconciling-checkpoint.json
+- acceptance-runs/workbench-full-flow-20261012/isolation-readback.json
+- acceptance-runs/workbench-full-flow-20261012/postgres-after-legacy-fix.log
+events:
+- 2026-10-12 用户明确要求接通并验收完整出卷，不能以模板解析成功替代；后续允许5题听力选图改文字选择，暂不生成音频。
+- 2026-10-12 真实对话首轮在模型请求前失败：本地zhijuan_local缺少007迁移的generation_job_results.revision列；无模型用量。核对本地库并应用已有增量迁移，302条结果保持，纯请求准备回归通过。
+- 2026-10-12 第二次真实提交Hermes native completed返回advance_workflow，但final_payload旧硬编码列表遗漏此操作造成误拒；reservation889
+  SUCCEEDED使用26814tokens。改为同一命令schema校验，3个边界回归PASS，既有run仅GET重读已成功解码，未新调模型。
+- 2026-10-12 第三次真实命令外层JSON完整，arguments_json为完整changes对象后误闭合并追加3个bool旗标；reservation890
+  SUCCEEDED28425tokens。仅有界规范化此形状并将顶层english_config迁入changes，不补值；独立复核及decode→execute回归通过。复用existing
+  completed run，不新调命令模型。
+- 2026-10-12 实际旧upload缺corrections_version导致确认KeyError；新upload初始化0、旧无值兼容0，已有修正版本保留。隔离PG夹具移除人工补值后4项真实PG/fake模型检查通过。
+- 2026-10-12 当前会话v20真实规格revision1、模板确认通过、规划e0b2f2c5完成；v21自动准入生成e0e72a9b，19个材料题组共76小题。真实整卷仍进行中，未签PASS。
+- 2026-10-12 仅API反馈视图受控重载导致窄屏短暂500；原任务不中断。稳定后API8000/代理3002双HTTP200，浏览器重新读取一次恢复；后续SSE观察中。
+- 2026-10-12 fullflow实际7/76时上游502结果未知，24个已知成功HTTP回执369070tokens+1个UNKNOWN费用未知。原未知调用保留，不重发；用户新批次授权待答复。
+source_hashes: {}

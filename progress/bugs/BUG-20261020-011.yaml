@@ -1,0 +1,58 @@
+schema_version: 1
+id: BUG-20261020-011
+title: 学生卷部分失败后缺少保留已好题的显式失败槽恢复入口
+status: FIXED
+module: workbench/generation_retry
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- PARTIAL_FAILED
+- student_only
+- HERMES_FAILED
+- retry_failed_generation
+- resume_attempt
+- idempotency
+- unknown_cost
+symptom: 真实学生生成任务052b2fa2-4030-4db8-9095-3f71a7313a81只有slot_003作者调用失败且无candidate，其他11题已保存为REVIEW_REQUIRED；任务终结PARTIAL_FAILED后原resume接口拒绝该终态，工作台没有仅恢复失败题的明确授权入口，重新规划会重复已完成工作。
+reproduction:
+- 等待当前真实生成任务终结；核对11条已保存好题及slot_003唯一FAIL，不能在RUNNING或未知状态发起新调用。
+- 可信GET原run_ab71cfe84b7c41899f18f2676673368b确认failed、非partial/interrupted、无可采纳输出；原usage未知，fast response likely rate limited只是Hermes启发式文案，不证明真实429或零费用。
+- 原GenerationJobService.resume_job仅接受PAUSED或RECONCILING，不能通过现有接口对PARTIAL_FAILED进行受限失败槽恢复；原通用scoped student_only恢复还需防止绕过未知调用闸门。
+root_cause: 原任务生命周期没有绑定当前老师工作会话、明确新调用授权、可信原生失败证明和冻结规格/蓝图/native CAS的PARTIAL_FAILED恢复路径；底层prepare_resume虽已有新resume引用及跳过好题逻辑，但缺少安全准入、幂等排队、费用未知审计与对应页面动作。
+resolution: 新增本地老师retry-failed-generation专用POST和可信generation_retry投影，要求authorize_new_call严格为true、当前If-Match及新Idempotency-Key。仅当前student_only终态任务、无candidate的作者失败槽经同run/model可信GET明确failed且无partial/output后，事务复核session/task/spec/plan/native及完整job版本CAS，仅FAIL转PENDING并增加resume_attempt，沿同job新建唯一版本化outbox；READY/REVIEW_REQUIRED和其结果不变。旧run_refs/activity及白名单原失败/usage审计保留，不复制checkpoint或推理，不将旧费用未知改零。未知POST结果前端只GET，不自动重发；旧通用恢复仅保留真正安全PAUSED且未调用PENDING路径。已有确定性FAIL候选拒绝，交独立版本化修订，不在本次错误标注来源或覆盖候选历史。
+affected_files:
+- services/workbench/generation_retry.py
+- services/workbench/generation_retry_evidence.py
+- services/workbench/generation_retry_repository.py
+- services/workbench/snapshot.py
+- services/exam/job_service.py
+- services/api/routes/workbench_structure_repair_routes.py
+- apps/web/src/pages/conversation/FailedGenerationRetryAction.tsx
+- apps/web/src/pages/conversation/failedGenerationRetryRequest.ts
+- apps/web/src/pages/conversation/useConversation.ts
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- tests/test_failed_generation_retry.py
+- tests/test_failed_generation_retry_boundaries.py
+- tests/frontend_failed_generation_retry.test.mjs
+regression:
+- 后端38项针对回归PASS、无跳过，200行门禁PASS；覆盖空candidate完整服务正例、同key一次GET/outbox、好题及旧refs不变、新resume引用、活动/未知/partial/model/run/output拒绝、冻结/CAS冲突、只读可信资格、严格授权、旧恢复旁路与安全暂停、审计无正文及旧用量未知。
+- 前端17项定向PASS及构建PASS；覆盖可信资格/身份/模式/活跃状态禁用、明确再次计费说明、unknown POST后只GET、同job不同失败轮次及权威拒绝处理。
+- root实际老师网页单次点击重试失败题：同一job052b2fa2-4030-4db8-9095-3f71a7313a81仅slot_003增加resume_attempt=1并产生独立新run，其他11条结果哈希完全保留；该生成job已真实COMPLETED，版本308、result_count=12、preserved_results=true、plan_unchanged=true。
+- 原slot_003作者ref/run及未知费用记录仍保留，完成快照tokens_used=null、tokens_used_known=228654、usage_status=PARTIAL_UNKNOWN，不从新attempt成功推算旧费用已知。后续成卷渲染pagecount失败属于独立缺陷，不在本BUG声明修复或学生卷视觉验收通过。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-failed-generation-retry-20261020/report.md
+- acceptance-runs/dev11-failed-generation-retry-20261020/tests.log
+- acceptance-runs/dev11-failed-generation-retry-20261020/code-lines.log
+- acceptance-runs/dev11-failed-generation-retry-ui-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/generation-before-retry.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/generation-retry-admitted.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/generation-completed.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/failed-retry-before.png
+events:
+- 2026-10-20 真实学生生成终结PARTIAL_FAILED，仅第三题HERMES_FAILED且无candidate，其余11题已保存；只读核对旧native失败，费用仍未知。
+- 2026-10-20 新增显式失败题恢复、可信终态资格与冻结CAS、元数据审计和唯一新outbox；后端38项及前端17项PASS，独立预算审查通过。
+- 2026-10-20 root真实网页单次恢复，仅slot_003使用resume1新调用，同job最终COMPLETED且11条旧结果hash不变；后续渲染失败另案处理，未宣称完整学生卷或视觉验收通过。
+source_hashes: {}

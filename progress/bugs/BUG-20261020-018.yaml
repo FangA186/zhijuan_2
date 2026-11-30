@@ -1,0 +1,43 @@
+schema_version: 1
+status: FIXED
+module: frontend/conversation
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+verification: PASS
+source_hashes: {}
+id: BUG-20261020-018
+title: 预览下载图标在当前窄视口缺少可访问名称导致无法按名称定位
+keywords:
+- FilePreviewModal
+- accessible_name
+- aria_label
+- icon_download
+- hidden_sm_inline
+- browser_download
+symptom: 真实当前视口下预览原文件下载链接仅剩图标，文字被hidden sm:inline隐藏，getByRole按下载原文件定位返回no_matches。
+reproduction:
+- root以teacher在真实侧栏IAB当前498×764截图像素视口打开学生Word/PDF预览。
+- 原下载链接的文本span在该视口被隐藏且链接未设置aria-label，按可访问名称下载原文件查询no_matches；缺陷检索保留preview-download-bug-search.json。
+root_cause: 下载入口的可访问名称依赖响应式文字span；隐藏该文本时图标自身没有可代替的名称，链接未提供独立的aria-label。
+resolution: root给预览下载链接显式aria-label，图片为下载原图、Word/PDF为下载原文件；保留原href/download属性和响应式可见文字，不改变产物或生成流程。
+affected_files:
+- apps/web/src/pages/conversation/FilePreviewModal.tsx
+regression:
+- final-web-build.log构建PASS；真实Word/PDF预览链接按可访问名称可定位并分别通过downloadMedia实际下载，console新增0。
+- 实际Downloads只读字节校验：Word50782 bytes、SHA256 024fda3f45fd2a7bef6155a7ddb2edc30c926db3c1e944bb28a5f2cd8fc4885c；PDF349497 bytes、SHA256
+  9913cdf7438ee1ca8e240cb439bea90d5fdfca187682463782f500450e572546，均与后端及渲染登记一致。
+- 仅当前teacher视口该下载可访问名称修复PASS；没有额外宽屏/390专项或完整辅助技术验收，不据此签90%视觉完成。
+evidence_refs:
+- acceptance-runs/dev11-real-v2-continuation-20261020/preview-download-bug-search.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-results.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-console.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-web-build.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-pdf-preview-final.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-report.md
+events:
+- 2026-10-20 root实际预览下载QA发现getByRole按下载原文件no_matches，定位hidden sm:inline与缺少accessible name。
+- 2026-10-20 root添加aria-label后构建通过，teacher当前视口Word/PDF downloadMedia均成功，实际下载字节与登记匹配。
+- 2026-10-20 登记FIXED/PASS只限该入口修复；全局usage仍PARTIAL_UNKNOWN，未知不记零，答案盲解未执行，视觉验收未签。

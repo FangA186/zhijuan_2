@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261118-001
+title: 卷面作答检查误拒括号填符号和在候选上画勾
+status: FIXED
+module: draft-first/on-paper-answers
+updated_at: '2026-11-18'
+task_ids: [DEV-25]
+keywords: [无需答题卡, 卷面作答, 括号, 画勾, 标点, 判断, answer_space]
+symptom: 选择无需答题卡和自定义 70/20/10 后，初稿生成把四处可在题面完成的作答误报为缺少作答位置，任务暂停。
+reproduction:
+- 原任务 26ca0564 的 q6 和 q14 要求在括号内候选上打勾，q11 和 q13 要求在括号中写入标点或判断符号。
+- 2026-11-18 11:49，原任务在三次作者调用后进入暂停状态。
+root_cause: 卷面作答检查接受显式选项节点、横线及格子等标记，遗漏题面指令赋予括号与内嵌候选的作答用途。
+resolution: 生产路径在已有难度复核内核对逐题可作答性，服务端校验覆盖与关联节点并按内容绑定证据，老正则入口供历史兼容。
+affected_files:
+- services/draft_first/author_answer_spaces.py
+- services/draft_first/legacy_response_validation.py
+- services/draft_first/generation_review.py
+- services/draft_first/generation_validation.py
+- services/draft_first/answerability_repository.py
+- services/draft_first/worker.py
+- tools/scoped_output_schema.py
+- contracts/paper-response-checks-v1.schema.json
+- skills/draft-author/SKILL.md
+- skills/paper-reviewer/SKILL.md
+regression:
+- 对同一真实候选执行旧与新 Worker 前置检查，旧拒绝四题，新通过前置检查且四题均进逐题复核输入。
+- 本机桌面 Chrome 教师刷新、重新读取，GET 200，控制台无错误或警告，原任务暂停状态保留。无业务写入。
+verified_at: '2026-11-18'
+verification: 已验证原候选不再被旧规则误拒、进入逐题复核；实际模型复核及成卷待验，未运行离线套件。
+evidence_refs:
+- acceptance-runs/on-paper-response-20261118/report.md
+- acceptance-runs/on-paper-response-20261118/live.md
+events:
+- 当前缺陷发生在初稿入库前的卷面作答检查，与 BUG-20261113-005 的打印留白渲染及完整性检查冲突不同。
+- 2026-11-18 本地修复通过同一真实候选验证，新增模型请求 0，原任务 PAUSED v18 且内容修订 0。
+source_hashes: {}

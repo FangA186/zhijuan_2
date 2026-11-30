@@ -9,6 +9,7 @@ from reference_code.adapter_contract import RunResult
 from services.api.main import app
 from services.exam.question_service import QuestionService, GenerationFailure
 from services.validators import validate_candidate
+from tests.generation_test_context import offline_template_context
 ROOT = Path(__file__).resolve().parents[1]
 
 class CloseoutTests(unittest.TestCase):
@@ -32,7 +33,7 @@ class CloseoutTests(unittest.TestCase):
         adapter.run_stage.side_effect=lambda req,*args: RunResult('SUCCEEDED',c if req.role=='author' else {
             'question_revision_id':req.input_payload['question_revision_id'],'action':'repair',
             'issues':['分值不符'],'summary':'修订分值'},(),{},None)
-        with patch.object(QuestionService,'get_adapter',return_value=adapter):
+        with offline_template_context(), patch.object(QuestionService,'get_adapter',return_value=adapter):
             result=QuestionService.generate_slot_result(c['public']['local_id'],spec=s,slot=slot)
         self.assertEqual(result['validation']['overall_status'],'FAIL')
         self.assertEqual(adapter.run_stage.call_count,6)
@@ -70,6 +71,8 @@ class CloseoutTests(unittest.TestCase):
         repo=Mock()
         repo.get.return_value={'spec_revision':7,'revision':2,'job_id':'old-plan','status':'COMPLETED'}
         repo.results.return_value=[{'candidate':{'public':{'local_id':'q01'}},'validation':{'overall_status':'REVIEW'}}]
+        # The repository now applies spec/plan fences in one SQL statement (PG integration-tested).
+        repo.current_results.return_value=[]
         current_plan={'revision':3,'spec_revision':7}
         with patch.dict('os.environ',{'DATABASE_URL':'mock-only'}), \
              patch.object(GenerationJobService,'repository',return_value=repo), \
@@ -80,6 +83,8 @@ class CloseoutTests(unittest.TestCase):
             self.assertEqual(QuestionService.list_candidates(),[])
             self.assertEqual(QuestionService.get_validation(),{})
             self.assertIsNone(GenerationJobService.get_current_job())
+        repo.current_results.assert_called_with('current')
+        repo.results.assert_not_called()
 
     def test_replanned_draft_hides_old_candidates_and_checks(self):
         from services.api.store import ExamStore

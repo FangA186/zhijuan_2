@@ -1,0 +1,81 @@
+schema_version: 1
+id: BUG-20261001-038
+title: 教师材料组预览把不同子题答案绑到同一答案项
+status: FIXED
+module: frontend/exam-paper-template-sections
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- local_question_id
+- accepted_answers
+- solution
+- material group
+- teacher preview
+- rubric
+symptom: Real teacher preview showed three empty reference-answer blocks and identical
+  scoring blocks for two distinct material-group children.
+reproduction:
+- See acceptance-runs/dev-08/astra/chrome-teacher-answer-binding-initial.json. The
+  actual API uses private.answers[].local_question_id, accepted_answers, solution
+  and rubric; the UI searched target_local_id, fell back to answers[0], and read answer_text/explanation.
+- 2026-10-05 Astra真实Review q01/q03各0分，API叶子分值各100+200；合成SSR有嵌套子题同样出现0分，见review-integrity-before.txt。
+root_cause: ExamPaperTemplateSections used a nonexistent target_local_id for canonical
+  server answers and then reused the first answer when no ID matched. It also read
+  legacy answer fields instead of canonical accepted_answers/solution/rubric.；2026-10-05
+  同类呈现/验收边界遗漏：Review清单另一个调用方读取material_group根score_x100=0，没有复用递归叶子总分。
+resolution: Teacher paper rendering now binds each leaf by exact local_question_id,
+  supports the legacy target_local_id only as a no-cross-answer fallback, displays
+  accepted answers/solution/rubric, and shows an explicit missing-answer warning rather
+  than borrowing another child's answer. Material-group child check labels inherit
+  the group root ID. Essay leaves display 作文; the scoreboard shows generated current
+  total separately from plan total.；2026-10-05 续修：ReviewChecklist复用questionScoreX100；两个安全测试夹具补合同必填children=[]，保留原断言，未修改服务端分值或绑定合同。
+affected_files:
+- apps/web/src/pages/exam-paper/ExamPaperTemplateSections.tsx
+- apps/web/src/pages/exam-paper/ExamPaperSectionScoreboard.tsx
+- apps/web/src/components/exportSupport.ts
+- tests/frontend_template_sections.test.mjs
+- apps/web/src/pages/review/ReviewChecklist.tsx
+- tests/frontend_review_integrity.test.mjs
+- tests/frontend_review_approval_boundary.test.mjs
+- tests/frontend_evidence_dto.test.mjs
+regression:
+- node --test tests/frontend_template_sections.test.mjs tests/frontend_template_scoring_wire.test.mjs
+  (4/4 PASS)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (76/76 PASS; 0 skipped)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS：Review材料组与嵌套叶子300正确显示3分，直接及相邻13/13 PASS，最终前端76/76 PASS。修前Review实际0分已留证；修后Review组3分浏览器未验证（当前无材料组），历史teacher纸卷真实验收仅适用原记录范围。
+evidence_refs:
+- acceptance-runs/dev-08/generation/template-section-answer-binding-search-observation.json
+- acceptance-runs/dev-08/astra/chrome-teacher-answer-binding-initial.json
+- acceptance-runs/dev-08/generation/template-section-answer-binding-offline.json
+- acceptance-runs/dev-08/astra/chrome-teacher-answer-binding-astra-r2.json
+- acceptance-runs/dev-08/review-20261005/frontend/report-integrity.md
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-bug-search.json
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-after.txt
+- acceptance-runs/dev-08/review-20261005/astra/review-initial-findings.json
+- acceptance-runs/dev-08/review-20261005/astra/review-disabled-mobile.png
+- acceptance-runs/dev-08/review-20261005/astra/actual-edit-api.json
+- acceptance-runs/dev-08/review-20261005/astra/initial-readonly.json
+- acceptance-runs/dev-08/review-20261005/frontend/final-all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-build.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-code-lines.txt
+events:
+- 2026-10-01 修前执行DEV-08 Bug检索并核对相邻材料组服务端绑定记录；根因在前端展示字段，不放宽私有答案契约。
+- 2026-10-01 teacher view改用canonical local_question_id/accepted_answers/solution/rubric，取消first-answer
+  fallback；离线单测4项及Vite build通过。
+- 2026-10-01 Astra真实Chrome复验待执行；Notion同步由root负责。
+- 2026-10-05 保留历史验证结论（2026-10-01）：Astra桌面、390px及正常刷新后通过：3个答案与实际canonical solution逐项匹配，各叶子评分不同且正确绑定；继承组REVIEW，实际13与计划16分开；学生模式无私有答案/评分DOM；刷新16GET/0POST且完整采集，控制台0错误.
+- 2026-10-05 Astra实际Review q01/q03显示0分但每组叶子100+200=300；复用既有questionScoreX100递归合计，新增嵌套300用例修前FAIL修后PASS。当前没有材料组可做修后浏览器3分复验，不能把2026-10-01预览验收当本轮Review验收。
+source_hashes:
+  apps/web/src/pages/exam-paper/ExamPaperTemplateSections.tsx: 9bd0e2e13cf4e4c20625608d2a1caed330ca62357a1514ac1620f9b6a1bffb4c
+  apps/web/src/pages/exam-paper/ExamPaperSectionScoreboard.tsx: 4231df7a092cdc44463cc3bbabe15c9d53856360138ede63d67102c2a6a36885
+  apps/web/src/components/exportSupport.ts: 5fbbd9fc2bcb6d47aac14a90bd3fc2bb86f286377a9ebb7f464d189a93d9a14b
+  tests/frontend_template_sections.test.mjs: bb208388a5d7b0b97b264910dfe8cdbc280fd882172c8a06307306e2cefa4bc0
+  apps/web/src/pages/review/ReviewChecklist.tsx: 0192b935242909aa91d39c571bdce2fa31b4e9f89c3f3761c5606b0067792e5c
+  tests/frontend_review_integrity.test.mjs: 3368c8fb65abed05fe69f690a31c8bba90e4f16517387b49b3735bdfe466841e
+  tests/frontend_review_approval_boundary.test.mjs: a76e6602b0f2b73a002c68915ba4cc0627a5bb60d7563d9a167f8c5f399548d0
+  tests/frontend_evidence_dto.test.mjs: 423ad779208bc0c430327e82427a6e4851d17e53d2eaecbe8deda79d4dca2009

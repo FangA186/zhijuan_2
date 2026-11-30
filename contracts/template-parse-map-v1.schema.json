@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "template-parse-map-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "template_id", "document_title", "duration_minutes", "total_score_x100", "nodes", "document_source_ids", "answer_sources", "unclassified_source_ids"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "template_id": {"type": "string", "minLength": 1},
+    "document_title": {"type": "string"},
+    "duration_minutes": {"type": ["integer", "null"], "minimum": 1, "maximum": 600},
+    "total_score_x100": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000},
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "parent_id", "order", "title", "label", "question_kind", "score_x100", "material_ids", "source_ids", "math_source_ids"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["section", "material", "question", "option"]},
+          "parent_id": {"type": ["string", "null"]},
+          "order": {"type": "integer", "minimum": 0},
+          "title": {"type": "string"},
+          "label": {"type": "string"},
+          "question_kind": {"type": ["string", "null"], "enum": ["single_choice", "multiple_choice", "true_false", "fill_blank", "solution", "short_answer", "essay", "material_group", null]},
+          "score_x100": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000},
+          "material_ids": {"type": "array", "items": {"type": "string"}},
+          "source_ids": {"type": "array", "items": {"type": "string"}},
+          "math_source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "document_source_ids": {"type": "array", "items": {"type": "string"}},
+    "answer_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "source_ids", "math_source_ids"],
+        "properties": {
+          "question_id": {"type": "string", "minLength": 1},
+          "source_ids": {"type": "array", "items": {"type": "string"}},
+          "math_source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "unclassified_source_ids": {"type": "array", "items": {"type": "string"}}
+  }
+}

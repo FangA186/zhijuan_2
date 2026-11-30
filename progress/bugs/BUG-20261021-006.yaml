@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261021-006
+title: 模板题型分值补齐阶段被进度分支遗漏且被统称试卷生成中
+status: FIXED
+module: workbench/completion-progress
+updated_at: '2026-10-21'
+task_ids:
+- DEV-13
+keywords:
+- template_completion
+- planning
+- specification
+- 进度缺失
+- 补齐题型分值
+symptom: 确认后只见试卷生成中，左侧没有补齐进度；当前上游慢响应失败后workflow摘要仍写正在补齐。
+reproduction:
+- 真实job817b758c于14:07:52Z启动，原run准入，14:09:39Z因上游107秒慢响应失败；原UI generic task无kind且specification被排除，计费任务不重发。
+root_cause: 非parse task使用通用投影未带kind/message身份；分析卡只支持parse/command，而生成卡略过specification。guidance活跃任务一概称生成，失败后workflow原summary未修正。与旧parse进度Bug不同。
+resolution: 新增受信completion元数据白名单投影，绑定真实job/session及官方workbench:jobID隔离命名；显示补齐准备/真实时间/run与尚未命题，失败摘要结束，UNKNOWN仍核对。前端现有左侧卡支持该kind，已终态执行卡不重复；不新增或重发模型。
+affected_files:
+- services/workbench/completion_projection.py
+- services/workbench/snapshot.py
+- services/workbench/guidance.py
+- apps/web/src/pages/conversation/analysisProgress.ts
+- tests/test_completion_progress_projection.py
+- tests/frontend_analysis_progress.test.mjs
+regression:
+- 后端16/前端9及构建/200行PASS，真实当前API FAILED状态与原run不变。
+- 真实当前FAILED页面验证；运行中分支定向测试，未为浏览器重放旧任务，不称整卷验收或0费用。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev13-completion-progress-20261021/bug-search.json
+- acceptance-runs/dev13-completion-progress-20261021/report.md
+- acceptance-runs/dev13-completion-progress-20261021/diagnosis.json
+- acceptance-runs/dev13-completion-progress-20261021/live-status.json
+- acceptance-runs/dev13-completion-progress-20261021/backend-tests.log
+- acceptance-runs/dev13-completion-progress-20261021/frontend-tests.log
+events:
+- 2026-10-21 用户报告确认后无进度；只读定位实际补齐启动后上游超时，原失败历史保留；当前直接UI缺陷修复，不代签全链路。
+source_hashes: {}

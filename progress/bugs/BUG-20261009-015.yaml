@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261009-015
+title: 刷新后上传草稿和解析任务会被旧选择覆盖或丢失
+status: FIXED
+module: apps/web/template-selection-recovery
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- UPLOAD_KEY
+- current-selection
+- latest-parse-job
+- refresh-recovery
+symptom: 上传成功只把templateId/parseJobId放在组件内存；刷新后无法恢复任务状态。服务端current-selection还可能恢复较早模板，覆盖最近上传的本地草稿。
+reproduction:
+- 本地记录new-upload，服务端current-selection返回old-template，修前区域面板按旧selection读取模板并不能恢复上传任务。
+- 修后frontend_upload_required.test.mjs验证上传后持久化UPLOAD_KEY；刷新路径按本地上传ID读取原卷及服务端latest job，并恢复RECONCILING任务ID。
+root_cause: 上传事件未持久化最近上传template_id；初始化只根据服务端current-selection恢复，且没有按template_id查询latest解析任务。
+resolution: 上传接受后保存UPLOAD_KEY；恢复时若本地上传ID不同于current-selection，优先取该上传原卷和服务端公开latest-job元数据，并清除不匹配的确认状态。按真实job_id轮询RECONCILING/FAILED/proposal，不重发解析请求；旧搜索记录仍需source_kind=upload检查。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- apps/web/src/pages/foolproof-setup/wizard/useTemplateSelectionRecovery.ts
+- apps/web/src/lib/apiRegionalTemplates.ts
+- apps/web/src/types/templateDocument.ts
+- tests/frontend_upload_required.test.mjs
+regression:
+- node --test tests/frontend_upload_required.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 最新上传优先和真实latest job恢复定向回归通过；构建通过。未再次发起模型或计费解析。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-015.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：Astra刷新检查发现component内存job id丢失及旧current-selection覆盖；改为保存upload key并通过按模板latest-job只读接口恢复。
+source_hashes: {}

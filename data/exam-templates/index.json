@@ -1,0 +1,186 @@
+{
+  "version": "2026-09-29",
+  "total_templates": 10,
+  "templates": [
+    {
+      "template_id": "tpl_cz_yw_tb_7s_xc2020",
+      "name": "统编版七年级语文上册期末结构（西城模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "七年级",
+      "term": "上册",
+      "purpose": "期末",
+      "material_ids": [
+        "0c0a0241-11f9-4b79-83d9-e8715f9c1573"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_7s_xc2020.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_7s_dc2024",
+      "name": "统编版七年级语文上册期末结构（东城模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "七年级",
+      "term": "上册",
+      "purpose": "期末",
+      "material_ids": [
+        "0c0a0241-11f9-4b79-83d9-e8715f9c1573"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_7s_dc2024.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_7s_new_yq2024",
+      "name": "统编版七年级语文上册2024新教材期中结构（延庆模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "七年级",
+      "term": "上册",
+      "purpose": "期中",
+      "material_ids": [
+        "b24847a7-753a-4e6a-9014-05ee4b854f11"
+      ],
+      "is_new_edition": true,
+      "total_score": 100,
+      "duration_minutes": 150,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_7s_new_yq2024.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_7x_hd2023",
+      "name": "统编版七年级语文下册期末结构（海淀模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "七年级",
+      "term": "下册",
+      "purpose": "期末",
+      "material_ids": [
+        "94046fb8-7c74-428c-b23b-c8641a1f3331"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_7x_hd2023.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_8s_mtg2022",
+      "name": "统编版八年级语文上册期末结构（门头沟模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "八年级",
+      "term": "上册",
+      "purpose": "期末",
+      "material_ids": [
+        "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 6,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_8s_mtg2022.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_8s_cy2022",
+      "name": "统编版八年级语文上册期末结构（朝阳模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "八年级",
+      "term": "上册",
+      "purpose": "期末",
+      "material_ids": [
+        "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 10,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_8s_cy2022.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_8x_xc2020",
+      "name": "统编版八年级语文下册期末结构（西城模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "八年级",
+      "term": "下册",
+      "purpose": "期末",
+      "material_ids": [
+        "14239ecc-23ee-474a-8cca-34dfb1d456d5"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_8x_xc2020.json"
+    },
+    {
+      "template_id": "tpl_cz_yw_tb_9s_ys2023",
+      "name": "统编版九年级语文上册期末结构（燕山模式）",
+      "stage": "初中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "九年级",
+      "term": "上册",
+      "purpose": "期末",
+      "material_ids": [
+        "4a4aa279-8dc6-4098-b45f-dd3f7d5a61b2"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 150,
+      "sections_count": 5,
+      "file_path": "data/exam-templates/初中/语文/tpl_cz_yw_tb_9s_ys2023.json"
+    },
+    {
+      "template_id": "tpl_gz_yw_tb_bx1_sy2021",
+      "name": "统编版高一语文必修上册期末结构（顺义模式）",
+      "stage": "高中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "高一",
+      "term": "必修 上册",
+      "purpose": "期末",
+      "material_ids": [
+        "5f325e4e-50ac-4bf0-948d-00e1adf9b69d"
+      ],
+      "is_new_edition": false,
+      "total_score": 150,
+      "duration_minutes": 150,
+      "sections_count": 7,
+      "file_path": "data/exam-templates/高中/语文/tpl_gz_yw_tb_bx1_sy2021.json"
+    },
+    {
+      "template_id": "tpl_gz_yw_tb_bx2_xc2024",
+      "name": "统编版高一语文必修下册期末结构（西城模式）",
+      "stage": "高中",
+      "subject": "语文",
+      "edition": "统编版",
+      "grade": "高一",
+      "term": "必修 下册",
+      "purpose": "期末",
+      "material_ids": [
+        "5ab21a30-f60a-42ce-a813-90b2f73966cf"
+      ],
+      "is_new_edition": false,
+      "total_score": 100,
+      "duration_minutes": 120,
+      "sections_count": 8,
+      "file_path": "data/exam-templates/高中/语文/tpl_gz_yw_tb_bx2_xc2024.json"
+    }
+  ]
+}

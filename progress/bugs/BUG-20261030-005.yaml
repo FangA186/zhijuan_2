@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261030-005
+title: 空子题独立评分项被求和覆盖导致整卷100分误报98分
+status: FIXED
+module: workbench/requirements-scoring
+updated_at: '2026-10-30'
+task_ids: [DEV-25]
+keywords: [apply_adjustments, 独立评分项, 空子题, 分值, "98", scoring_only]
+symptom: 26+30+42分题目与公开独立2分、头部100分的结构，即使空adjustments也无法确认，独立项变0并报总分98不一致。
+reproduction:
+- 构造三个普通section及一个questions=[]、带公开标题和score_x100=200的独立section，调用apply_adjustments(raw, [], 10000)。
+- 继续执行project_structure、safe_template_structure和_sections，原实现还会出现count=0无效题型或伪造一道生成题。
+root_cause: apply_adjustments无条件以子题和重写所有section分值；旧投影没有非生成独立评分实体，零题section既不能被安全模板接受，又可能被单元素分数回退伪造成生成题槽。
+resolution: 非空section才重算子题合计；按空题目、正整数分及整卷闭合语义识别独立评分项并投影为scoring_only/count=0/slots空，不看标题。safe_template_structure严格校验非生成实体，_sections过滤该实体，不虚构题目；未知或不闭合空section继续拒绝。
+affected_files:
+- services/requirements/validation.py
+- services/workbench/template_binding.py
+- services/exam/template_structure.py
+- services/workbench/workflow_sections.py
+- tests/test_independent_scoring_legacy.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_draft_content tests.test_draft_scoring tests.test_independent_scoring_legacy -v
+verified_at: '2026-10-30'
+verification: 主代理复跑22项unittest全部通过，含精确100分复现、非标题判据、普通空section负例及新内容/评分领域18项；未重发旧PAUSED或调用模型。旧模式完整真实生成仍按独立回归验证。
+evidence_refs:
+- acceptance-runs/draft-first-20261030/change-impact.md
+- acceptance-runs/draft-first-20261030/test-plan.md
+events:
+- 2026-10-30按方案中的真实故障复现并修复；旧任务状态与审计未修改。
+source_hashes: {}

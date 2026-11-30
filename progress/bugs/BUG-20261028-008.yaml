@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261028-008
+title: 生成试卷标题退回默认“原创试卷”，未使用原卷标题
+status: FIXED
+module: workbench/generation_workflow
+affected_files:
+- services/workbench/generation_workflow.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 标题
+- 原创试卷
+- spec
+- draft
+symptom: 长郡学生卷页眉标题为“原创试卷”，而原卷标题是“2026年高二暑假作业检测试卷”。
+reproduction:
+- 会话 1087af28 渲染结果第 1 页
+- SpecService.get_spec 返回 title='原创试卷'
+root_cause: draft 没有 title，_build_spec 只做 spec.setdefault("title","原创试卷")，没有从结构卷头取标题；标题因此永远落到默认值。
+resolution: advance 在构建 spec 前用结构卷头标题补齐 draft.title（教师已确认的标题仍优先）。
+regression:
+- .venv/bin/python -m pytest tests/test_student_generation.py -q
+verification: 新生成文件第 1 页标题为“2026 年高二暑假作业检测试卷”（final-evidence.json title_line），不再是默认“原创试卷”；旧标题文件已置
+  STALE。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/final-page1-header-fixed.png
+events:
+- 2026-10-28 页面复核发现；修在生成入口，现有文件待重生成。
+- 2026-10-28 第三次生成后文件标题已正确。
+source_hashes:
+  services/workbench/generation_workflow.py: 09f63bcfb1efbbc305b505e7c2afc18f33e6c27fb2da45f6590c1c2f401046a4

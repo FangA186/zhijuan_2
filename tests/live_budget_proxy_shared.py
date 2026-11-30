@@ -1,57 +1,42 @@
+from tests.pg_ledger_fixture import new_ledger, provision_ledger, ledger_bytes, columns as pg_columns
 import json
-import sqlite3
 import os
 import tempfile
 import unittest
+from itertools import count
 from contextlib import closing
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from tools.live_budget_proxy import BudgetProxy, MAX_BODY_BYTES, RUN_NAME, RESERVE_CNY
+from tools.live_budget_proxy import BudgetProxy
+from tools.live_budget_ledger import MAX_BODY_BYTES, RUN_NAME, RESERVE_CNY
+
+_test_refs = count(1)
 
 
 def body(**overrides):
     value = {"model": "deepseek-flash", "messages": [{"role": "user", "content": "hello"}]}
     value.update(overrides)
+    if not any(message.get("role") == "system" and isinstance(message.get("content"), str)
+               and "Role: " in message["content"] for message in value["messages"]):
+        value["messages"] = [{"role": "system", "content": "Role: author."}, *value["messages"]]
+    for message in value["messages"]:
+        if message.get("role") == "system" and "Role: template_parser." in message.get("content", ""):
+            message["content"] += f"\nRun-Ref: test-parser-{next(_test_refs)}"
     return json.dumps(value).encode()
-
-
-def provision_ledger(ledger: Path):
-    """Explicitly provision a fresh ledger file, as an operator would before
-    starting the proxy. A missing file must never be auto-created by reserve."""
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(ledger, timeout=10, isolation_level=None)) as db:
-        db.execute("PRAGMA busy_timeout=3000")
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("CREATE TABLE IF NOT EXISTS budget (name TEXT PRIMARY KEY, calls INTEGER NOT NULL, reserved_cny INTEGER NOT NULL)")
-        db.execute("""CREATE TABLE IF NOT EXISTS reservations (
-            id INTEGER PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL, status TEXT NOT NULL, reserved_cny INTEGER NOT NULL,
-            http_status INTEGER, prompt_tokens INTEGER, completion_tokens INTEGER,
-            total_tokens INTEGER, provider_model TEXT, provider_request_id TEXT)""")
-        db.execute("INSERT OR IGNORE INTO budget VALUES (?, 0, 0)", (RUN_NAME,))
-        db.execute("COMMIT")
 
 
 def _seed_ledger(ledger: Path, calls: int, reserved_cny: int, status: str = "RESERVED") -> None:
     """Pre-populate a ledger for testing budget-status read-back."""
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(ledger, timeout=10, isolation_level=None)) as db:
-        db.execute("PRAGMA busy_timeout=3000")
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("CREATE TABLE IF NOT EXISTS budget (name TEXT PRIMARY KEY, calls INTEGER NOT NULL, reserved_cny INTEGER NOT NULL)")
-        db.execute("""CREATE TABLE IF NOT EXISTS reservations (
-            id INTEGER PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL, status TEXT NOT NULL, reserved_cny INTEGER NOT NULL,
-            http_status INTEGER, prompt_tokens INTEGER, completion_tokens INTEGER,
-            total_tokens INTEGER, provider_model TEXT, provider_request_id TEXT)""")
-        db.execute("INSERT OR IGNORE INTO budget VALUES (?, 0, 0)", (RUN_NAME,))
-        db.execute("UPDATE budget SET calls=?, reserved_cny=? WHERE name=?", (calls, reserved_cny, RUN_NAME))
+    provision_ledger(ledger)
+    with closing(ledger.connect()) as db:
+        db.execute('BEGIN')
+        db.execute("UPDATE budget SET calls=%s, reserved_cny=%s WHERE name=%s", (calls, reserved_cny, RUN_NAME))
         now = "2026-09-23T00:00:00+00:00"
         for i in range(calls):
             db.execute("""INSERT INTO reservations (name, created_at, updated_at, status, reserved_cny)
-                          VALUES (?, ?, ?, ?, ?)""",
+                          VALUES (%s, %s, %s, %s, %s)""",
                        (RUN_NAME, now, now, status, RESERVE_CNY))
         db.execute("COMMIT")
 

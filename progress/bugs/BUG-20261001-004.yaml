@@ -1,0 +1,45 @@
+schema_version: 1
+id: BUG-20261001-004
+title: 材料组小题可偏离冻结题型和逐题分值
+status: FIXED
+module: validators/material-groups
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 共享材料
+- 小题绑定
+- 分值篡改
+- 题型篡改
+symptom: 同一材料组交换两个小题分值并同步rubric，或交换兼容题型后，受信检查仍未判失败。
+reproduction:
+- 修改合成候选children的score_x100或kind；分值场景同步private rubric以保持候选内部总分一致；调用validate_candidate。
+- 初次独立复现见acceptance-runs/dev-08/astra/generation-boundaries-initial.json的ASTRA-GEN-03与04。
+root_cause: SHARED_MATERIAL_BINDING原先只比较材料组ID及聚合分值，未逐子题比较作者输出与服务端冻结child_slots。
+resolution: 逐个校验冻结小题template_slot_id、顺序、题型、score_x100、group绑定及叶子ID；CHECKER_VERSION升至9使检查证据失效并重建。
+affected_files:
+- services/validators/candidate.py
+- services/validators/material_groups.py
+- tests/test_dev08_generation_boundaries.py
+regression:
+- .venv/bin/python -m unittest tests.test_dev08_generation_boundaries tests.test_dev08_generation
+  -v
+- 覆盖同步rubric的分值交换、题型交换、替换冻结小题ID及改动小题顺序，SHARED_MATERIAL_BINDING均FAIL。
+verified_at: '2026-10-01'
+verification: GPT-6-Luna-Max本地合成自检5项PASS；Astra第二轮独立合成复测5项PASS；直接调用方离线回归42项PASS；未执行真实命题或浏览器验收。
+evidence_refs:
+- acceptance-runs/dev-08/astra/generation-boundaries-initial.json
+- acceptance-runs/dev-08/generation/generation-boundaries-fixed.json
+- acceptance-runs/dev-08/astra/generation-boundaries-astra-r2.json
+- acceptance-runs/dev-08/generation/report.md
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：Astra确认分值和题型篡改未触发受信FAIL。
+- 2026-10-01：增加逐子题冻结槽位绑定及ID/顺序负向回归，离线复测PASS。
+- 2026-10-01：证据中分别标明GPT-6-Luna-Max本地自检和Astra独立第二轮复测，避免执行者归属混淆。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/validators/candidate.py: 487a262c2f2cf71e401b4017d1789e01a8bf3da748d6b1c9e9d0319fac07ff13
+  services/validators/material_groups.py: 2e687c7a255c8f6a98b36ed064fb55f8f10a95bcd350fb6cfead642f89db89dc
+  tests/test_dev08_generation_boundaries.py: cb49c02d4d8e8dbef38381f404cbe2656a16e79fac49a74c7865e174f09372b8

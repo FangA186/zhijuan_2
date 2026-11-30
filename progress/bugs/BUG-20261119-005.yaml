@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261119-005
+title: 中断材料理解后重新读取没有反馈，原卷一直锁在准备页
+status: FIXED
+module: workbench/material-understanding
+updated_at: '2026-11-19'
+task_ids: [DEV-20]
+keywords: [重新读取, 材料理解, RECONCILING, 中断, 原页恢复]
+symptom: 重新读取返回旧快照，教师看不到核对结果，也无法在原卷继续编辑。
+reproduction:
+- 在桌面教师页中断材料理解，再点击重新读取，旧版返回200、下一步仍禁用。
+root_cause: 手动刷新仅取快照；对账未处理材料任务的运行列表，Worker 保存取消时也拒绝已标记待核对的行。
+resolution: 接入材料任务回执核对、事务保存明确取消和刷新时间提示；允许教师将过期且已中断的材料任务留在历史中，在原会话恢复编辑。
+affected_files:
+- services/workbench/control_reconcile.py
+- services/material_understanding/interruption.py
+- services/material_understanding/repository.py
+- services/workbench/control_repository.py
+- apps/web/src/pages/conversation/useConversation.ts
+- apps/web/src/pages/conversation/WorkbenchTaskOverlay.tsx
+- tests/test_material_interrupt_recovery.py
+regression:
+- 隔离数据库测试明确取消、未知终态保留、幂等返回、期限及晚到结果。
+- 桌面Chrome真实原会话重新读取、返回编辑及刷新保留输入。
+verified_at: '2026-11-19'
+verification: 桌面原卷恢复、定向测试和构建通过；未调用模型。
+evidence_refs: [acceptance-runs/material-interrupt-refresh-20261119/report.md, acceptance-runs/material-interrupt-refresh-20261119/desktop.json]
+events:
+- 2026-11-19 首次复现并恢复原卷；原任务保留未知结果。
+source_hashes: {}

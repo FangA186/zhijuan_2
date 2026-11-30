@@ -1,0 +1,46 @@
+schema_version: 1
+task_id: DEV-25
+session_id: question-number-score-placement-20261119
+created_at: '2026-11-19T02:50:00+08:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - services/draft_first/score_placement.py
+  - services/draft_first/render_student.py
+  - services/draft_first/pinyin_text.py
+  - services/draft_first/layout_versions.py
+  - services/draft_first/word_inplace/render.py
+  - services/draft_first/word_inplace/compile.py
+  - services/draft_first/word_inplace/preview_v2/__init__.py
+  - services/draft_first/word_inplace/preview_v2/render.py
+  - tests/test_score_placement.py
+  - tests/test_word_preview_v2.py
+  - acceptance-runs/question-number-score-placement-20261119/report.md
+summary: 学生卷题号间距与分值位置：按模板位置把新分值放回题干末行（题末）或题首，题号后固定一个半角空格；直接原位与结构差异回退两条路径共用拼接点
+next_action: WPS 桌面并排与 PDF 逐页视觉核对第1、2题题号后可见距离；教师确认新版后交付同一学生 Word 与由它转换的 PDF
+completed:
+- score_placement.py：题首/题末分值标记识别（仅编号题干段落，排除正文“分”与表格得分栏）
+- render_student._render_node：_inplace_ascii_numbering 分支改用 assemble_inplace_text 汇合题号/题干/分值
+- 直接原位 word_inplace/render.py 与回退 preview_v2/render.py 均写入 document._score_positions
+- 版本升到 20261119.2（三处渲染器身份）
+- 测试：新增 8 例覆盖检测与两路径端到端；103 例回归通过；check_code_lines 通过
+pending:
+- WPS/PDF 视觉核对未做
+- 教师确认与正式文件字节比对未执行
+- 未触发付费命题/定稿/发布
+decisions:
+- 分值取值与位置分开：分值仍由 score_labels 从 score_x100 产生，模板旧分只提供位置与样式
+- 仅编号题干段落参与判定，正文“每题2分/得了6分”与表格得分栏不参与
+- 标准排版/无模板沿用原有编号与评分默认值
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/question-number-score-placement-20261119/report.md
+scope_patterns:
+- services/draft_first/score_placement.py
+- services/draft_first/render_student.py
+- services/draft_first/word_inplace/render.py
+- services/draft_first/word_inplace/preview_v2/render.py
+- tests/test_score_placement.py

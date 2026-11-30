@@ -1,0 +1,737 @@
+openapi: 3.1.0
+info:
+  title: Regional template extension
+  version: DEV-08
+paths:
+  /v1/exams/templates/parse:
+    post:
+      tags:
+      - Exams
+      summary: Parse Template
+      description: Parse uploaded exam template document (.docx/.txt) or multi-page
+        images and extract structure.
+      operationId: parse_template_v1_exams_templates_parse_post
+      parameters:
+      - name: exam_id
+        in: query
+        required: false
+        schema:
+          type: string
+          default: current
+          title: Exam Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateParsePayload'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/regions:
+    get:
+      summary: Regions
+      operationId: regions_v1_exams_regions_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/exams/templates/upload:
+    post:
+      summary: Upload Template
+      operationId: upload_template_v1_exams_templates_upload_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateUploadRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/templates/current-selection:
+    get:
+      summary: Current Selection
+      operationId: current_selection_v1_exams_templates_current_selection_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/exams/templates/{template_id}:
+    get:
+      summary: Get Template
+      operationId: get_template_v1_exams_templates__template_id__get
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Template Id
+      - name: version
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+          title: Version
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/templates/{template_id}/assets/{asset_id}:
+    get:
+      summary: Original Asset
+      operationId: original_asset_v1_exams_templates__template_id__assets__asset_id__get
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Template Id
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Asset Id
+      - name: download
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Download
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/templates/{template_id}/assets/{asset_id}/pages/{page}:
+    get:
+      summary: Original Pdf Page
+      operationId: original_pdf_page_v1_exams_templates__template_id__assets__asset_id__pages__page__get
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Template Id
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Asset Id
+      - name: page
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Page
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/templates/{template_id}/confirm:
+    post:
+      summary: Confirm Template
+      operationId: confirm_template_v1_exams_templates__template_id__confirm_post
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Template Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/template-search/jobs:
+    post:
+      summary: Reference search temporarily disabled
+      description: New searches are rejected. Upload a complete original and confirm it before planning.
+      operationId: start_search_v1_exams_template_search_jobs_post
+      parameters:
+      - name: idempotency-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateSearchRequest'
+      responses:
+        '410':
+          description: REFERENCE_SEARCH_DISABLED
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/template-search/jobs/{job_id}:
+    get:
+      summary: Get Search
+      operationId: get_search_v1_exams_template_search_jobs__job_id__get
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateSearchJob'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/exams/template-search/jobs/{job_id}/cancel:
+    post:
+      summary: Cancel Search
+      operationId: cancel_search_v1_exams_template_search_jobs__job_id__cancel_post
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateSearchJob'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    CorrectedStructure:
+      properties:
+        title:
+          type: string
+          maxLength: 240
+          minLength: 1
+          title: Title
+        duration_minutes:
+          anyOf:
+          - type: integer
+            maximum: 600.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Duration Minutes
+        total_score_x100:
+          type: integer
+          maximum: 1000000.0
+          exclusiveMinimum: 0.0
+          title: Total Score X100
+        sections:
+          items:
+            $ref: '#/components/schemas/CorrectionSection'
+          type: array
+          maxItems: 80
+          minItems: 1
+          title: Sections
+      additionalProperties: false
+      type: object
+      required:
+      - title
+      - total_score_x100
+      - sections
+      title: CorrectedStructure
+    CorrectionSection:
+      properties:
+        section_id:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Section Id
+        title:
+          type: string
+          maxLength: 240
+          minLength: 1
+          title: Title
+        count:
+          type: integer
+          maximum: 200.0
+          exclusiveMinimum: 0.0
+          title: Count
+        item_scores_x100:
+          items:
+            type: integer
+          type: array
+          maxItems: 200
+          minItems: 1
+          title: Item Scores X100
+        slots:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CorrectionSlot'
+            type: array
+          - type: 'null'
+          title: Slots
+      additionalProperties: false
+      type: object
+      required:
+      - section_id
+      - title
+      - count
+      - item_scores_x100
+      title: CorrectionSection
+    CorrectionSlot:
+      properties:
+        slot_id:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Slot Id
+        order:
+          type: integer
+          maximum: 200.0
+          exclusiveMinimum: 0.0
+          title: Order
+        question_type:
+          type: string
+          enum:
+          - single_choice
+          - multiple_choice
+          - true_false
+          - fill_blank
+          - solution
+          - short_answer
+          - essay
+          title: Question Type
+        score_x100:
+          type: integer
+          maximum: 1000000.0
+          exclusiveMinimum: 0.0
+          title: Score X100
+        material_group_id:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Material Group Id
+      additionalProperties: false
+      type: object
+      required:
+      - slot_id
+      - order
+      - question_type
+      - score_x100
+      title: CorrectionSlot
+    CurriculumSnapshot:
+      properties:
+        textbook_id:
+          type: string
+          maxLength: 160
+          minLength: 1
+          title: Textbook Id
+        subject:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Subject
+        grade:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Grade
+        volume:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Volume
+      additionalProperties: false
+      type: object
+      required:
+      - textbook_id
+      - subject
+      - grade
+      - volume
+      title: CurriculumSnapshot
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    RegionSnapshot:
+      properties:
+        province_code:
+          type: string
+          pattern: ^\d{6}$
+          title: Province Code
+        city_code:
+          type: string
+          pattern: ^\d{6}$
+          title: City Code
+        data_version:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Data Version
+      additionalProperties: false
+      type: object
+      required:
+      - province_code
+      - city_code
+      - data_version
+      title: RegionSnapshot
+    TemplateConfirmRequest:
+      properties:
+        template_version:
+          type: integer
+          minimum: 1.0
+          title: Template Version
+        structure_version:
+          type: integer
+          minimum: 1.0
+          title: Structure Version
+        target_region:
+          $ref: '#/components/schemas/RegionSnapshot'
+        corrections:
+          anyOf:
+          - $ref: '#/components/schemas/TemplateCorrections'
+          - type: 'null'
+        acknowledge_region_difference:
+          type: boolean
+          title: Acknowledge Region Difference
+          default: false
+        source_completeness_acknowledged:
+          type: boolean
+          title: Source Completeness Acknowledged
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - template_version
+      - structure_version
+      - target_region
+      title: TemplateConfirmRequest
+    TemplateCorrections:
+      properties:
+        structure:
+          $ref: '#/components/schemas/CorrectedStructure'
+      additionalProperties: false
+      type: object
+      required:
+      - structure
+      title: TemplateCorrections
+    TemplateFile:
+      properties:
+        filename:
+          type: string
+          maxLength: 240
+          minLength: 1
+          title: Filename
+        content_base64:
+          type: string
+          minLength: 1
+          title: Content Base64
+      additionalProperties: false
+      type: object
+      required:
+      - filename
+      - content_base64
+      title: TemplateFile
+    TemplateFileItem:
+      properties:
+        filename:
+          type: string
+          title: Filename
+          description: Uploaded template filename, e.g. exam.docx or page_1.jpg
+        content_base64:
+          type: string
+          title: Content Base64
+          description: Base64 encoded content of the template file
+      type: object
+      required:
+      - filename
+      - content_base64
+      title: TemplateFileItem
+    TemplateParsePayload:
+      properties:
+        filename:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Filename
+          description: Uploaded template filename (single file mode)
+        content_base64:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Content Base64
+          description: Base64 encoded content of the template file
+        files:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/TemplateFileItem'
+            type: array
+          - type: 'null'
+          title: Files
+          description: List of uploaded files (multi-file / multi-image mode)
+        force_llm:
+          type: boolean
+          title: Force Llm
+          description: Legacy flag; AI template parsing is not yet connected through
+            Hermes
+          default: false
+      type: object
+      title: TemplateParsePayload
+    TemplateSearchRequest:
+      properties:
+        curriculum:
+          $ref: '#/components/schemas/CurriculumSnapshot'
+        target_region:
+          $ref: '#/components/schemas/RegionSnapshot'
+        purpose:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Purpose
+        prompt:
+          type: string
+          maxLength: 1000
+          title: Prompt
+          default: ''
+      additionalProperties: false
+      type: object
+      required:
+      - curriculum
+      - target_region
+      - purpose
+      title: TemplateSearchRequest
+    TemplateUploadRequest:
+      properties:
+        files:
+          items:
+            $ref: '#/components/schemas/TemplateFile'
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Files
+        target_region:
+          $ref: '#/components/schemas/RegionSnapshot'
+        source_region:
+          anyOf:
+          - $ref: '#/components/schemas/RegionSnapshot'
+          - type: 'null'
+        curriculum:
+          $ref: '#/components/schemas/CurriculumSnapshot'
+        purpose:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Purpose
+      additionalProperties: false
+      type: object
+      required:
+      - files
+      - target_region
+      - curriculum
+      - purpose
+      title: TemplateUploadRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    TemplateSearchJob:
+      type: object
+      description: 受信工具持久化候选为唯一结果来源；模型结尾文字不决定候选。usage为空或缺失不表示零费用。
+      required:
+      - job_id
+      - status
+      - version
+      - progress
+      - candidates
+      - tool_calls
+      - usage_status
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - RECONCILING
+          - COMPLETED
+          - FAILED
+          - CANCELLED
+        version:
+          type: integer
+          minimum: 1
+        progress:
+          type: object
+          properties:
+            searches_used:
+              type: integer
+              minimum: 0
+            search_limit:
+              type: integer
+              minimum: 0
+            reads_used:
+              type: integer
+              minimum: 0
+            read_limit:
+              type: integer
+              minimum: 0
+            candidate_count:
+              type: integer
+              minimum: 0
+            candidate_limit:
+              type: integer
+              minimum: 0
+        candidates:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+        tool_calls:
+          type: array
+          items:
+            type: object
+          description: 已发工具调用的状态、来源、安全结果、供应商request ID和原生usage；不含原题或答案正文。
+        hermes_status:
+          type:
+          - string
+          - 'null'
+        error_code:
+          type:
+          - string
+          - 'null'
+        error:
+          type:
+          - string
+          - 'null'
+        usage:
+          type: object
+          description: 原生Hermes run用量按原样记录于hermes；不推算缺失金额。
+          properties:
+            hermes:
+              type: object
+        usage_status:
+          type: string
+          enum:
+          - reported
+          - unknown

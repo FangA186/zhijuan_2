@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261018-016
+title: 连续受限绑定修复未携带已完成失败候选与精确公开原子反馈
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [NATIVE_REPAIR_PUBLIC_SHAPE_NOT_CLOSED, sparse_table, previous_candidate, feedback]
+symptom: 实际修复完成但q19稀疏表格公开骨架产生未映射单元格，后续调用只有原始结构且缺少可信的精确失败反馈。
+reproduction:
+- job 6fe8eadd-b321-4ba9-9469-7479a897a93f 对应已完成候选通过图片分节检查但公开形状不闭合。
+- q19/prompt/3 多产生四个未绑定cell原子，原请求丢弃此前候选并仅有prefer修复建议。
+root_cause: 重复修复只保留冻结原结构；可信形状校验仅抛通用错误，未提供精确差集或未接收候选参考。
+resolution: 提取共用可信原子差集；仅对全部冻结守卫通过且精确闭包失败、差异均属原shape范围的候选附加accepted=false建议。请求读取同模板已完成原run最终输出；运行时重算建议；原结构与最终守卫不变。
+affected_files:
+- services/workbench/structure_repair.py
+- services/workbench/structure_repair_shape.py
+- services/workbench/structure_repair_runtime.py
+- services/workbench/structure_repair_feedback.py
+- tests/test_structure_repair_feedback.py
+regression:
+- 24项定向离线测试通过；check_code_lines.py通过。
+- 实际已完成输出只读重算得到q19四个extra_atoms，与原shape范围匹配。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-repair-feedback-20261018/report.md
+- acceptance-runs/dev11-repair-feedback-20261018/tests.log
+events:
+- 2026-10-18 FIXED仅为安全失败反馈；下一真实修复结果、浏览器及最终导出待验收，Notion待同步。
+source_hashes: {}

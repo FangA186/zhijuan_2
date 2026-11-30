@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261028-015
+title: 横向工作台审核员视图仍可操作教师要求表单
+status: FIXED
+module: frontend/workbench
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- tests/frontend_file_mention_composer.test.mjs
+task_ids: [DEV-09]
+updated_at: '2026-10-28'
+keywords: [审核员, 只读, 角色, 确认要求]
+symptom: 审核员视图提示不能重发模型调用，仍展示可编辑教师要求控件和发送入口。
+reproduction:
+- 本地已有会话切换审核员后，修前第三阶段提示只读但第二阶段表单未禁用。
+root_cause: 横向改版复用确认卡和输入组件时未向页面控件传递只读角色约束。相关旧记录 BUG-20261015-005 是未知默认值问题，本次根因不同。
+resolution: 审核员和管理员视图禁用要求表单及发送、上传、粘贴入口，显示只读提示；真实身份授权仍由服务端决定。
+regression:
+- node --test tests/frontend_file_mention_composer.test.mjs
+- npm --prefix apps/web run build
+verified_at: '2026-10-28'
+verification: PARTIAL；审核员浏览器只读表单和组件禁用已核对，管理员页面和服务端权限未在本次实测。
+evidence_refs: [acceptance-runs/workbench-feedback-20261028/report.md]
+events:
+- 2026-10-28 检查后续阶段时发现并修复；未将前端视图视为服务端鉴权。
+source_hashes: {}

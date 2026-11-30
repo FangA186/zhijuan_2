@@ -1,0 +1,83 @@
+schema_version: 1
+id: BUG-20261001-024
+title: 英语词表和语篇约束没有进入受信规划规格
+status: FIXED
+module: exam/english-scope
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- English
+- english_config
+- vocabulary
+- OCR
+- taught_scope
+- canonical
+symptom: English UI settings are preserved as a sidecar, while canonical planner and
+  author inputs have no trusted textbook vocabulary snapshot; empty English topics
+  are rejected before planning.
+reproduction:
+- See acceptance-runs/dev-08/astra/english-constraint-trace-initial.json and independent_english_trace.py;
+  the check was offline and made no API mutation or model call.
+root_cause: SpecService stores english_config only as UI sidecar, no server resolver
+  binds exact textbook vocabulary images and local OCR output to canonical revisions,
+  and spec validation applies the non-Chinese non-empty topic rule to English.
+resolution: EnglishSpecService now ignores client-supplied constraints and rebuilds
+  a frozen snapshot from the exact textbook vocab record, safe image bytes, local
+  OCR output, textbook dimensions and teacher theme requirements. English specs may
+  have empty chapter topics only with a valid hash-bound snapshot; blueprint slots
+  expose a bounded vocabulary fallback and author/reviewer guidance. Candidate checks
+  always require manual English scope review and FAIL on invalid snapshots; CHECKER_VERSION
+  is 14.
+affected_files:
+- contracts/exam-spec.schema.json
+- services/exam/english_vocab_sources.py
+- services/exam/english_constraints.py
+- services/exam/spec_service.py
+- services/exam/spec_validation.py
+- services/blueprint/template_slots.py
+- services/blueprint/generator.py
+- services/blueprint/planner.py
+- services/exam/generation_context.py
+- services/exam/question_review.py
+- services/validators/candidate.py
+- skills/exam-planner/SKILL.md
+- tests/test_english_constraints.py
+- tests/test_english_generation_integration.py
+- tests/test_planner_allowed_knowledge.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=' .venv/bin/python -m unittest tests.test_spec_service
+  tests.test_template_search_context tests.test_planner_agent tests.test_planner_allowed_knowledge
+  tests.test_generation_pipeline tests.test_generation_accept tests.test_dev08_generation
+  tests.test_dev08_generation_boundaries tests.test_dev08_template_context tests.test_review_workflow
+  tests.test_validators tests.test_topic_diversity tests.test_english_constraints
+  tests.test_english_generation_integration -v (92/92 PASS)
+- .venv/bin/python tools/check_code_lines.py (0 files over 200 lines)
+- git diff --check over owned files (PASS)
+verified_at: '2026-10-01'
+verification: OFFLINE_PASS only; synthetic repo and mocked OCR. Native OCR, real browser/API,
+  English model calls, and educational quality remain unverified. Notion synchronization
+  is handled by the parent task.
+evidence_refs:
+- acceptance-runs/dev-08/english-constraints-search-receipt.json
+- acceptance-runs/dev-08/astra/english-constraint-trace-initial.json
+- acceptance-runs/dev-08/astra/independent_english_trace.py
+- acceptance-runs/dev-08/generation/english-constraints-offline.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 GPT-6-Astra offline trace found the sidecar/canonical/planner/author
+  gap and empty-topic rejection; no live mutation or model call.
+- 2026-10-01 GPT-6-Luna-Max connected the server rebuild, planning fallback, role
+  inputs and REVIEW/manual marker; 92 offline tests passed. OCR was mocked, with no
+  model/API/browser activity.
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/exam/english_constraints.py: 2934113917f3171c923f4a35d177bcc3b7a1c2b397676b7ba86b3c568f4a2026
+  services/exam/english_vocab_sources.py: ed25978c8907578d7d11d77c04f518ed0e88f25d1ce6145d05edc8b7df7200f5
+  services/exam/spec_service.py: 9a8558e0875457cb9d74f7346660f95379ec978c294af67f8c48143855aa9596
+  services/exam/spec_validation.py: 52a43945c5681e1db41ecaabf3b3c3e1f0ae8c32d42626ecb5789c332771c4ff
+  services/blueprint/template_slots.py: 8625a478d81474253ea4d55c961be8cc556907e99b2e6e38919dd4c3ebe3af24
+  services/blueprint/generator.py: b549b8fdb977cb60939c39466b65742c5fab79b798945aaa30b644a1d2b0e10b
+  services/validators/candidate.py: 487a262c2f2cf71e401b4017d1789e01a8bf3da748d6b1c9e9d0319fac07ff13
+  tests/test_english_constraints.py: 98d3adf8c203487140bb5f91e353d14276605adcd126c635d20c98e1cd1c41f7
+  tests/test_english_generation_integration.py: a79e11d7514e9d97083ff9535005805c7eb1ec9ed4a2c617c316dac55b18b12b

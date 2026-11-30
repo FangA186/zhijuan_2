@@ -1,5 +1,6 @@
 """Hermes adapter contract checks, part 2."""
 from tests.hermes_adapter_fixture import *
+from tests.generation_test_context import offline_template_context
 
 class HermesAdapterCases2(HermesAdapterFixture, unittest.TestCase):
     def test_solver_gateway_internal_readiness_requires_auth(self):
@@ -27,7 +28,7 @@ class HermesAdapterCases2(HermesAdapterFixture, unittest.TestCase):
             "local_id": "c1", "kind": "short_answer", "prompt": [{"type": "text", "text": "y"}],
             "options": [], "score_x100": 50, "material_ids": [], "children": [], "answer_space_lines": 1}]
         content["public_question"]["children"][0]["rubric"] = [{"id": "r1"}]
-        with patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "deepseek-chat"}):
+        with patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "gpt-5.6-sol"}):
             with self.assertRaises(ValueError):
                 validate_solver_run({**body, "input": json.dumps(content)})
 
@@ -50,7 +51,7 @@ class HermesAdapterCases2(HermesAdapterFixture, unittest.TestCase):
         slot = {"slot_id": "s1", "kind": candidate["public"]["kind"],
                 "score_x100": candidate["public"]["score_x100"],
                 "spec_revision": 1, "plan_revision": 1, "question_revision_id": "qrev-1"}
-        with patch.object(QuestionService, "get_adapter", return_value=adapter):
+        with offline_template_context(), patch.object(QuestionService, "get_adapter", return_value=adapter):
             with self.assertRaisesRegex(GenerationFailure, 'REPAIR_EXHAUSTED'):
                 QuestionService.generate_slot_result(candidate["public"]["local_id"], spec=spec, slot=slot)
         self.assertEqual(adapter.run_stage.call_count, 6)
@@ -82,7 +83,7 @@ class HermesAdapterCases2(HermesAdapterFixture, unittest.TestCase):
                             f"unexpected error_code {result.error_code} for {output}")
 
 
-    def test_material_slots_rejected_before_model_admission(self):
+    def test_unconfirmed_template_context_rejected_before_model_admission(self):
         from services.exam.question_service import GenerationFailure, QuestionService
         from unittest.mock import Mock, patch
         import json as _json
@@ -133,10 +134,8 @@ class HermesAdapterCases2(HermesAdapterFixture, unittest.TestCase):
         slot = {"slot_id": "s1", "kind": candidate["public"]["kind"],
                 "score_x100": candidate["public"]["score_x100"],
                 "spec_revision": 1, "plan_revision": 1, "question_revision_id": "qrev-1"}
-        with patch.object(QuestionService, "get_adapter", return_value=adapter):
+        with offline_template_context(), patch.object(QuestionService, "get_adapter", return_value=adapter):
             result = QuestionService.generate_slot_result(candidate["public"]["local_id"], spec=spec, slot=slot)
         self.assertEqual(result["validation"]["overall_status"], "REVIEW")
         math_truth = next(c for c in result["validation"]["rule_checks"] if c["check_code"] == "MATH_TRUTH")
         self.assertEqual(math_truth["status"], "REVIEW")
-
-

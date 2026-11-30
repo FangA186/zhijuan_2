@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261027-011
+title: 教材应改为教师从目录手动选择，学科/年级/册次由教材决定
+status: FIXED
+module: workbench/conversation-ui
+affected_files:
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/guidanceFacts.ts
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [教材, 手动选择, 册次, 学科, 年级, 自动填充, 目录]
+symptom: >-
+  要求表单自动填的学科/年级/册次和教材经常与参考卷不一致；册次还是“上册/下册/全册”下拉，
+  课程术语是“选择性必修 上册”，用户被迫在错误默认值上反复调整。
+reproduction:
+- 会话 54d2fb1a：册次下拉只有上册/下册/全册，教材列表依赖学科/年级/册次过滤，选错就报暂无教材。
+root_cause: >-
+  表单把“学科/年级/册次”当作独立输入并由程序从标题、文件名、说明范围推断，教材再由这些推断值过滤；
+  推断一旦偏差，教材检索必然失败，且用户无法直接指定教材。
+resolution: >-
+  删除学科/年级/册次输入与程序推断；教材选择器直接加载可见教材目录（支持关键词搜索），
+  教师选中的教材决定学科、年级、册次与教材名，提交时带所选 material_id；
+  服务端保留 term_key 兜底，兼容短册次。
+regression:
+- tests/frontend_textbook_selection.test.mjs（目录不带维度过滤、搜索、选择填充四项、提交带 material_id、无学科/年级/册次输入）
+- tests/frontend_guidance_facts.test.mjs（不再从标题推断学科/年级）
+verified_at: '2026-10-27'
+verification: >-
+  真实会话 54d2fb1a：要求面板不再出现学科/年级/册次下拉，教材目录 61 个可搜索；
+  选择教材后“请补全：教材”消失、提交按钮可用；前端 316 项 314 通过（2 项既有失败），tsc/build 通过。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/manual-textbook-picker.png
+events:
+- 2026-10-27 用户要求改为手动选教材、删除册次下拉与程序填充后实现。
+source_hashes:
+  apps/web/src/pages/conversation/useTextbookSelection.ts: f34106fa04882b9ef02e8dbb09beb3b5a3efe477ac83df3be0b3f30b4534984d
+  apps/web/src/pages/conversation/InlineTextbookSelector.tsx: 8ede277f025c517aa56ca35403a8b37e106c8f3a3bbe980d48efae4c6e0e4b6c
+  apps/web/src/pages/conversation/GuidanceFields.tsx: f96dc0f8d67b9d891bf363c9f1d0d4c2677debb21483c31662f5d6cde32351a7
+  apps/web/src/pages/conversation/guidanceFacts.ts: f6b6bb40cc272f02281032175279b47ae8181791979c7ffe9fa0c6dbd956100e
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 1137e59f081e76cf62be432126b49a2143f8f6d52a674a04e2dba191ae6f3456

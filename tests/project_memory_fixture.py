@@ -22,7 +22,7 @@ class MemoryFixture:
         self.tmp = tempfile.TemporaryDirectory(prefix='zhijuan-memory-test-')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)/'repo'
-        shutil.copytree(m.ROOT, self.root, ignore=shutil.ignore_patterns('.git','__pycache__','acceptance-runs','generated','*.log','node_modules','.venv','vendor','smartedu_data','dist','教材单词图片*','scratch_test_img'))
+        shutil.copytree(m.ROOT, self.root, ignore=shutil.ignore_patterns('.git','.env','.env.*','.runtime','__pycache__','acceptance-runs','generated','*.log','node_modules','.venv','vendor','smartedu_data','dist','教材单词图片*','scratch_test_img'))
         self.ledger = m.read_data(self.root, 'progress/features.yaml')
         for f in self.ledger['features']:
             f['last_evidence'] = None
@@ -32,7 +32,7 @@ class MemoryFixture:
         w = m.read_data(self.root, 'progress/work.yaml')
         w['tasks'] = {}
         self.save('progress/work.yaml', w)
-        self.dev = self.ledger['features'][-1]
+        self.dev = next(feature for feature in self.ledger['features'] if feature['id'] == 'FEAT-DEV-MEMORY')
 
 
     def save(self, rel, data):
@@ -68,4 +68,3 @@ class MemoryFixture:
         (self.root/'.gitignore').write_text('.env\nacceptance-runs/\n__pycache__/\n')
         self.git('add','.');self.git('commit','-qm','test fixture only')
         return self.git('rev-parse','HEAD')
-

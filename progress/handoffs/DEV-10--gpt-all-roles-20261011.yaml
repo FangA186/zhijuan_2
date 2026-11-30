@@ -1,0 +1,71 @@
+schema_version: 1
+task_id: DEV-10
+session_id: gpt-all-roles-20261011
+created_at: '2026-10-11'
+summary: 全活动Hermes角色已切换GPT Responses并经Astra限定范围PASS；工程记录门禁仍待闭环
+next_action: 模型切换可继续使用；后续单独整理共享工作区历史契约变更归属，不能用本次迁移PASS代替整体业务签收。
+completed:
+- 全活动角色使用 custom:totokens、gpt-5.6-sol、Responses、xhigh 与 store=false；provider/model由受信配置与代理控制。
+- 本地代理透传Responses SSE，屏蔽reasoning数据，绑定模板解析Run-Ref并记入真实usage；非completed、缺终态和未知结果不盲重试。
+- solver公开题投影、私密字段拒绝和隔离profile保留；旧试卷快照、ledger与历史receipt不重写。
+- 离线fake、runtime policy、Hermes profile parser、行数与diff检查通过。
+- 父代理部署后执行一次无业务副作用的原生Hermes探针：completed=true、partial=false、严格JSON有效，真实usage 708+48=756；账本id 885为SUCCEEDED且model为gpt-5.6-sol，部署前884条保留。
+- 部署读回3个角色profile为GPT Responses/xhigh/store=false，solver gateway model=gpt-5.6-sol，/readyz七项通过，/v1/models只列GPT。
+- 修复solver gateway对受信model_options.reasoning_effort=xhigh的窄接收并重建；新增build_run_body到validate_solver_run的fake回归通过。
+- 新增HermesHttpAdapter到http_runner的fake admission回归，确认实际业务adapter使用可信provider/model/xhigh请求体。
+- 父代理确认outbox与job队列均为0，已重启solver-entry、API、worker和scheduler并加载最终代码；start-generation返回ok=true、ready。
+- 增加Hermes镜像构建期strict-hash overlay，锁定commit f925b01791fe052e7d55dc975750c0bd985aff91；Responses物理重试设0、primary transport recovery拒绝，只有项目镜像开关和Responses api_mode同时成立时生效。
+- solver隔离网关重建instructions时加入Role: solver.；fake链路贯通gateway重建到预算代理prepare。
+- 父代理构建并部署严格hash no-replay overlay：base e9493e15，patch 11f11e0d，新镜像a89cdbbe；三个角色均读回retry flag=1、stream retry=0、primary recovery=false且uid 10001可读，未额外调用模型。
+- Astra最终限定复核PASS，两项P1阻断均CLOSED；复核新镜像三角色禁重放和solver角色标记加载证据。
+pending:
+- DEV-10记录门禁因任务匹配到的交接未覆盖路径保持FAIL/IN_PROGRESS；未把共享工作区旧contracts改动伪登记为本次验证。
+decisions:
+- docs/decisions/DEV-030-gpt-responses-relay.md
+- 在线模板搜索保持SEARCH_ENABLED=False；历史Anthropic搜索代码不进入本次活动请求路径。
+- 不新建或重置预算账本；保留无请求/金额上限的既有运行行为与旧账历史。
+failed_approaches:
+- 真实Responses与Hermes在线调用不在本代理实现回合运行；一开始fake SSE frame重建缺少事件分隔，已修复为双换行并加入分帧测试。
+- profile检查发现solver/search样例存在重复YAML agent键，已合并为单一配置映射。
+- workbench_command原生Runs探针不会覆盖solver narrow gateway；fake联调发现model_options导致四字段白名单拒绝，已改为仅额外允许严格xhigh选项并保留全字段拒绝。
+- Hermes stream层和primary recovery层存在隐藏POST重放；以精确源码hash overlay关闭，不直接改写锁定vendor checkout。
+evidence_refs:
+- acceptance-runs/gpt-all-roles-20261011/report.md
+- acceptance-runs/gpt-all-roles-20261011/change-impact.md
+- acceptance-runs/gpt-all-roles-20261011/runtime.json
+- acceptance-runs/gpt-all-roles-20261011/integrated-probe.json
+- acceptance-runs/gpt-all-roles-20261011/runtime-patch.json
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_solver_gateway_proxy_prepare.py
+- acceptance-runs/gpt-all-roles-20261011/astra-review.md
+scope_patterns:
+- tools/live_budget_*.py
+- services/hermes_adapter/
+- services/api/health.py
+- services/api/settings.py
+- services/worker/heartbeat.py
+- reference_code/
+- configs/
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- docs/decisions/DEV-030-gpt-responses-relay.md
+- reference_code/adapter_contract.py
+- reference_code/runtime_policy.py
+- tests/test_live_budget_responses_contract.py
+- tests/test_gpt_business_run_contract.py
+- tests/test_solver_public_projection.py
+- tests/test_blind_isolation.py
+- tests/hermes_adapter_fixture.py
+- tests/hermes_adapter_cases_*.py
+- infra/workflow-acceptance/
+- infra/hermes-solver/
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_solver_gateway_proxy_prepare.py
+- acceptance-runs/gpt-all-roles-20261011/
+note: DEV-10仍为IN_PROGRESS；交接记录不代替运行探针或Astra验收。

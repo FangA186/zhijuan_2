@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261014-001
+title: 单元范围展开丢弃额外明确课外古诗
+status: FIXED
+module: curriculum/scope
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- scope_expander
+- 课外古诗
+- 单元范围
+symptom: 含一二单元与明确诗名的范围展开后只保留单元课文。
+reproduction:
+- 含一二单元与明确诗名的范围展开后只保留单元课文。
+root_cause: 只按单元展开且无匹配时默认前两单元，忽略显式叶标题。
+resolution: 合并同教材明确叶标题且去重，去掉无匹配默认扩大范围。
+affected_files:
+- services/curriculum/scope_expander.py
+- tests/test_curriculum_scope_expander.py
+regression:
+- 新增6项及直接调用方回归共13通过；独立真实目录20项核对；实际入队包含四诗。
+verified_at: '2026-10-14'
+verification: 新增6项及直接调用方回归共13通过；独立真实目录20项核对；实际入队包含四诗。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/checkpoint.md
+- acceptance-runs/full-paper-page-20261013/admitted-requirements.json
+events:
+- 2026-10-14用户完整出卷授权下由定向测试/修复代理完成；未扩大到外围功能。
+source_hashes:
+  services/curriculum/scope_expander.py: 1145d0678d0d71b66b2de1aebc9e883b4e9c2c10e6b2f1aa11834e2031d9e181
+  tests/test_curriculum_scope_expander.py: fd88b37ad971cc6cda43e0b207abe9bc80249b78d728b866794ef221dd42ba02

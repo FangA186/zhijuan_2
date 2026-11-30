@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261024-008
+title: 扫描PDF OCR 渲染器只查 PATH，未用已配置的 ZHIJUAN_PDFTOPPM_PATH
+status: OPEN
+module: reference-layout/pdf-ocr
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+keywords:
+- PDF_OCR_UNAVAILABLE
+- pdftoppm
+- scanned-pdf
+symptom: 云南扫描 PDF 版式刷新 job e477616e 完成，但 8 页全部 PDF_OCR_UNAVAILABLE，0 个 OCR 元素；.env 已配置 poppler 路径却完全未生效。
+reproduction:
+- POST reference-layout/prepare 触发 reference-layout-ocr-v2 真实刷新，COMPLETED 后每页 PDF_PAGE_NO_TEXT + PDF_OCR_UNAVAILABLE。
+- which pdftoppm 为空；/Users/fangzengxing/.cache/codex-runtimes/.../poppler/bin/pdftoppm 存在且 ZHIJUAN_PDFTOPPM_PATH 已在 .env。
+- pdf_ocr.render_page 仅 shutil.which('pdftoppm')，与 pdf_bbox.py 的 env 回退约定不一致。
+root_cause: 同一 poppler 工具链两种解析方式；pdftotext 走 env 回退而 pdftoppm 只查 PATH，launchd 进程 PATH 不含该目录。
+resolution: render_page 改为 os.getenv('ZHIJUAN_PDFTOPPM_PATH') or shutil.which('pdftoppm')，与 pdf_bbox 同一约定；.env 已有路径不动。
+affected_files:
+- services/reference_layout/pdf_ocr.py
+regression:
+- 待服务重启后重新 prepare 刷新验证；此前 pdf-refresh-admissions 的 200 曾命中旧缓存，本次以 extractor 版本与元素数为准。
+verified_at: ''
+verification: NOT_PASS（刷新后实际元素数未验证）
+evidence_refs:
+- progress/bugs/BUG-20261024-008.yaml
+events:
+- 2026-10-26 独立验收发现验证日期为空且实际验收NOT_PASS，恢复OPEN等待补齐真实证据；保留已有实现和历史事件。
+- 2026-10-24 云南真实刷新暴露 OCR 渲染器不可用；定位为工具解析不一致而非缺依赖。
+source_hashes: {}

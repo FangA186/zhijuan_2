@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261020-013
+title: 原生学生卷同叶题题干与选择项跨页分离
+status: FIXED
+module: reference_layout/native_structural_layout
+updated_at: '2026-10-20'
+task_ids: [DEV-11]
+keywords: [native, keepNext, question_stem, option, leaf, pagination]
+symptom: 第13题第二小题题干出现在前页，选择项被挤到次页，读题与选项分页分离。
+reproduction:
+- q13_2题干及A/B/C选择项为直接相邻body段，semantic_components分别为question_stem/option，selector_aliases均映射同公开leaf q11.4。
+- 原真实render_native_public没有在这些受信段落间建立有限keepNext关系，独立renderer测试断言失败保留于before.log。
+root_cause: 生产native renderer未利用已冻结的semantic_components和selector_aliases建立同叶题题干/选项分页约束；旧样卷特定源处理不能代替当前生产路径。
+resolution: 仅同源owner且映射同公开leaf、角色为question_stem/option的原始相邻body段可形成最多8段keepNext链，末选项显式结束。table、blank/exclude、材料、复合heading、owner或leaf变化、硬分页均断链；在删除exclude前处理，避免删除后错误跨界。不锁整个共享材料组，不改题干、字体、纸张、atoms或编号，不按目标页数挤压。
+affected_files:
+- services/reference_layout/native_structural_layout.py
+- services/reference_layout/native_render.py
+- tests/test_native_structural_layout.py
+- tests/test_native_leaf_pagination.py
+regression:
+- before.log保留题干选项缺keepNext的失败复现；修后两项布局共36项定向PASS、无跳过，200行门禁PASS。
+- 覆盖table/空白/exclude/材料/heading/owner/leaf/硬分页/缺语义证据/过长链拒绝连接，末选项截断keepNext；除分页属性外XML结构几何/文字保持。
+- root用同一已完成生成job的生产renderer离线重渲染并对照render-structural/student.pdf，q13第二小题及选择项整体移到下一页，不再题干选项分离；仅开发QA。
+verified_at: '2026-10-20'
+verification: OFFLINE_PASS + 真实本地生产renderer产物开发QA
+
+evidence_refs:
+- acceptance-runs/dev11-structural-layout-20261020/report.md
+- acceptance-runs/dev11-structural-layout-20261020/before.log
+- acceptance-runs/dev11-structural-layout-20261020/after.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/student.docx
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/student.pdf
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/page-1.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/page-2.png
+events:
+- 2026-10-20 生产学生卷发现q13第二小题题干选项分页分离；安全metadata确认同source owner/公开leaf可建立有限链。
+- 2026-10-20 有限keepNext修复与36项回归通过；root本地实际产物确认题干及选项整体移页。
+- 2026-10-20 产物仍2页，未放宽3页机械门禁，未声明正式视觉验收通过；Notion由root统一同步。
+source_hashes: {}

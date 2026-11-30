@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261023-007
+title: 整份学生参考卷的正常多分节被初始绑定误作缺少截断边界
+status: FIXED
+module: workbench/structure-parser
+updated_at: '2026-10-24'
+task_ids:
+- DEV-12
+keywords:
+- NATIVE_STUDENT_SECTION_ANCHOR_REQUIRED
+- section_policy
+- 多分节
+symptom: 九年级数学卷原生绑定在三个正常分节处因student_section_id为空报NATIVE_STUDENT_SECTION_ANCHOR_REQUIRED。
+reproduction:
+- 真实数学复测通过关联及选项标签校验后，原生编译在分节策略处阻塞。
+root_cause: 初始结构保存固定使用旧单学生分节编译策略，未复用已有整份源文档分节保留策略。
+resolution: 仅新上传且无显式截断、无exclude时启用已有整份分节保留；已有修复/明确截断不改，preserve+exclude守卫继续拒绝。Skill明确正常分节和学生/教师边界区别。
+affected_files:
+- services/workbench/structure_worker.py
+- skills/template-structure-parser/SKILL.md
+- tests/test_structure_physical_pages.py
+regression:
+- .venv/bin/python -m unittest tests.test_native_section_policy tests.test_structure_physical_pages
+  -q
+verified_at: '2026-10-23'
+verification: 新数学卷会话a07a6a3c-508f-514d-8241-818ec22622da已COMPLETED，原生绑定DRAFT_ONLY_READY且PRESERVE_ALL_SOURCE_SECTIONS；分节回归PASS。最终学生卷逐页视觉未验收。
+evidence_refs:
+- acceptance-runs/dev12-multi-paper-20261023/change-impact.md
+- acceptance-runs/dev12-multi-paper-20261023/regression.log
+- acceptance-runs/dev12-multi-paper-20261023/observations.json
+- acceptance-runs/dev12-multi-paper-20261023/native-trials-observations.json
+events:
+- 2026-10-23 用户要求四份根目录卷及两组PDF材料独立测试，95%为目标；不重放旧UNKNOWN。
+source_hashes: {}

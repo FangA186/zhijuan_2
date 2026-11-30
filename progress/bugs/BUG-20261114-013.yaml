@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261114-013
+title: 后续版式修改覆盖同节点此前修复的其他属性
+status: FIXED
+module: draft-first/layout-edits
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 原卷
+- 视觉复核
+- 分页
+symptom: 第二轮只改段距时第一轮字体和选项布局被清空。
+reproduction: &id001
+- tests/test_layout_edit_merge.py
+- acceptance-runs/layout-review-final-20261114/merge-before.log
+root_cause: merge_edits按节点覆盖整个format。
+resolution: 按属性合并，后轮同名值覆盖；同批冲突仍拒绝。
+affected_files:
+- services/draft_first/layout_edit_contract.py
+regression: *id001
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-final-20261114/report.md
+events:
+- 2026-11-14持续开发验证，历史失败证据保留。
+source_hashes: {}

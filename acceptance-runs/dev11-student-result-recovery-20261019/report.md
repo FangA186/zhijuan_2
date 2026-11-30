@@ -1,0 +1,13 @@
+# DEV-11 已完成学生卷输出恢复
+
+范围：恢复已完成native author输出，重新执行当前public-only合同和可信检查，通过现有complete_slot原子路径保存，不再调用模型。OFFLINE_PASS + 实际只读恢复演算；实际保存/续跑由主任务执行。
+
+当前实际job a25e7f32-d3d9-40c8-9083-a9ebee2ea449为RECONCILING，slot_001 AUTHORING。原始author run_5ecfe088c2be4c71be54efd734bafcdd有持久completed/native_completed=true/partial=false记录，旧output_valid=false源于可选空material_group_id兼容问题（BUG-20261019-006由另一代理修复）。后续repair:1 run_53d49a343cbb4d46ac8d12bf66c32573结果未知；本恢复不重发或改写它，也不把其费用算零。
+
+新增student_result_recovery从持久job/spec/plan/slot重建原student _input冻结骨架，只GET指定原completed run，使用现有decode_final_payload、materialize_public_candidate与validate_student。拒绝私有字段、身份/分值/形状/原创性检查FAIL及非同一完整终态。complete_slot只在显式recovery_run_id时允许RECONCILING，原事务版本栅栏仍生效；额外核对学生模式、原author持久完成记录、规格/蓝图完全相同、无已有结果及native source冻结快照。原run_refs/usage/unknown记录不变；新记录仅标记recovered_completed_run_id，结果仍REVIEW_REQUIRED，不伪造答案检查PASS。正常显式resume跳过该已保存题槽。
+
+17项离线测试通过；覆盖纯GET/不dispatch、旧output_valid=false允许重新验证、私有字段与错误分值拒绝、失败/异run/partial/模式变更拒绝、事务蓝图变更与已有结果拒绝，以及既有学生生成/worker回归。200行门禁通过。
+
+实际只读演算：真实GET和冻结输入，经服务所有解码/物化/验证成功，candidate仅public，overall REVIEW，无FAIL；complete_slot由Mock截获未保存。随后真实数据库SELECT/锁事务内执行assert_recovery_snapshot通过后rollback，核对当前spec/blueprint/native source冻结快照一致、结果仍未写入。首次验证脚本在显式Transaction中调用rollback产生psycopg编程错误，未写数据；改为普通连接事务rollback后验证通过。
+
+本代理没有写业务数据库、重启进程或重发模型。恢复的题目仍须人工审核；最终学生卷、后续11题及导出未在本报告验收。

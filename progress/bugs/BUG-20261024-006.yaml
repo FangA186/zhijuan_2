@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261024-006
+title: 超粗衬线选项拼图标签被字形匹配误拒（NATIVE_OPTION_ATLAS_LABELS_UNPROVEN）
+status: FIXED
+module: reference-layout/native-option-atlas
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+keywords:
+- NATIVE_OPTION_ATLAS_LABELS_UNPROVEN
+- font-shape-topology
+- serif-caption
+symptom: 八年级数学原件 rId11（image2.png，3136×566）是真四选项拼图，模型绑定声明正确，但本地证明链路抛 NATIVE_OPTION_ATLAS_LABELS_UNPROVEN，绑定候选被整体拒绝。
+reproduction:
+- 八数会话 2caa7e20 绑定 job c0c90271 失败，诊断 NATIVE_OPTION_ATLAS_LABELS_UNPROVEN。
+- 对 word/media 全部图片离线跑 caption_cuts 均无证明；q1 图 A/B/D 得分 0.69-0.79 达标，C 仅 0.589。
+- C 字形墨占比 31.7%（TNR Bold 约 20%），本机无此超粗字体；本地 Vision OCR 对整条带与单字形均无法读出。
+root_cause: font-shape 匹配的绝对 IoU 阈值 0.68 对笔画宽度敏感；模板库缺中粗衬线 Charter。对超粗衬线导出（九数为细体故通过）形成假阴性。
+resolution: 模板库补 Charter（有穷举证据的最佳本地匹配 0.665）；新增重笔画通道：0.65≤分<0.68 时要求次佳分差≥0.10，且保留孔洞拓扑 [1,2,0,1]、恰好4个对齐连通域、标签恰为 ABCD、白色栏切一致性等全部既有硬门槛。强通道阈值与分差不变。
+affected_files:
+- services/reference_layout/native_option_glyphs.py
+regression:
+- tests/test_native_grouped_option_images.py 等 16 项全部通过。
+- 正例：八数 q1 图 labels ABCD cuts [0,788,1576,2360,3136]；九数 q1 细体样例仍经强通道通过。
+- 负例：1234/08CD/ABEF/XYZW/AB8D/0/8/Q/G/4/H/o 全部正确识别或拒绝，无误放行；'0'→'0'(0.93) 非 A，'8'→'8'(0.91) 非 B。
+verified_at: '2026-10-24'
+verification: PASS（离线证明与单测）；八数实际绑定重试待服务重启后执行，页面验收未做。
+evidence_refs:
+- progress/bugs/BUG-20261024-006.yaml
+- acceptance-runs/dev21-repair-20261026/math8-q1-prior-evidence.png
+events:
+- 2026-10-26 原/tmp证据复制进仓库验收目录，修正证据路径；不改变历史校准结果或声明实际成卷通过。
+- 2026-10-24 八数绑定被拒发现；离线逐图诊断定位字形匹配假阴性；补字体+重笔画通道并通过正负校准。
+- 2026-10-24 后续八数循环中模型对拼图 tile 声明统一宽高比（1.386）而非证明值（A/B=1.393,C=1.385,D=1.371）；validate_display_shapes 抛错信息已附全部证明值与声明值，反馈精确化（未放宽校验）。
+source_hashes: {}

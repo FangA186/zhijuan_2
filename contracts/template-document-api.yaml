@@ -1,0 +1,173 @@
+openapi: 3.1.0
+info:
+  title: Template Document v2 API
+  version: 1.0.0
+paths:
+  /v1/exams/templates/preview-file:
+    post:
+      summary: Convert a local teacher DOCX to a private PDF without saving or starting AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 1
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [filename, content_base64]
+                    properties:
+                      filename: {type: string, maxLength: 240}
+                      content_base64: {type: string}
+      responses:
+        '200':
+          description: Isolated conversion; private no-store PDF, no database or model call
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '403': {description: Non-local teacher denied}
+        '413': {description: File exceeds 50 MB}
+        '422': {description: Invalid encoding or document}
+        '503': {description: Converter unavailable or failed}
+  /v1/exams/templates/upload:
+    post:
+      summary: Store uploaded originals and queue AI parsing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [files, target_region, curriculum, purpose]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [filename, content_base64]
+                    properties:
+                      filename: {type: string}
+                      content_base64: {type: string}
+                target_region: {type: object}
+                source_region: {type: [object, 'null']}
+                curriculum: {type: object}
+                purpose: {type: string}
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 200}
+      responses:
+        '202':
+          description: Original stored; parse job queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [template_id, parse_job_id, status, source_kind, draft_version]
+                properties:
+                  template_id: {type: string}
+                  parse_job_id: {type: string}
+                  status: {const: QUEUED}
+                  source_kind: {const: upload}
+                  draft_version: {const: 1}
+  /v1/exams/template-parse/jobs/{job_id}:
+    get:
+      responses: {'200': {description: Job state includes status, stage, version, usage, usage_status, error, and output_draft_version}}
+  /v1/exams/template-parse/jobs/{job_id}/cancel:
+    post:
+      responses: {'200': {description: Cancellation requested or terminal state retained}}
+  /v1/exams/template-parse/jobs/{job_id}/reconcile:
+    post:
+      summary: Recheck the persisted native run by GET only; never starts or retries a model call
+      responses:
+        '200': {description: Current public parse-job metadata after a bounded native status check}
+        '404': {description: Parse job does not exist}
+  /v1/exams/templates/{template_id}/reparse:
+    post:
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_draft_version]
+              properties: {base_draft_version: {type: integer, minimum: 0}}
+      responses: {'202': {description: Explicit retry queued; use base_draft_version 0 only when no v2 draft exists. Old confirmed v1 stays readable until parse result is applied.}}
+  /v1/exams/template-documents/{template_id}/draft:
+    get:
+      responses:
+        '200':
+          description: Current editable draft
+          headers:
+            ETag: {schema: {type: string}, description: Quoted decimal draft_version}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [draft_version, document, asset_urls, asset_details]
+                properties:
+                  draft_version: {type: integer}
+                  asset_urls: {type: object, additionalProperties: {type: string}}
+                  asset_details: {type: object, additionalProperties: {type: object}}
+                  document: {$ref: './template-document-v2.schema.json'}
+    put:
+      parameters:
+        - in: header
+          name: If-Match
+          required: true
+          schema: {type: string, pattern: '^"[0-9]+"$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [draft_version, document]
+              properties:
+                draft_version: {type: integer}
+                document: {$ref: './template-document-v2.schema.json'}
+      responses:
+        '200': {description: Saved with incremented draft_version, ETag, asset_urls, and role-aware asset_details}
+        '409': {description: Draft changed since read; local edits remain available}
+        '412': {description: If-Match missing or precondition failed}
+  /v1/exams/templates/{template_id}/answers:
+    get:
+      responses: {'200': {description: Teacher-only private answer projection}}
+  /v1/exams/templates/{template_id}/confirm:
+    post:
+      parameters:
+        - in: header
+          name: If-Match
+          required: true
+          schema: {type: string, pattern: '^"[0-9]+"$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [draft_version]
+              properties:
+                draft_version: {type: integer, minimum: 1}
+                target_region: {type: object}
+                source_completeness_acknowledged: {type: boolean, default: false}
+                acknowledge_region_difference: {type: boolean, default: false}
+      responses:
+        '200': {description: Confirmed immutable template version and planning projection}
+        '409': {description: Draft version changed}
+        '422': {description: Source coverage or required structure is unresolved}

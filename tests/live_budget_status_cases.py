@@ -1,3 +1,4 @@
+from tests.pg_ledger_fixture import new_ledger, provision_ledger, ledger_bytes, columns as pg_columns
 """Read-only budget status checks."""
 from tests.live_budget_proxy_shared import *
 
@@ -7,7 +8,7 @@ class BudgetStatusInternalTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.ledger = Path(self.tmp.name) / "budget.sqlite"
+        self.ledger = new_ledger()
         provision_ledger(self.ledger)
         # Proxy with a token configured
         self.proxy = BudgetProxy(self.ledger, "internal-token", "provider-key",
@@ -61,7 +62,7 @@ class BudgetStatusInternalTests(unittest.TestCase):
 
     def test_missing_ledger_fails_closed_http(self):
         """A missing ledger must never look like a fresh quota."""
-        proxy = BudgetProxy(Path(self.tmp.name) / "elsewhere.sqlite",
+        proxy = BudgetProxy(new_ledger(),
                             "internal-token", "provider-key", lambda p, k: (200, b"{}"))
         status, payload = proxy.budget_status("Bearer internal-token")
         self.assertEqual(status, 503)
@@ -69,7 +70,7 @@ class BudgetStatusInternalTests(unittest.TestCase):
 
     def test_missing_ledger_fails_closed_status_only(self):
         """budget_status returns 503 even when no min_requests is requested."""
-        other = Path(self.tmp.name) / "another-missing.sqlite"
+        other = new_ledger()
         proxy = BudgetProxy(other, "internal-token", "provider-key", lambda p, k: (200, b"{}"))
         status, payload = proxy.budget_status("Bearer internal-token", {})
         self.assertEqual(status, 503)
@@ -77,13 +78,13 @@ class BudgetStatusInternalTests(unittest.TestCase):
 
     def test_missing_ledger_blocks_reserve(self):
         """process() refuses a missing ledger instead of creating a fresh one."""
-        proxy = BudgetProxy(Path(self.tmp.name) / "missing-reserve.sqlite",
+        proxy = BudgetProxy(new_ledger(),
                             "internal-secret", "provider-secret",
                             lambda p, k: (200, b"{}"))
-        status, payload = proxy.process("/v1/chat/completions", "Bearer internal-secret", body())
+        status, payload = proxy.process("/v1/responses", "Bearer internal-secret", json.dumps({"model": os.getenv("ZHIJUAN_GPT_MODEL_ID", "deepseek-flash"), "instructions": "Role: author.", "input": "fixture"}).encode())
         self.assertEqual(status, 503)
         self.assertIn(b"budget_proxy_ledger_missing", payload)
-        self.assertFalse(proxy.ledger.exists())  # never auto-created
+        self.assertFalse(proxy.ledger.available())  # never auto-created
 
     # ── Preexisting ledger preservation ──────────────────────────────────
 
@@ -102,13 +103,13 @@ class BudgetStatusInternalTests(unittest.TestCase):
         """Reservations with RESERVED or UNKNOWN status count toward pending_count."""
         _seed_ledger(self.ledger, 5, 5, "RESERVED")
         # Add one UNKNOWN and one SUCCEEDED
-        with closing(sqlite3.connect(self.ledger, timeout=10, isolation_level=None)) as db:
+        with closing(self.ledger.connect()) as db:
             now = "2026-09-23T00:00:00+00:00"
-            db.execute("INSERT INTO reservations (name, created_at, updated_at, status, reserved_cny) VALUES (?, ?, ?, ?, ?)",
+            db.execute("INSERT INTO reservations (name, created_at, updated_at, status, reserved_cny) VALUES (%s, %s, %s, %s, %s)",
                        (RUN_NAME, now, now, "UNKNOWN", RESERVE_CNY))
-            db.execute("INSERT INTO reservations (name, created_at, updated_at, status, reserved_cny) VALUES (?, ?, ?, ?, ?)",
+            db.execute("INSERT INTO reservations (name, created_at, updated_at, status, reserved_cny) VALUES (%s, %s, %s, %s, %s)",
                        (RUN_NAME, now, now, "SUCCEEDED", RESERVE_CNY))
-            db.execute("UPDATE budget SET calls=7, reserved_cny=7 WHERE name=?", (RUN_NAME,))
+            db.execute("UPDATE budget SET calls=7, reserved_cny=7 WHERE name=%s", (RUN_NAME,))
         status, data = self._status()
         self.assertEqual(status, 200)
         self.assertEqual(data["calls"], 7)
@@ -134,9 +135,9 @@ class BudgetStatusInternalTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(data["sufficient"])
         self.assertEqual(data["reason_code"], "BUDGET_OK")
-        self.assertEqual(self.proxy.process("/v1/chat/completions", "Bearer internal-token", body())[0], 200)
-        with closing(sqlite3.connect(self.ledger)) as db:
-            self.assertEqual(db.execute("SELECT calls FROM budget WHERE name=?", (RUN_NAME,)).fetchone()[0], 81)
+        self.assertEqual(self.proxy.process("/v1/responses", "Bearer internal-token", json.dumps({"model": os.getenv("ZHIJUAN_GPT_MODEL_ID", "deepseek-flash"), "instructions": "Role: author.", "input": "fixture"}).encode())[0], 200)
+        with closing(self.ledger.connect()) as db:
+            self.assertEqual(db.execute("SELECT calls FROM budget WHERE name=%s", (RUN_NAME,)).fetchone()[0], 81)
 
     # ── GET is idempotent — does not reserve ─────────────────────────────
 
@@ -146,10 +147,10 @@ class BudgetStatusInternalTests(unittest.TestCase):
         before = self.proxy._count_pending()
         for _ in range(5):
             self._status()
-        with closing(sqlite3.connect(self.ledger)) as db:
+        with closing(self.ledger.connect()) as db:
             rows = db.execute("SELECT COUNT(*) FROM reservations").fetchone()[0]
-            calls = db.execute("SELECT calls FROM budget WHERE name=?", (RUN_NAME,)).fetchone()[0]
-            rsv = db.execute("SELECT reserved_cny FROM budget WHERE name=?", (RUN_NAME,)).fetchone()[0]
+            calls = db.execute("SELECT calls FROM budget WHERE name=%s", (RUN_NAME,)).fetchone()[0]
+            rsv = db.execute("SELECT reserved_cny FROM budget WHERE name=%s", (RUN_NAME,)).fetchone()[0]
         self.assertEqual(rows, 5)  # unchanged from seed
         self.assertEqual(calls, 5)
         self.assertEqual(rsv, 5)
@@ -193,4 +194,3 @@ class BudgetStatusInternalTests(unittest.TestCase):
         """min_requests=2.5 returns 400 (not an integer)."""
         status, data = self._status({"min_requests": "2.5"})
         self.assertEqual(status, 400)
-

@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261009-046
+title: 同源相对API地址使原件预览抛Invalid base URL
+status: FIXED
+module: web/template-resource-urls
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- Invalid base URL
+- new URL
+- resolveTemplateUrl
+- /v1
+symptom: 参考卷资源渲染触发错误边界，工作台主体显示组件渲染异常。
+reproduction:
+- new URL('/v1/exams/templates/x', '/v1')在Node和浏览器URL规则中抛异常。
+- 运行前端VITE_API_BASE_URL=/v1，进入原件图片/页码预览。
+root_cause: 切换同源代理时未兼容URL构造器要求的绝对base。
+resolution: 共享函数先用window.location.origin解析API base，再解析资源URL；保留绝对API部署兼容。
+affected_files:
+- apps/web/src/lib/apiRegionalTemplates.ts
+- tests/frontend_template_url_base.test.mjs
+regression:
+- node --test tests/frontend_template_url_base.test.mjs
+- npm run build --prefix apps/web
+- 真实Chrome原件图片加载及1440/375渲染
+verified_at: '2026-10-09'
+verification: 测试/构建/200行/diff通过；Chrome实际原件第1页图片loaded=true；1440/375均无崩溃。
+evidence_refs:
+- acceptance-runs/dev-08/template-url-base-20261009/report.md
+- acceptance-runs/dev-08/template-url-base-20261009/tests.log
+- acceptance-runs/dev-08/template-url-base-20261009/build.log
+- acceptance-runs/dev-08/template-url-base-20261009/bug-search.json
+events:
+- 2026-10-09 用户报告组件崩溃，一行修复共享URL解析并核对全部调用方。
+- 首次测试Harness默认ES5转译与模拟ES6父类不兼容，指定ES2022后回归通过；失败日志保留。
+source_hashes:
+  apps/web/src/lib/apiRegionalTemplates.ts: a69e1b5bac36d1fa7254171e4221d92e8239a0472c9846160d2e6d797c771bc7
+  tests/frontend_template_url_base.test.mjs: 3a1768e323655e3d8503408ccc449b449d27fe9551342b7f0b96eac8fa9d4f7d

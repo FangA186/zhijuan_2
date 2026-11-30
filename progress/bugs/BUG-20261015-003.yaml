@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261015-003
+title: 主工作台把版式定位诊断和坐标校正当成教师必填步骤
+status: FIXED
+module: workbench/reference-layout-ui
+updated_at: '2026-10-15'
+task_ids:
+- DEV-11
+keywords:
+- 参考卷
+- 版式
+- 坐标
+- DOCX
+- 重复
+symptom: 旧会话出现大量相同DOCX定位提示和数百区域的坐标/用途/题号填写项。
+reproduction:
+- 打开用户指定旧会话，查看参考版式区；回归测试对修前源码复现。
+root_cause: ReferenceLayoutCard将服务端issues和开发用校正、映射、锁定表单无条件渲染在主对话；历史快照仍含逐块诊断。
+resolution: 移除主流程技术表单与原始诊断，保留一条真实排版状态、原文件预览及已有成卷操作；自动保真链路缺口明确保留。
+affected_files:
+- apps/web/src/pages/conversation/ReferenceLayoutCard.tsx
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- apps/web/src/pages/conversation/messageSteps.ts
+regression:
+- node --test tests/frontend_reference_layout_simple.test.mjs
+- npm run build --prefix apps/web
+- Chrome旧会话v5教师/审核员/管理员、桌面和390px窄屏；坐标输入0，重复诊断0，API200，控制台错误0
+verified_at: '2026-10-15'
+verification: PASS
+evidence_refs:
+- acceptance-runs/reference-layout-20261015-simple-flow/report.md
+events:
+- 2026-10-15 按用户明确要求修复；记录范围不包含完整自动保真成卷。
+source_hashes:
+  apps/web/src/pages/conversation/ReferenceLayoutCard.tsx: eed01e0adad4e2ee2de6f93b92f38454f6630ac7c8d957959fccd1f6cb3efa33
+  apps/web/src/pages/conversation/ConversationMessages.tsx: 93c9b66adca592aabf7341e3367999ad27c286e65a6162fc18c808febf6737b2
+  apps/web/src/pages/ConversationalWorkbench.tsx: 05763363169bd4f49e73783475e6dc13635ff7c735d36feec3b1262d0ce6d4d4
+  apps/web/src/pages/conversation/messageSteps.ts: 049ea435f849a605c232a3695e212c2df693aaafc26be6db320385e93f1191b6

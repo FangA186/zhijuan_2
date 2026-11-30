@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261027-012
+title: 旧版 Word .doc 上传被直接拒收，缺少格式嗅探与转换兜底
+status: FIXED
+module: workbench/upload
+affected_files:
+- services/template_search/storage.py
+- services/template_documents/source_conversion.py
+- services/workbench/uploads.py
+- services/template_documents/source_bundle.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- doc
+- 旧版Word
+- OLE2
+- 格式嗅探
+- 转换
+- 兜底
+symptom: 老师上传 Word 97-2003 .doc 时接口 422「只支持 PDF、DOCX、PNG、JPG 和 WEBP」，两份 .doc 样本无法进入解析；界面没有可执行的兜底路径。
+reproduction:
+- POST /v1/workbench/sessions/{id}/uploads 上传 shijuan/三数（上）期中 - 25-26(1)(1).doc
+- 同次失败的还有 shijuan/高新一小五年级语文试卷(1).doc
+root_cause: 上传校验只按扩展名白名单取 MIME，再用魔数核对；OLE2 复合文档不在白名单，也没有任何转换步骤。
+resolution: 改为按内容嗅探 PDF/DOCX/OLE2/RTF/图片；.doc 与 .rtf 在上传时用与预览相同的隔离 LibreOffice 转成
+  DOCX（失败即 422 并提示另存为 .docx）；幂等哈希改用老师原始字节，避免转换输出不稳定破坏重放；来源 bundle 保留一次防御性转换以覆盖旧数据。
+regression:
+- .venv/bin/python -m pytest tests/test_legacy_document_admission.py tests/test_mixed_upload_purposes.py
+  -q
+verified_at: '2026-10-28'
+verification: 两份 .doc 均上传成功并完成结构解析：三数 6 大题 29+6 题、高新一小 4 大题 8+11 题；另覆盖 .DOCX 大写扩展名、OLE2
+  冒充 docx、RTF 冒充 doc、无扩展名与 PDF 冒充 docx 的拒收/转换路径。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_legacy_document_admission.py
+events:
+- 2026-10-27 23:34 高新一小 .doc 首次上传成功并解析；2026-10-28 00:01 三数 .doc 解析成功，确认非个例。
+source_hashes:
+  services/template_search/storage.py: 35da44035d028b1aafdb774d34a06f226f7cfb702ccf1967e0dc57c0ccad30c7
+  services/template_documents/source_conversion.py: 4051a36151299bee11adc3e6758a4b34d1774121f2b64ade007a79cf90c64a9d
+  services/workbench/uploads.py: 869d633abc7f0843dd6abef600bf9c482667e6724430d2d5bc02b892ce33ec8a
+  services/template_documents/source_bundle.py: 56e896e39bf36a7b12ad676020922631a6062647000128de671dd60ad3ee0dc8

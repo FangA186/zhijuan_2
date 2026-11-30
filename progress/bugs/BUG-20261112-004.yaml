@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261112-004
+title: 定稿修改只有文字输入，无法在纸面用鼠标批注
+status: FIXED
+module: frontend/final-annotations
+updated_at: '2026-11-12'
+task_ids:
+- DEV-25
+keywords:
+- 鼠标
+- 批注
+- 注释
+- 框选
+- 定稿
+symptom: 用户要求在预览页面选位置并批注后由AI修改，原实现只有独立文字对话。
+reproduction:
+- 进入定稿页查看预览，无法点击或框选位置添加注释。
+root_cause: 将位置批注交互误解成普通文本修改入口，预览未与稳定节点书签及修改作用域连接。
+resolution: 新增点击/框选批注层、侧栏、版本与来源校验、会话暂存，将定位节点与注释接入既有修改提案接口。
+affected_files:
+- apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+- apps/web/src/pages/conversation/FinalizePreview.tsx
+- apps/web/src/pages/conversation/FinalizeDocument.tsx
+- apps/web/src/pages/conversation/PaperOperationPanel.tsx
+- apps/web/src/pages/conversation/previewAnnotations.ts
+- apps/web/src/pages/conversation/usePreviewAnnotations.ts
+- apps/web/src/pages/conversation/PreviewAnnotationLayer.tsx
+- apps/web/src/pages/conversation/PreviewAnnotationList.tsx
+- apps/web/src/pages/conversation/previewAnnotations.css
+regression:
+- 18项前端回归及构建
+- Chrome桌面/390批注、请求回放、应用、刷新、角色与过期保护
+- 真实文件边界浏览器只读检查
+verified_at: '2026-11-12'
+verification: 交互与请求接入通过；本轮未发起真实带批注模型调用
+evidence_refs:
+- acceptance-runs/final-annotations-20261112/report.md
+events:
+- 2026-11-12 用户澄清鼠标页面注释交互；按稳定书签实现并独立审查修正两项交互缺陷。
+source_hashes: {}

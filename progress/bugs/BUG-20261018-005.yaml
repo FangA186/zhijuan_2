@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261018-005
+title: Word原卷整页视觉来源被误当内嵌图导致结构解析调用前失败
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [NATIVE_IMAGE_OCR_ANCHOR_AMBIGUOUS, visual_fallback, native_parser_images]
+symptom: 网页上传Word后结构解析在Hermes调用前失败，原图OCR缺少稳定图片序号。
+reproduction:
+  - 对真实上传bundle执行TemplateStructureRuntime._request；13个image段中8个内嵌图、5个整页视觉来源。
+  - 修前内嵌图索引错误接收整页视觉来源，复现NATIVE_IMAGE_OCR_ANCHOR_AMBIGUOUS。
+root_cause: source_review.visual_source使用kind=image和独立paragraph_id；内嵌图连接器仅检查kind和paragraph_id，错误要求整页来源也具有OOXML的-iN序号。
+resolution: 显式排除visual_fallback整页来源的OOXML索引构建，原始source_segments保留整页来源；source_docx记录image_ordinal和image_relationship_id，连接时拒绝不一致。兼容既有带稳定source_id的bundle；无序号、重复和缺失对应继续失败关闭。
+affected_files:
+  - services/workbench/native_parser_images.py
+  - services/template_documents/source_docx.py
+  - tests/test_native_parser_images.py
+regression:
+  - .venv/bin/python -m unittest tests.test_native_parser_images tests.test_template_source_docx tests.test_template_source_image_placement -q
+  - 真实同Word既有bundle隔离执行_request，8个内嵌图唯一映射；无OCR、模型调用或数据库写入。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-native-followup-20261018/parser-image-anchor-regression.json
+events:
+  - '2026-10-18 FIXED：已复现修前错误且离线修后通过；网页真实重试与Notion同步由主线程继续。'
+source_hashes: {}

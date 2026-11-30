@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from services.api.planning_repository import PlanningRepository
 from services.api.store import store
 from services.exam.planning_service import PlanningService
+from services.template_search.policy import UploadedReferenceRequired
 from .exam_activity_routes import local_teacher
 from .exam_route_helpers import require_revision
 
@@ -27,6 +28,8 @@ def start_planning(if_match: str | None = Header(None), idempotency_key: str | N
         raise HTTPException(422, '需要有效的 Idempotency-Key')
     try:
         return PlanningService.public(PlanningService.start(idempotency_key, revision))
+    except UploadedReferenceRequired as exc:
+        raise HTTPException(422, {'code': exc.code, 'message': str(exc)}) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 

@@ -2,8 +2,18 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
+import re
 from .models import CurriculumFilter, CurriculumQueryResult, TextbookMaterial, ChapterNode
 from .repository import CurriculumRepository
+
+
+def _term_key(value):
+    """Match "上册" with "选择性必修 上册"; keep the edition prefix out of the key."""
+    text = re.sub(r"\s+", "", str(value or ""))
+    for prefix in ("选择性必修", "必修", "选修"):
+        if text.startswith(prefix):
+            return text[len(prefix):]
+    return text
 
 
 class CurriculumService:
@@ -49,10 +59,12 @@ class CurriculumService:
             ]
 
         if qf.term:
+            wanted = _term_key(qf.term)
             results = [
                 m for m in results
                 if (m.term_id == qf.term
                     or m.term_name == qf.term
+                    or _term_key(m.term_name) == wanted
                     or m.grade_id == qf.term
                     or m.grade_name == qf.term)
             ]

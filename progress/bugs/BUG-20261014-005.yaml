@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261014-005
+title: 规划将参考栏目和待补署名误判为必须阻断的教学约束
+status: FIXED
+module: blueprint/planning
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- 名著阅读
+- 署名
+- conflicts
+- 栏目内容
+- planner
+symptom: 正常规划已返回完整模型结果，却因名著阅读栏目名称与批准范围不一致、教师姓名缺失而失败。
+reproduction:
+- 规划任务92e6e5a2-421c-4149-b9b0-ba268bd6215a报告栏目内容与允许范围冲突，并将未提供五位教师姓名列为阻断。
+- 修前4项定向测试中2项缺失策略断言失败；保留完整失败日志。
+root_cause: 规划输入未区分不可变题槽结构与参考栏目名称的教学内容；未声明缺失署名是排版待补信息，模型将其作为conflicts拒绝。
+resolution: 仅在planner输入和Skill明确栏目内容可按教师批准范围适配，保留大题数量、ID、顺序、题型、分值；姓名缺失在summary提示待补且不得编造；真实互斥要求和范围/分值冲突仍由既有conflicts校验拒绝。
+affected_files:
+- services/blueprint/planner.py
+- skills/exam-planner/SKILL.md
+- tests/test_planner_template_policy.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_planner_template_policy
+  tests.test_planner_phase_requirements tests.test_planner_agent tests.test_planner_parent_contract
+  tests.test_planner_allowed_knowledge -v
+- 实际页面重试规划b83140fd-b302-4b0f-8fe6-03faf966c046已COMPLETED；8顶层槽位、23叶题，summary署名仅待补，自动进入生成任务c7441066-a61b-4c5d-8886-c6a5de2190e7。
+verified_at: '2026-10-14'
+verification: 25项定向离线测试通过、独立复核通过；主代理重启API/Worker/Scheduler后真实规划通过，reported用量21051
+  tokens。仅证实规划恢复，不代表整卷生成或学科验收通过。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/planning-metadata-conflict.json
+- acceptance-runs/full-paper-page-20261013/metadata-policy-before.log
+- acceptance-runs/full-paper-page-20261013/metadata-policy-after.log
+- acceptance-runs/full-paper-page-20261013/metadata-policy-impact.md
+- acceptance-runs/full-paper-page-20261013/blueprint-success.json
+- acceptance-runs/full-paper-page-20261013/09-generation-started.jpg
+- progress/generated/bug-search/DEV-09.json
+events:
+- 2026-10-14 用户授权持续修复当前完整出卷阻断；先检索后修复，仅修改planner阶段约束表达。
+- 2026-10-14 主代理确认重启及真实页面规划通过；保留原失败任务记录，整卷后续生成尚未验收。
+source_hashes:
+  services/blueprint/planner.py: 21280c529b767d32df506df02d1e750754cf98013d9700b48f3d0467ab006da6
+  tests/test_planner_template_policy.py: 7f005105faaecd829b7dafd77d29c89885fc7ca827a383788dbc2906e6025762

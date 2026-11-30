@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261018-007
+title: 原生结构模型返回未定义table selector导致可信编译拒绝
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [NATIVE_SELECTOR_INVALID, native_binding_proposal, selector, table]
+symptom: Hermes已完成且结构schema通过，但compile_proposal以NATIVE_SELECTOR_INVALID拒绝。
+reproduction:
+  - 只读GET已完成run_6d08db4c48ff4694a16586a2a7112ec5，并对原template bundle离线执行compile_proposal。
+  - 模型返回7个q19/table或q20/table选择器；owner存在，但table别名不属于Skill和可信编译允许的prompt/block_index/header或cell语法。
+root_cause: 模型违反声明的selector语法；结构schema仅约束非空字符串而没有句法pattern，所以schema通过不代表selector合法。table别名省略prompt block_index，无法无损确定语义映射。
+resolution: canonical结构schema与原生绑定schema增加合法selector pattern；最终provider strict schema仅为结构解析角色保留三处相同pattern，不影响其他角色。Skill和私有parser规则给出完整table block示例并禁止table别名。保留可信编译拒绝，不改写真实结果；原run仍失败且成本保留。
+affected_files:
+  - contracts/template-structure-v1.schema.json
+  - tools/deepseek_json_contract.py
+  - tests/test_native_proposal_strict_schema.py
+  - contracts/native-template-bindings-v1.schema.json
+  - services/reference_layout/native_parser_contract.py
+  - skills/template-structure-parser/SKILL.md
+regression:
+  - 修前已完成真实run结构schema通过，compile_proposal稳定复现NATIVE_SELECTOR_INVALID；修后相同真实payload被最终provider schema拒绝。
+  - 14项原生严格合同/工作流测试通过，包括三处selector同pattern、非法别名拒绝与合法table block范例通过。
+  - check_code_lines通过；额外strict_json_output测试一项旧测试因预期DeepSeek beta端点而当前为GPT Responses中转失败，未放宽测试。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-native-followup-20261018/selector-contract-audit.json
+events:
+  - '2026-10-18 OPEN：只读审计确认真实模型语义选择器不合法；未输出原卷正文或私有思维，未模型重发或数据库写入。'
+  - '2026-10-18 FIXED：强化schema使相同结果提前拒绝，合法table block无需模型回归通过；不代表原run修复或业务解析成功。'
+source_hashes: {}

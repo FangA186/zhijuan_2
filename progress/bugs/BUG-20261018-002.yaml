@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261018-002
+title: 学生卷导出未复核冻结题型与逐题分值
+status: FIXED
+module: workbench/generated-paper
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [导出, native, score_x100, 槽位, 题型]
+symptom: 题目结果数量完整但内容的题型或逐题分值偏离冻结计划时，原生导出仍可进入渲染。
+reproduction:
+- 修改单题kind或score_x100，或交换材料组子题分值并保持总分。
+- _student_docx原来只校验槽位数量和规格自身汇总，没有调用现有_matches_slot及_question_score。
+root_cause: 导出入口缺少候选题与冻结槽位及实际题目总分的独立复核。
+resolution: 渲染前逐槽核对题型、分值、顺序、section_id及template_slot_id，再比较实际叶题总分与规格总分。
+affected_files:
+- services/workbench/generated_paper.py
+- tests/test_generated_paper_slot_gate.py
+regression:
+- .venv/bin/python -m unittest tests.test_generated_paper_slot_gate -v
+- .venv/bin/python -m unittest tests.test_generated_paper_render tests.test_student_native_flow tests.test_native_pdf_gate -v
+verified_at: '2026-10-18'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-native-followup-20261018/report.md
+events:
+- 2026-10-18 先检索BUG记忆；历史材料组验证缺陷是候选检查阶段，本缺陷在独立导出入口，单独记录。
+- 2026-10-18 离线回归通过；真实Hermes网页生成与Notion同步尚未由本记录证明。
+source_hashes: {}

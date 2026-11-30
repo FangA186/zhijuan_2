@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261102-002
+title: 原生安全包清理误删当前公开节点书签
+status: FIXED
+module: template-render
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- reference-layout
+- template-render
+symptom: 原生学生Word中的当前节点定位书签在打包后消失。
+reproduction:
+- 原生学生Word中的当前节点定位书签在打包后消失。
+root_cause: 复用了删除源书签的安全清理，但新渲染器没有恢复当前公开节点锚点。
+resolution: 只记录当前公开节点的临时标记，清理原包后重建唯一书签并验证全覆盖；保留mc:Ignorable所需命名空间。 实现与离线/隔离证据已完成，页面/WPS验证待电脑解锁。；补验完成，证据见生产报告、ui-copy及wps-multisection截图。
+affected_files:
+- services/draft_first/template_bookmarks.py
+- services/draft_first/template_fields.py
+- services/draft_first/render_template.py
+- tests/test_draft_template_bookmarks.py
+regression:
+- acceptance-runs/draft-reference-layout-production-20261102/bookmark-final-tests.log
+verified_at: '2026-11-02'
+verification: 实际副本新增题/作答区/恢复验证完成；Word公开书签检查与WPS题图复核完成，见当前报告。
+evidence_refs:
+- acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+- acceptance-runs/draft-reference-layout-production-20261102/bookmark-final-tests.log
+- acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+events:
+- 本轮真实文件或隔离数据库复现后修复；不改写历史试卷与失败产物。
+- 2026-11-02：实际页面或WPS相关证据已补齐，不再因锁屏待验。
+source_hashes: {}

@@ -146,7 +146,7 @@ class HermesAdapterCases1(HermesAdapterFixture, unittest.TestCase):
         for extra in ({"provider": "anthropic"}, {"model": "gpt-4o"}, {"tools": [{"name": "bash"}]},
                       {"session_id": "foreign-session"}, {"conversation_history": []},
                       {"idempotency_key": "leaked-author-run"}):
-            with self.subTest(extra=extra), patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "deepseek-chat"}):
+            with self.subTest(extra=extra), patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "gpt-5.6-sol"}):
                 with self.assertRaises(ValueError):
                     validate_solver_run(self._solver_body(**extra))
 

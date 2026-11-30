@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261030-001
+title: 考查范围程序预填和AI散文日志读取导致截断及不可信预填
+status: FIXED
+module: workbench/scope_prefill
+updated_at: '2026-10-30'
+task_ids:
+- DEV-22
+keywords:
+- scope_hint
+- 范围预填
+- 提示词
+- schema
+- 来源版本
+symptom: 程序扫描文档范围并截断；AI要求一行范围但指定不同JSON合同，读取失败仍可能用空材料请求；缺少来源版本约束。
+reproduction:
+- 旧requirements_hint使用正则匹配和200字符截断；scope_hint从事件日志提取范围并吞读取异常。
+root_cause: 程序提示和AI理解混用，预填任务没有独立输出协议和结果身份。
+resolution: 移除程序预填和旧缓存回退，独立scope_prefill角色与JSON合同，验证来源覆盖和文字引用；记录状态、usage、输入身份和历史，旧结果不填；按字段处理冲突并保护手工修改。
+affected_files:
+- services/workbench/scope_hint.py
+- services/workbench/requirements_hint.py
+- services/workbench/scope_prefill_contract.py
+- skills/scope-prefill/SKILL.md
+- contracts/scope-prefill-v1.schema.json
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+regression:
+- .venv/bin/python -m pytest tests/test_dsh_session.py tests/test_dsh_adapter.py tests/test_scope_hint_source_integrity.py
+  tests/test_workbench_requirements_hint.py -q
+verified_at: '2026-10-30'
+verification: 29项与18个subtests通过；当前实际模型SUCCEEDED，产生有来源范围和单独时长冲突。完整图文计划未完成，后台线程中断恢复仍为限制。
+evidence_refs:
+- acceptance-runs/ai-scope-prefill-20261030/runtime-tests.log
+- acceptance-runs/ai-scope-prefill-20261030/live.json
+events:
+- 用户明确撤销程序范围预填，保留AI建议和教师确认。
+source_hashes: {}

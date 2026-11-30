@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261021-008
+title: 版式阻塞和等待排版被误显示为蓝图规划中或已成卷
+status: FIXED
+module: frontend/workflow-progress
+updated_at: '2026-10-21'
+task_ids:
+- DEV-16
+keywords:
+- blocked
+- COMPLETED
+- rendering
+- 假进度
+- 版式
+symptom: 当前蓝图COMPLETED但workflow blocked，页面仍称规划中并动画；缺reference_layout时没有处理入口。
+reproduction:
+- 当前蓝图COMPLETED但workflow blocked，页面仍称规划中并动画；缺reference_layout时没有处理入口。
+root_cause: 进度分支忽略workflow blocked并回看旧task planning，完成题目与完成排版混用；缺布局组件直接return null。
+resolution: 明确各阶段静态状态，blocked不显示重规划按钮/假百分比；缺版式提供本地分析，未绑定时禁止再次确认生成；候选下载走session-bound
+  preview，未放宽锁版。
+affected_files:
+- apps/web/src/pages/conversation/ConversationGenerationProgress.tsx
+- apps/web/src/pages/conversation/generationProgressState.ts
+- apps/web/src/pages/conversation/ReferenceLayoutCard.tsx
+- apps/web/src/pages/conversation/MessageExecution.tsx
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- services/workbench/guidance.py
+regression:
+- 相关前端/后端回归及构建通过，独立review通过；真实页面静态blocked、无重规划入口、继续按钮禁用。
+- 实际点击本地版式分析，原蓝图不变，job783622e0完成6页候选；未生成模型/未锁版。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev16-worker-ui-recovery-20261021/bug-search.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/generation-progress-report.md
+- acceptance-runs/dev16-worker-ui-recovery-20261021/final-frontend-tests.log
+- acceptance-runs/dev16-worker-ui-recovery-20261021/layout-guidance-tests.log
+- acceptance-runs/dev16-worker-ui-recovery-20261021/layout-after.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/preview-http-final.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/review.md
+events:
+- 2026-10-21 用户明确要求修复并同步Notion；本记录按已修与未解决事实分别标记。
+source_hashes: {}

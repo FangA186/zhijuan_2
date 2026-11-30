@@ -262,7 +262,13 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
-        }
+        },
+        "section_id": {"type": "string", "minLength": 1, "maxLength": 64},
+        "section_title": {"type": "string", "minLength": 1, "maxLength": 120},
+        "section_order": {"type": "integer", "minimum": 1, "maximum": 100},
+        "order": {"type": "integer", "minimum": 1, "maximum": 200},
+        "template_slot_id": {"type": "string", "minLength": 1, "maxLength": 80},
+        "material_group_id": {"type": "string", "minLength": 1, "maxLength": 128}
       },
       "required": [
         "local_id",

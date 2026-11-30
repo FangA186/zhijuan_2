@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261001-027
+title: 规划模型看不到受信语言学科知识点别名
+status: FIXED
+module: blueprint/planner-input
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- planner
+- allowed_knowledge_ids
+- 语文
+- 空章节
+- 教师作文要求
+symptom: 服务端要求诗文和作文的精确fallback知识点，但模型输入没有这些允许名称，Skill却指示空section.topics报冲突。
+reproduction:
+- Astra只读当前16分规格生成规划输入，验证作文别名“教师作文要求”在输入中完全缺失，section.topics为空而bind_design强制对应别名。
+root_cause: 模型输入过滤了slot.knowledge_ids，规划Skill与受信绑定器分别采用不同的允许集合规则。
+resolution: 共用allowed_knowledge_ids计算允许集合，将它逐槽显式送入planner并由bind_design使用相同集合；Skill从显式列表逐字选择，不要求语言学科补选整本章节，其他学科与排除项不放宽。
+affected_files:
+- services/blueprint/planner.py
+- skills/exam-planner/SKILL.md
+- tests/test_planner_allowed_knowledge.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_planner_allowed_knowledge
+  tests.test_planner_agent tests.test_dev08_generation
+verified_at: '2026-10-01'
+verification: 16项回归PASS，显式允许集合和绑定器一致；实际UI规划待部署修复后独立验证。
+evidence_refs:
+- acceptance-runs/dev-08/planner-ids-search-receipt.json
+- acceptance-runs/dev-08/astra/planning-input-allowed-topics-initial.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 Astra在再次计费前独立预检发现合同矛盾；根代理修前检索后统一允许集合及Skill口径。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/blueprint/planner.py: a8592e909273d14045c4b2fcdbbf53d1547b0a2be87e4b7faa7af3a9514c3fe5
+  tests/test_planner_allowed_knowledge.py: 399011dd867e70eb5ee38320f296552092fe905774ec532aa3884a15e268d8e8

@@ -22,7 +22,7 @@ export class ApiCandidates extends ApiGeneration {
   }
 
   /**
-   * 保存/修改单道题目 (支持乐观锁 If-Match 模拟)
+   * 保存当前读取版本的修改；正式接口必须携带服务端 revision 收据。
    */
   public async updateCandidate(candidate: GeneratedCandidate): Promise<GeneratedCandidate> {
     if (this.isMockMode) {
@@ -51,10 +51,12 @@ export class ApiCandidates extends ApiGeneration {
 
       return candidate;
     }
+    if (!candidate.edit_revision) throw new Error('缺少题目编辑版本，请刷新读取服务端当前题目后再保存');
+    const { edit_revision, ...canonicalCandidate } = candidate;
     const res = await fetch(`${this.baseUrl}/exams/current/questions/${candidate.public.local_id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(candidate),
+      headers: { 'Content-Type': 'application/json', 'If-Match': JSON.stringify(edit_revision) },
+      body: JSON.stringify(canonicalCandidate),
     });
     return this.responseJson<GeneratedCandidate>(res);
   }

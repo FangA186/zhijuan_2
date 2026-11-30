@@ -1,0 +1,19 @@
+# DEV-11 共享材料组原生组件双射投影
+
+OFFLINE_PASS；未重启、未修改运行时数据库/原始输出/冻结蓝图、未请求模型。
+
+真实任务a25e7f32-d3d9-40c8-9083-a9ebee2ea449已有11项REVIEW_REQUIRED结果。末组slot012中q17和q20共享mg_s4_2，旧父组件路径为prompt0,1,0,1,2，作者输入在模型调用之前被严格重复守卫拒绝。
+
+本次以已验证manifest源xml-p锚点次序为依据，为同组源父题分配互不重叠块offset：q17为prompt0,1，q20为prompt2,3,4。表格tail和asset保持所属块及独立语义，原atom不丢弃。共享叶slot或非prompt共享父组件拒绝。普通单owner映射维持原行为。
+
+新规划使用投影后的native_content_requirements。既有冻结任务通过effective_native_slot局部副本执行：检查job/spec/plan学生模式、工作会话与源快照完全一致，当前冻结需求须逐项等于legacy或effective源派生列表；只替换运行内局部需求。worker及学生结果恢复共用该入口，后续作者骨架和可信组件检查使用同一派生slot。未重写计划、source、manifest或已有模型结果。
+
+渲染把完整原selector映射到互不重复的生成atom，核对source selector全覆盖、generated atom完全相等及owner对应关系；打印题号按原owner保留，同生成父题的作答空间累计。不再通过简单reverse字典覆盖同组父题。原有内容未映射guard、资产及源hash验证继续生效。
+
+53项测试通过，详见tests.log。包含合成OOXML五组件分别写回原容器、17与20编号保留、共享父题asset/table、乱序manifest不改变offset、非法重复/错组拒绝、普通原生/复合/worker/恢复回归；200行门禁通过。恢复旧单元测试现使用真实编译冻结native夹具，仅mock持久化I/O，没有绕过新helper。
+
+当前真实job只读验证：11条原候选逐项component_shape_matches均为True；slot012的_input成功、根prompt5块、子题10个。此处骨架探针不产生试卷或真实生成候选。
+
+完整atom只读骨架探针还发现另一个表示缺口：7个true_false子题schema强制2个options，但源manifest仅含prompt，额外14个option atom被严格拒绝。未把这项当通过、未删除内容或放宽规则，另由BUG-20261019-010实现有限可见排版适配，未改本投影guard。后续真实模型与最终整卷仍待验收，本文不声明完成。
+
+BUG-20261019-009。主任务统一更新交接与finish。

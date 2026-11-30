@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261018-010
+title: 原生Word同一text part内多个公开选项无法完整绑定
+status: FIXED
+module: native_layout
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [composite, selectors, native, OOXML, 同段多选项, NATIVE_PUBLIC_CONTENT_UNMAPPED]
+symptom: 原卷单个text part包含A/B而下一段含C，旧string或null绑定无法表达全部公开选项。
+reproduction:
+  - 授权原Word的xml-p18、p22、p25、p32均单part含明确A/B，下一段分别为C；一part一selector无法穷尽三个option原子。
+root_cause: 原生selector合同把OOXML文字容器数量等同公开语义原子数量，未提供有限同段组合绑定。
+resolution: 向后兼容string/null并新增2至4个有序option selector数组；机械验证同owner、不同连续A-D和源明确标签及安全间隔；保持part数不变，逐公开atom消费，保留源标签、分隔空白与段属性。禁用任意模板、路径、原文注入和asset组合。
+affected_files:
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/template-structure-v1.schema.json
+  - services/reference_layout/native_selectors.py
+  - services/reference_layout/native_manifest.py
+  - services/reference_layout/native_render.py
+  - services/workbench/native_template_workflow.py
+  - services/workbench/native_requirements.py
+  - tools/deepseek_json_contract.py
+  - tests/test_native_composite_selectors.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_native_composite_selectors tests.test_native_public_renderer tests.test_native_proposal_strict_schema tests.test_native_template_workflow -q
+  - 32项通过，无跳过；实际Word四组隔离渲染标签、空白、段属性断言通过；未映射和重复消费继续拒绝。
+  - .venv/bin/python tools/check_code_lines.py：0 maintained files exceed 200 lines。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-native-composite-20261018/report.md
+  - acceptance-runs/dev11-native-composite-20261018/offline-tests.log
+  - progress/generated/bug-search/DEV-11.json
+events:
+  - '2026-10-18 FIXED：合同和服务核心离线验证；真实Hermes修复、当前服务加载、PDF和浏览器业务验收仍由整体任务继续验证，不能以本报告声明页面完成。'
+source_hashes: {}

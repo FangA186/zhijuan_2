@@ -1,0 +1,126 @@
+{
+  "id": "tpl_cz_yw_tb_8s_mtg2022",
+  "template_id": "tpl_cz_yw_tb_8s_mtg2022",
+  "name": "统编版八年级语文上册期末结构（门头沟模式）",
+  "stage": "初中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "八年级",
+  "term": "上册",
+  "purpose": "期末",
+  "material_ids": [
+    "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187"
+  ],
+  "is_new_edition": false,
+  "total_score": 100,
+  "total_score_x100": 10000,
+  "duration_minutes": 120,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、 基础·运用（共 16 分）",
+      "question_type": "solution",
+      "count": 12,
+      "score_each_x100": 100,
+      "total_score_x100": 1600,
+      "item_scores_x100": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200,
+        200,
+        200,
+        200
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、古诗文阅读（共 20分）",
+      "question_type": "material_group",
+      "count": 9,
+      "score_each_x100": 200,
+      "total_score_x100": 2000,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、名著阅读（5分）",
+      "question_type": "material_group",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、现代文阅读（共 19分）",
+      "question_type": "material_group",
+      "count": 4,
+      "score_each_x100": 400,
+      "total_score_x100": 1900,
+      "item_scores_x100": [
+        400,
+        500,
+        500,
+        500
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "（一） 阅读下面材料，完成 17—19 题。（共 7 分）",
+      "question_type": "material_group",
+      "count": 7,
+      "score_each_x100": 100,
+      "total_score_x100": 700,
+      "item_scores_x100": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_6",
+      "title": "五、写作（40分）",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-MTG-2022-12",
+    "source_title": "门头沟区2022-2023年度第一学期期末调研样卷 八年级语文 (2022.12)",
+    "local_path": "reference-papers/初中/语文/统编版/八年级/上册/c8bc2af2-6d7b-4b2a-9799-d04f9a60a187/期末/SRC-BJ-MTG-2022-12/paper.pdf",
+    "verified_pages": "1-8"
+  }
+}

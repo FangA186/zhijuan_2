@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261101-010
+title: 长作答区整段换页留下大块空白和题组标题孤行
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 教师答案
+- 导出
+- 分页
+symptom: 长作答区整段换页留下大块空白和题组标题孤行
+reproduction:
+- 渲染器对所有answer_space强制keep_together，答题卡非作答组标题未keep_with_next。
+root_cause: 渲染器对所有answer_space强制keep_together，答题卡非作答组标题未keep_with_next。
+resolution: 超过四行的作答区允许分页；短作答区保留整体；题组和章节标题与下一段同页，页脚提供页码。
+affected_files:
+- services/draft_first/render_student.py
+- services/draft_first/docx_helpers.py
+- tests/test_draft_answer_spaces.py
+- tests/test_draft_pagination_fields.py
+regression:
+- draft-suite-final.log；六文件真实下载、哈希核对及29页PDF视觉检查
+verified_at: '2026-11-01'
+verification: 真实六文件任务7719ad3f COMPLETED；24可作答项加独立评分细则均导出。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/before-pagination/student-contact-3.jpg
+- acceptance-runs/real-paper-browser-20261101/download-check.json
+- acceptance-runs/real-paper-browser-20261101/draft-suite-final.log
+events:
+- 真实整卷发现，保留旧失败与旧渲染，新任务重建通过；没有改写原失败结果。
+source_hashes:
+  services/draft_first/render_student.py: 59ea87f834b1e6c3cfe68d4ac3be5433da230101e6fd4a3f28c02fdf3a6281a8
+  services/draft_first/docx_helpers.py: 046d6b13bf77311ab84d8490bf5596f2dbcc47650a8f5acd6483f525d837a73c
+  tests/test_draft_answer_spaces.py: ba8057089e3b747f16e0dff9f395551e8645e5b433b8ba73ad9c15ee8b0a6d8b
+  tests/test_draft_pagination_fields.py: 577d73961ee538b69458d2d82167331346f02d25e5598da14a70ce1393932e29

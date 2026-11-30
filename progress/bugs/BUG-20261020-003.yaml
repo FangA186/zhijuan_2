@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261020-003
+title: 当前native学生草稿沿用失败摘要并被误称历史文件
+status: FIXED
+module: workbench/draft-status
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- native
+- REVIEW
+- workflow.summary
+- 历史排版
+- current_native_draft
+symptom: 文件生成成功后workflow仍展示旧失败摘要，当前native REVIEW文件被legacy列表缺失误判为历史排版。
+reproduction:
+- 官方COMPLETED任务已有当前PDF/DOCX，workflow summary仍为未登记文件失败文本，文件卡显示历史排版。
+root_cause: 成功render不更新summary或移除失败字段；文件卡仅依赖legacy render_files，未区分精确匹配当前native REVIEW草稿。
+resolution: 成功时保存当前摘要并清除失败字段；对job/版本/asset/源与结构快照精确匹配的当前native REVIEW文件投影草稿标记，显示待复核且不提升FIT/PASS。
+affected_files:
+- services/workbench/generation_reconcile.py
+- services/workbench/generated_file_projection.py
+- services/workbench/snapshot.py
+- apps/web/src/types/conversation.ts
+- apps/web/src/pages/conversation/ConversationFileCapsule.tsx
+- tests/test_generated_native_draft_projection.py
+regression:
+- 10项定向测试PASS；前端build PASS；200行门禁PASS
+- 实际官方PDF/DOCX只读投影均current_native_draft=true；浏览器本代理未验证，主任务另记。
+verified_at: '2026-10-20'
+verification: OFFLINE_PASS + 实际文件身份只读投影；页面及视觉质量由主任务单独验证。
+evidence_refs:
+- acceptance-runs/dev11-native-draft-status-20261020/report.md
+- acceptance-runs/dev11-native-draft-status-20261020/tests.log
+- acceptance-runs/dev11-native-draft-status-20261020/build.log
+events:
+- 2026-10-20 仅状态真实性修复，产物内容未改；视觉质量问题BUG-20261020-002保持独立。
+source_hashes:
+  services/workbench/generation_reconcile.py: 04e0f6395e0426f6c01d36be678bdab2a0e6a5c532b191995079ef6ee8d6d2ea
+  services/workbench/generated_file_projection.py: be383c63bd2223123fc83fabef1274272838efbbeb0ef4812a615a49b5f03e48
+  services/workbench/snapshot.py: d69d49b978103508bf7257d3ea20bb48757786e0e58cb1dc490509fa85ff5bb9
+  apps/web/src/types/conversation.ts: bc1721c795a225623a5b6b6dc46ce993220fc5889bbf0bf657a51b8d91231841
+  apps/web/src/pages/conversation/ConversationFileCapsule.tsx: be14566da0e1e04a09ce66fcc19a200935c1a3db9c6e8e6b98fc349913527c19
+  tests/test_generated_native_draft_projection.py: d2a427e8d55f4b1e4059361dc1e98a7e2da07e912122d7e8296ff4dff03df5e5

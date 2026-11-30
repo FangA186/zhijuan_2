@@ -37,6 +37,7 @@ export const EnglishVocabPanel: React.FC<EnglishVocabPanelProps> = ({ vocabData,
           {isCustomized && <button type="button" onClick={onReset} className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-300 font-semibold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="恢复为教材原始官方词表"><RotateCcw className="w-3.5 h-3.5" /><span>恢复原版默认</span></button>}
         </div>
       </div>
+      {!imageCount && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">当前没有可用的教材词表图片；请检查教材词表匹配或上传本次词表，未提供时不能宣称已限定词汇范围。</p>}
       {uploadError && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between"><span>{uploadError}</span><button type="button" onClick={onClearError} className="text-rose-500 hover:text-rose-800 cursor-pointer"><X className="w-3.5 h-3.5" /></button></div>}
       {children}
     </div>

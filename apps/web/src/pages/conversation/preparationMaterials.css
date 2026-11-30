@@ -1,0 +1,31 @@
+.wb-materials { width:100%;margin:0 }
+.wb-material-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px }
+.wb-material-card,.six-stage button.wb-material-card {
+  display:flex;flex-direction:column;gap:8px;width:100%;aspect-ratio:3 / 2.5;min-width:0;min-height:0;margin:0;padding:16px 20px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;box-sizing:border-box
+}
+.wb-material-card-heading { display:flex;align-items:center;gap:10px;min-height:30px;width:100%;font-size:13px;color:var(--muted) }
+.wb-material-card-heading>svg { flex-shrink:0 }
+.wb-material-card-heading .wb-card-arrow { margin-left:auto }
+.wb-material-value { display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;margin-top:auto }
+.wb-material-value strong { font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.wb-material-value small { font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted) }
+.wb-material-actions { display:flex;align-items:center;gap:2px;margin-left:auto }
+.six-stage .wb-icon-button { min-height:32px;width:32px;padding:0;border:0;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;border-radius:6px }
+.six-stage .wb-icon-button:hover:enabled { background:#f0f2f1;color:var(--ink) }
+.six-stage button.wb-textbook-card:hover:enabled { background:var(--panel);border-color:var(--control-edge) }
+.wb-material-card:focus-within { border-color:var(--control-edge) }
+@media(prefers-reduced-motion:no-preference) { .wb-textbook-card { transition:border-color .18s ease } }
+.wb-upload { position:relative;overflow:hidden;cursor:pointer }
+.wb-upload input { position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer }
+.wb-upload:has(input:disabled) { opacity:.4;cursor:not-allowed }
+.wb-upload:focus-within { outline:2px solid #587a6a;outline-offset:2px }
+@media(max-width:600px) {
+  .wb-material-grid { grid-template-columns:minmax(0,1fr);gap:12px }
+  .wb-material-card,.six-stage button.wb-material-card { padding:14px 16px;gap:8px }
+  .wb-material-value strong { font-size:13px }
+}
+.wb-saved-feedback { margin-top:16px;color:var(--muted);font-size:12px }
+.wb-saved-feedback>summary,.wb-submission-messages>summary { cursor:pointer;width:max-content }
+.wb-submission-messages { margin-top:14px;font-size:12px }
+.six-requirements [contenteditable=true]:focus-visible { outline:none }

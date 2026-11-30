@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-DC-2024-01",
+  "source_title": "2024北京东城初一（上）期末语文试卷 (2024.1)",
+  "publisher": "北京市东城区教育科学研究院",
+  "source_platform": "北京中考在线 (zgkao.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京东城",
+  "academic_year": "2023-2024",
+  "purpose": "期末",
+  "material_id": "0c0a0241-11f9-4b79-83d9-e8715f9c1573",
+  "material_name": "初中语文统编版七年级上册",
+  "curriculum_dimensions": {
+    "stage": "初中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "七年级",
+    "term": "上册",
+    "is_new_edition": false
+  },
+  "chapter_scope": "全册",
+  "local_path": "reference-papers/初中/语文/统编版/七年级/上册/0c0a0241-11f9-4b79-83d9-e8715f9c1573/期末/SRC-BJ-DC-2024-01/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 9,
+  "sha256": "939688a8aacce1c0bf8a18a004ccb1c65b85c3eee88d7d505d2b20bddd6c6588",
+  "verification_result": "PASS",
+  "has_answer": false
+}

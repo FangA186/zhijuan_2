@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261116-001
+title: 材料理解因Office技能固定目录失效在模型启动前失败
+status: FIXED
+module: agent-runtime/dsh
+updated_at: '2026-11-16'
+task_ids:
+- DEV-29
+keywords:
+- Office
+- office-skills
+- ASAR
+- 材料理解
+- 启动
+symptom: 原件可读但理解材料立即失败，页面只显示通用后台任务错误。
+reproduction:
+- 当前安装包缺runtime/office-skills，旧_office_overrides直接抛FileNotFoundError；Office技能实际位于app.asar。
+- 旧任务7459d423及61323c16均FAILED且run_ids为空，未重发。
+root_cause: 资源位置写死；配置仍传旧插件cli/node参数；启动前异常被统一吞成材料失败，任务错误码未保留。
+resolution: 验证展开/unpacked/ASAR资源并采用当前插件配置；明确预启动失败代码及提示，不调用AI解释；预算/代理清理，安装manifest版本替代历史硬编码。
+affected_files:
+- services/agent_runtime/dsh/office_runtime.py
+- services/agent_runtime/dsh/tool_policy.py
+- services/agent_runtime/dsh/launch.py
+- services/agent_runtime/dsh/adapter.py
+- services/agent_runtime/dsh/scope.py
+- services/material_understanding/repository.py
+- services/public_errors/jobs.py
+- tests/test_dsh_office_resources.py
+- tests/test_office_error_projection.py
+- tests/test_dsh_tool_policy.py
+regression:
+- 33项unittest、18项调用方pytest通过；200行门禁通过
+- 实际DSH隔离initialize与4份ASAR技能读取、Python读取Word通过，材料写/无关文件读被拒绝；0 prompt/0 provider request
+verified_at: '2026-11-16'
+verification: OFFLINE_AND_LOCAL_RUNTIME_PASS；原任务模型重试未执行
+evidence_refs:
+- acceptance-runs/dsh-office-resources-20261116/report.md
+events:
+- 2026-11-16用户授权修复；无活动任务时重载API/worker，保留失败历史及材料。
+source_hashes:
+  services/agent_runtime/dsh/office_runtime.py: bcb0de256a538f36f708ee5839e3c515300c3f86a823b9a2cfa17fc43ce73b1c
+  services/agent_runtime/dsh/tool_policy.py: a33c58fee23dac0635b2d0c4760011be4abf90c074db3fd9e5551fc279e4e9ec
+  services/agent_runtime/dsh/launch.py: f4bf720a9d9586143bcc2f9d6d5959716f099995b0e99c4298e0b1ba75f6c53a
+  services/agent_runtime/dsh/adapter.py: abbb94bff443a343a03acb624e3e528c4b476f2f3c6d86f0e2d04775d814b181
+  services/agent_runtime/dsh/scope.py: aba8635784cea852eff341451a5ff28c9ee1676db3655030f9dcea1037dab221
+  services/material_understanding/repository.py: 25ec31789914079e2e68ce058ce65d8c93b75e3d4afc16074610aab5e4ef591b
+  services/public_errors/jobs.py: ec07c95a0d282196ea43d9a3861c6a409a64740c6da758f669671ee889e738d4
+  tests/test_dsh_office_resources.py: 6e1c003e7f249ceb0c3d5a8ff2ebf162b82c88e94dfd7347f0da96a485ea82a4
+  tests/test_office_error_projection.py: f2ca3ef1dcabd474ba31f00c415dcf7093dded8aef650698f3b37d0580d0fabf
+  tests/test_dsh_tool_policy.py: 9dbda9147ef62a0270dd5b4713330a35373cfcf28193664d880d801c3b9c62d8

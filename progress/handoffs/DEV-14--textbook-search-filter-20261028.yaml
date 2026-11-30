@@ -1,0 +1,143 @@
+schema_version: 1
+task_id: DEV-14
+session_id: textbook-search-filter-20261028
+created_at: '2026-10-28T09:15:52+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+  - apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+  - apps/web/src/pages/conversation/textbookMatches.ts
+  - apps/web/src/pages/conversation/useTextbookSelection.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  - requirements-test.txt
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - tests/frontend_textbook_selection.test.mjs
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 2744
+summary: 教材支持多关键词匹配和按学段年级筛选
+next_action: 后续验证网络异常及完整出卷流程；勿推断未标年级教材
+completed:
+- 教材搜索支持分词、多字段包含匹配和词序无关；按真实学段年级与版本组合筛选。
+- 独立浏览器验证多关键词、筛选、已选保留和窄屏；13项测试、构建与行数检查通过。
+- BUG-20261028-017 已写 Notion 并回读。
+pending:
+- 实际网络错误重试和审核员页面未实测；未提交要求或执行整卷生成。
+decisions:
+- 对未标年级教材单独展示，不猜年级；不实现拼写纠错、同义词或语义搜索。
+failed_approaches:
+- 原查询将多词空白删除后按标题连续匹配，示例查询返回零条。
+bug_ids:
+- BUG-20261028-017
+evidence_refs:
+- acceptance-runs/dev14-textbook-filters-20261028/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+- apps/web/src/pages/conversation/textbookMatches.ts
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/student-candidate.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+- requirements-test.txt
+- tests/frontend_conversation_ui_steps.test.mjs
+- tests/frontend_textbook_selection.test.mjs
+files:
+  AGENTS.md: 22772050ff7384d77686626b3d559adbdc48d539161d32fb8b79811e9a06e43a
+  apps/web/package-lock.json: e43777679f1ca3969863d198dacebf5557077ad67e2343f2a70cc789d60d89ad
+  apps/web/package.json: 7993988ee0a2aa5d0ef6762879e56e78f9d2056f4a1ad53ee2aa0744ee2d3556
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: e6768e0d370bf1f76ee1e8ab305bfe40f93655aec64c8a866ec095d3ec2d81f0
+  apps/web/src/pages/conversation/GuidanceFields.tsx: f96dc0f8d67b9d891bf363c9f1d0d4c2677debb21483c31662f5d6cde32351a7
+  apps/web/src/pages/conversation/InlineTextbookSelector.tsx: 054a0261a6212b5d3c55d0b913f54f6c02b248b512cbe556db1fe6b448b34239
+  apps/web/src/pages/conversation/TextbookCoverDialog.tsx: 304d8b5e7641fd409b756b5fdfa9676693a94965a58045b86ef0e9ea353dc90f
+  apps/web/src/pages/conversation/textbookMatches.ts: 6a468bbae4434f37623469fe65c95c81c9e845e829743462edda25b03d01965a
+  apps/web/src/pages/conversation/useTextbookSelection.ts: f34106fa04882b9ef02e8dbb09beb3b5a3efe477ac83df3be0b3f30b4534984d
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 4710010e50a8c0fcea2a48d905b7ff0959686574306e7caa86dfafba3fdb05b6
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 9d2cd2912e9b93c0632651f7d2e9ed55602dbcd4a74455f5c6dc502a2a331b7c
+  contracts/candidate.schema.json: ead0597918f57c52848bacf88965c9f4034fb81f8d33760aa3c3497d03e83d2b
+  contracts/exam-spec.schema.json: b57140d3079c4920f8c194b201dafcb1c3886df61fa8a9ad436a6c21e7862a9f
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 7da09bf5d73bca51bbb488fd97247b2282f327703e1087f0f3da52f93b8bc4a2
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 46d703bba31b8a1dc55dad0b6ae23cafa8d3f9dd3ebc586b8c3d27a56908397f
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/plans/2026-10-10-conversational-workbench-and-structured-template.md: 3153ae0de399d0057b455a964a2036025ac7e2801cf457ec3622b2bc12c123fb
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  tests/frontend_conversation_ui_steps.test.mjs: 587ed3ed3f8d5189d3340a361dfd769d4ed7282ef52683c309523bc0d0d1906b
+  tests/frontend_textbook_selection.test.mjs: e89d3e52d01c7a6a74793e95fea887372a3b7ae9a983223febd9bda90304bd3d
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

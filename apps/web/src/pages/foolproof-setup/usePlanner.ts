@@ -12,6 +12,8 @@ export function usePlanner(state: LoadedFoolproofSetupState) {
   const pendingKey = useRef<string | null>(null);
   const [connecting, setConnecting] = useState(true);
   const alive = useRef(true);
+  const [pollCycle, setPollCycle] = useState(0);
+  const pollGeneration = useRef(0);
   const receive = (job: PlanningJob | null) => {
     if (!alive.current) return;
     setPlanning(job);
@@ -22,16 +24,36 @@ export function usePlanner(state: LoadedFoolproofSetupState) {
   };
   useEffect(() => {
     alive.current = true;
+    const generation = ++pollGeneration.current;
     let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    let failures = 0;
+    const current = () => !stopped && generation === pollGeneration.current;
     const read = async () => {
-      try { receive(await api.getPlanning()); setPlanningError(''); setConnecting(false); }
-      catch { if (alive.current) { setPlanningError('读取规划记录失败；重连只读取状态，不会重复调用模型。'); setConnecting(true); } }
-      if (alive.current) timer = setTimeout(read, 1500);
+      if (!current()) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        timer = setTimeout(read, 15000); return;
+      }
+      try {
+        const job = await api.getPlanning();
+        if (!current()) return;
+        receive(job); failures = 0; setPlanningError(''); setConnecting(false);
+        if (job && ['QUEUED', 'RUNNING', 'RECONCILING'].includes(job.status)) {
+          timer = setTimeout(read, job.status === 'RECONCILING' ? 5000 : 1500);
+        }
+      } catch {
+        if (!current()) return;
+        failures += 1;
+        setPlanningError('读取规划记录失败；只查询已有任务状态，不会重新调用模型。连续失败后暂停查询，请刷新页面重新读取。');
+        setConnecting(true);
+        if (failures < 5) timer = setTimeout(read, Math.min(1500 * 2 ** failures, 30000));
+      }
     };
     void read();
-    return () => { alive.current = false; clearTimeout(timer); };
-  }, []);
+    return () => { stopped = true; alive.current = false; clearTimeout(timer); };
+  }, [pollCycle]);
   const beginPlanning = async (saved: ExamSpec) => {
+    pollGeneration.current += 1;
     fingerprint.current = JSON.stringify(saved);
     pendingKey.current ??= crypto.randomUUID();
     setConnecting(true);
@@ -42,12 +64,16 @@ export function usePlanner(state: LoadedFoolproofSetupState) {
       setPlanningError(`${error instanceof Error ? error.message : '规划启动结果未知'}；请读取任务状态后再操作。`);
       // Preserve this key across manual retries after a lost response.
       throw error;
-    } finally { setConnecting(false); }
+    } finally { setConnecting(false); setPollCycle(value => value + 1); }
   };
   const cancelPlanning = async () => {
     if (planning) {
-      try { receive(await api.cancelPlanning(planning.job_id)); }
+      try {
+        pollGeneration.current += 1;
+        receive(await api.cancelPlanning(planning.job_id));
+      }
       catch (error) { setPlanningError(error instanceof Error ? error.message : '取消失败'); }
+      finally { setPollCycle(value => value + 1); }
     }
   };
   const planningBusy = connecting || planning?.status === 'QUEUED' || planning?.status === 'RUNNING' || planning?.status === 'RECONCILING';

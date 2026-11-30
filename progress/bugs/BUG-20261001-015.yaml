@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261001-015
+title: 短诗文引用启发式豁免了复制的原卷设问
+status: FIXED
+module: validators/originality
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 古诗文
+- 原创性
+- 原题复制
+- 疑问句
+- POETRY_QUOTE
+symptom: 短于120字且含《赤壁赋》的逐字复制设问被判为POETRY_QUOTE REVIEW，而非原题复制FAIL。
+reproduction:
+- 将原卷设问“在《赤壁赋》的第二段中……这一情绪变化在叙事中承担怎样的过渡作用？”作为古诗文题候选，并以其自身作reference_text调用check_originality。
+- Astra失败复现见acceptance-runs/dev-08/astra/originality-question-copy-initial.json ASTRA-ORIGINALITY-01。
+root_cause: 短文本启发式把现代设问当古文引用；第一次疑问词修复未保留材料与子题语境，误伤原文中的问句。
+resolution: 最外层材料保留跨prompt块的精确作品上下文，为长引用扩展人工REVIEW路径并保留原短引用语境；子题不继承父材料引用豁免，现代设问与未标来源现代材料不被放行；检查版本13使旧证据失效。
+affected_files:
+- services/validators/originality.py
+- tests/test_dev08_generation_boundaries.py
+regression:
+- .venv/bin/python -m unittest tests.test_dev08_generation_boundaries tests.test_dev08_generation
+  -v
+- 逐字复制的原卷设问有问号或去掉问号但保留“怎样”均FAIL；原诗文引用仍REVIEW。
+verified_at: '2026-10-01'
+verification: Astra独立r6在CHECKER_VERSION=13时9/9通过：短/长古诗文引用与现代设问、材料复制分开判断。原创性实现与该报告相同；随后英语约束使总检查器升至14，当前源码653项离线回归通过。上述不替代新生成卷的内容复核。
+evidence_refs:
+- acceptance-runs/dev-08/astra/originality-question-copy-initial.json
+- acceptance-runs/dev-08/generation/originality-search-receipt.json
+- acceptance-runs/dev-08/generation/report.md
+- acceptance-runs/dev-08/astra/originality-astra-r3.json
+- acceptance-runs/dev-08/astra/originality-astra-r4.json
+- acceptance-runs/dev-08/astra/independent_originality_checks.py
+- acceptance-runs/dev-08/astra/originality-long-quotation-initial.json
+- acceptance-runs/dev-08/astra/originality-astra-r5.json
+- acceptance-runs/dev-08/astra/originality-astra-r6.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：修前搜索命中现有古诗文篇名Bug003；按新Astra复现登记独立原创性缺陷。
+- 2026-10-01：加入疑问符号与疑问设问排除项；保持合法短原文引用REVIEW，复制设问改为FAIL。
+- 2026-10-01 Astra r3复发：父材料古文引文含问号被误伤，保留originality-astra-r3.json；随后按材料/子题与引文边界修复。
+- 2026-10-01 Astra独立r4全部6项PASS，最终检查版本11。
+- 2026-10-01 Astra长引文独立失败后修复；r5暴露两项旧短引用退化，保留失败后合并原短引用分支。
+- 2026-10-01 Astra独立r6全部9项PASS，版本13；仍不把文学引用判为原创PASS。
+- 2026-10-01 保留r6原始版本13证据，明确当前总检查器14来自英语约束；不重写旧版本，不称自动原创性判断等于教学质量通过。
+source_hashes:
+  services/validators/originality.py: e4f0f6a319f3e872f388c802db34ca397f3f052ab2f7f041fcd7692139aee510
+  tests/test_dev08_generation_boundaries.py: cb49c02d4d8e8dbef38381f404cbe2656a16e79fac49a74c7865e174f09372b8

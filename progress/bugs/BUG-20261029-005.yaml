@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261029-005
+title: 翻译任务在统一简答题型中丢失
+status: FIXED
+module: source-task
+updated_at: '2026-10-29'
+task_ids:
+- DEV-24
+keywords:
+- source-task
+- native
+- render
+symptom: 原结构translation被生成成Compare them普通比较题。
+reproduction:
+- 原结构translation被生成成Compare them普通比较题。
+root_cause: 规范题型映射为short_answer后没有保留翻译任务要求。
+resolution: 从冻结原结构派生required_task=translation给对应题干组件；模型修订仅限失败单元，检查明确翻译指令。
+affected_files:
+- services/workbench/native_task_requirements.py
+regression:
+- .venv/bin/python -m pytest tests/test_native_student_envelope.py -q
+verified_at: '2026-10-29'
+verification: 当前真实试卷19单元61叶题完成；学生Word/PDF端点200且浏览器下载字节一致，9页PDF机械检查PASS；翻译任务明确保留。题目正确性及教师签收仍REVIEW。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/final-regression.log
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/downloads.json
+events:
+- 当前真实试卷发现并修复；旧结果保留修订审计。
+source_hashes: {}

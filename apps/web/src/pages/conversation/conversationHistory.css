@@ -1,0 +1,36 @@
+.wb-dialog.wb-history { height:auto; overflow:hidden }
+.history-pane { display:flex; flex-direction:column; max-height:min(720px,88dvh); padding:22px; color:var(--ink,#24272b); background:white }
+.history-head,.history-tools,.history-edit,.history-search,.history-row,.history-open,.history-new { display:flex; align-items:center }
+.history-head { justify-content:space-between; margin-bottom:18px }
+.history-head h2 { font-size:21px; font-weight:600 }
+.history-tools { gap:10px; margin-bottom:14px }
+.history-search { gap:8px; flex:1; min-width:0; padding:9px 12px; border:1px solid #d4d8d6; border-radius:8px; color:#58635d }
+.history-search input,.history-edit input { flex:1; min-width:0; background:white; color:#24272b; font-size:14px }
+.history-new { gap:5px; padding:10px 13px; background:#292d2b; color:white; border-radius:8px; font-size:13px }
+.history-list { flex:1; min-height:0; overflow:auto; margin:0; padding:0; list-style:none }
+.history-row { gap:8px; border-radius:7px; padding:3px 6px; margin-bottom:3px }
+.history-row[data-current=true]:not(:has(.history-edit)) { background:#edf2ef }
+.history-row:hover:not(:has(.history-edit)) { background:#f2f4f3 }
+.history-open { gap:11px; flex:1; min-width:0; text-align:left; padding:7px }
+.history-open svg { flex-shrink:0; color:#67736c }
+.history-label { display:grid; gap:2px; min-width:0 }
+.history-label strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:14px; font-weight:550 }
+.history-label small { font-size:12px; color:#606b65 }
+.history-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:6px; color:#59665e }
+.history-icon:hover:enabled { background:#e3e9e5 }
+.history-edit { width:100%; min-height:54px; gap:3px }
+/* One focus indicator per field; the row's action buttons retain keyboard outlines. */
+.history-edit input { padding:7px 3px; border:0; border-bottom:2px solid #bdc5c0; border-radius:0; background:transparent }
+.history-edit input:focus { border-bottom-color:#426b58; outline:none }
+.history-edit .history-icon:hover:enabled { background:transparent; color:#24272b }
+.history-search:focus-within { border-color:#426b58 }
+.history-search input:focus-visible { outline:none }
+@media (forced-colors:active) {
+  .history-edit input:focus,.history-search:focus-within { border-color:Highlight }
+}
+.history-error,.history-empty { padding:8px; font-size:13px }
+.history-error { color:#8c382f }
+.history-empty { order:0; margin:auto; color:#626963 }
+.history-list:empty { flex:none }
+.history-pane footer { margin-top:14px; padding-top:12px; border-top:1px solid #e2e5e3; color:#535e57; font-size:12px }
+.history-pane button:disabled { opacity:.48 }

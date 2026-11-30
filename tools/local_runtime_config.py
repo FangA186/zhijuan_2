@@ -8,6 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 ENV_PATH = ROOT / ".env"
 
+# 只放不能出现在项目 .env 里的变量（如 DEEPSEEK_BASE_URL/DEEPSEEK_API_KEY：
+# dsh 拒绝项目 .env 设置这些 bootstrap-only 名，会直接 exit 1）。
+ENV_LOCAL_PATH = ROOT / ".env.local"
+
 RUNTIME_DIR = ROOT / ".runtime"
 
 PG_CONTAINER = "zhijuan-workflow-20260922-pg"
@@ -39,36 +43,11 @@ BROKER_HOST = "127.0.0.1"
 
 BROKER_PORT = 55672
 
-def parse_env_key_value(text: str) -> dict[str, str]:
-    """把 .env 风格的文本按行解析为键值（不做 shell 解释）。
-
-    只支持 `KEY=VALUE`、空行与 `#` 注释；值两侧空白被去除，中间空格
-    （如 libpq conninfo）原样保留。
-    """
-    values: dict[str, str] = {}
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip()
-        if key:
-            values[key] = value
-    return values
+# Keep the existing tooling imports compatible while sharing API/worker semantics.
+from services.runtime_env import parse_env_key_value, load_env_files
 
 
 def load_dotenv(path: Path = ENV_PATH) -> dict[str, str]:
-    """把 .env 加载进 os.environ，已存在的变量不被覆盖。
-
-    设置 ZHIJUAN_SKIP_DOTENV=1 时完全跳过（离线测试净化环境用）。
-    """
-    if os.getenv("ZHIJUAN_SKIP_DOTENV") == "1":
-        return {}
-    if not path.is_file():
-        return {}
-    values = parse_env_key_value(path.read_text(encoding="utf-8"))
-    for key, value in values.items():
-        if key not in os.environ:
-            os.environ[key] = value
-    return values
+    """Load project files in order; a custom path never loads project private values."""
+    paths = [path, ENV_LOCAL_PATH] if path == ENV_PATH else [path]
+    return load_env_files(paths)

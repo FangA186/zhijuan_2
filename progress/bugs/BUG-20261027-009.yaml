@@ -1,0 +1,48 @@
+schema_version: 1
+id: BUG-20261027-009
+title: 页数核对靠手动勾选，流程按钮没有按当前步骤出现
+status: FIXED
+module: workbench/conversation-ui
+affected_files:
+- services/workbench/guidance.py
+- services/workbench/guidance_submission.py
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/WorkbenchRail.tsx
+- apps/web/src/pages/conversation/workbenchStatus.ts
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [页数核对, 自动确认, 按钮按步骤, 可用操作, 导轨, 流程简化]
+symptom: >-
+  要求表单要求教师手动勾选“已核对参考卷页数完整”，但参考卷页数已由系统校验；
+  同时右侧“可用操作”图标在要求确认前一直存在，点开后多为空或重复入口。
+reproduction:
+- 会话 54d2fb1a：39 页源文件 bundle complete，表单仍显示页数复选框且为提交前置条件。
+- 要求确认阶段导轨显示五个图标，包含“可用操作”和“模型原始事件”。
+root_cause: >-
+  页数完整性只由前端复选框表达，服务端提交时没有利用已校验的 bundle 完整性；
+  导轨按“存在动作组件”显示，而不是按当前步骤是否真的需要动作显示。
+resolution: >-
+  guidance 暴露 source_completeness（complete/pages）；前端在完整时自动确认并显示“系统已核对 N 页完整”，
+  不再渲染复选框；提交路径在 bundle 完整时也会自动确认。导轨“可用操作/调试”按需显示：
+  要求阶段只剩任务状态/出卷要求/文件与版式，材料编辑入口移到要求面板内的文字链接；
+  状态卡直接写出缺少的字段名。
+regression:
+- tests/frontend_textbook_selection.test.mjs（完整源自动确认、无复选框、提交带 ack=true）
+- tests/frontend_workbench_rail.test.mjs（默认 3 个图标，有活动动作 4 个，有调试数据 5 个）
+- tests/test_workbench_guidance_facts.py（文件名学科、标题用途推断）
+verified_at: '2026-10-27'
+verification: >-
+  真实会话 54d2fb1a：表单无复选框，显示“系统已核对：参考卷 39 页完整”，仅剩目标地区；
+  状态卡按钮“补全 1 项并开始生成”，导轨只剩 3 个图标；前端 318 项 316 通过（2 项既有失败），
+  tsc/build 通过，行数门禁 0 超限。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/final-requirements-autoack.png
+- acceptance-runs/dev21-upload-purpose-20261027/final-one-click.png
+events:
+- 2026-10-27 用户要求页数自动勾选、按钮按步骤出现后实现。
+source_hashes:
+  services/workbench/guidance.py: 72bbd2b8a446b3b1c2903846f82749eecbdf99bde0fe39adf98928013549ea13
+  services/workbench/guidance_submission.py: ba088103d21a45cf6784aeaa09f25eb9950d528bf410e8dbfc15d92187b1954b
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 8829434665520d1f1d97eebe552f29933f82773830cd99c5501d142ba1645b51
+  apps/web/src/pages/conversation/WorkbenchRail.tsx: 2a809cb5cc5f6a7380730df8d6af3941e9887e15a95fa6a7475aef9dc48b3959
+  apps/web/src/pages/conversation/workbenchStatus.ts: ad069b5d0133496edbf643d74afa58fdbb4b0bd8af1aea27f472d4b4b1160a73

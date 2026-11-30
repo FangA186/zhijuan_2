@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261123-001
+title: 历史试卷改名输入框聚焦时出现两重边框
+status: FIXED
+module: frontend/history
+updated_at: '2026-11-23'
+task_ids: [DEV-37]
+keywords: [历史试卷, 重命名, 焦点环, 双边框, history-edit]
+symptom: 点击铅笔后白色输入框与外轮廓及灰色行背景叠在一起。
+reproduction: [在桌面历史弹窗点击第二行铅笔并读取输入框聚焦样式。]
+root_cause: 1px 输入边框与工作台 2px 偏移轮廓同时绘制，编辑行仍响应悬停。
+resolution: 已将历史改名输入焦点收为一条底线并去除编辑行底色，搜索使用容器边框标焦点，保存和取消按钮保留键盘指示。
+affected_files: [apps/web/src/pages/conversation/conversationHistory.css]
+regression: [桌面浏览器检查点击和键盘编辑、焦点计算值、搜索和刷新。]
+verified_at: '2026-11-23'
+verification: 桌面 Chrome 及完整前端构建通过。
+evidence_refs: [acceptance-runs/history-focus-20261123/report.md]
+events: [2026-11-23 复现双框并经浏览器确认修复。]
+source_hashes: {}

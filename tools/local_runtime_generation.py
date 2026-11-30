@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.local_runtime_config import MQ_CONTAINER, PG_CONTAINER, ROOT
+from tools.local_worker_command import worker_command
 
 def start_generation(hooks) -> dict[str, Any]:
     """确认 PG → 恢复 MQ（仅 Exited 时 docker start）→ vhost → 启 Worker+调度器 → 验证真就绪。"""
@@ -73,9 +74,7 @@ def start_generation(hooks) -> dict[str, Any]:
     # 7. 启动 Worker 与调度器（env 由 Python 注入，不打印）。
     try:
         worker_proc = hooks.spawn_process(
-            [str(ROOT / ".venv/bin/celery"), "-A", "services.worker.jobs:app", "worker",
-             "--pool=solo", "--concurrency=1", "--without-gossip",
-             "--without-mingle", "--without-heartbeat", "--loglevel=INFO"],
+            worker_command(ROOT),
             "worker")
         scheduler_proc = hooks.spawn_process(
             [str(ROOT / ".venv/bin/python"), "-m", "services.worker.scheduler"], "scheduler")
@@ -157,6 +156,13 @@ def stop_generation(hooks) -> dict[str, Any]:
         pid = hooks._read_pid_file(kind)
         if pid is None:
             continue
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            hooks._remove_pid_file(kind)
+            continue
+        except PermissionError:
+            pass
         owned, detail = hooks.verify_pid_ownership(pid)
         if not owned:
             return {"ok": False, "step": "ownership", "detail": detail,

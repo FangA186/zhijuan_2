@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261028-009
+title: 解析版中的“解析/评点”段被当成学生材料重新生成，长短不齐
+status: OPEN
+module: exam/student_generation
+affected_files:
+- services/exam/student_generation.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 材料组
+- 分段
+- 短行
+- 版式
+- prompt block
+symptom: 长郡重排后的材料正文每句独立成段，行间留白很大，与原卷连续段落差别明显。
+reproduction:
+- 解包生成的 docx：prompt 的 31 个 block 每个成为一段，段间 1.5 倍行距
+- 对比 source-page1.png 与原卷长段落
+root_cause: 解析版同时含原文与解析；绑定把部分解析/评点段标成 passage 交给模型改写，学生卷因此出现“篇首提出……”“行动须先……”这类评点句，并被拆成短段。不是单纯的排版换行问题，而是源段落分类（原文
+  vs 解析）问题。
+resolution: 已做：1) 上传文件名含“解析/答案/教师版/详解”时，guidance 明确提示“学生卷可能混入解析文字，请核对材料或改传学生空白版”；2)
+  生成侧禁止命题者用语并要求 passage 为完整段落，加 PASSAGE_BLOCK_TOO_FRAGMENTED。未做：解析段自动识别/排除（需要原文 vs
+  解析分类）。
+regression:
+- .venv/bin/python -m pytest tests/test_student_generation.py -q
+verification: 最终文件短段落 88→66；审计 10/50 passage 块偏短；其中 4 个是合法文言短句，其余是“篇首提出……/行动须先……”这类说明句。也可能部分是模型为学生补写的解释文字，不一定是答案泄露；因此保留
+  OPEN，交由教师按页复核，而不是机器删除。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/final-page1-header-fixed.png
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/source-page1.png
+events:
+- 2026-10-28 重排后页面复核发现。
+- 2026-10-28 加入段落完整度校验并重生成，短段落 88→66；继续观察。
+- 2026-10-28 复查确认：问题从“分段碎片”收敛为“解析段被当材料”，阈值不放宽。
+- 2026-10-28 增加“解析版上传”提示；班级问题仍需原文/解析分类。

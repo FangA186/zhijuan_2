@@ -1,5 +1,185 @@
 schema_version: 1
 tasks:
+- id: DEV-23
+  phase: M3
+  title: 后端 Hermes 完整迁移 DeepSeek Harness (dsh)
+  depends_on:
+  - DEV-22
+  approval_source: 2026-10-28用户明确要求将当前后端Harness完全替换为DeepSeek Harness(dsh)，并授权先出计划再执行；本轮落地P0版本锁定与能力矩阵、P1中立执行合同与dsh适配器。真实计费调用、文件/Office、浏览器与整卷验收仍需后续授权。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-28-deepseek-harness-migration.md
+  - docs/decisions/2026-10-28-DSH-migration.md
+  - docs/06_DeepSeek_Hermes接入指南.md
+  target_files:
+  - services/agent_runtime/
+  - reference_code/adapter_contract.py
+  - services/hermes_adapter/
+  - services/worker/
+  - services/exam/
+  - services/requirements/
+  - services/workbench/
+  - services/template_documents/
+  - services/api/health.py
+  - services/api/settings.py
+  - apps/web/
+  - configs/
+  - infra/
+  - tests/
+  - docs/decisions/
+  implementation_steps:
+  - P0冻结现场并锁定dsh版本0.2.1-rc.3与SDK线上协议v0.0.1，实测initialize/shutdown与能力矩阵。
+  - P1抽出引擎无关AgentRequest/AgentResult/AgentExecutor合同，新建dsh JSON-RPC适配器与工厂；Hermes保留为显式历史只读，不作自动回落。
+  - P2每任务独立DSH_HOME与工作区、文件/Office与盲解隔离，公共校验工具迁中立模块。
+  - P3全角色迁移并消灭Hermes运行依赖，取消/恢复/事件/账本代理适配。
+  - P4真实验证与切换，完成第9节条件；真实模型调用与计费待明确授权后执行。
+  failure_action: 不把改名或安装包当作替换完成；未知费用不重发，未授权不触发计费；盲解隔离不能用提示词冒充；浏览器/模型/文件未实测标未验证。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-20
+  phase: M1
+  title: 工作台任务中断与已提交文字材料、附件用途修订
+  depends_on:
+  - DEV-09
+  - DEV-12
+  approval_source: 2026-10-23用户在待开发功能登记上下文中要求加入中断及编辑文本材料、将文件改为参考模板；本轮仅登记，不对当前运行执行中断或编辑。
+    后续同日用户明确要求“这功能先帮我开发”，已授权实现与无副作用验证；未操作用户活动任务或新增真实模型调用。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-23-DEV20-interrupt-and-edit-materials.md
+  target_files:
+  - apps/web/src/pages/conversation/
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - services/workbench/
+  - services/worker/
+  - services/api/routes/
+  - contracts/workbench-api.yaml
+  - tests/
+  - docs/plans/2026-10-23-DEV20-interrupt-and-edit-materials.md
+  - acceptance-runs/dev20-interrupt-edit/
+  - services/api/main.py
+  - services/api/job_repository_reads.py
+  - services/api/job_repository_execution.py
+  - services/template_documents/reconciliation.py
+  - docs/decisions/2026-10-23-workbench-interruption-input-revisions.md
+  - docs/decisions/README.md
+  implementation_steps:
+  - 为当前排队及处理中任务增加中断入口，按阶段执行后台中断并展示真实确认、失败或待对账状态。
+  - 保留已完成结果、原文字材料、运行和费用，处理晚到结果、幂等和版本冲突，不盲重发UNKNOWN。
+  - 支持修改已提交命题要求与可编辑材料文本，以及补充资料/参考模板用途切换；原件保留，修订可追溯。
+  - 新模板来源重新解析核对，展示编辑影响并使旧确认检查文件按需失效；教师确认后才继续处理。
+  - 真实教师页面桌面窄屏覆盖中断、编辑、用途切换、刷新和继续处理，并回归学生卷预览下载及旧参考卷路径。
+  failure_action: 不假报中断成功、不清理UNKNOWN或费用、不覆盖原始材料和已完成好题；状态不明先对账，未确认不提交新生成。
+  acceptance_refs:
+  - docs/plans/2026-10-23-DEV20-interrupt-and-edit-materials.md
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-19
+  phase: M1
+  title: 工作台平台试卷模板筛选预览与选择
+  depends_on:
+  - DEV-18
+  approval_source: 2026-10-23用户明确要求在当前工作台增加选择参考试卷模板的入口，供没有自备参考卷的用户使用，并先加入待开发功能；本轮仅登记。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-23-DEV18-requirements-only-generation.md
+  - docs/plans/2026-10-23-DEV19-template-selection.md
+  target_files:
+  - apps/web/src/pages/conversation/
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - services/workbench/
+  - services/template_structures/
+  - contracts/workbench-api.yaml
+  - tests/
+  - docs/plans/2026-10-23-DEV19-template-selection.md
+  - acceptance-runs/dev19-template-selection/
+  implementation_steps:
+  - 增加选择试卷模板入口，核对并复用已有可用模板，提供适用范围筛选、空列表和不适配提示。
+  - 预览模板结构与版式，展示题型题量分值和难度配置；缺失信息继续追问，不虚构默认确认。
+  - 保留当前文字与要求附件，将选择的模板设置和冲突交由教师确认，接入DEV-18学生卷流程。
+  - 支持更换取消及刷新恢复，绑定会话版本；更换后旧确认规划与检查按影响失效。
+  - 桌面窄屏真实操作选择预览、确认出卷及Word/PDF下载，逐页视觉验收并回归上传参考卷与不选模板路径。
+  failure_action: 保留原输入和附件；无可用模板或版本不符时明确反馈，不伪造模板或绕过确认，不将旧产物当新验收。
+  acceptance_refs:
+  - docs/plans/2026-10-23-DEV19-template-selection.md
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-18
+  phase: M1
+  title: 无参考卷的命题要求追问确认与学生卷生成
+  depends_on:
+  - DEV-09
+  - DEV-12
+  approval_source: 2026-10-23用户明确要求先将只有命题要求、没有参考卷的出卷流程加入待开发功能；本轮仅登记，尚未授权本轮实施或计费调用。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-23-DEV18-requirements-only-generation.md
+  target_files:
+  - apps/web/src/pages/conversation/
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - services/workbench/
+  - services/exam/
+  - services/api/routes/workbench_routes.py
+  - contracts/workbench-api.yaml
+  - tests/
+  - docs/plans/2026-10-23-DEV18-requirements-only-generation.md
+  - acceptance-runs/dev18-requirements-only/
+  implementation_steps:
+  - 接收文字、图片、DOCX/PDF要求并区分要求材料与参考卷；无参考卷可进入独立追问流程。
+  - 追问缺失的教材、年级学科、范围、总分时长等必要信息，展示已识别与待确认项。
+  - 展示可修改的题型题量、分值、难度及版式方案和预览，明确确认后才生成；更改使旧确认失效。
+  - 通过现有Hermes及受信服务生成学生Word/PDF，公开题干摘要和实际进度，不含答案或私有推理。
+  - 新产物逐页视觉核对，真实教师页桌面与窄屏完成追问确认、生成、预览翻页及实际下载，回归原参考卷路径。
+  failure_action: 保留教师输入、已确认版本和UNKNOWN运行；识别失败或信息未齐不伪造要求、不提前生成、不自动重复计费；未验收保持未完成。
+  acceptance_refs:
+  - docs/plans/2026-10-23-DEV18-requirements-only-generation.md
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-09
+  phase: M1
+  title: 全流程对话工作台与轻量结构空白模板
+  depends_on: []
+  approval_source: 2026-10-10用户批准实施对话工作台方案，并指定Sol UI、Luna开发、Astra验收的串行流程。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  - docs/decisions/DEV-028-conversational-workbench.md
+  target_files:
+  - apps/web/src/pages/conversation/pendingAttachmentBytes.ts
+  - apps/web/src/App.tsx
+  - docs/decisions/README.md
+  - docs/decisions/DEV-028-conversational-workbench.md
+  - apps/web/src/lib/api.ts
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - apps/web/src/pages/conversation/
+  - apps/web/public/vendor/pdfjs/
+  - services/workbench/
+  - services/template_structures/
+  - contracts/workbench-api.yaml
+  - contracts/template-structure-v1.schema.json
+  - tests/frontend_workbench_contract.test.mjs
+  - acceptance-runs/conversational-workbench-20261010/
+  implementation_steps:
+  - GPT-6.1-sol high完成对话与文件UI、客户端合同、版本/错误显示和本阶段交接；旧入口保留待联调。
+  - UI阶段结束后由GPT-6-luna high完成Hermes对话、轻量结构解析、文件生成、持久化、事务/权限与全部业务映射。
+  - 开发完成后由GPT-6-Astra high独立验收桌面/窄屏真实业务；计费模型与公开发布需明确授权。
+  failure_action: 结果未知先对账，失败不显示成功、不自动重发计费调用；未完成后端与浏览器验收保持IN_PROGRESS。
+  acceptance_refs:
+  - MIN-01
+  - MIN-02
+  - MIN-04
+  - MIN-06
+  - MIN-N05
+  - FULL-03
+  - FULL-05
+  - FULL-09
+  - FULL-10
 - id: DEV-01
   phase: M1
   title: 项目进展与开发资料可视化工作台
@@ -130,3 +310,1477 @@ tasks:
   - 记录已声明Bug修复的检索回执与交接ID，收尾门禁检查缺记录和待同步。
   failure_action: 记录或同步失败明确待处理，历史修复不可冒充当前验证；不得自动执行付费调用。
   acceptance_refs: []
+- id: DEV-05
+  phase: M1
+  title: 前端全面重构：现代 AI 工作台与规范闭环
+  depends_on:
+  - DEV-04
+  source_files:
+  - docs/plans/2026-09-29-frontend-ui-redesign.md
+  - AGENTS.md
+  - apps/web/src/App.tsx
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/pages/FoolproofSetup.tsx
+  - apps/web/src/pages/ExamPaperWorkbench.tsx
+  - apps/web/src/pages/History.tsx
+  - apps/web/src/pages/Review.tsx
+  target_files:
+  - docs/plans/2026-09-29-frontend-ui-redesign.md
+  - apps/web/src/App.tsx
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/components/Header.tsx
+  - apps/web/src/pages/FoolproofSetup.tsx
+  - apps/web/src/pages/ExamPaperWorkbench.tsx
+  - apps/web/src/pages/History.tsx
+  - apps/web/src/pages/Review.tsx
+  implementation_steps:
+  - 建立浅色＋靛蓝紫现代工作台框架与统一侧边导航，支持URL视图同步与角色视角切换。
+  - 实现四步命题向导（教材年级、考查范围、题型分值、规划确认），常驻右侧摘要与底部操作，修护版本失效与调用门禁。
+  - 完善生成进度、编辑预览、真实审核与历史记录页面，消除默认PASS与虚假历史数据。
+  - 遵守单文件200物理行门禁、真实多分辨率浏览器验收并输出证据报告。
+  failure_action: 若构建、行数检查或多断点浏览器核验未达标，不伪造通过并登记明确缺口。
+  acceptance_refs: []
+- id: DEV-06
+  phase: M1
+  title: 本地只读试卷资料查看器
+  depends_on: []
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-09-29-exam-structure-template-library.md
+  - reference-papers/catalog.json
+  target_files:
+  - tools/paper_viewer.py
+  - tools/paper_viewer_static/index.html
+  - tools/paper_viewer_static/style.css
+  - tools/paper_viewer_static/app.js
+  - tests/test_paper_viewer.py
+  - docs/local-development.md
+  implementation_steps:
+  - 只读展示已登记的本地试卷和来源，按教材维度及用途筛选。
+  - 支持 PDF 与图片预览、Word 本地打开、缺失文件状态和路径边界校验。
+  - 完成桌面与窄屏实际浏览器验收；不启动采集。
+  failure_action: 页面失败或原卷缺失时如实呈现，不用假文件补齐。
+  acceptance_refs: []
+- id: DEV-07
+  phase: M1
+  title: 本地 API 重载卡死与工作台无限等待修复
+  depends_on: []
+  source_files:
+  - AGENTS.md
+  - tools/start-local.zsh
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/lib/apiBase.ts
+  - apps/web/src/pages/FoolproofSetup.tsx
+  - apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+  target_files:
+  - tools/start-local.zsh
+  - apps/web/src/lib/apiBase.ts
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/pages/FoolproofSetup.tsx
+  - apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+  - tests/frontend_readiness_timeout.test.mjs
+  - docs/local-development.md
+  implementation_steps:
+  - 复现 API 重载关闭卡住、就绪及草稿读取挂起；先只读核对活动任务。
+  - 修复本地 API 的重载恢复及前端请求超时/错误显示，不改变计费生成链路。
+  - 执行接口、前端和浏览器回归，记录真实运行状态与未测边界。
+  failure_action: 活动任务或数据库状态未知时拒绝中断进程；失败保持服务未就绪且明确提示。
+  acceptance_refs: []
+- id: DEV-08
+  phase: M1
+  title: 上传参考卷必填、教师确认与约束原创命题（检索暂停）
+  depends_on: []
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-09-30-regional-template-search-and-generation.md
+  - docs/plans/2026-10-05-upload-required-and-additional-prompt.md
+  - docs/plans/2026-10-07-ai-template-parser-and-paper-editor.md
+  target_files:
+  - services/
+  - apps/web/src/
+  - configs/hermes-template-search.profile.yaml.example
+  - contracts/
+  - database/
+  - install/
+  - infra/
+  - skills/
+  - tests/
+  - tools/local_runtime.py
+  - tools/vocab_ocr.py
+  - tools/mac_vision_ocr.swift
+  - tools/live_budget_ledger.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_status.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_upstream.py
+  - tools/deepseek_json_contract.py
+  - docs/local-development.md
+  - docs/decisions/DEV-026-regional-template-generation.md
+  - docs/decisions/README.md
+  - docs/plans/2026-09-30-regional-template-search-and-generation.md
+  implementation_steps:
+  - 当前暂停在线参考卷检索，保留历史对账；完整上传参考卷经主动确认后才可规划命题。
+  - 可选附加命题提示词随规格保存与版本冻结，不仅写入本地草稿或搜索请求。
+  - 将教师学科约束、模板结构和共享材料接通规划、命题、盲解、检查及公开渲染。
+  - 完成四步向导与版本失效交互，2026-10-05使用GPT-6.1-Sol high开发、独立GPT-6-Astra high功能和浏览器验收。
+  - 2026-10-09按用户批准方案接续AI全文解析与独立纸面编辑工作区，由GPT-6-Luna high分工实现、GPT-6-Astra high独立验收；真实解析与浏览器证据分别留存。
+  failure_action: 未实测能力及调用未知状态明确保留，不以离线模拟替代真实检索或命题；不签收未完成链路。
+  acceptance_refs:
+  - MIN-01
+  - MIN-04
+  - MIN-06
+  - MIN-N05
+  - FULL-03
+  - FULL-05
+  - FULL-09
+  - FULL-10
+- id: DEV-10
+  phase: M1
+  title: 全角色 GPT Responses 中转接入
+  depends_on:
+  - M0-05
+  approval_source: 2026-10-11 用户明确要求将知卷所有活动模型角色切换为 gpt-5.6-sol，经 custom:totokens Responses
+    中转并继续由本地代理记账。
+  source_files:
+  - AGENTS.md
+  - docs/decisions/DEV-030-gpt-responses-relay.md
+  - acceptance-runs/gpt-relay-trial-20261011/report.md
+  target_files:
+  - services/hermes_adapter/
+  - reference_code/adapter_contract.py
+  - reference_code/runtime_policy.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_responses.py
+  - tools/live_budget_upstream.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_receipts.py
+  - infra/workflow-acceptance/
+  - infra/hermes-solver/
+  - configs/
+  - services/api/health.py
+  - services/worker/heartbeat.py
+  - tests/test_live_budget_responses_contract.py
+  - tests/test_gpt_business_run_contract.py
+  - infra/hermes-solver/apply_gpt_responses_no_replay.py
+  - tests/test_hermes_model_replay_overlay.py
+  - tests/test_solver_gateway_proxy_prepare.py
+  - acceptance-runs/gpt-all-roles-20261011/
+  implementation_steps:
+  - 保持 Hermes、Responses、local proxy、原角色Schema及solver隔离；拒绝旧provider和非空工具请求。
+  - 转换严格Schema、私密输出筛除、SSE与真实usage账本处理；失败或终态未知不盲目重试。
+  - 配置与源码fake验证通过后，由父代理私密部署并用固定无业务探针确认代理和usage回执。
+  - 部署后由Astra限定复核provider、Responses、隔离、usage与运行证据；不扩展为完整业务出卷或UI验收。
+  failure_action: 账本继续沿用且不清库；usage/响应状态未知保留未决，不重放计费请求；失败恢复旧profile和保留的旧容器。
+  acceptance_refs: []
+- id: DEV-11
+  phase: M1
+  title: 上传参考卷版式复原与同模板成卷
+  depends_on:
+  - DEV-09
+  approval_source: 2026-10-18用户要求开始开发并明确本次沿用Hermes+GPT中转；用户最新限定先只生成学生试卷，答案不自动生成且属于后续独立付费功能；用户最新纠正须先验证四库/native能否改善现有网页工具再接入，最终必须由Hermes真实生成完整试卷，人工样卷不能计交付；2026-10-16用户最新要求先取得至少90%格式正确的实物试卷，全部流程围绕该目标，预览/下载/历史导航后置且不重复桌面390px布局专项；本轮指定gpt-6.1-sol子代理开发；2026-10-20最新要求本轮三子代理开发、正式验收另开会话，网页实际生成模型切换gpt-6.1-sol。此前2026-10-15批准四库安装逐个测试及本链路计费测试，排除Java/Maven/docx4j；2026-10-14批准参考版式一致性方案。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-14-reference-layout-fidelity.md
+  - docs/plans/2026-10-15-one-click-reference-exam-plan.md
+  - docs/plans/2026-10-15-four-library-test-handoff.md
+  - docs/plans/2026-10-16-hermes-native-layout-integration.md
+  target_files:
+  - services/reference_layout/
+  - services/template_documents/source_bundle.py
+  - services/template_documents/source_fonts.py
+  - services/workbench/
+  - services/api/routes/workbench_layout_routes.py
+  - services/api/main.py
+  - services/worker/workbench_dispatch.py
+  - tools/reference_layout_poc/
+  - tools/reference_layout_audit/
+  - tools/reference_layout_integration/
+  - tools/mac_vision_layout.swift
+  - tools/reference_layout_ocr.py
+  - apps/web/src/lib/
+  - apps/web/src/types/
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - apps/web/src/pages/conversation/
+  - tests/
+  - docs/decisions/DEV-034-reference-layout-fidelity.md
+  - acceptance-runs/reference-layout-20261014/
+  - services/exam/student_generation.py
+  - services/exam/student_generation_checks.py
+  - services/exam/student_generation_input.py
+  - services/exam/student_generation_skeleton.py
+  - services/exam/student_native_diagrams.py
+  - services/exam/generation_mode.py
+  - services/exam/generation_context.py
+  - services/exam/question_generation.py
+  - services/exam/job_service.py
+  - services/exam/planning_service.py
+  - services/exam/template_generation.py
+  - services/hermes_adapter/
+  - services/worker/jobs.py
+  - services/diagram_assets.py
+  - services/diagram_public_render.py
+  - services/api/store_publication.py
+  - services/template_documents/source_docx.py
+  - reference_code/adapter_contract.py
+  - contracts/
+  - skills/student-question-author/
+  - skills/template-structure-parser/
+  - tools/deepseek_json_contract.py
+  - tools/live_budget_responses.py
+  - tools/live_budget_status.py
+  - infra/workflow-acceptance/compose.yaml
+  - requirements-runtime.lock
+  - services/reference_layout/native_context.py
+  - services/reference_layout/native_parser_contract.py
+  - services/workbench/native_template_workflow.py
+  - services/workbench/native_metadata.py
+  - services/workbench/native_projection.py
+  - services/api/routes/workbench_structure_repair_routes.py
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/template-structure-v1.schema.json
+  - skills/template-structure-parser/SKILL.md
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/pages/conversation/NativeLayoutStatus.tsx
+  - apps/web/src/pages/conversation/ConversationMessages.tsx
+  - tests/test_native_metadata.py
+  - services/workbench/completion_runtime.py
+  - services/workbench/completion_worker.py
+  - tests/test_template_completion_deadline.py
+  - services/workbench/template_completion.py
+  - tests/test_template_completion_totals.py
+  - services/worker/planning.py
+  - tests/test_planner_agent.py
+  - services/worker/planning_reconciliation.py
+  - tests/test_planning_cancel_reconciliation.py
+  - services/api/job_repository_reads.py
+  - services/api/job_native_admission.py
+  - tests/test_native_job_admission.py
+  - services/hermes_adapter/final_payload.py
+  - tests/test_student_author_normalization.py
+  - services/exam/student_result_recovery.py
+  - services/api/student_recovery_guard.py
+  - services/api/job_repository_execution.py
+  - tests/test_student_result_recovery.py
+  - services/reference_layout/native_printed_labels.py
+  - services/reference_layout/native_selectors.py
+  - services/reference_layout/native_render.py
+  - tests/test_native_printed_labels.py
+  - services/reference_layout/native_components.py
+  - services/workbench/native_requirements.py
+  - services/workbench/native_effective_slot.py
+  - services/workbench/native_generated.py
+  - tests/test_native_group_projection.py
+  - services/reference_layout/native_boolean_presentation.py
+  - tests/test_native_boolean_presentation.py
+  - services/reference_layout/native_table_layout.py
+  - tests/test_native_table_layout.py
+  - services/workbench/generation_reconcile.py
+  - services/workbench/generated_file_projection.py
+  - services/workbench/snapshot.py
+  - apps/web/src/pages/conversation/ConversationFileCapsule.tsx
+  - tests/test_generated_native_draft_projection.py
+  - tools/live_budget_admission.py
+  - tools/live_budget_evidence.py
+  - tools/live_budget_sse.py
+  - tools/live_budget_public_response.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_proxy_http.py
+  - tools/live_budget_stream.py
+  - services/hermes_adapter/budget_receipt.py
+  - services/workbench/semantic_terminal.py
+  - services/template_documents/structure_reconciliation.py
+  - tests/test_budget_negative_evidence.py
+  - tests/test_live_budget_admission_fences.py
+  - tests/test_budget_receipt_never_dispatched.py
+  - tests/test_budget_fence_boundaries.py
+  - tests/test_semantic_terminal.py
+  - tests/test_semantic_terminal_repository.py
+  - tests/test_semantic_selector_numbering.py
+  - tests/test_live_budget_sse_diagnostics.py
+  - tests/test_live_budget_sse_projection.py
+  - progress/bugs/BUG-20261020-004.yaml
+  - progress/bugs/BUG-20261020-005.yaml
+  - docs/decisions/DEV-035-semantic-rebind-admission-evidence.md
+  - docs/decisions/DEV-030-gpt-responses-relay.md
+  - tools/live_budget_http_diagnostics.py
+  - tests/test_live_budget_http_diagnostics.py
+  - tests/test_live_budget_sse_extensions.py
+  - progress/bugs/BUG-20261020-006.yaml
+  - progress/bugs/BUG-20261020-007.yaml
+  - progress/bugs/BUG-20261020-008.yaml
+  - progress/bugs/BUG-20261020-009.yaml
+  - progress/bugs/BUG-20261020-010.yaml
+  - progress/bugs/BUG-20261020-011.yaml
+  - progress/bugs/BUG-20261020-012.yaml
+  - progress/bugs/BUG-20261020-013.yaml
+  - progress/bugs/BUG-20261020-014.yaml
+  - progress/bugs/BUG-20261020-015.yaml
+  - progress/bugs/BUG-20261020-016.yaml
+  - progress/bugs/BUG-20261020-017.yaml
+  - progress/bugs/BUG-20261020-018.yaml
+  - docs/decisions/README.md
+  - docs/decisions/DEV-036-explicit-semantic-new-attempt.md
+  - docs/decisions/DEV-037-source-linebox-minimum-layout.md
+  - skills/template-semantic-rebind/
+  - acceptance-runs/dev11-real-v2-continuation-20261020/
+  - acceptance-runs/dev11-source-lineboxes-20261020/
+  - acceptance-runs/dev11-native-pagination-20261020/
+  implementation_steps:
+  - 本地提取DOCX/PDF/图片版式与来源坐标，原件及不确定项保留。
+  - 四库及native先做现有后端合同和真实原件的隔离兼容验证，选择实际有效的部分；安装、覆盖率或人工样卷不能计产品完成。
+  - 补学生卷专用public-only Hermes任务模式、公开题面到原生语义槽的绑定及受信图资产；答案/解析/盲解解答调用后置，不伪造完整检查通过，保留原完整模式及发布门禁。
+  - gpt-6-astra验收网页经Hermes真实生成同一份学生Word/PDF、调用清单无额外答案流程；题面结构与格式通过，答案核验明确NOT_RUN。至少90分格式是必要条件之一，人工夹具不能替代真实学生卷。
+  failure_action: 缺少几何或发生溢出不得默认单栏/缩字/增页；保留已有产物与明确失败，未知模型费用不重发。
+  acceptance_refs: []
+- id: DEV-12
+  phase: M1
+  title: 对话输入框@文件引用与文件类型图标
+  depends_on:
+  - DEV-09
+  approval_source: 2026-10-20用户要求加入@功能以引入文件并展示图标，明确确认范围同时包含待发送附件和当前会话已上传文件。沿用已批准Hermes+GPT6.1，无历史检索/答案生成。
+    2026-10-23用户要求加入复制文件直接粘贴，原生微信由用户本人操作验证。
+  source_files:
+  - AGENTS.md
+  - docs/06_DeepSeek_Hermes接入指南.md
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  target_files:
+  - tests/frontend_doc_compatibility.test.mjs
+  - acceptance-runs/doc-clipboard-20261030/
+  - services/agent_runtime/validation/final_payload.py
+  - acceptance-runs/vml-fallback-20261110/
+  - apps/web/src/pages/conversation/
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - services/workbench/
+  - services/api/routes/workbench_routes.py
+  - services/api/routes/workbench_request_models.py
+  - services/template_documents/
+  - services/template_search/
+  - contracts/workbench-api.yaml
+  - skills/workbench-command/SKILL.md
+  - skills/template-structure-parser/SKILL.md
+  - tests/
+  - docs/decisions/DEV-038-session-file-mentions.md
+  - docs/decisions/DEV-039-mixed-upload-purposes.md
+  - docs/decisions/DEV-040-word-vector-preprocessing.md
+  - docs/decisions/README.md
+  - acceptance-runs/dev12-file-mentions-20261020/
+  - acceptance-runs/dev12-mixed-upload-20261020/
+  - acceptance-runs/dev12-wmf-repair-20261021/
+  - progress/bugs/BUG-20261023-001.yaml
+  - acceptance-runs/dev12-paste-files-20261023/
+  implementation_steps:
+  - 输入@或点击@图标选择本次待发送与当前会话已上传original文件；可搜索、键盘选择、内联图标标签和原子删除，不触发自动发送。
+  - 按真实文件ID/本次上传快照索引绑定引用并持久化；当前会话/source/权限/幂等与预算边界仍由受信服务约束。
+  - 所选文件的可读内容仅以有界不可信引用上下文进入Hermes路由/原卷解析，不充当教师授权或给student_author/solver混入原文；未就绪/无法读取诚实拒绝。
+  - 定向前后端测试/构建/200行门禁，以及独立IAB真实交互和当前scope页面验收；不动用户Chrome两文件草稿。
+  - 粘贴Files/items进入待发送附件并复用用途/@/发送链路，支持图片命名及限制反馈；不自动发送、不读取本机路径。
+  failure_action: 保持原文字/附件/引用草稿，不盲重发未知请求；越权、失效或未解析引用拒绝，不伪造已读取。
+  acceptance_refs:
+  - acceptance/full-cases.yaml
+  - acceptance/minimum-cases.yaml
+  - acceptance/README.md
+- id: DEV-13
+  phase: M1
+  title: 对话内联文件引用与真实分析进度
+  depends_on:
+  - DEV-12
+  approval_source: 2026-10-21用户明确要求保留原位@可预览下载、分析卡左侧、去角色标识、显示进度并修复分析10分钟不动的当前链路。 2026-10-21用户询问确认补齐步骤无进度，继续修复对应阶段可见状态。
+    2026-10-23用户要求诊断37分钟排队及错误仍转圈问题，并说明任务已终止；修复当前后台可用性反馈和准入，不重跑已取消任务。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  target_files:
+  - apps/web/src/pages/conversation/
+  - apps/web/src/types/conversation.ts
+  - services/workbench/
+  - services/hermes_adapter/budget_receipt.py
+  - tests/
+  - docs/decisions/DEV-041-chat-analysis-progress.md
+  - docs/decisions/README.md
+  - contracts/workbench-api.yaml
+  - acceptance-runs/dev12-chat-ui-progress-20261021/
+  - acceptance-runs/dev13-completion-progress-20261021/
+  - services/api/routes/workbench_routes.py
+  - services/api/routes/workbench_control_routes.py
+  - services/api/routes/workbench_guidance_routes.py
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - progress/bugs/BUG-20261021-002.yaml
+  - acceptance-runs/dev13-queue-offline-20261023/
+  implementation_steps:
+  - 已发送@按原位置和原始名字交互显示，绑定本条真实asset并复用预览下载，不重复下挂大文件卡。
+  - 用户消息右侧/分析执行左侧，去可见角色和引擎标签，显示受信阶段/等待与处理耗时/页与输出字数，不虚构百分比。
+  - 只读轮询容错及会话切换取消；恢复既有任务队列，修正处理阶段时限但不突破原bound，不重放外部结果未知任务。
+  failure_action: 保留原消息与文件；未知待核对，不虚称完成或自动再发计费请求。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-14
+  phase: M1
+  title: 命题要求中的教材匹配封面选择
+  depends_on:
+  - DEV-13
+  approval_source: 2026-10-30用户要求第一阶段多教材及章节勾选、以JSON交给AI并完成实现。2026-10-21用户明确要求匹配到教材后在页面弹出教材封面。2026-10-21用户再次纠正：教材不应手填，要求对话页直接选带封面的教材。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  target_files:
+  - apps/web/src/pages/conversation/examTextbookPresets.ts
+  - apps/web/src/pages/conversation/ExamPresetPicker.tsx
+  - apps/web/src/pages/conversation/primaryExamPresets.ts
+  - apps/web/src/pages/conversation/middleExamPresets.ts
+  - apps/web/src/pages/conversation/highExamPresets.ts
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - apps/web/src/pages/conversation/useTextbookSelection.ts
+  - apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+  - apps/web/src/pages/conversation/textbookMatches.ts
+  - tests/frontend_textbook_selection.test.mjs
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - acceptance-runs/dev14-textbook-covers-20261021/
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+  - acceptance-runs/dev14-inline-textbooks-20261021/
+  - services/curriculum/catalog_snapshot.py
+  - services/curriculum/repository_loading.py
+  - apps/web/src/types/spec.ts
+  - apps/web/src/pages/conversation/textbookCascade.ts
+  - apps/web/src/pages/conversation/TextbookDirectoryDialog.tsx
+  - tests/test_curriculum_snapshot.py
+  - tests/frontend_textbook_cascade.test.mjs
+  - tests/frontend_textbook_directory.test.mjs
+  - tests/frontend_textbook_catalogue.test.mjs
+  - docs/decisions/2026-10-30-curriculum-catalogue-snapshot.md
+  - acceptance-runs/dev14-catalogue-integration-20261030/
+  - apps/web/src/pages/conversation/useFirstStepTextbook.ts
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/WorkbenchProgress.tsx
+  - tests/frontend_first_step_textbook.test.mjs
+  - docs/decisions/2026-10-30-first-step-textbook-selection.md
+  - acceptance-runs/dev14-first-step-textbook-20261030/
+  - services/curriculum/selection.py
+  - tests/test_curriculum_multiselect.py
+  - acceptance-runs/multi-textbook-foundation-20261030/
+  - services/workbench/curriculum_selection.py
+  - services/workbench/snapshot.py
+  - services/workbench/generation_workflow.py
+  - services/workbench/template_upload_link.py
+  - services/workbench/structure_runtime.py
+  - services/workbench/scope_prefill_contract.py
+  - services/workbench/scope_hint.py
+  - services/api/routes/workbench_requirements_routes.py
+  - services/api/routes/curriculum.py
+  - services/requirements/selected_curriculum.py
+  - services/requirements/input.py
+  - services/requirements/worker.py
+  - services/requirements/catalogue.py
+  - services/requirements/validation.py
+  - services/requirements/confirmation.py
+  - services/requirements/projection.py
+  - services/requirements/integration.py
+  - services/requirements/planning_repair.py
+  - services/exam/spec_validation.py
+  - services/exam/student_generation_input.py
+  - services/exam/student_generation.py
+  - services/blueprint/planner.py
+  - contracts/exam-spec.schema.json
+  - contracts/workbench-api.yaml
+  - skills/requirements-interpreter/SKILL.md
+  - skills/requirements-reviewer/SKILL.md
+  - apps/web/src/types/curriculumSelection.ts
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/pages/conversation/MultiTextbookSelector.tsx
+  - apps/web/src/pages/conversation/useTextbookBatch.ts
+  - apps/web/src/pages/conversation/DraftRequirementSources.tsx
+  - acceptance-runs/dev14-batch-books-20261106/
+  - apps/web/src/pages/conversation/SelectedScopeTree.tsx
+  - apps/web/src/pages/conversation/ChapterCheckboxTree.tsx
+  - apps/web/src/pages/conversation/chapterCheckboxes.ts
+  - apps/web/src/pages/conversation/guidancePlanReuse.ts
+  - apps/web/src/lib/apiCurriculumSelection.ts
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/lib/apiCurriculum.ts
+  - tests/test_multitextbook_pipeline.py
+  - tests/frontend_chapter_checkboxes.test.mjs
+  - tests/frontend_multitextbook_form.test.mjs
+  - docs/decisions/2026-10-30-multi-textbook-chapter-selection.md
+  - acceptance-runs/multi-textbook-integration-20261030/
+  - apps/web/src/pages/conversation/requirementsActions.ts
+  implementation_steps:
+  - 移除手填教材，自动按学科年级及可选册次加载，在对话卡直接展示封面并按版本筛选。
+  - 点击封面填完整名称/册次/ID，保持其他值，更换坐标使选择失效，异步迟到及失败保守处理。
+  - 真实教师页直接点选/更换/表单保持，构建/回归/记录门禁；完整生成另行验收。
+  failure_action: 查不到/读取失败保留表单，不提交未知教材；服务端原坐标与版本校验不变。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-15
+  phase: M1
+  title: 对话命题要求省市级联下拉
+  depends_on:
+  - DEV-14
+  approval_source: 2026-10-21用户明确要求目标省市改下拉选项。
+  source_files:
+  - AGENTS.md
+  target_files:
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/ConversationRegionField.tsx
+  - apps/web/src/pages/conversation/regionSelection.ts
+  - tests/frontend_conversation_regions.test.mjs
+  - tests/frontend_textbook_selection.test.mjs
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - acceptance-runs/dev15-region-dropdown-20261021/
+  implementation_steps:
+  - 复用既有regions目录和RegionPair，替代省市手填，先省后市联动，换省清空旧市。
+  - 完整已知地区回显；省份不完整保持未确认，读取失败可重试，不默认选首市。
+  - 教师实际页面选择/清空/错误归属及表单保持，定向测试/构建与记录门禁。
+  failure_action: 目录失败保持未选择并显示重试；不绕过后端完整省市规则，不触发生成。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-16
+  phase: M1
+  title: 长任务队列心跳与生成阻塞状态修复
+  depends_on:
+  - DEV-13
+  - DEV-14
+  - DEV-15
+  approval_source: 2026-10-21用户明确要求修复日志/页面错误并要求以后同类缺陷记录Notion。
+  source_files:
+  - AGENTS.md
+  - progress/bugs/README.md
+  target_files:
+  - tools/local_runtime_generation.py
+  - tools/local_worker_command.py
+  - services/worker/
+  - apps/web/src/pages/conversation/ConversationGenerationProgress.tsx
+  - apps/web/src/pages/conversation/generationProgressState.ts
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - apps/web/src/pages/conversation/useTextbookSelection.ts
+  - apps/web/src/pages/conversation/ReferenceLayoutCard.tsx
+  - services/workbench/
+  - tests/
+  - docs/decisions/DEV-042-worker-heartbeat-and-blocked-state.md
+  - docs/decisions/README.md
+  - acceptance-runs/dev16-worker-ui-recovery-20261021/
+  - tools/local_generation_service.py
+  - apps/web/src/pages/conversation/MessageExecution.tsx
+  implementation_steps:
+  - 验证并修复本机长任务阻塞broker心跳，隔离队列真实慢任务回归，保持单任务并发与幂等。
+  - 正确显示blocked/已完成规划等状态并核对React热更新错误，保留原任务。
+  - 核对当前版式阻塞与继续入口，记录未满足准入，不绕过锁版/保真门禁；Bug记录同步Notion回读。
+  failure_action: 未知不重发，任何活跃任务或未确认运行态先保留并只读核查；不能用关闭heartbeat或强制锁版换通过。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-17
+  phase: M1
+  title: 复杂化学参考卷原版式网页出卷闭环
+  depends_on:
+  - DEV-11
+  - DEV-16
+  approval_source: 2026-10-22用户明确要求从网页完整走到学生试卷并持续修复；明确必须复刻原版式、不接受规范排版替代；现Hermes+gpt-6.1-sol及修复费用授权沿用，不重放未知run。
+  source_files:
+  - AGENTS.md
+  - docs/06_DeepSeek_Hermes接入指南.md
+  - progress/bugs/BUG-20261021-010.yaml
+  target_files:
+  - services/reference_layout/
+  - services/workbench/
+  - services/exam/
+  - services/worker/workbench_dispatch.py
+  - services/template_documents/reconciliation.py
+  - services/diagram_assets.py
+  - services/diagram_public_render.py
+  - services/scientific_diagrams.py
+  - services/scientific_diagrams_render.py
+  - services/scientific_diagrams_schema.py
+  - services/api/routes/workbench_structure_repair_routes.py
+  - tools/live_budget_ledger.py
+  - tools/live_budget_proxy.py
+  - services/api/routes/workbench_plan_resume_routes.py
+  - services/api/routes/workbench_native_binding_routes.py
+  - services/api/student_recovery_guard.py
+  - services/api/job_repository_execution.py
+  - services/api/routes/workbench_routes.py
+  - services/hermes_adapter/schema_validator.py
+  - tools/live_budget_stream.py
+  - services/api/main.py
+  - apps/web/src/pages/conversation/
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/types/conversation.ts
+  - contracts/
+  - skills/template-structure-parser/
+  - skills/student-question-author/
+  - skills/template-semantic-rebind/
+  - tests/
+  - docs/decisions/
+  - docs/plans/2026-10-22-chemistry-native-web-handoff.md
+  - acceptance-runs/dev17-chemistry-native-web-20261022/
+  - services/worker/jobs.py
+  - services/api/native_result_revision.py
+  - services/api/job_run_events.py
+  - services/hermes_adapter/run_request.py
+  - tools/live_budget_responses.py
+  - acceptance-runs/dev17-final-continuation-20261022/
+  - docs/plans/2026-10-22-DEV17-window-transfer.md
+  - docs/plans/2026-10-22-DEV17-final-continuation.md
+  implementation_steps:
+  - 安全规范化原Word旧图对象并保留可证明的来源、锚点、尺寸和布局，支持分批视觉绑定，不绕过原子闭包/保真门禁。
+  - 复用完成蓝图恢复准入，版本/模板/模式/幂等守卫保持，明确UNKNOWN不能重发。
+  - 原网页完成绑定确认、学生卷生成、原版式Word/PDF渲染、逐页验证及预览下载；答案不生成。
+  - 关键节点核额度，低于5%立即写完整交接；Bug/Notion/证据/账本同步。
+  failure_action: 原件/蓝图/未知run保留；不切规范排版、不强制锁版、不用手工卷冒充Hermes结果；缺口明确记录而非假完成。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-21
+  phase: M1
+  title: 模型Schema同源与独立阶段恢复及六卷端到端回归
+  depends_on:
+  - DEV-12
+  - DEV-11
+  - DEV-20
+  approval_source: 2026-10-24用户明确要求统一模型Schema与后端校验，分开结构解析、版式绑定、待确认和上游未知，保留已通过内容，用六组原材料完整出卷回归且不得放宽校验；同时核对OpenAI结构化输出及DeepSeek兼容性。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-24-schema-stage-reliability.md
+  target_files:
+  - tools/deepseek_json_contract.py
+  - tools/strict_schema_compile.py
+  - tools/strict_schema_conditions.py
+  - services/workbench/
+  - services/hermes_adapter/
+  - services/template_documents/structure_reconciliation.py
+  - apps/web/src/pages/conversation/
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - apps/web/src/types/conversation.ts
+  - contracts/
+  - infra/workflow-acceptance/compose.yaml
+  - requirements-test.txt
+  - tests/
+  - docs/decisions/
+  - docs/plans/2026-10-24-schema-stage-reliability.md
+  - acceptance-runs/dev12-schema-stages-20261024/
+  implementation_steps:
+  - 同一规范生成provider Schema与本地格式校验，等价展开受支持条件，保留业务/来源/隐私/预算守卫。
+  - 结构及已完成补齐独立保存；版式、后续规格与未知运行各自报告，不覆盖已完成阶段。
+  - 六组原件独立真实运行、已完成结构和蓝图保留、浏览器两种布局验收；完整成卷失败照实记录，不降级或拿旧文件验收。
+  - 核对实际GPT Responses路由与DeepSeek官方strict能力，区分实现、离线测试、真实验收；更新Bug/Notion并回读。
+  failure_action: 保留原件、结构、蓝图、旧失败和UNKNOWN费用；不自动重发未知调用，不放宽校验，不用规范版式替代原版式。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-22
+  phase: M1
+  title: AI需求理解确认与规划修复
+  depends_on:
+  - DEV-09
+  - DEV-14
+  - DEV-21
+  approval_source: 2026-10-28用户明确要求按AI需求理解与规划自动修复方案v2完成代码；额度设置后续完善，优先跑通流程。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-28-planning-ai-repair.md
+  target_files:
+  - services/requirements/progress.py
+  - services/requirements/projection.py
+  - services/workbench/guidance.py
+  - apps/web/src/types/requirements.ts
+  - apps/web/src/pages/conversation/requirementsActivityState.ts
+  - apps/web/src/pages/conversation/RequirementsProgressIndicator.tsx
+  - apps/web/src/pages/conversation/RequirementsReview.tsx
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/WorkbenchRail.tsx
+  - apps/web/src/pages/conversation/WorkbenchProgress.tsx
+  - apps/web/src/pages/conversation/workbenchStatus.ts
+  - tests/test_requirements_progress.py
+  - tests/frontend_requirements_activity.test.mjs
+  - acceptance-runs/requirements-activity-20261030/
+  - services/requirements/
+  - services/workbench/
+  - services/worker/
+  - services/hermes_adapter/
+  - services/exam/
+  - services/blueprint/
+  - services/api/
+  - reference_code/adapter_contract.py
+  - contracts/
+  - skills/requirements-interpreter/
+  - skills/planner-repair/
+  - tools/
+  - infra/workflow-acceptance/compose.yaml
+  - apps/web/src/
+  - tests/
+  - docs/decisions/
+  - acceptance-runs/dev22-requirements/
+  implementation_steps:
+  - 完整接入需求来源，独立Hermes理解候选，严格校验与教师确认，移除自然语言正则确认路径。
+  - 对候选和规划按问题清单修复，业务变化回到教师确认，保留未知run与已记账费用。
+  - 覆盖来源完整性、版本、幂等、取消、预算可选配置、服务端与浏览器隔离验证。
+  failure_action: 不重发历史任务，不放宽业务要求，不把离线测试视为真实模型及整卷验收。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-24
+  phase: M3
+  title: 主要版式保留与有限排版容差
+  depends_on:
+  - DEV-21
+  approval_source: 2026-10-29用户要求降低100%还原并确认内容完整、纸张分栏主要布局保持、允许有限字体间距换行分页变化。
+  source_files:
+  - AGENTS.md
+  - docs/decisions/2026-10-29-major-layout-fidelity.md
+  target_files:
+  - services/reference_layout/
+  - services/workbench/
+  - services/api/
+  - tests/
+  - contracts/
+  - acceptance-runs/dev24-major-layout-20261029/
+  implementation_steps:
+  - 版本化锁版策略及生成冻结、事务准入、渲染一致校验。
+  - 放宽排版变化，保持内容图片分值答题区完整，历史任务不追改。
+  - 离线回归及真实版式产物验证，记录未测边界。
+  failure_action: 保留原卷及旧任务，不用近似版式绕过缺题缺图或未知绑定。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-25
+  phase: M1
+  title: 先初稿后评分、点选编辑与客户定稿新流程
+  depends_on:
+  - DEV-09
+  - DEV-14
+  - DEV-21
+  - DEV-22
+  - DEV-24
+  approval_source: 2026-10-30用户明确要求按照docs/plans/2026-10-30-draft-first-paper-editor-handoff.md完成其中的新流程，授权实施与无副作用验证；计费调用、生产迁移和外部发布仍按单独授权执行。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-10-30-draft-first-paper-editor-handoff.md
+  target_files:
+  - services/draft_first/
+  - tools/deepseek_json_contract.py
+  - services/requirements/
+  - services/workbench/
+  - services/exam/
+  - services/blueprint/
+  - services/api/
+  - apps/web/src/
+  - contracts/
+  - database/
+  - skills/
+  - tests/
+  - docs/decisions/
+  - acceptance-runs/draft-first-20261030/
+  - acceptance-runs/template-canonical-word-20261118/
+  - services/agent_runtime/dsh/layout_tool_output.py
+  - services/agent_runtime/dsh/launch.py
+  - services/agent_runtime/dsh/process_policy.py
+  - services/draft_first/question_styles.py
+  - services/draft_first/paper_delivery.py
+  - services/draft_first/answer_template_upload.py
+  - services/draft_first/answer_template_render.py
+  - services/draft_first/visual_answer_template.py
+  - services/draft_first/raster_reference.py
+  - services/draft_first/artifact_fence.py
+  - services/draft_first/input.py
+  - services/draft_first/worker.py
+  - services/draft_first/artifact_worker.py
+  - services/draft_first/repository_artifacts.py
+  - services/draft_first/repository_standard_layout.py
+  - services/draft_first/repository_confirmation.py
+  - services/draft_first/repository_read.py
+  - services/draft_first/pdf_major_layout.py
+  - services/draft_first/pdf_layout_binding.py
+  - services/draft_first/template_grid.py
+  - services/draft_first/render_template.py
+  - services/draft_first/runtime.py
+  - services/api/main.py
+  - services/api/routes/workbench_answer_template_routes.py
+  - services/api/routes/workbench_draft_delivery_routes.py
+  - services/workbench/snapshot.py
+  - services/workbench/snapshot_files.py
+  - services/agent_runtime/contract.py
+  - services/agent_runtime/skills.py
+  - services/agent_runtime/validation/budget_receipt.py
+  - services/agent_runtime/validation/final_payload.py
+  - services/agent_runtime/dsh/prompt.py
+  - services/hermes_adapter/runtime_factory.py
+  - services/hermes_adapter/vision_input.py
+  - services/hermes_adapter/adapter.py
+  - services/hermes_adapter/run_request.py
+  - apps/web/src/types/paperSetup.ts
+  - apps/web/src/types/conversation.ts
+  - apps/web/src/types/draftPaper.ts
+  - apps/web/src/lib/apiDraftPaper.ts
+  - apps/web/src/pages/conversation/PaperSetupOptions.tsx
+  - apps/web/src/pages/conversation/usePaperSetup.ts
+  - apps/web/src/pages/conversation/paperSetupOptions.css
+  - apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsStage.tsx
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/useDraftPaper.ts
+  - apps/web/src/pages/conversation/finalizeState.ts
+  - apps/web/src/pages/conversation/FinalizeDownloads.tsx
+  - apps/web/src/pages/conversation/FinalizeLayoutChoice.tsx
+  - apps/web/src/pages/conversation/QuestionStyleSummary.tsx
+  - apps/web/src/pages/conversation/DraftPaperStage.tsx
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - skills/draft-author/SKILL.md
+  - skills/answer-layout-reader/SKILL.md
+  - tests/test_question_style_preferences.py
+  - tests/test_answer_template_visual.py
+  - tests/test_answer_layout_runtime.py
+  - tests/test_answer_template_failures.py
+  - tests/frontend_finalize_workflow.test.mjs
+  - docs/decisions/2026-11-12-paper-setup-options.md
+  - docs/decisions/README.md
+  - services/draft_first/setup_state.py
+  - services/draft_first/repository_setup.py
+  - services/draft_first/repository_style_advice.py
+  - services/draft_first/style_advice_worker.py
+  - services/draft_first/legacy_guard.py
+  - services/draft_first/repository.py
+  - services/draft_first/repository_jobs.py
+  - services/api/routes/workbench_setup_routes.py
+  - services/api/routes/workbench_draft_routes.py
+  - services/workbench/commands.py
+  - services/workbench/generation_workflow.py
+  - services/worker/workbench_dispatch.py
+  - apps/web/src/types/draftSetup.ts
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/pages/conversation/useConversation.ts
+  - apps/web/src/pages/conversation/conversationActivity.ts
+  - apps/web/src/pages/conversation/conversationSend.ts
+  - apps/web/src/pages/conversation/ConversationComposer.tsx
+  - apps/web/src/pages/conversation/sixStepState.ts
+  - apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+  - apps/web/src/pages/conversation/PreparationStage.tsx
+  - apps/web/src/pages/conversation/ExamSettingsView.tsx
+  - apps/web/src/pages/conversation/AIGenerationStage.tsx
+  - apps/web/src/pages/conversation/StyleAdviceEditor.tsx
+  - apps/web/src/pages/conversation/sixStepFlow.css
+  - contracts/style-advice-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - skills/style-advisor/SKILL.md
+  - tests/test_six_step_setup.py
+  - tests/test_style_advice_worker.py
+  - tests/frontend_six_step.test.mjs
+  - tests/frontend_file_reference_send.test.mjs
+  - docs/decisions/2026-11-12-six-step-authoring.md
+  - docs/designs/2026-11-12-six-step/README.md
+  - docs/designs/2026-11-12-six-step/approved-preparation.png
+  - docs/designs/2026-11-12-six-step/approved-generation.png
+  - acceptance-runs/paper-only-20261118/
+  - apps/web/src/pages/conversation/DraftArtifactPanel.tsx
+  - apps/web/src/pages/conversation/DraftLayoutPanel.tsx
+  - contracts/material-understanding-v1.schema.json
+  - services/draft_first/generation_validation.py
+  - services/draft_first/pdf_exam_stationery.py
+  - services/draft_first/render_student.py
+  - services/draft_first/word_inplace/compile.py
+  - services/draft_first/word_inplace/metadata.py
+  - services/draft_first/word_inplace/quality.py
+  - services/draft_first/word_inplace/render.py
+  - services/draft_first/word_inplace/safety.py
+  - services/material_understanding/draft_input.py
+  - services/material_understanding/repository.py
+  - services/material_understanding/runtime.py
+  - services/material_understanding/sources.py
+  - services/material_understanding/worker.py
+  - skills/material-understanding/SKILL.md
+  implementation_steps:
+  - P0核对调用链并建立新旧模式、内容评分、客户确认和产物版本合同及迁移计划。
+  - P1实现无分值初稿生成、恢复和Word/PDF下载，保留多教材与全部来源。
+  - P2实现稳定节点点选、只读提问、修改提案、应用撤销、CAS与依赖失效。
+  - P3实现后置评分方案、独立评分项、小计附加分、合计诊断及人工处置。
+  - P4实现客户确认、答题卡、教师答案评分标准及同版本文件套件。
+  - P5执行定向回归、实际浏览器和文件验证，记录真实模型及独立验收边界。
+  failure_action: 不用假分兼容旧schema，不自动重发旧PAUSED或UNKNOWN任务，不伪造审核、浏览器、模型或文件证据；保留现有未提交工作。
+  acceptance_refs:
+  - docs/plans/2026-10-30-draft-first-paper-editor-handoff.md
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-26
+  phase: M1
+  title: 教师按需搜索网页与抓取公开资料
+  approval_source: 2026-11-06用户要求接入 DeepSeek Search/Fetch，用于查考纲与地区素材。
+  depends_on:
+  - DEV-09
+  source_files:
+  - AGENTS.md
+  - docs/decisions/2026-11-06-public-web-materials.md
+  target_files:
+  - services/web_materials/
+  - services/api/routes/web_material_routes.py
+  - services/api/main.py
+  - apps/web/src/pages/conversation/WebMaterialPicker.tsx
+  - apps/web/src/pages/conversation/DraftRequirementSources.tsx
+  - apps/web/src/pages/conversation/useUploadPurposes.ts
+  - apps/web/src/pages/conversation/uploadPurposeSelection.ts
+  - tests/test_web_materials.py
+  - tests/frontend_upload_purposes.test.mjs
+  - acceptance-runs/dev26-web-materials-20261106/
+  implementation_steps:
+  - 教师主动搜索或读取网址
+  - 预览来源后加入补充附件
+  - 按会话记录幂等与费用结果
+  failure_action: 失败提示，未知结果不自动重发；真实计费验证须有明确授权。
+  acceptance_refs:
+  - acceptance/README.md
+  - acceptance/minimum-cases.yaml
+- id: DEV-27
+  phase: M1
+  title: 工作台文件读取切换本地 MinerU 并保留旧引擎
+  depends_on:
+  - DEV-12
+  approval_source: 2026-11-10 用户要求完整替换工作台文件解析并保留原流程，授权独立会话一次真实结构整理。
+  source_files:
+  - AGENTS.md
+  - docs/decisions/DEV-034-reference-layout-fidelity.md
+  target_files:
+  - services/template_documents/mineru/
+  - services/template_documents/parser_selection.py
+  - services/template_documents/service.py
+  - services/template_documents/source_bundle.py
+  - services/template_documents/worker.py
+  - services/workbench/uploads.py
+  - services/workbench/mixed_source_bundle.py
+  - services/workbench/supplementary_append.py
+  - services/workbench/native_parser_images.py
+  - services/workbench/mineru_outline.py
+  - services/workbench/structure_worker.py
+  - services/workbench/structure_failure.py
+  - services/workbench/structure_feedback.py
+  - services/workbench/snapshot.py
+  - services/workbench/template_upload_link.py
+  - services/requirements/mineru_sources.py
+  - services/requirements/sources.py
+  - services/requirements/vision.py
+  - services/draft_first/input.py
+  - services/draft_first/layout_only_input.py
+  - services/draft_first/layout_profile.py
+  - apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+  - apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+  - apps/web/src/types/conversation.ts
+  - tests/test_mineru_switch.py
+  - tools/setup-mineru.zsh
+  - install/mineru-4.0.12.lock
+  - docs/decisions/2026-11-10-mineru-reader.md
+  - acceptance-runs/mineru-switch-20261110/
+  implementation_steps:
+  - 绑定和隔离本地引擎，保留原件、实体页及历史来源与旧引擎。
+  - 贯通主件、补充资料、按用途读取、版式栏目核对以及下游要求输入。
+  - 桌面和窄屏验证、真实文件解析与单次在线整理、回归及记录。
+  failure_action: 来源或模型结果不确定时保留证据和核对项，不重复提交。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+- id: DEV-28
+  phase: M1
+  title: 考试设置增加简单中等困难竞赛四档难度
+  depends_on:
+  - DEV-25
+  approval_source: 2026-11-11 用户明确要求在考试设置增加简单、中等、困难、竞赛四个层次，授权功能实现与无计费验证。
+  source_files:
+  - AGENTS.md
+  - docs/decisions/2026-11-11-paper-difficulty.md
+  target_files:
+  - services/draft_first/difficulty.py
+  - services/draft_first/input.py
+  - services/draft_first/guidance_values.py
+  - services/workbench/guidance_facts.py
+  - contracts/draft-spec-v1.schema.json
+  - skills/draft-author/SKILL.md
+  - apps/web/src/pages/conversation/difficultyLevels.ts
+  - apps/web/src/pages/conversation/guidanceFacts.ts
+  - apps/web/src/pages/conversation/DraftBriefEditor.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+  - apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/taskFeedback.css
+  - tests/test_draft_difficulty.py
+  - docs/decisions/2026-11-11-paper-difficulty.md
+  - acceptance-runs/paper-difficulty-20261111/
+  - services/material_understanding/draft_input.py
+  - services/draft_first/setup_state.py
+  - services/draft_first/repository_style_advice.py
+  - services/draft_first/repository_jobs.py
+  - services/draft_first/reference_contract.py
+  - services/draft_first/difficulty_plan.py
+  - services/draft_first/generation_validation.py
+  - services/draft_first/worker.py
+  - services/draft_first/runtime.py
+  - services/agent_runtime/dsh/prompt.py
+  - services/agent_runtime/validation/final_payload.py
+  - tools/scoped_output_schema.py
+  - contracts/draft-difficulty-review-v1.schema.json
+  - skills/paper-reviewer/SKILL.md
+  - apps/web/src/pages/conversation/DifficultyField.tsx
+  - apps/web/src/pages/conversation/AIGenerationStage.tsx
+  - tests/test_draft_generation_difficulty.py
+  - tests/test_draft_difficulty_runtime.py
+  - tests/frontend_difficulty_distribution.test.mjs
+  - tests/frontend_guidance_facts.test.mjs
+  - tests/frontend_material_understanding_guidance.test.mjs
+  - tests/frontend_guidance_plan_reuse.test.mjs
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - acceptance-runs/difficulty-distribution-20261118/
+  implementation_steps:
+  - 新增四档选择与刷新保留，并校验角色限制和窄屏。
+  - 校验、冻结、保存难度并传入作者模型，兼容历史输入。
+  - 检查真实表单提交参数及记录范围，实际模型难度评测另计。
+  failure_action: 不支持的难度明确拒绝，不自动改写已有试卷。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+- id: DEV-29
+  phase: M3
+  title: AI统一理解材料与考试设置预填、公共AI错误说明
+  depends_on:
+  - DEV-23
+  - DEV-25
+  - DEV-27
+  approval_source: 2026-11-13用户确认先AI理解原文件、失败转程序补救、所有前端错误统一AI解释，并明确开始实施，使用Luna子代理。
+  source_files:
+  - AGENTS.md
+  - progress/current.md
+  target_files:
+  - services/material_understanding/
+  - services/public_errors/
+  - services/agent_runtime/
+  - services/workbench/
+  - services/draft_first/
+  - apps/web/
+  - contracts/
+  - skills/
+  - services/api/
+  - services/worker/
+  - tests/
+  - docs/decisions/2026-11-13-material-understanding.md
+  implementation_steps:
+  - 统一材料保存和显式理解任务，原件先由AI读取、失败最多一轮程序补救。
+  - 空值与冲突字段留空，保留人工修改，绑定材料版本。
+  - 所有前端错误统一结构，AI解释限时且失败固定兜底。
+  - 离线、真实浏览器和原件链路验收，记录实际边界。
+  failure_action: 理解失败留第一步，未知任务不重发；错误解释失败不递归；不提交推送。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance/README.md
+- id: DEV-30
+  phase: M3
+  title: 英语听力结构化朗读稿、页面朗读参数与教师听力音频（Edge-TTS）
+  depends_on:
+  - DEV-25
+  approval_source: 2026-11-17用户批准计划：把参考TTS脚本（Exam_B_Revision_TTS.py）的结构融入出卷，由AI生成结构化英语听力稿（男声/女声/旁白、读几遍、提示旁白），页面提供读几遍/语速/提示旁白设置，并接入Edge-TTS合成教师听力MP3。
+  source_files:
+  - AGENTS.md
+  - progress/current.md
+  target_files:
+  - contracts/listening-script-v1.schema.json
+  - contracts/candidate.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - services/exam/listening_policy.py
+  - services/exam/listening_material.py
+  - services/exam/generation_context.py
+  - services/exam/question_generation.py
+  - services/exam/question_review.py
+  - services/exam/student_generation.py
+  - services/exam/student_generation_input.py
+  - services/exam/spec_validation.py
+  - services/draft_first/listening_script.py
+  - services/draft_first/input.py
+  - services/draft_first/worker.py
+  - services/draft_first/artifact_worker.py
+  - services/draft_first/render_teacher.py
+  - services/material_understanding/draft_input.py
+  - services/listening_tts/
+  - services/api/routes/workbench_listening_audio_routes.py
+  - services/api/routes/workbench_routes.py
+  - services/workbench/snapshot.py
+  - services/worker/workbench_dispatch.py
+  - skills/listening-material-author/SKILL.md
+  - skills/draft-author/SKILL.md
+  - apps/web/src/pages/conversation/ListeningAudioPanel.tsx
+  - apps/web/src/pages/conversation/PaperSetupOptions.tsx
+  - apps/web/src/pages/conversation/finalizeState.ts
+  - apps/web/src/pages/conversation/FinalizeDownloads.tsx
+  - apps/web/src/pages/conversation/DraftArtifactPanel.tsx
+  - apps/web/src/pages/conversation/usePaperSetup.ts
+  - apps/web/src/types/draftPaper.ts
+  - apps/web/src/types/spec.ts
+  - apps/web/src/lib/apiDraftPaper.ts
+  - apps/web/src/lib/apiBase.ts
+  - tests/test_listening_structured_script.py
+  - tests/test_listening_tts_compose.py
+  - tests/test_listening_tts_audio.py
+  - tests/test_listening_tts_admission.py
+  - tests/test_draft_listening_script.py
+  - tests/frontend_finalize_listening.test.mjs
+  - requirements-runtime.lock
+  - docs/decisions/2026-11-17-listening-script-and-audio.md
+  - acceptance-runs/listening-audio-20261117/
+  implementation_steps:
+  - 定义结构化听力稿契约，并让 candidate/teacher material/paper content/draft generation 共用同一结构。
+  - 初稿与旧考试生成改为结构化输出，读几遍来自冻结的 listening_config；检漏与盲解改用扁平文本。
+  - 新增 listening_tts 合成包与 listening_audio 异步任务，按段缓存，成功后登记教师 MP3。
+  - 教师听力稿结构化渲染，定稿文件组增加教师听力稿 Word/PDF。
+  - 前端：听力设置（读几遍）、提示旁白与语速编辑、生成/试听/下载 MP3。
+  verification:
+  - 离线单测覆盖契约、参数、合成事件与草稿渲染；真实 Edge-TTS 合成 1 分 23 秒样例音频。
+  - 前端构建、200 行门禁、桌面浏览器入口待实测；真实模型出题后的听力稿质量未验收。
+  failure_action: 合成失败不发布半成品、不自动重发；旧纯文本稿拒绝合成并要求重新生成；不在学生卷暴露朗读稿或音频。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance-runs/listening-audio-20261117/report.md
+- id: DEV-31
+  phase: M3
+  title: 答题卡设置只影响交付、初稿完成即编辑、暂停候选恢复
+  depends_on:
+  - DEV-29
+  approval_source: 2026-11-18用户提交 `PLAN (4).md` 并要求完成其中内容：答题卡退出命题输入、初稿完成即编辑、恢复本次暂停的25题候选、按实际页面验收。
+  source_files:
+  - AGENTS.md
+  - PLAN (4).md
+  target_files:
+  - services/draft_first/worker.py
+  - services/draft_first/repository_jobs.py
+  - services/draft_first/generation_validation.py
+  - services/draft_first/recovery.py
+  - services/draft_first/template_quality.py
+  - services/draft_first/difficulty_plan.py
+  - services/draft_first/generation_review.py
+  - services/draft_first/answerability_repository.py
+  - services/api/routes/workbench_draft_delivery_routes.py
+  - skills/draft-author/SKILL.md
+  - tests/test_draft_generation_difficulty.py
+  - tests/test_draft_worker.py
+  - acceptance-runs/draft-delivery-decoupling-20261118/
+  - docs/decisions/2026-11-18-delivery-decoupling-and-draft-recovery.md
+  implementation_steps:
+  - 命题模型输入剔除作答方式，移除由答题卡模式触发的逐题作答位置复核、整卷返修与初稿拦截。
+  - 初稿结构检查通过即入库并进入编辑，难度判断改由分值与检查按题目定位。
+  - 恢复已暂停任务的候选稿，校验会话/设置/任务身份，版本保护且幂等，不调用模型。
+  - 桌面页面核对恢复候选可编辑、第4题可见、进入编辑无模型请求。
+  verification:
+  - 初稿套件 193 项通过（1 项既有失败）；三种作答方式作者载荷一致性单测通过。
+  - 恢复接口实测 revision=1/EDITABLE_DRAFT/25 题；重复恢复幂等；旧任务与过期版本 409。
+  - Playwright 1440×1000 打开初稿编辑、第4题可见、pageerror 0、无非 GET /v1 请求。
+  failure_action: 旧候选缺内容、会话更新或设置变化时拒绝恢复并说明冲突；不重发模型；不把恢复初稿当作整卷审核通过。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance-runs/draft-delivery-decoupling-20261118/report.md
+- id: DEV-32
+  phase: M3
+  title: 有模板的 Word 预览在原模板上编辑（结构不匹配不退空白重排）
+  depends_on:
+  - DEV-25
+  - DEV-31
+  approval_source: 2026-11-18用户提交 `docs/plans/2026-11-18-word-template-inplace-handoff.md` 并要求完成开发；依据 AGENTS“在原模板上增删改查、保留原卷版式”和“预览可随时使用”。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-11-18-word-template-inplace-handoff.md
+  target_files:
+  - tests/test_draft_pinyin.py
+  - services/draft_first/word_inplace/preview_v2/
+  - services/draft_first/word_inplace/styles.py
+  - services/draft_first/word_inplace/__init__.py
+  - services/draft_first/draft_word_preview.py
+  - services/draft_first/layout_word_only.py
+  - tests/test_word_preview_v2.py
+  - acceptance-runs/word-template-inplace-20261118/
+  - docs/decisions/2026-11-18-word-template-inplace-preview.md
+  implementation_steps:
+  - 新增按题序定位原题库位的 v2 模板保真路径，支持大题标题/题号混在答案段内以及结构不匹配，保留卷头、评分表、作文格和原样式。
+  - 有模板的预览先走 v1，再走 v2，两者失败返回明确错误，不再空白重排；安全拒绝不进入 v2。
+  - Word-only 正式导出 v1 结构不支持时复用 v2；安全拒绝仍 FAILED。
+  - 桌面 Chrome 实际下载并用 WPS 对照原模板卷头与评分表，核对公开节点、旧题残留和页面几何。
+  verification:
+  - 浏览器真实下载 HTTP 200、44,037 字节，无页面异常、无非 GET /v1 请求。
+  - 3 章 25 题、2 份材料、8 选项、12 作答区书签齐全；卷头/评分表/作文格保留；旧题名与旧单元无残留。
+  - 'tests/test_word_preview_v2.py 4 项通过；既有原位/Word-only 53 项通过；200 行门禁通过。'
+  failure_action: 无法安全定位或安全校验不通过时返回明确错误；不得空白重建、旧卷冒充或删题凑匹配。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance-runs/word-template-inplace-20261118/report.md
+- id: DEV-33
+  phase: M3
+  title: 原模板换题第二轮修正：章节导语、正文样式与选项排列
+  depends_on:
+  - DEV-32
+  approval_source: 2026-11-18用户提交 `docs/plans/2026-11-18-template-content-and-type-handoff.md` 并要求继续完成；依据 AGENTS 原模板增删改查与按同类问题通用修改。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-11-18-template-content-and-type-handoff.md
+  target_files:
+  - skills/draft-author/SKILL.md
+  - services/draft_first/scope_trim.py
+  - tools/trim_section_leadin.py
+  - services/draft_first/word_inplace/preview_v2/
+  - services/draft_first/word_inplace/styles.py
+  - services/draft_first/word_inplace/safety.py
+  - services/draft_first/render_student.py
+  - services/draft_first/formatting.py
+  - tests/test_word_preview_v2_styles.py
+  - tests/test_draft_scope_trim.py
+  - acceptance-runs/word-template-content-20261118/
+  - docs/decisions/2026-11-18-template-content-and-style.md
+  implementation_steps:
+  - 命题侧约束章节文字只含标题与必要说明，不自动扩写开场白与通用须知。
+  - 用显式段落清单创建一次带版本记录的内容修订，删除当前初稿多余导语，不重新命题。
+  - 预览按模板题块角色继承段落与字符样式，模板常规字重覆盖生成器默认粗体，教师节点格式最后生效。
+  - 续段独立成段继承缩进行距；选项沿用模板同行列数并仅在放不下时格内换行；保留模板通用说明。
+  verification:
+  - 编辑页内容 v2 标题后直接第1题、无温馨提示；Word 下载与接口输出逐部件一致，无非 GET 请求。
+  - WPS 80% 同版本对照首页/阅读区/作文区（截断探针），题干常规字重、说明与作文格保留、选项按模板列数。
+  - 样式 XML 证据与合成模板正向对照；`tests/test_draft_*.py`+预览套件 208 通过（1 既有失败），原位/Word-only 53 通过，200 行门禁通过。
+  failure_action: 无法安全定位、修剪段落不匹配或模板安全校验不通过时返回明确错误；不得用关键词过滤、不得空白重建、不得为凑页数删题裁图。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance-runs/word-template-content-20261118/report.md
+- id: DEV-34
+  phase: M3
+  title: 正文对齐、作文格衔接与阅读量输入（原模板换题第三轮）
+  depends_on:
+  - DEV-33
+  approval_source: 2026-11-18用户提交 `docs/plans/2026-11-18-paper-flow-writing-grid-reading-handoff.md` 并要求继续；用户明确 WPS 翻页由教师复核，不由本轮执行。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-11-18-paper-flow-writing-grid-reading-handoff.md
+  target_files:
+  - services/draft_first/word_inplace/preview_v2/
+  - services/draft_first/reading_volume.py
+  - services/draft_first/blank_space_contract.py
+  - services/draft_first/word_quality.py
+  - services/draft_first/input.py
+  - services/material_understanding/draft_input.py
+  - services/draft_first/worker.py
+  - skills/draft-author/SKILL.md
+  - tests/test_word_preview_v2_roles.py
+  - tests/test_reading_volume.py
+  - acceptance-runs/word-template-flow-20261118/
+  - docs/decisions/2026-11-18-page-flow-writing-grid-reading-volume.md
+  implementation_steps:
+  - 按模板功能段提取大题标题/阅读小标题/篇名/自然段/题号/续行/选项/横线或留白答题行样式，篇名居中、正文首行缩进、续行对齐、小标题与首段同页。
+  - 模板横线作答保留横线并按初稿行数补齐；无模板证据时保留留白；不删答案区不缩字号。
+  - 识别卷尾写作格表，把最大空白作答书签绑定到格表并计入覆盖，移除占位段落；格数不足按原行扩展并按行数/可写格校验容量。
+  - 提取原模板每篇阅读的段落数/汉字数/题数/分值，随作者请求传递；Skill 要求按目标年级决定篇幅、先材料后配题、仅排版不改材料。
+  verification:
+  - 下载 44,163 字节 DOCX，6 页；篇名居中、正文与第23题续行 firstLine=420；短答横线 24 行；第25题后固定空白段 1 个，无 26 个空段；作文格 83×20=1,660 格绑定一次。
+  - 阅读量记录：原卷课内 179 字/1 段/6 题、课外 667 字/8 段/8 题；当前 sm1 116 字/2 段/3 题、sm2 288 字/6 段/4 题，按三年级适配并逐题核对依据。
+  - 新增角色/阅读量测试；`tests/test_draft_*.py`+预览/阅读量 214 通过（1 既有失败），原位/Word-only 53 通过，200 行门禁通过。
+  failure_action: 模板无对应功能段时回退正文/留白；格表不足时按原样式扩展；无法安全定位时返回明确错误，不删题裁图或压紧行距凑页数。
+  acceptance_refs:
+  - acceptance/minimum-cases.yaml
+  - acceptance-runs/word-template-flow-20261118/report.md
+- id: DEV-35
+  phase: M3
+  title: 评分方案按题号网格展示（待应用与已应用）
+  depends_on:
+  - DEV-34
+  approval_source: 2026-11-18用户提交 `docs/plans/2026-11-18-scoring-number-grid-handoff.md` 并要求实施；用户已将审批策略改为不再逐步询问。本轮只改前端展示，不重新出题、不调用计费模型。
+  source_files:
+  - AGENTS.md
+  - docs/plans/2026-11-18-scoring-number-grid-handoff.md
+  target_files:
+  - apps/web/src/pages/conversation/paperOutline.ts
+  - apps/web/src/pages/conversation/scoringGrid.ts
+  - apps/web/src/pages/conversation/scoringGrid.css
+  - apps/web/src/pages/conversation/ScoringNumberGrid.tsx
+  - apps/web/src/pages/conversation/ScoringProposalSummary.tsx
+  - apps/web/src/pages/conversation/PaperOperationPanel.tsx
+  - apps/web/src/pages/conversation/DraftScoringStage.tsx
+  - apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+  - acceptance-runs/scoring-number-grid-20261118/
+  - acceptance-runs/manual-score-limits-20261118/
+  - acceptance-runs/scoring-continue-20261118/
+  - apps/web/src/lib/apiDraftPaper.ts
+  - apps/web/src/pages/conversation/CustomerFinalizePanel.tsx
+  - apps/web/src/pages/conversation/DraftPaperStage.tsx
+  - apps/web/src/pages/conversation/DraftStepNavigation.tsx
+  - apps/web/src/pages/conversation/FinalizeSteps.tsx
+  - apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+  - apps/web/src/pages/conversation/ScoringPlanEditor.tsx
+  - apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/WorkbenchStepNav.tsx
+  - apps/web/src/pages/conversation/finalizeState.ts
+  - apps/web/src/pages/conversation/scoringEdits.ts
+  - apps/web/src/pages/conversation/scoringGridTotals.ts
+  - apps/web/src/pages/conversation/sixStepState.ts
+  - apps/web/src/pages/conversation/useDraftPaper.ts
+  - apps/web/src/types/draftPaper.ts
+  - docs/decisions/2026-11-18-manual-scoring-limits.md
+  - services/api/routes/workbench_draft_routes.py
+  - services/api/routes/workbench_scoring_apply_routes.py
+  - services/draft_first/manual_scoring.py
+  - services/draft_first/manual_scoring_targets.py
+  - services/draft_first/repository_read.py
+  - services/draft_first/repository_scoring.py
+  - contracts/workbench-api.yaml
+  implementation_steps:
+  - 与初稿目录共用章节和题目顺序取数，评分显示独立；章节短标题去掉末尾分值。
+  - 按节点 ID 关联评分项，五列题号网格显示题号与分值；多题共享项合并，小问显示完整题号，附加分与无题号评分项独立标示。
+  - 待应用卡片顶部显示目标总分并只保留一个应用按钮；已应用网格显示服务端合计并保留题号点击定位，两种状态同页区分。
+  - 章节小计只进章标题；版本不符、小计不一致、合计差额与重复评分项只显示实际问题。
+  - 评分卡共用唯一主操作，待应用或未保存改分时先应用再进入定稿下载。保存失败停留，已应用无改动时只导航。
+  verification:
+  - 教师当前提案 47/28/25 分、17/7/1 题，第1题6分、第2题2分、第25题25分，合计100分；无题干文字、无二级滚动、唯一应用按钮、无写入请求与控制台错误。
+  - 已有已应用方案显示 16（1）–17（5）小问与其他评分项，合计100分，点击题号回到初稿定位。
+  - 克隆会话实测应用与刷新：待应用卡片消失并显示已应用网格，合计100分，刷新后保持；仅一次 apply POST。
+  - 已应用+待应用同页时出现两块网格，已应用题号可点击、待应用不可点击，分值不互相覆盖。
+  - 合成提案显示 3、4 共6分、2分·附加、待定、待定章节与其他评分项；350→3.5分、0→0分；前端构建通过。
+  failure_action: 评分项无法归属题号时归入其他评分项或显示未关联提示，不丢分值、不把内部 ID 当题号；版本或小计不一致只展示实际问题，不自动改分或静默应用。
+  acceptance_refs:
+  - docs/plans/2026-11-18-scoring-number-grid-handoff.md
+  - acceptance-runs/scoring-number-grid-20261118/report.md
+  - acceptance-runs/scoring-continue-20261118/report.md
+- id: DEV-36
+  phase: M3
+  title: 首页创作入口与 PPT 演示样页
+  approval_source: 2026-11-23 用户要求首页加 PPT 制作、丰富展示内容，并明确本轮只做展示页面；随后要求恢复原首页，样页不可点击，背景可加入图形。
+  depends_on: []
+  source_files:
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  target_files:
+  - apps/web/src/pages/conversation/WorkbenchTopbar.tsx
+  - apps/web/src/main.tsx
+  - apps/web/src/pages/conversation/WorkbenchWelcome.tsx
+  - apps/web/src/pages/conversation/workbenchEntry.css
+  - apps/web/src/pages/presentations/
+  implementation_steps:
+  - 保留原首页居中出卷及文案，将 PPT 入口放在首页顶栏。
+  - 独立展示页并排陈列三份静态样页，兼容旧样例链接。
+  verification:
+  - 桌面浏览器验证点击、键盘、刷新与返回，不发送生成请求。
+  acceptance_refs:
+  - acceptance-runs/ppt-home-restored-20261123/report.md
+  - acceptance-runs/ppt-entry-20261123/report.md
+  failure_action: 按入口和样例参数复核导航，保留原出卷逻辑。
+- id: DEV-37
+  phase: M3
+  title: 历史会话列表、重命名和试卷标题联动
+  approval_source: 2026-11-23 用户要求改善历史记录 UI、支持手动修改会话名称，设置卷名后同步会话名。
+  depends_on: [DEV-09]
+  source_files:
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  target_files:
+  - apps/web/src/pages/conversation/ConversationHistory.tsx
+  - apps/web/src/pages/conversation/conversationHistory.css
+  - apps/web/src/pages/conversation/WorkbenchTopbar.tsx
+  - apps/web/src/lib/apiWorkbench.ts
+  - contracts/workbench-api.yaml
+  - services/workbench/session_names.py
+  - services/workbench/repository.py
+  - services/api/routes/workbench_request_models.py
+  - services/api/routes/workbench_routes.py
+  - services/workbench/generation_workflow.py
+  - services/workbench/workflow_policy.py
+  - services/workbench/upload_repository.py
+  - services/draft_first/repository_setup.py
+  - services/draft_first/repository_jobs.py
+  - tests/test_session_display_names.py
+  - tests/test_workbench_guidance_title.py
+  implementation_steps:
+  - 整理弹窗标题、搜索、新建、记录选择和行内改名。
+  - 统一列表和顶栏名称读取，兼容已有设置；在保存卷名的事务内同步。
+  verification:
+  - 检查当前与其他会话重命名、刷新、搜索、取消、空名、过期写入，以及保存相同卷名和新卷名。
+  failure_action: 请求失败或版本冲突展示错误；仅已成功提交的操作更新名称。
+  acceptance_refs: [acceptance-runs/history-names-20261123/report.md]
+- id: DEV-38
+  phase: M3
+  title: PPT Master 生成后端与可编辑演示下载
+  approval_source: 2026-11-23 用户要求先把官方 PPT Master Skill 接入后端，并明确继续实施。
+  depends_on: []
+  source_files:
+  - docs/decisions/2026-10-28-DSH-migration.md
+  target_files:
+  - services/presentations/
+  - services/api/main.py
+  - services/api/routes/presentation_routes.py
+  - services/agent_runtime/dsh/tool_policy.py
+  - services/agent_runtime/dsh/process_policy.py
+  - services/worker/workbench_dispatch.py
+  - services/public_errors/fastapi.py
+  - services/public_errors/jobs.py
+  - install/ppt-master.py
+  - install/ppt-master.lock.json
+  - install/ppt-master-requirements.lock
+  - tests/test_presentations_backend.py
+  - tests/presentation_provider_fixture.py
+  - tests/integration/test_presentation_backend.py
+  - docs/decisions/README.md
+  - docs/decisions/2026-11-23-ppt-master-backend.md
+  implementation_steps:
+  - 锁定公开上游版本并安装独立运行目录和 Python 环境。
+  - 新增本机教师生成、状态和文件接口；对接既有异步队列。
+  - 使用真实 dsh 与官方 Quick 导出；下载时核对产物，错误处理在本地完成。
+  verification:
+  - 使用本地模拟模型、隔离数据库和真实 dsh 工具执行两页原生导出。
+  - 覆盖同键重放、键冲突、未授权、错误文件、未完成下载、任务投递与重复执行。
+  acceptance_refs: [acceptance-runs/ppt-master-backend-20261123/report.md]
+  failure_action: 失败保留可核对状态，不用空文件冒充交付，不重发可能计费的请求。
+- id: DEV-39
+  phase: M3
+  title: PPT 制作前端对接、状态恢复与桌面验收
+  approval_source: 2026-11-23 用户明确要求按 docs/plans/2026-11-23-ppt-frontend-handoff.md 在现有 /ppt 页面完成前端对接和桌面验收，联调使用离线样稿或模拟响应，真实计费生成待确认。
+  depends_on: [DEV-36, DEV-38]
+  source_files:
+  - docs/plans/2026-11-23-ppt-frontend-handoff.md
+  - docs/decisions/2026-11-23-ppt-master-backend.md
+  target_files:
+  - apps/web/src/types/presentation.ts
+  - apps/web/src/lib/apiPresentations.ts
+  - apps/web/src/pages/presentations/
+  - tests/frontend_presentations.test.mjs
+  - acceptance-runs/ppt-frontend-20261123/
+  implementation_steps:
+  - 在 /ppt 页面保留首页入口与三张静态参考样页，接入主题、参考正文与页数表单及计费提示。
+  - 新增 PPT 专用 API 客户端与类型，复用统一基址与公开错误解析，支持能力查询、幂等创建、顺序状态轮询与安全 PPTX 下载。
+  - 实现提交锁、sessionStorage 断网待确认恢复、刷新只读恢复、离开清理与五种状态及 4xx/5xx/断网处理。
+  - 完成桌面 Chrome 六场景离线/模拟联调与构建、单测、200 行门禁验证。
+  verification:
+  - 桌面 Chrome 157.0.8103.79（1440×900）核对首页、?example=report 静态样页、表单校验、连点单次提交、断网幂等重放、离开无泄漏、五种状态与错误分支、离线 PPTX 下载及 409 防护。
+  - 前端构建、11 项 Node 单测及 200 行门禁全部通过；真实模型计费生成未执行。
+  acceptance_refs: [acceptance-runs/ppt-frontend-20261123/report.md]
+  failure_action: 响应未知保留原幂等键与原参数供人工恢复，不自动重发计费 POST；下载 409 拒绝保存错误文件并仅重读任务状态。
+- id: DEV-40
+  phase: M3
+  title: PPT 制作上传参考文档、命题要求与原生版式模板
+  approval_source: 2026-11-23 用户要求支持上传 PPT、Word、PDF、TXT，作为命题和模板要求。
+  depends_on: [DEV-38, DEV-39]
+  source_files:
+  - docs/decisions/2026-11-23-ppt-master-backend.md
+  target_files:
+  - services/presentations/
+  - services/api/main.py
+  - services/api/routes/presentation_routes.py
+  - services/api/routes/presentation_material_routes.py
+  - services/template_documents/source_conversion.py
+  - apps/web/src/types/presentation.ts
+  - apps/web/src/lib/apiPresentations.ts
+  - apps/web/src/pages/presentations/
+  - tests/test_presentation_materials.py
+  - tests/presentation_template_fixture.py
+  - tests/integration/test_presentation_backend.py
+  - tests/frontend_presentations.test.mjs
+  - docs/plans/2026-11-23-ppt-frontend-handoff.md
+  implementation_steps:
+  - 本机提取文本与转换旧 Office 文件，用独立 ID 保存附件。
+  - 创建任务绑定参考、要求或版式用途，按清单投放到隔离工作目录。
+  - 通过官方原生模板工作流填充，校验上传模板来源及可编辑输出。
+  - 文件选择、移除和用途编辑接入现有页面，恢复同键同参数的未知提交。
+  verification:
+  - 多格式实际提取、桌面浏览器、私有测试数据库、本地模拟模型和真实 dsh、官方模板导入导出。
+  failure_action: 附件读取、来源或模板校验失败时显示错误，拒绝当作成功交付，不重发计费请求。
+  acceptance_refs: [acceptance-runs/ppt-materials-20261123/report.md]

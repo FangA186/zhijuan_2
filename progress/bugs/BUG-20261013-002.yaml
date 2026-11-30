@@ -1,0 +1,39 @@
+schema_version: 1
+status: OPEN
+module: workbench/guidance
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+verified_at: ''
+evidence_refs:
+- acceptance-runs/workbench-guidance-20261013/report.md
+- acceptance-runs/workbench-guidance-20261013/live-after.json
+- acceptance-runs/workbench-guidance-20261013/browser-report.json
+events:
+- 2026-10-13 按用户截图检索并定位；隔离回归、实际Chrome和当前会话提前拒绝验证完成；当前原卷仍待教师确认。
+- 2026-10-13 用户最终要求将待核对标记作为提示并停止测试；记录OPEN，保留此前失败和验证历史。
+id: BUG-20261013-002
+title: 参考卷投影自动均分缺失分值并忽略题型分值未核对标记
+keywords:
+- project_structure
+- score_x100
+- kind
+- unresolved
+- 自动均分
+- 子题分值
+symptom: 父题或大题只有总分时投影写入均分小题分值；已有数值但标记推断所得的分值和题型被当成非阻塞项。
+reproduction:
+- 构造父题100分值单位、两个子题score_x100为空，投影前后比较。
+- 给已填score_x100和kind附加unresolved，观察blocking。
+root_cause: project_structure直接修改输入对象，用整除推断均分；nonblocking宽泛匹配score_x100/kind使需要核对的核心结构字段失去阻塞。
+resolution: 删除缺失分值自动填充，保留None；题型与分值标记继续提示。用户最终要求停止按review_items拒绝，见DEV-032，不能再宣称标记会阻止生成。
+affected_files:
+- services/workbench/template_binding.py
+- tests/test_workbench_guidance_blockers.py
+regression:
+- .venv/bin/python -m unittest tests.test_workbench_guidance_blockers tests.test_workbench_dynamic_structure_kind
+  tests.test_workbench_legacy_rehydrate tests.test_generation_workflow_helpers -v
+verification: 最终组合NOT_RUN：删除自动均分的行为此前已有定向证据；随后按用户要求停用review_items拒绝，组合未测。
+source_hashes:
+  services/workbench/template_binding.py: c8e49b9e089523701b8c7bf0bc4b313d03a6acba01d650c1d467116d617ff3c7
+  tests/test_workbench_guidance_blockers.py: c725390659909c8a3739fe4c55eece45455cdb904e56ec2519e35d95699011e0

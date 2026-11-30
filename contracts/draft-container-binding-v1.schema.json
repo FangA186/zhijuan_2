@@ -1,0 +1,134 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_sha256",
+    "source_blocks",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "block_id",
+          "role",
+          "fields"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "header",
+              "scoreboard",
+              "section_frame",
+              "body_style",
+              "replaced_content",
+              "answer_frame"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "paragraph_id",
+                "field"
+              ],
+              "properties": {
+                "paragraph_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "enum": [
+                    "blank",
+                    "title",
+                    "duration",
+                    "section_title",
+                    "score_label",
+                    "reviewer_label",
+                    "student_name",
+                    "student_class",
+                    "student_number",
+                    "total_label"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "frame_block_id",
+          "body_style_block_id",
+          "section_index"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame_block_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body_style_block_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "answer_frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "block_id"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "block_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftContainerBindingV1"
+}

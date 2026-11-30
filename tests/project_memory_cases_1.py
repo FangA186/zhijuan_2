@@ -3,7 +3,7 @@ from tests.project_memory_fixture import *
 
 class MemoryCases1Tests(MemoryFixture, unittest.TestCase):
     def test_record_consistency(self):
-        self.assertEqual(m.validate_memory(self.root)['features'],16)
+        self.assertEqual(m.validate_memory(self.root)['features'], len(self.ledger['features']))
 
 
     def test_product_status_not_promoted_by_tools(self):
@@ -132,7 +132,8 @@ class MemoryCases1Tests(MemoryFixture, unittest.TestCase):
 
 
     def test_global_contract_change_expands_scope(self):
-        self.assertEqual(len(m.impact(self.root,['contracts/candidate.schema.json'])['affected_features']),16)
+        self.assertEqual(set(m.impact(self.root,['contracts/candidate.schema.json'])['affected_features']),
+                         {feature['id'] for feature in self.ledger['features']})
 
 
     def test_sensitive_paths_rejected(self):
@@ -175,4 +176,3 @@ class MemoryCases1Tests(MemoryFixture, unittest.TestCase):
     def test_handoff_does_not_mark_task_done(self):
         m.create_handoff(self.root,'M0-01','s1','进行了检查','继续')
         self.assertEqual(m.read_data(self.root,'progress/work.yaml')['tasks'],{})
-

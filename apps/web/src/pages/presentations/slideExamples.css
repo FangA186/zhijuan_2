@@ -1,0 +1,17 @@
+.slide-frame { container-type:inline-size; aspect-ratio:16/9; overflow:hidden; border-radius:8px }
+.slide-paper { height:100%; display:flex; flex-direction:column; padding:5.5% 7%; text-align:left }
+.slide-caption { font-size:clamp(10px,3cqw,16px); line-height:1.4 }
+.slide-title { margin-top:2%; font-size:6.8cqw; font-weight:600; line-height:1.4; letter-spacing:-.03em }
+.slide-moon { background:#282e38; color:#fff3dc }
+.slide-moon .slide-caption { color:#e5d1af }
+.slide-phases { flex:1; display:flex; align-items:center; justify-content:space-around; text-align:center }
+.slide-phases svg { width:13cqw; height:13cqw; margin:0 auto 1cqw }
+.slide-phases span,.slide-bars span,.slide-bars strong,.slide-quote small { font-size:clamp(10px,3.2cqw,19px) }
+.slide-report { background:#dce9e1; color:#203f33 }
+.slide-bars { flex:1; display:grid; align-content:center; gap:1.6cqw }
+.slide-bars div { display:flex; align-items:center; gap:3%; line-height:1 }
+.slide-bars i { display:block; height:3cqw; background:#446c56 }
+.slide-bars strong { font-weight:600; font-variant-numeric:tabular-nums }
+.slide-product { background:#efe4d7; color:#4a332c }
+.slide-quote { margin:auto 0 0; padding:4cqw 5cqw; background:#fffaf1; border-radius:3px; font-family:Georgia,'Songti SC',serif; font-size:4.8cqw; line-height:1.5 }
+.slide-quote small { display:block; margin-top:1.2cqw; color:#745b50; font-family:system-ui,sans-serif }

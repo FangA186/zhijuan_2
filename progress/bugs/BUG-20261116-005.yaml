@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261116-005
+title: 原位Word预览错误拒绝已有渲染支持的子题
+status: FIXED
+module: draft-first/word-preview
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- 预览
+- '422'
+- subquestion
+- title_suffix
+symptom: 原位Word预览错误拒绝已有渲染支持的子题
+reproduction:
+- 原会话e5b9cb5e首次layout-jobs422；修复后真实链路依次发现子题和分行标题拒绝，失败任务保留。
+root_cause: guard仍按单层题干白名单拒绝subquestion，与已有递归渲染能力不一致。
+resolution: 开放题干下一层子题及其选项作答区，嵌套未知结构仍拒绝，节点覆盖逐项检查。
+affected_files:
+- services/draft_first/word_inplace/guard.py
+- tests/test_word_inplace_subquestions.py
+regression:
+- 64项测试、8子测试、构建/200行通过；真实PC教师Word下载及刷新复用通过。
+verified_at: '2026-11-16'
+verification: 预览下载子链PASS；WPS逐页、PDF、其他角色、教学未测，质量仍REVIEW。
+evidence_refs:
+- acceptance-runs/deferred-word-preview-20261116/report.md
+- acceptance-runs/deferred-word-preview-20261116/tests-final.log
+- acceptance-runs/deferred-word-preview-20261116/browser.json
+events:
+- 2026-11-16 用户反馈打印预览错误；无模型修复后真实下载成功，未发布。
+source_hashes:
+  services/draft_first/word_inplace/guard.py: 6e509aa21162c7e7692f344a3d2c38e233ac11d987f25cbf23b35d39876da498
+  tests/test_word_inplace_subquestions.py: 807da60db2de624c6973d17ccd7817a23f12505449d29d8fb1ccb93b759ec759

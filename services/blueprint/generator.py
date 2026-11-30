@@ -8,8 +8,8 @@ from typing import Any
 from uuid import uuid4
 
 
-from .allocator import TopicAllocator
-from .topic_scope import GENERIC_TOPICS, choose_topic
+from .topic_scope import choose_topic, scoped_section_topics
+from services.exam.english_constraints import english_slot_instruction, english_topic_choices, is_english
 from .rules import resolve_answer_space_lines, resolve_cognitive_target
 
 
@@ -22,20 +22,25 @@ class BlueprintGenerator:
         revision: int = 1,
         spec_revision: int = 1,
         material_id: str | None = None,
+        template_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         from services.exam.spec_validation import validate_spec
         validate_spec(spec, require_scope_confirmation=True)
         scope = spec["taught_scope"]
         excluded = scope["excluded_topics"]
-        taught = set(scope["topics"])
         slots: list[dict[str, Any]] = []
         topic_counts, chapter_counts = {}, {}
-        for section in spec["sections"]:
-            topics = TopicAllocator.clean_topics(section["topics"], excluded)
-            if not topics or set(topics) - taught:
-                raise ValueError(f"sections.{section['id']}.topics exceeds taught_scope.topics")
-            if GENERIC_TOPICS.intersection(topics):
-                raise ValueError("题型仍使用模板通用标签，请选择具体教材考点并重新确认范围")
+        if template_context:
+            from .template_slots import build_template_slots
+            slots = build_template_slots(spec, template_context["structure"])
+            curriculum_match = template_context.get("template_policy", {}).get("curriculum_match", {})
+            curriculum_match = {**curriculum_match,
+                "source_match": template_context.get("template_match", {})}
+            for slot in slots:
+                slot["template_curriculum_match"] = curriculum_match
+        for section in ([] if template_context else spec["sections"]):
+            topics = english_topic_choices(spec, section) if is_english(spec) else scoped_section_topics(section, scope)
+            item_scores = section.get("item_scores_x100") or []
             for index in range(section["count"]):
                 order = len(slots) + 1
                 topic = choose_topic(topics, topic_counts, chapter_counts)
@@ -47,16 +52,18 @@ class BlueprintGenerator:
                     "kind": kind,
                     "target_topic": topic,
                     "knowledge_ids": [topic],
-                    "objective": resolve_cognitive_target(kind, index, section["count"]),
-                    "cognitive_target": resolve_cognitive_target(kind, index, section["count"]),
+                    "objective": resolve_cognitive_target(kind, index, section["count"], spec.get('subject_label') or spec.get('subject_code', '')),
+                    "cognitive_target": resolve_cognitive_target(kind, index, section["count"], spec.get('subject_label') or spec.get('subject_code', '')),
                     "constraints": [*scope["permitted_methods"], *[f"排除：{item}" for item in excluded]],
-                    "score_x100": section["score_each_x100"],
+                    "score_x100": item_scores[index] if len(item_scores) == section["count"] else section["score_each_x100"],
                     "answer_space_lines": resolve_answer_space_lines(kind),
                     "material_group_id": None,
                     "parent_slot_id": None,
                     "status": "PENDING",
                 }
                 slot['constraints'].append('围绕指定target_topic命题，不得改用教材中的其他考点。')
+                if is_english(spec):
+                    slot['constraints'].append(english_slot_instruction(spec))
                 if topic_counts[topic] > 1:
                     slot['constraints'].append(f'本考点在本卷第{topic_counts[topic]}次出现，须改变条件与解题任务，不能仅换数字。')
                 if material_id:
@@ -84,6 +91,7 @@ class BlueprintGenerator:
             "plan_revision": revision,
             "spec": frozen_spec,
             "slots": slots,
+            **({"template_snapshot": template_context} if template_context else {}),
         }
         plan_hash = hashlib.sha256(json.dumps(fingerprint, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         return {
@@ -100,5 +108,6 @@ class BlueprintGenerator:
             "total_score_x100": spec["total_score_x100"],
             "difficulty_distribution": quotas,
             "canonical_spec": frozen_spec,
+            **({"template_snapshot": template_context} if template_context else {}),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }

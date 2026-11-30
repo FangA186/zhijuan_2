@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261029-003
+title: 原生绑定将卷首说明和试卷分析附录当作题目内容
+status: FIXED
+module: source-envelope
+updated_at: '2026-10-29'
+task_ids:
+- DEV-24
+keywords:
+- source-envelope
+- native
+- render
+symptom: 参考卷分析附录被生成成额外题面，页数基准包含教师分析，卷首注意事项被题目覆盖。
+reproduction:
+- 参考卷分析附录被生成成额外题面，页数基准包含教师分析，卷首注意事项被题目覆盖。
+root_cause: AI绑定只校验选择器覆盖，没有验证学生卷边界及固定元数据归属。
+resolution: 在明确试卷分析边界且所有题目已位于边界前时，独立排除附录；题目、选项、图片覆盖不足则拒绝。分区分值按冻结结构验证，恢复来源明确的考试说明。
+affected_files:
+- services/reference_layout/native_student_envelope.py
+regression:
+- .venv/bin/python -m pytest tests/test_native_student_envelope.py -q
+verified_at: '2026-10-29'
+verification: 当前真实试卷19单元61叶题完成；学生Word/PDF端点200且浏览器下载字节一致，9页PDF机械检查PASS；翻译任务明确保留。题目正确性及教师签收仍REVIEW。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/final-regression.log
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/downloads.json
+events:
+- 当前真实试卷发现并修复；旧结果保留修订审计。
+source_hashes: {}

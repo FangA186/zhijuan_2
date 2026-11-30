@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-SY-2021-01",
+  "source_title": "2021北京顺义高一（上）期末语文试卷 (2021.1)",
+  "publisher": "北京市顺义区教育研究和教师研修中心",
+  "source_platform": "北京高考在线 (gaokzx.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京顺义",
+  "academic_year": "2020-2021",
+  "purpose": "期末",
+  "material_id": "5f325e4e-50ac-4bf0-948d-00e1adf9b69d",
+  "material_name": "高中语文统编版高一必修 上册",
+  "curriculum_dimensions": {
+    "stage": "高中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "高一",
+    "term": "必修 上册",
+    "is_new_edition": false
+  },
+  "chapter_scope": "全册",
+  "local_path": "reference-papers/高中/语文/统编版/高一/必修 上册/5f325e4e-50ac-4bf0-948d-00e1adf9b69d/期末/SRC-BJ-SY-2021-01/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 26,
+  "sha256": "8f8e1429db97d351832cf7b9444d7d45b3432d2037987ff519548bfa8124930d",
+  "verification_result": "PASS",
+  "has_answer": true
+}

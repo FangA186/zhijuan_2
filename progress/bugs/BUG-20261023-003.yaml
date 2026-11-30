@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261023-003
+title: 复合题父题原生绑定缺少共享材料归属导致整次解析失败
+status: FIXED
+module: workbench/structure-parser
+updated_at: '2026-10-23'
+task_ids:
+- DEV-12
+keywords:
+- native_binding_proposal
+- NATIVE_SELECTOR_INVALID
+- diagram_shape
+symptom: 地理卷独立首次解析FAILED，NATIVE_SELECTOR_INVALID；q31至q36父题选择器不在question_slots中。
+reproduction:
+- 地理卷独立首次解析FAILED，NATIVE_SELECTOR_INVALID；q31至q36父题选择器不在question_slots中。
+root_cause: 旧解析规则要求每题绑定，却未明确复合父题必须声明共享材料组；编译器仅允许可映射的题目/材料归属。
+resolution: 补齐Skill的父题共享材料归属和图形类型/形状约束；保留首次失败，新建独立复测会话，等待真实结果。
+affected_files:
+- skills/template-structure-parser/SKILL.md
+regression:
+- .venv/bin/python -m unittest tests.test_structure_physical_pages tests.test_workbench_structure_unknown
+  tests.test_mixed_upload_consumers -q
+verified_at: '2026-10-23'
+verification: 地理卷新上传已COMPLETED并得到DRAFT_ONLY_READY原生绑定；只读原复测与确定性关联补齐验证通过，最终学生卷未验收。
+evidence_refs:
+- acceptance-runs/dev12-multi-paper-20261023/change-impact.md
+- acceptance-runs/dev12-multi-paper-20261023/regression.log
+- acceptance-runs/dev12-multi-paper-20261023/observations.json
+- acceptance-runs/dev12-multi-paper-20261023/normalization-trials-observations.json
+events:
+- 2026-10-23 用户要求四份根目录卷及两组PDF材料独立测试，95%为目标；不重放旧UNKNOWN。
+source_hashes: {}

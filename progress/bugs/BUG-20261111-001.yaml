@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-001
+title: 参考 PDF 缺少真实页图输入且 Word 浮动图片缺少整页上下文
+status: FIXED
+module: workbench/reference-vision
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [参考卷, PDF, Word, 图文混排, 视觉, 图片归属]
+symptom: 结构模型只能从 PDF 文字和 OCR 推断图片，Word 单图缺少浮动位置上下文。
+reproduction: [检查原参考 PDF 的 parser_vision_inputs 返回空元组，Word 只发送原生图片锚点。]
+root_cause: 视觉构建入口依赖原生 Word，未将 PDF 或复杂 Word 的物理预览送入结构模型。
+resolution: 增加受信物理页视觉输入与逐页覆盖回包校验，图题归属按题目实际页码验证，未读清写入 unresolved。
+affected_files: [services/workbench/reference_page_vision.py, services/workbench/structure_runtime.py, services/agent_runtime/validation/final_payload.py, tools/scoped_output_schema.py, tools/reference_visual_schema.py, skills/template-structure-parser/SKILL.md]
+regression: [pytest tests/test_reference_page_vision.py, PYTHONPATH=. .venv/bin/python acceptance-runs/reference-mixed-vision-20261111/readback.py]
+verified_at: '2026-11-11'
+verification: 52项离线验证通过，真实两页Word和三页PDF视觉请求组装通过；新角色实际识别效果和完整页面流程待验收。
+evidence_refs: [acceptance-runs/reference-mixed-vision-20261111/report.md, acceptance-runs/reference-mixed-vision-20261111/tests.log, acceptance-runs/reference-mixed-vision-20261111/readback.log]
+events: [2026-11-11 用户要求补齐参考卷与Word图文路径，完成本地实现和无计费检查。]
+source_hashes: {}

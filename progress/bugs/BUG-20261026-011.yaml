@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261026-011
+title: 图片密封线页眉被一律拒绝
+status: FIXED
+module: reference-layout/header-strip
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- reference-layout/header-strip
+- native binding
+symptom: 页眉绘图一律不支持，导致可证明为公共密封提示的图片也无法成卷。
+reproduction:
+- 当前冻结一年级语文/八数候选的本地编译重现，见remaining-bindings.log和后续诊断。
+root_cause: 页眉绘图一律不支持，导致可证明为公共密封提示的图片也无法成卷。
+resolution: 有限几何及全部墨迹覆盖检查后，将8个纵排字符无损排列给本地OCR，仅接受完整公共提示；额外字、任意题面、外部关系和未知绘图拒绝。保留已证明系统图形的原位置。
+affected_files:
+- services/reference_layout/native_header_strip.py
+- services/reference_layout/native_headers.py
+- services/reference_layout/native_source_validation.py
+- services/reference_layout/native_package.py
+- tests/test_native_header_strip.py
+regression:
+- 局部回归通过；尚待实际学生成卷及网页验收。
+verified_at: '2026-10-26'
+verification: PASS：仅当前缺陷适用范围，不代表全部六组或正式学科审批。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/remaining-native-tests.log
+- acceptance-runs/dev21-repair-20261026/chinese-acceptance.md
+events:
+- 2026-10-26 基于当前原件/候选持续修复，保留旧运行和成功结构。
+- 2026-10-26 语文v86原图片密封线保持，空白学生栏、田字格、拼音四线格逐页复核；当前3页、真实预览/下载/刷新已核验。
+source_hashes: {}

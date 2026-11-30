@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261016-002
+title: 后端Word转换缺少黑体别名导致同一试卷字体被替代
+status: FIXED
+module: template-documents/source-fonts
+updated_at: '2026-11-14'
+task_ids:
+- DEV-11
+- DEV-25
+keywords:
+- 字体
+- 黑体
+- SimHei
+- Word
+- PDF
+- fontconfig
+- 替代
+symptom: 同一v6学生Word在当前后端docx_to_pdf转换时，第1/2页与已验参考渲染不同，STHeitiSC-Medium被宋体粗体及其他字体替代；三页文字与纸型虽相同，外观并不一致。
+reproduction:
+- 调用现有source_conversion.docx_to_pdf转换同一v6 Word，比较converter/visual-comparison.json及content-comparison.json中的像素差异和字体集合。
+- 4项针对性测试中，修前明确黑体及通用别名测试FAIL，保留tests-before.log和source_fonts.before.py。
+root_cause: 隔离font_environment只建立宋体/SimSun/NSimSun别名，遗漏已验证渲染环境所用黑体/SimHei及serif/sans-serif明确映射；独立缓存下系统fallback选择不同字体。；2026-11-14：后续原字体策略移除全部别名；允许回退后没有恢复有序回退，且个人字体未暂存。
+resolution: 在既有隔离字体配置内补黑体/SimHei/sans-serif优先Heiti SC、serif优先Songti SC，保留原跨平台后备字体；不增加未知字体通配、不安装字体、不改变网络/文件隔离。；2026-11-14：改为accept仅作原字体之后的后备，保留严格匹配及缺字提示；个人字体受限暂存，renderer升版。
+affected_files:
+- services/template_documents/source_fonts.py
+- tests/test_source_fonts.py
+- services/template_documents/font_staging.py
+- services/draft_first/layout_versions.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_source_fonts -v：4项通过。
+- 加载实际应用配置，未覆盖soffice路径，真实调用docx_to_pdf；三页A3尺寸、规范化文字及相同PDFium scale1.5像素全部相同，changed_pixels为0/0/0。
+- 转换仍在原sandbox内，轻量1GiB/4GiB/90秒guard完成且释放verified=true；未调用任务/API或计费模型。
+- 2026-11-14：8项定向PASS；真实PDF嵌入Songti/Kaiti/Heiti/Noto。扩大回归28通过3既有失败，修前配置复现。
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/backend-layout-feasibility-20261016/converter/visual-comparison.json
+- acceptance-runs/backend-layout-feasibility-20261016/converter/after-fonts/report.md
+- acceptance-runs/backend-layout-feasibility-20261016/converter/configured-runtime/report.md
+- acceptance-runs/local-font-config-20261114/report.md
+events:
+- 2026-10-16 先接入前实测发现差异，保留修前源码和失败日志后实施最小修复。
+- 2026-10-16 另补真实部署配置验证：/opt/homebrew/bin/soffice解析至native LibreOffice入口，未以手动wrapper结果外推。
+- 2026-10-16 本轮未重启既有API/Worker；真实函数新进程验证不等于已通过网页生成。Notion MCP不可用，保持待同步。
+- 2026-11-14 REOPENED：取消别名后独立配置再次把宋/楷/黑匹配为日文字体；个人字体不在隔离可读目录。
+- 2026-11-14 FIXED（配置范围）：accept回退保留原字体优先，个人字体复制入临时目录；8项定向PASS、真实PDF嵌入验证。SimSun安装及原试卷分页验收仍待完成，未重启服务。
+source_hashes:
+  services/template_documents/source_fonts.py: 48f22dd6acdfb2feb38169ae5e5f0a0cd59042067ac3b4faaf3c22dc41fc1d2e
+  services/template_documents/font_staging.py: 4e2f2e25fb9c0511f130af63d7682e0215b7890c99f2e6746fff4b95e3cdd955
+  services/draft_first/layout_versions.py: f462343d9a9d4549fe077c45ad0eeb36c04ffc37e79e0363de36295365139c18
+  tests/test_source_fonts.py: 7f3e7d8cf5093064803c6a77c9cd45aa7ca7d6f7def677741d45172de957379c

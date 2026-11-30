@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261118-007
+title: 同版本初稿刷新时原表格的段落行距偶发变化
+status: FIXED
+module: draft-first/word-preview
+updated_at: '2026-11-18'
+task_ids:
+- DEV-25
+keywords:
+- 当前初稿
+- 标注
+- 刷新
+- Word 行距
+- lxml
+symptom: 同会话的同一初稿内容版本重复获取 Word 时，原表格一个段落的行距偶发变化，可能影响批注定位。
+reproduction:
+- 桌面教师在第六步打开当前初稿，刷新后重新打开并比较两份 Word 包内容。
+- 在本次证据样本中，公开内容和书签未变；其中一个原表格段落的行距在 360 和 400 twips 间变化。
+root_cause: 留白行样式映射以 lxml 元素 Python 对象的短时 id 为键，未保留元素引用。随后再遍历段落，元素代理的地址可能被回收和复用，导致段落误继承留白行距。
+resolution: 将稳定的 XML 元素本身用作留白行映射键，按实际段落节点匹配样式。
+affected_files:
+- services/draft_first/word_inplace/preview_v2/styles.py
+regression:
+- 对修复后同一 v2 初稿执行 6 次真实串行及 8 次并行 GET，全部返回 200。DOCX 和主文档 XML 指纹分别一致，样本段落行距均为 400 twips。
+verified_at: '2026-11-18'
+verification: 本机教师权限下已验证同一内容和评分版本的样本预览重读，批注恢复另见桌面实测。未外推到所有版式或其他换行差异。
+evidence_refs:
+- acceptance-runs/final-grid-annotation-20261118/draft-reload-fingerprints.json
+- acceptance-runs/final-grid-annotation-20261118/draft-reload-after.json
+- acceptance-runs/final-grid-annotation-20261118/report.md
+events:
+- 2026-11-18：定稿批注刷新验收发现，和正式作文格绑定缺陷 BUG-20261118-006 按根因区分。
+source_hashes:
+  services/draft_first/word_inplace/preview_v2/styles.py: 81b007f78759f8bb4ff15524766871e5aed947cfa4ce679b6fa492ace886dbbe

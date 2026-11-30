@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261009-017
+title: 窄屏编辑器没有可滚动视口，答案与原件无法访问
+status: FIXED
+module: apps/web/template-document-editor-layout
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- mobile-scroll
+- fixed-overlay
+- flex-min-height
+- sticky-header
+symptom: 390×844窗口中编辑器被父步骤布局的margin与宽度约束，内部没有滚动容器；答案y1271、原件y1387不可滚到。换行头部与状态条发生覆盖。
+reproduction:
+- 修前运行Astra browser-mobile-scroll-probe.json对应操作，视口scrollables为空、scrollIntoView后答案与原件坐标不变；证据截图browser-mobile-scroll-probe.png。
+- 修后前端结构回归要求编辑器通过portal挂到body、固定100dvh并有min-h-0的overflow-y-auto正文区；header不再sticky叠放。
+root_cause: fixed编辑器仍嵌套在向导space-y/flex布局里并继承外层margin与包含块；body wrapper没有min-height和滚动约束；sticky换行header覆盖后续状态提示。
+resolution: 使用React portal脱离向导容器；根层固定视口高度并隐藏外溢，头部按内容自然增高，状态条处于正常流，正文使用bounded flex scroll container，整卷、答案和移动端原件栏均参与正文滚动。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateDocumentEditor.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorHeader.tsx
+- tests/frontend_template_editor_layout.test.mjs
+regression:
+- node --test tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+- 390×844实际浏览器检查答案/原件滚动及header/banner布局（等待Astra复验）
+verified_at: '2026-10-09'
+verification: 结构回归5/5 PASS、build和200行门禁通过；Astra需在实际部署页面复验滚动和叠层，本记录不代替浏览器验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-mobile-scroll-probe.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-mobile-scroll-probe.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-017.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：Astra实测390px正文无scrollable且答案/原件不可达；编辑器portal到body并重建bounded scroll与自然流头部。
+source_hashes: {}

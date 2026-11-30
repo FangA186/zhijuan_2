@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261116-007
+title: 原位Word继承全角题号导致题干前留白偏大
+status: FIXED
+module: draft-first/word-numbering
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+keywords:
+- 题号
+- 空格
+- 英文标点
+symptom: 教师观察题号后像空两格，要求英文标点加一格。
+reproduction:
+- 当前Word题号为全角句点U+FF0E再加U+0020；before.log保留新要求反例失败。
+root_cause: 原位渲染优先继承源卷全角number_suffix，视觉宽度大；模型前导空白也未归一。
+resolution: 仅原位Word编号使用ASCII标点与一个半角空格，子号括号归一、去题干前导空白；更新renderer使旧缓存失效。
+affected_files:
+- services/draft_first/render_student.py
+- services/draft_first/word_inplace/render.py
+- services/draft_first/word_inplace/compile.py
+- tests/test_word_inplace_number_spacing.py
+- tests/test_word_inplace_format.py
+regression:
+- 63项测试、8子测试、构建/200行、真实PC下载刷新通过；27主号16子号精确校验。
+verified_at: '2026-11-16'
+verification: 编号与下载PASS；转换选项越界另记OPEN，非整卷排版验收。
+evidence_refs:
+- acceptance-runs/ascii-question-numbering-20261116/report.md
+- acceptance-runs/ascii-question-numbering-20261116/tests-final.log
+- acceptance-runs/ascii-question-numbering-20261116/numbering.json
+- acceptance-runs/ascii-question-numbering-20261116/browser.json
+events:
+- 2026-11-16 用户要求英文标点加一格，修复并重新生成非模型Word。
+source_hashes:
+  services/draft_first/render_student.py: b8de4fdccda9485ada7ba62003b915d53f94e88c374cfa97252bce5f38119fe3
+  services/draft_first/word_inplace/render.py: 45b665f423c56bf1e14287c470ddaf262da7d33fce25dc3ccb7cddecde700cc4
+  services/draft_first/word_inplace/compile.py: 47027804bb215cdb7ad6365a9e9b3d62f2514b61a0938922b7c35c5ab9c9a539
+  tests/test_word_inplace_number_spacing.py: 4b5de384daf8ca5cc54e22452552fa46b32331a44539b74aaf720051a66e573c
+  tests/test_word_inplace_format.py: f9690293259792988c1f520b7705cbeced5d7a07dadc151fc07b2acbb8cf61ae

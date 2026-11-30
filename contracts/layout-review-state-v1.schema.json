@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LayoutReviewStateV1",
+  "description": "Public visual-review projection for a draft layout job. See docs/handoffs/2026-11-13-print-layout-ai-review-backend.md",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "applied_repair_rounds", "issues", "candidate_sha256", "content_revision", "usage", "can_continue", "blocked_reason"],
+  "properties": {
+    "status": {"enum": ["PENDING", "RUNNING", "REVIEW", "PASS", "PAUSED", "BLOCKED", "UNKNOWN"]},
+    "applied_repair_rounds": {"type": "integer", "minimum": 0, "maximum": 50},
+    "issues": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "message", "source"],
+        "properties": {
+          "page": {"type": "integer", "minimum": 1},
+          "message": {"type": "string", "minLength": 1, "maxLength": 600},
+          "source": {"enum": ["AI", "MECHANICAL"]}
+        }
+      }
+    },
+    "candidate_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "content_revision": {"type": "integer", "minimum": 1},
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt_tokens", "completion_tokens", "total_tokens", "runs"],
+      "properties": {
+        "prompt_tokens": {"type": "integer", "minimum": 0},
+        "completion_tokens": {"type": "integer", "minimum": 0},
+        "total_tokens": {"type": "integer", "minimum": 0},
+        "runs": {"type": "integer", "minimum": 0}
+      }
+    },
+    "can_continue": {"type": "boolean"},
+    "blocked_reason": {"type": ["string", "null"], "maxLength": 600}
+  }
+}

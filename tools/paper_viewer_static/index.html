@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知卷 · 试卷资料</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">卷</span><span>知卷 <small>资料工作台</small></span></div>
+    <div class="top-note">本地只读 · 参考试卷</div>
+  </header>
+  <main class="layout">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">REFERENCE LIBRARY</p><h1 id="page-title">试卷资料库</h1>
+        <p>按教材与考试用途查找已保存的试卷，核对原卷与来源。</p></div>
+      <div class="counter" id="counter" role="status">正在读取资料…</div>
+    </section>
+    <section class="filters" aria-label="筛选试卷">
+      <label class="search-label">搜索试卷或来源<input id="search" type="search" placeholder="输入试卷名称、地区、来源…"></label>
+      <div class="filter-grid">
+        <label>学段<select id="stage"></select></label>
+        <label>学科<select id="subject"></select></label>
+        <label>版本<select id="edition"></select></label>
+        <label>年级<select id="grade"></select></label>
+        <label>册次<select id="term"></select></label>
+        <label>用途<select id="purpose"></select></label>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="paper-list" aria-labelledby="list-heading">
+        <div class="section-head"><h2 id="list-heading">已保存试卷</h2><span id="result-count"></span></div>
+        <div id="cards" class="cards"></div>
+      </section>
+      <section class="detail" aria-labelledby="detail-heading">
+        <div class="section-head"><h2 id="detail-heading">试卷预览</h2><span id="file-status"></span></div>
+        <div id="paper-detail" class="paper-detail"><p class="empty">选择左侧试卷，查看原卷与来源信息。</p></div>
+        <div id="preview" class="preview"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

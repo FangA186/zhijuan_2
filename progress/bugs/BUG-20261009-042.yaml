@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261009-042
+title: 长共享材料全文在每个关联题目下重复渲染
+status: OPEN
+module: web/template-document-editor/material-reference
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- material_ids
+- repeated-source-text
+- locate-material
+- scrollIntoView
+symptom: 有多题共享长材料时，TemplateQuestionNode在每个题目下join并显示整篇材料，整卷出现多份重复正文；教师也缺少从题目短引用快速跳回材料原文位置的入口。
+reproduction:
+- 修前源码inspection保留在acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-042-before-source-inspection.txt；未捕获该项的修前实际浏览器截图。
+- 合成前端回归包含两段长材料，并断言question node只显示“材料1/材料2”、正文不重复出现；Canvas渲染材料block唯一一次且定位动作scrollIntoView稳定DOM目标。
+root_cause: TemplateQuestionNode把每个question.material_ids对应的所有material.blocks.text join后作为题目下方正文渲染；TemplatePaperCanvas共享材料容器没有可导航的稳定DOM id。
+resolution: 题目下材料重复全文改成“材料1/材料2”等短引用按钮，通过section材料显示顺序定位；TemplatePaperCanvas为真实共享材料容器设置稳定id和scroll margin，按钮调用scrollIntoView。材料正文继续只在该section材料区渲染编辑，未删除或改写source内容。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateQuestionNode.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplatePaperCanvas.tsx
+- tests/frontend_template_material_reference.test.mjs
+regression:
+- node --test tests/frontend_template_material_reference.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+verification: 两项材料合成DOM测试通过；并入38项BUG040/042及相邻前端回归和Web build。证明每个长材料正文仅在section材料区渲染一次，题目短引用定位到对应稳定容器；未进行真实长卷浏览器滚动可见性复验，等待Astra确认，保持OPEN。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-042-before-source-inspection.txt
+- tests/frontend_template_material_reference.test.mjs
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-build.log
+events:
+- '2026-10-09：按重复长共享材料/定位入口检索历史Bug，未命中同类问题；根因通过旧JSX表达式确认，不伪称修前浏览器实测。'
+- '2026-10-09：题目改为短材料引用，点击定位至单一section正文容器；等待Astra真实长卷确认滚动与可见性。'
+source_hashes: {}

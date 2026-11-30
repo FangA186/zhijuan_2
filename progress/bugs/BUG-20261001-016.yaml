@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261001-016
+title: 恢复已确认模板时仍沿用旧草稿大题结构
+status: FIXED
+module: frontend/template-confirmation
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 模板恢复
+- 大题结构
+- 刷新
+- 确认版本
+symptom: 新确认模板显示1大题2题10分，但下方已套用结构仍显示旧草稿3大题11题100分，允许继续进入规划。
+reproduction:
+- 通过实际API确认与当前教材匹配的新模板后刷新，观察原件结构与当前规格摘要不一致。
+root_cause: current-selection恢复只更新confirmed_template引用，没有读取确认版本的结构并同步sections、总分和时长。
+resolution: 确认和恢复共用已确认快照到规格的映射，按明确template_version读取并同步结构，保留教师考查范围与语文配置，清除旧规划预览。
+affected_files:
+- apps/web/src/lib/apiRegionalTemplates.ts
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- apps/web/src/pages/foolproof-setup/wizard/confirmedTemplateSpec.ts
+- tests/frontend_confirmed_template.test.mjs
+regression:
+- node --test tests/frontend_confirmed_template.test.mjs
+- npm run build --prefix apps/web
+- 实际刷新恢复已确认模板并比较原件结构、规格摘要与第三步逐题分值。
+verified_at: '2026-10-01'
+verification: Astra独立Chrome恢复复测通过：服务端1大题2题10分20分钟确认恢复后，规格摘要同步且教师《赤壁赋》与作文配置保留。
+evidence_refs:
+- acceptance-runs/dev-08/template-restore-bug-receipt.json
+- acceptance-runs/dev-08/astra/chrome-selection-restored-r3.txt
+events:
+- 2026-10-01 Astra实际恢复路径发现结构不同步；根代理修前检索后修正共同映射。
+- 2026-10-01 Astra独立实际浏览器复验通过；原始失败证据保留。
+- 2026-10-01 根代理补充异步确认/恢复的最新教材、年级、册次和用途一致性检查，避免迟到响应覆盖已切换上下文；纯函数负向回归通过，未称实际网络竞态浏览器验收。
+source_hashes:
+  apps/web/src/lib/apiRegionalTemplates.ts: e7bc1cf83959c33f01038776909d263c355da551a7bc515dfdfa8c4575a9badd
+  apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx: 36135d9ba1e62351924069b00c0c47b8df8683859a8e442e6caec386be9f7674
+  apps/web/src/pages/foolproof-setup/wizard/confirmedTemplateSpec.ts: bb1d548650652194e5af29998c734b5abf7e710efe00a61cf794f0a5658f5f04
+  tests/frontend_confirmed_template.test.mjs: ea3949a174fbda016f93ef0e9fe749a4a73fbc2edf198d5a82dc1dc5a21bbb30

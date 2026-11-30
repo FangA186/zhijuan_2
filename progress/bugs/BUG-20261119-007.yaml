@@ -1,0 +1,25 @@
+schema_version: 1
+id: BUG-20261119-007
+title: 参考卷标题不适用时卷名留空，未按已选教材和单元拟名
+status: FIXED
+module: material-understanding/title
+updated_at: '2026-11-19'
+task_ids: [DEV-29]
+keywords: [卷名, 标题回填, 模板字体, 教材单元]
+symptom: 材料理解已完成，年级学科及单元已知，设置页仍需从空白输入卷名。
+reproduction: [选择不同年级的参考卷，完成理解后查看考试设置。]
+root_cause: 材料理解只提取适用卷名，投影未根据教材范围生成建议；初稿也可采用模型自行提出的卷名。
+resolution: 当前有效投影补入可编辑标题；冻结设置约束初稿卷名，原模板标题文字原位替换并沿用字体属性。
+affected_files:
+- services/material_understanding/title.py
+- services/material_understanding/sources.py
+- services/draft_first/generation_validation.py
+- services/draft_first/word_inplace/title_text.py
+- services/draft_first/word_inplace/preview_v2/metadata.py
+- tests/test_material_title_prefill.py
+regression: [真实原页面刷新及手改，原模板卷头属性比对和PDF并排核对，来源失效与现有卷名优先级测试。]
+verified_at: '2026-11-19'
+verification: PC页面和离线正式Word渲染入口通过；未调用模型或生成正式卷。
+evidence_refs: [acceptance-runs/material-title-prefill-20261119/report.md, acceptance-runs/material-title-prefill-20261119/word.json]
+events: [2026-11-19 已将本次用户明确的拟名规则应用于已有来源有效的材料结果。]
+source_hashes: {}

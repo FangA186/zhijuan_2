@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-003
+title: 空白模板已读取60分钟但考试设置未预填且缺少多来源时长选择
+status: FIXED
+module: workbench/duration-sources
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [考试时长, duration_minutes, 60分钟, 冲突, 预填, 栏目]
+symptom: 模板原文含60分钟，layout_outline会话要求教师重新填写时长。
+reproduction: [读取南安新会话的模板来源文本与考试设置。]
+root_cause: 原预填只从逐题结构卷头取时长，栏目结果没有卷头，亦未汇总补充资料与文字的多个值。
+resolution: 从当前解析来源提取明确时长并带来源投影，单值预填、无值留空、多值选择；来源指纹变化清除旧选择并由后端复核。
+affected_files: [services/workbench/duration_sources.py, services/workbench/guidance.py, services/draft_first/input.py, apps/web/src/pages/conversation/DurationChoices.tsx, apps/web/src/pages/conversation/DraftGuidanceCard.tsx, apps/web/src/pages/conversation/guidanceFacts.ts]
+regression: [pytest tests/test_duration_sources.py, node acceptance-runs/duration-sources-20261111/browser.cjs]
+verified_at: '2026-11-11'
+verification: 真实60分钟预填，23项后端和8项前端检查通过；桌面窄屏冲突与空值回放通过；五项旧流程测试基线失败保留。
+evidence_refs: [acceptance-runs/duration-sources-20261111/report.md, acceptance-runs/duration-sources-20261111/browser.log, acceptance-runs/duration-sources-20261111/tests.log]
+events: [2026-11-11 用户截图复现，新增多来源时长预填和选择并验证。]
+source_hashes: {}

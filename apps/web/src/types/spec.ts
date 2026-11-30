@@ -1,3 +1,4 @@
+import type { ConfirmedTemplateRef, RegionSelection } from './regionalTemplate';
 export type Stage = 'primary' | 'junior' | 'senior';
 
 export type QuestionKind = 
@@ -63,11 +64,20 @@ export interface EnglishSpecConfig {
   is_vocab_customized?: boolean;   // 是否已被用户手动自定义更改
 }
 
+export interface ListeningConfig {
+  sentence_read_count?: number;   // 听句子/听对话/听短文各读几遍（1-3，随试卷冻结）
+  dialogue_read_count?: number;
+  passage_read_count?: number;
+}
+
 export interface ExamSpec {
+  generation_mode?: 'full' | 'student_only';
+  additional_prompt?: string;
   multiple_choice_partial_score_x100?: number;
   title: string;
   curriculum_system: string;
-  region: string;
+  region: string | RegionSelection;
+  confirmed_template?: ConfirmedTemplateRef | null;
   stage: Stage;
   stage_year: number;
   grade_label: string;
@@ -89,6 +99,7 @@ export interface ExamSpec {
   provided_materials?: ProvidedMaterial[];
   chinese_config?: ChineseSpecConfig;
   english_config?: EnglishSpecConfig;
+  listening_config?: ListeningConfig;
 }
 
 export interface ChapterTreeNode {
@@ -100,6 +111,10 @@ export interface ChapterTreeNode {
 }
 
 export interface TextbookSummary {
+  tag_list?: { tag_dimension_id: string; tag_name: string; tag_id: string }[];
+  chapter_status?: "OK" | "FAILED" | "NO_DIRECTORY" | "EMPTY";
+  chapter_count?: number;
+  catalogue_version?: number;
   id: string;
   title: string;
   thumb?: string;

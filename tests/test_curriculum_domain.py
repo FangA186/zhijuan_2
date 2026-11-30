@@ -78,3 +78,10 @@ class TestCurriculumDomain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_term_key_matches_short_and_full_curriculum_terms():
+    from services.curriculum.service import _term_key
+    assert _term_key('上册') == _term_key('选择性必修 上册') == '上册'
+    assert _term_key('必修第一册') == _term_key('必修 第一册') == '第一册'
+    assert _term_key('选择性必修上册') != _term_key('选择性必修下册')

@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261005-006
+title: 审核页无证据却固定显示整卷hash与印刷预检通过
+status: FIXED
+module: frontend/review-integrity
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- ReviewIntegrity
+- render_sha256
+- A4 双栏
+- 预检
+- 伪hash
+- 未验证
+symptom: 审核页固定显示两串内容/排版hash及固化、防篡改、A4双栏/PDF预检通过✓，实际组件无props/API证据来源。
+reproduction:
+- Astra实际Review读到✓预检A4双栏印刷与PDF导出版面完整一致，见review-initial-findings.json和旧mobile截图。
+- 新增SSR检查固定hash和成功声明，修前FAIL，见review-integrity-before.txt。
+root_cause: ReviewIntegrity将展示示例hash及成功文案硬编码，未关联受信整卷快照、产物或实际版面预检报告。
+resolution: 删除两串固定hash和成功✓；明确整卷版本及印刷导出版式未验证，尚无正式PDF/预检报告，现有真实各题检查继续显示。未新增预检引擎或正式导出。
+affected_files:
+- apps/web/src/pages/review/ReviewIntegrity.tsx
+- tests/frontend_review_integrity.test.mjs
+regression:
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (76/76 PASS; 0 skipped)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+- node --test --test-concurrency=1 tests/frontend_review_integrity.test.mjs tests/frontend_review_approval_boundary.test.mjs
+  tests/frontend_evidence_dto.test.mjs tests/frontend_template_sections.test.mjs (then
+  13/13 PASS)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS；Astra实际390px页面fixedHash=false、oldPreflightClaim=false、unverified=true，页面无横向溢出；正式发布禁用。未验证正式PDF或印刷一致性，这正是当前显示的事实。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-bug-search.json
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/review-integrity-after.txt
+- acceptance-runs/dev-08/review-20261005/frontend/report-integrity.md
+- acceptance-runs/dev-08/review-20261005/astra/review-initial-findings.json
+- acceptance-runs/dev-08/review-20261005/astra/review-disabled-mobile.png
+- acceptance-runs/dev-08/review-20261005/astra/review-unverified-fixed-mobile.json
+- acceptance-runs/dev-08/review-20261005/astra/review-unverified-fixed-mobile.png
+- acceptance-runs/dev-08/review-20261005/frontend/final-all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-build.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-code-lines.txt
+events:
+- 2026-10-05 Astra真实页面发现无证据的固定预检✓，主代理分配006，先检索与合成失败留证后最小改未验证说明。
+- 2026-10-05 Astra实际mobile复验fixedHash/oldPreflightClaim均false，unverified=true；未将移除伪PASS等同正式产物完成。Notion回读由主代理收尾。
+source_hashes:
+  apps/web/src/pages/review/ReviewIntegrity.tsx: 980e6a11d5e56018377c96817039a3dd8a3ee4e50f41dd6087bf2253b2965d5e
+  tests/frontend_review_integrity.test.mjs: 3368c8fb65abed05fe69f690a31c8bba90e4f16517387b49b3735bdfe466841e

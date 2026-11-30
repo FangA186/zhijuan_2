@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, FileText, Download, Check } from 'lucide-react';
 import { GeneratedCandidate } from '../types/candidate';
 import { ExamSpec } from '../types/spec';
 import { makeExamPublicProjection } from '../lib/projection';
-import { candidateHasAssets, downloadDocx, downloadJson } from './exportSupport';
+import { attemptIsolatedPrint } from '../lib/printIsolation';
+import { candidateHasAssets, downloadJson } from './exportSupport';
 import { ExportOptions } from './ExportOptions';
 import { ExportPreview } from './ExportPreview';
 
@@ -12,6 +13,8 @@ interface ExportModalProps {
   onClose: () => void;
   spec: ExamSpec;
   candidates: GeneratedCandidate[];
+  blockedReason?: string;
+  initialExportType?: 'student_pdf' | 'teacher_pdf' | 'json';
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({
@@ -19,11 +22,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onClose,
   spec,
   candidates,
+  blockedReason,
+  initialExportType,
 }) => {
-  const [exportType, setExportType] = useState<'student_pdf' | 'teacher_pdf' | 'json' | 'docx'>('student_pdf');
+  const [exportType, setExportType] = useState<'student_pdf' | 'teacher_pdf' | 'json' | 'docx'>(initialExportType || 'student_pdf');
   const [paperSize, setPaperSize] = useState<'A4' | 'A3'>('A4');
   const [fontSizePt, setFontSizePt] = useState<number>(11);
   const [copied, setCopied] = useState(false);
+  const [printError, setPrintError] = useState('');
+  useEffect(() => { if (initialExportType) setExportType(initialExportType); }, [initialExportType]);
 
   if (!isOpen) return null;
 
@@ -32,10 +39,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   const handleDownloadJson = () => downloadJson(exportType === 'student_pdf' ? publicQuestions : candidates, spec.title, exportType === 'student_pdf' ? '学生公开版' : '全量版');
 
-  const handleDownloadDocx = () => downloadDocx(spec, candidates, fontSizePt);
-
   const handleTriggerPrint = () => {
-    window.print();
+    setPrintError('');
+    void attemptIsolatedPrint('[data-exam-print-root="export"]', { title: spec.title, paperSize, fontSizePt },
+      blockedReason || (hasDiagramAssets ? '含图试卷暂不支持浏览器打印 / PDF，已停止打印以避免丢图。' : undefined))
+      .then(setPrintError);
   };
 
   return (
@@ -48,7 +56,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <FileText className="w-5 h-5 text-brand-600" />
               试卷导出与成卷预览
             </h3>
-            <p className="text-xs text-slate-500">统一同源快照生成 · 严格公开投影保密</p>
+            <p className="text-xs text-slate-500">本地草稿预览；正式产物需绑定审核后的发布快照</p>
           </div>
           <button
             onClick={onClose}
@@ -60,14 +68,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
         {/* Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
+          {blockedReason && <p role="alert" className="text-sm text-rose-700">{blockedReason}</p>}
           <ExportOptions exportType={exportType} setExportType={setExportType} paperSize={paperSize} setPaperSize={setPaperSize} fontSizePt={fontSizePt} setFontSizePt={setFontSizePt} hasDiagramAssets={hasDiagramAssets} />
 
           <ExportPreview exportType={exportType} spec={spec} candidates={candidates} />
+          {printError && <p role="alert" className="text-sm text-rose-700">{printError}</p>}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
           <button
+            disabled={Boolean(blockedReason)} title={blockedReason}
             onClick={() => {
               const text = JSON.stringify(exportType === 'student_pdf' ? publicQuestions : candidates, null, 2);
               navigator.clipboard.writeText(text);
@@ -90,6 +101,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {exportType === 'json' ? (
               <button
                 onClick={handleDownloadJson}
+                disabled={Boolean(blockedReason)} title={blockedReason}
                 className="px-4 py-2 text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm flex items-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />
@@ -97,17 +109,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </button>
             ) : exportType === 'docx' ? (
               <button
-                onClick={handleDownloadDocx}
-                disabled={hasDiagramAssets}
+                disabled title="可编辑DOCX管线尚未验收，暂不可用"
                 className="px-4 py-2 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg shadow-sm flex items-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />
-                下载 Word 试卷 (.doc)
+                可编辑 Word 尚未开放
               </button>
             ) : (
               <button
                 onClick={handleTriggerPrint}
-                disabled={hasDiagramAssets}
+                disabled={Boolean(blockedReason) || hasDiagramAssets} title={blockedReason}
                 className="px-4 py-2 text-sm font-bold bg-brand-600 hover:bg-brand-700 disabled:hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg shadow-sm flex items-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />

@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261106-001
+title: 定稿必需版式操作隐藏且执行顺序不清导致导出受阻
+status: FIXED
+module: frontend/finalize-workflow
+updated_at: '2026-11-06'
+task_ids:
+- DEV-25
+keywords:
+- 定稿下载
+- 隐藏按钮
+- 执行顺序
+- 手机预览
+- 部分下载
+symptom: 版式操作藏在折叠区，未采用却可点生成而失败；用户反复询问下一步。
+reproduction:
+- 未生成或未采用参考版式时进入第4步，点击生成定稿文件触发绑定缺失。
+root_cause: 版式、采用、确认与生成分散展示，必需步骤折叠，前端未集中表达依赖状态。
+resolution: 按批准图实现左右工作区和常驻三步；合并采用与确认的显式操作，保持API门禁；状态化禁用原因与逐文件下载；手机实际大小阅读和双向返回。
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+- apps/web/src/pages/conversation/FinalizePreview.tsx
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+- apps/web/src/pages/conversation/FinalizeDownloads.tsx
+- apps/web/src/pages/conversation/FinalizeDocument.tsx
+- apps/web/src/pages/conversation/finalizeState.ts
+- apps/web/src/pages/conversation/finalizeAction.ts
+- apps/web/src/pages/conversation/finalizeWorkspace.css
+regression:
+- 19项前端检查及构建通过
+- 真实独立会话adopt+confirm均200，刷新保留，审核员禁止修改
+- 1440px/390px七组浏览器状态，六份真实下载哈希匹配
+verified_at: '2026-11-06'
+verification: 浏览器UI和本地API范围PASS；新模型调用与全学段验收未执行。
+evidence_refs:
+- acceptance-runs/finalize-ui-20261105/report.md
+events:
+- 2026-11-06：用户批准图落地；初审两项移动端问题已修复复核，不代改正式试卷。
+source_hashes: {}

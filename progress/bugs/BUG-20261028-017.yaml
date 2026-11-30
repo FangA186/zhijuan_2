@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261028-017
+title: 教材搜索提示的多词写法不能匹配分散关键词
+status: FIXED
+module: frontend/textbook-selection
+affected_files:
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/textbookFilters.ts
+- tests/frontend_textbook_filters.test.mjs
+task_ids: [DEV-14]
+updated_at: '2026-10-28'
+keywords: [教材, 搜索, 多关键词, 年级筛选]
+symptom: 搜索框提示分散的多个词，但服务端将空格去除后要求标题连续包含，常用输入返回空结果；没有年级筛选。
+reproduction:
+- 原接口查询“语文 选择性必修 上册”返回0，而目录包含相关教材；“高中语文”返回5。
+root_cause: 选择器直接把整句传给仅实现标题连续包含的服务端搜索，空格分词和字段级匹配均未实现，界面也未暴露年级筛选。
+resolution: 已加载的可见目录上按空白或逗号分词，以所有关键词分别匹配标题或学段、年级、学科、版本、册次；新增按实际学段年级组合筛选和未标年级选项。不会猜测教材、纠错或同义转换。
+regression:
+- node --test tests/frontend_textbook_filters.test.mjs tests/frontend_textbook_catalogue.test.mjs tests/frontend_textbook_selection.test.mjs tests/frontend_conversation_regions.test.mjs
+- npm --prefix apps/web run build
+verified_at: '2026-10-28'
+verification: PARTIAL；桌面组合搜索筛选和选择保留、窄屏布局已核对；未实测真实提交或全流程。
+evidence_refs: [acceptance-runs/dev14-textbook-filters-20261028/report.md]
+events:
+- 2026-10-28 用户询问搜索规则和年级筛选后复现并修复；保留既有表单值。
+source_hashes: {}

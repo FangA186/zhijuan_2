@@ -1,0 +1,58 @@
+schema_version: 1
+id: BUG-20261027-004
+title: 工作台右侧导轨渲染出多余文本“);”且补齐对账超时后没有一键重试入口
+status: FIXED
+module: workbench/conversation-ui
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchRail.tsx
+- apps/web/src/pages/conversation/WorkbenchStatusCard.tsx
+- apps/web/src/pages/conversation/workbenchStatus.ts
+- apps/web/src/pages/conversation/CompletionRetryAction.tsx
+- apps/web/src/pages/conversation/completionRetryRequest.ts
+- services/workbench/completion_retry.py
+- services/api/routes/workbench_structure_repair_routes.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [导轨, 多余文本, 重试, 补齐, TEMPLATE_COMPLETION_RECONCILE_TIMEOUT, 状态卡]
+symptom: >-
+  工作台右侧图标导轨底部会显示字面量“);”。题型与分值补齐任务因对账超时失败后，
+  页面只提示“规划补齐对账超时”，没有直接重试入口，必须回到要求表单重新确认。
+reproduction:
+- 打开 http://localhost:3002/?session=78848f02-16c5-5098-81a8-20dc3f3ccefe，右侧导轨 DOM 末尾存在“);”文本节点。
+- 同一会话 task=c1459c5d… 状态 FAILED、error_code TEMPLATE_COMPLETION_RECONCILE_TIMEOUT，旧页面无“重新补齐”按钮。
+root_cause: >-
+  上一轮 WorkbenchRail.tsx 的 JSX 尾部多了一个“);”，位于 </aside> 之前，被 React 当作合法文本节点渲染；
+  补齐任务只有失败投影，没有 completion_retry 资格投影与重发路由，状态卡也没有对应动作。
+resolution: >-
+  重写导轨为图标+受控面板（状态/要求/文件/操作/调试），删除游离文本并把各面板拆成独立组件；
+  新增 completion_retry_eligibility（仅当前终态 FAILED 且诊断码在白名单、结构未变的补齐任务可重试）、
+  POST /v1/workbench/sessions/{id}/retry-completion（显式授权+幂等键+会话版本），沿用冻结结构/args/要求重新派发；
+  状态卡在失败态直接给出“重新补齐题型与分值”，主区收敛为对话+一张状态卡。
+regression:
+- tests/frontend_workbench_rail.test.mjs（3 例：五个面板、无多余文本、面板切换）
+- tests/frontend_completion_retry.test.mjs（5 例：资格矩阵、计费披露、幂等闩锁、API 载荷）
+- tests/frontend_workbench_status.test.mjs（6 例：状态卡动作与文件排序）
+- tests/frontend_chat_message_layout.test.mjs（4 例：主区只保留消息与单张状态卡）
+- tests/test_completion_retry.py（6 例：投影、冻结请求复用、版本/授权/规格变化拒绝）
+verified_at: '2026-10-27'
+verification: >-
+  前端 320 项通过（2 项既有失败与本缺陷无关，见交接）；后端相关 39 项通过，0 文件超 200 行；
+  真实浏览器 1440/390 操作导轨五个面板、状态卡、审核员禁用态与刷新，控制台无 error、网络仅 GET；
+  负向接口 422/409 后会话仍 v8、无 completion-retry 消息写入，未触发计费调用。
+evidence_refs:
+- acceptance-runs/dev21-ui-convergence-20261027/README.md
+- acceptance-runs/dev21-ui-convergence-20261027/browser-checks.json
+- acceptance-runs/dev21-revision-20261027/README.md
+events:
+- 2026-10-27 接手 UI 收敛时发现导轨游离文本；同日补齐失败重试入口并完成浏览器验证。
+source_hashes:
+  apps/web/src/pages/conversation/WorkbenchRail.tsx: 596636b72f17e6d8731f6baa66d023a8f82f3a95989668b96f653d22da395cd1
+  tests/frontend_workbench_rail.test.mjs: 5060e1517e0804c25e3c5755c244600e61f3b8e24016f2fff977fe0840777bc2
+  apps/web/src/pages/conversation/WorkbenchStatusCard.tsx: e876056dad2a67764bf02766efb272ed29327dccf833222e5b471e46b3d7b900
+  apps/web/src/pages/conversation/workbenchStatus.ts: 909078384c08e478cabeec11a2c0c4fc14cdb9599a5514ba5b08ddc9eafb96b8
+  apps/web/src/pages/conversation/CompletionRetryAction.tsx: 536aaf3c31fcf82a0ed19fddb44e2638fa17a22fd5bd02c18619710e57977fb2
+  apps/web/src/pages/conversation/completionRetryRequest.ts: 7d02f95d185ff09b11d94822f3a50c9fa08145a3d2880e8819da447deb860d84
+  services/workbench/completion_retry.py: 02e88253f61a3a3d181ee38d418e32e5696a60f27d16360d476ba88a590cdc43
+  services/workbench/pdf_component_rebase.py: 5e16d423bc84325c9061ef9c19d7af8abb59146f1cd40849fcc433edc650e42f
+  services/api/routes/workbench_structure_repair_routes.py: a4c6941d5612767c1c5cbdea6eb28c49f841cf858ac660b6c1431551ff7f236d
+  services/workbench/snapshot.py: f27a7c40e41258183cfd72aae733cbd9855f804d2989b0163c93f34bdb258498

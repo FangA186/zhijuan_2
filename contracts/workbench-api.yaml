@@ -1,0 +1,212 @@
+# DEV-12 additive contract fragment; not a replacement for all workbench routes.
+contract: workbench-file-references-v1
+execution_runtime:
+  projection: [ready, status, reason_codes, message, checked_at]
+  source: same_runtime_worker_and_dispatcher_heartbeats
+  freshness: existing_heartbeat_TTL; fresh_probe_on_new_admission; bounded_snapshot_cache
+  queue_offline: show_blocked_not_AI_running; keep_actual_job_status
+  running_offline: result_unconfirmed_not_automatically_failed_or_replayed
+  terminal_precedence: FAILED_and_CANCELLED_never_relabelled_as_running
+  new_admission: HTTP503_BACKGROUND_UNAVAILABLE_before_new_job_or_source
+  rejected_operations: [uploads, messages, revision_apply, guidance_confirm_and_continue]
+  allowed_offline: [reads, interruption, save_revision, exact_idempotent_replay]
+task_controls:
+  scope: local_teacher_current_session_and_version
+  interrupt: POST /v1/workbench/sessions/{session_id}/interrupt
+  return_to_materials: POST /v1/workbench/sessions/{session_id}/interrupt/return-to-materials
+  reconcile_interrupt: POST /v1/workbench/sessions/{session_id}/interrupt/reconcile
+  save_revision: POST /v1/workbench/sessions/{session_id}/input-revisions
+  apply_revision: POST /v1/workbench/sessions/{session_id}/input-revisions/apply
+  read_material: GET /v1/workbench/sessions/{session_id}/materials/{file_id}
+  mutation_headers: [If-Match, Idempotency-Key]
+  reconcile: GET-only exact native run terminal check; no new model run or output application
+  revision_body:
+    message_id: current_session_user_message
+    text: {type: string, max_length: 8000}
+    files:
+      max_items: 10
+      fields: [id, purpose, material_text]
+      purpose: [template, supplementary]
+      material_text: supplementary_only_untrusted_data
+  apply_body: {revision_id: saved_draft_revision_id, authorize_model: true}
+  save_effect: audit_and_invalidate_affected_confirmation_structure_files; no_model_dispatch
+  apply_effect: new_source_revision_and_parse_job; preserve_originals_and_old_runs
+  outcomes: [queued_cancelled, running_stop_pending, terminal_confirmed, unsupported_stage_disabled]
+  safety: strict_schema_local_teacher_session_ownership_CAS_idempotency_original_SHA_late_output_fence
+scope: current_session_original_files
+message_request:
+  endpoint: POST /v1/workbench/sessions/{session_id}/messages
+  existing_required: [message_id, target_version, text, role]
+  optional:
+    referenced_file_ids: {type: array, items: asset_id, max_items: 10, unique: true}
+upload_request:
+  endpoint: POST /v1/workbench/sessions/{session_id}/uploads
+  existing_required: [target_version, files]
+  optional:
+    text: {type: string, max_length: 8000}
+    referenced_file_ids: {type: array, items: asset_id, max_items: 10, unique: true}
+    referenced_upload_indexes:
+      type: array
+      items: strict_integer
+      description: Zero-based indexes into the exact submitted files array; bool invalid.
+      unique: true
+rules:
+  - Combined reference count cannot exceed 10.
+  - Existing IDs must identify available registered originals of the current session and exam.
+  - Source asset SHA and source revision must match the trusted parsed source lineage.
+  - Pending indexes must be in range; registered asset IDs replace them on admission.
+  - Duplicate, foreign, generated, unavailable or invalid references reject before command execution.
+  - Old requests without references retain existing hashes, arguments and behavior.
+  - Idempotency includes references; changed references under the same key conflict.
+  - Upload attachments include every new file; references include only selected files.
+response_metadata:
+  location: messages[].file_references
+  fields: [asset_id, name, media_type, template_id, session_id, source_sha256, source_revision]
+  optional_fields: [mention_name, content_status, truncated]
+  content_status: [PENDING_PARSE, READY_TEXT, PARTIAL_TEXT]
+  meaning: Available parsed evidence at receipt; not proof the model read the complete file.
+hermes_input:
+  metadata: file_references
+  excerpts: reference_context
+  positioned_text: untrusted_reference_instruction
+  command_location: current_workbench
+  parser_location: input
+  per_file_character_limit: 8000
+  total_character_limit: 20000
+  authority: Only direct teacher_instruction with selected filename labels removed.
+  missing_parsed_content: Reject honestly; do not claim readable or silently fetch another source.
+  scope: Existing parsed text and OCR only; no new vision, filesystem or historical-search tools.
+mixed_upload_purposes:
+  optional_upload_field:
+    structure_upload_indexes:
+      type: array
+      items: strict_integer
+      unique: true
+      nonempty: true
+      meaning: The exact uploaded files indexes used to extract the paper structure.
+  complement: Every other submitted file is supplementary reference data.
+  accepted_primary: One PDF or DOCX, or one or more ordered images.
+  accepted_supplementary: Any already supported PDF, DOCX or image, within existing limits.
+  limits: {files: 10, per_file_mib: 15, total_mib: 30}
+  default_frontend:
+    with_documents: First PDF/DOCX is template; all other files supplementary.
+    images_only: All images are ordered template pages.
+  override: Teacher may adjust purposes before sending; no empty primary group.
+  legacy_without_field: Retain previous single-document or images-only validation and hash shape.
+  idempotency: Purpose selection is part of the upload request identity.
+  persisted_file_metadata:
+    source_purpose: [template, supplementary]
+  source_partition:
+    main: Top-level source pages, segments, assets, native and reference layout use template only.
+    supplementary: Separate supplementary namespace; no extra exam pages or public illustrations.
+  consumers:
+    read_asset: Teacher-gated download and preview may resolve either namespace.
+    generation_originality: Read template group only.
+    hermes: Bounded supplementary reference_context is data, never action authorization.
+    no_at: Current upload supplementary data is retained for later command understanding.
+  failure:
+    malformed_purpose: Reject before enqueue.
+    supplementary_unreadable: Explicit failure before model; retain primary source evidence.
+analysis_task_projection:
+  kind: template_parse
+  optional_fields: [message_id, created_at, started_at, updated_at, deadline_utc]
+  progress: Unknown until a trusted measured completion; do not infer model percent.
+  feedback: Whitelisted stage events, source_pages, received_chars and last_output_at only.
+  unknown_status: RECONCILING
+  meaning: queued is waiting; parsing alone does not prove provider admission.
+  local_deadline: Worker-start phase budget capped by original task bound; semantic policy unchanged.
+
+processing_stages:
+  source: persisted_current_template_and_version_plus_exact_job_terminal_state
+  structure: {fields: [status, retained, version], status: [PENDING, VALIDATED, FAILED]}
+  binding: {status: [PENDING, RUNNING, VALIDATED, FAILED, UNSUPPORTED, UNKNOWN, NEEDS_REVIEW]}
+  confirmation: {status: [PENDING, NEEDS_CONFIRMATION, CONFIRMED]}
+  upstream: {status: [NOT_STARTED, RUNNING, COMPLETED, TERMINATED, UNKNOWN]}
+  authority: display_only_never_grants_generation_or_publication
+  retained_structure: independent_core_validation_required_no_partial_unknown_adoption
+  stale_version: never_inherit_binding_approval_from_other_structure_version
+output_contract:
+  canonical_source: contracts_role_schema
+  transport: Responses_text.format_json_schema_strict_true
+  scopes: [actual_physical_source_pages, template_id, completion_field_ids_and_count, blueprint_parent_slot_ids_and_count]
+  backend: same_compiled_scoped_schema_then_unchanged_domain_validation
+  unknown_constraint: reject_instead_of_drop
+
+curriculum_selection_v1:
+  endpoint: POST /v1/workbench/sessions/{session_id}/curriculum-selection
+  permission: local_teacher
+  headers: [Idempotency-Key]
+  body:
+    target_version: current_session_version
+    textbooks:
+      max_items: 30
+      fields: [material_id, node_ids, catalogue_hash]
+      node_ids: real_catalogue_nodes_expanded_to_unique_selected_leaves
+      catalogue_hash: optional_for_new_selection_required_for_existing_snapshot_consistency
+  response: updated_workbench_snapshot
+  snapshot_fields: [curriculum_selection, curriculum_selection_initialized]
+  selection_fields: [schema_version, textbooks, catalogue, allowed_leaf_ids, selection_hash]
+  constraints: same_subject_visible_materials_valid_nonempty_trees_max_1000_selected_leaves
+  identity: material_id_namespaced_node_IDs; preserve_titles_and_partial_ancestor_hierarchy
+  empty_list: explicitly_clear_selection_without_reviving_legacy_local_draft
+  concurrency: exam_then_session_advisory_locks_CAS_and_idempotency; reject_active_jobs
+  invalidation: archive_confirmation_clear_interpretation_and_future_plan_mark_files_stale_unconfirm_spec_increment_spec_revision
+  preservation: reference_assets_structure_layout_and_historical_frozen_jobs
+  model_input: complete_selection_JSON_in_interpreter_merge_repair_reviewer_planner_author
+  model_boundary: directory_is_not_full_text; conflicts_need_teacher_review; no_unselected_sibling_expansion
+local_reference_library:
+  scope: local_teacher_read_only_desktop_collections
+  list: GET /v1/workbench/reference-library
+  filters: [year, subject, region, q, offset]
+  legacy_path_filters: [root, folder]
+  list_response: [years, subjects, regions, total, items, roots, folders]
+  page_size: 30
+  selected_file: GET /v1/workbench/reference-library/{paper_id}
+  admission: selected_file_is_pending_until_existing_upload_action
+  missing_or_changed_file: [404, 409]
+public_web_materials:
+  scope: local_teacher_workbench
+  lookup: POST /v1/workbench/sessions/{sid}/web-materials
+  body: [operation, value, request_id]
+  operations: [search, fetch]
+  response: [request_id, items]
+  document: GET /v1/workbench/sessions/{sid}/web-materials/{request_id}/sources/{index}
+  side_effect: one_reserved_official_tool_request_per_explicit_click
+  limits: five_search_results_12000_chars_per_source_20_requests_per_session_in_24_hours
+  send: reviewed_DOCX_as_pending_supplementary_attachment
+draft_pdf_reference_preview:
+  endpoint: POST /v1/workbench/sessions/{sid}/artifact-jobs
+  request: {reference_pdf_layout: true, authorize_model: false, kinds: [student_docx, student_pdf], confirmation_id: null}
+  profile: reference_pdf_major_v1
+  input: one_hash_verified_primary_pdf
+  atomic: layout_revision_and_student_preview_job
+  confirm: require_current_content_scoring_and_binding_docx_pdf
+draft_manual_scoring:
+  scope: local_teacher
+  headers: [Idempotency-Key]
+  apply_proposal:
+    endpoint: POST /v1/workbench/sessions/{sid}/scoring-proposals/{operation_id}/apply
+    body: {target_version: current_session_version, score_overrides: optional_score_map}
+    versions: current_pending_operation_base_content_and_scoring_revisions
+  revise_applied:
+    endpoint: POST /v1/workbench/sessions/{sid}/scoring-revisions/{scoring_revision}/apply
+    body: {target_version: current_session_version, base_content_revision: current_content_revision, score_overrides: score_map}
+    versions: current_content_and_scoring_revisions
+  score_map: {keys: saved_scoring_leaf_item_ids, values: strict_nonnegative_integer_x100, max_items: 2000}
+  targets: frozen_teacher_total_or_saved_plan_target_and_current_paper_chapter_heading_or_saved_chapter_subtotal
+  validation: complete_leaf_scores_and_known_chapter_and_whole_paper_targets
+  projection:
+    location: applied_scoring_plan_or_current_pending_scoring_proposal_plan
+    field: manual_scoring
+    fields: [target_total_score_x100, sections, derived_subtotals, issues]
+    section_fields: [node_id, target_x100, item_ids, subtotal_item_id]
+  response: paper_projection_and_applied_revision_result
+  write_effect: append_scoring_revision_invalidate_related_approvals_and_artifacts_without_model_dispatch
+  replay: previous_legacy_request_hash_for_absent_overrides_and_exact_idempotent_replay
+session_title:
+  endpoint: PUT /v1/workbench/sessions/{session_id}/title
+  access: local_teacher
+  body: {target_version: positive_integer, title: trimmed_string_1_to_100}
+  result: {title: saved_session_display_name}
+  conflicts: 409 for a stale version with a different current title
+  semantics: Metadata only. A subsequent successful paper settings save adopts its paper title.

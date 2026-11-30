@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261028-014
+title: 横向工作台第一阶段发送后缺少处理反馈和下一步
+status: FIXED
+module: frontend/workbench
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/SubmissionFeedback.tsx
+- apps/web/src/pages/conversation/useConversation.ts
+- apps/web/src/pages/conversation/WorkbenchStatusCard.tsx
+- apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+- tests/frontend_conversation_feedback.test.mjs
+- tests/frontend_submission_feedback.test.mjs
+task_ids: [DEV-09]
+updated_at: '2026-10-28'
+keywords: [发送无反馈, 横向进度, 处理状态, 结果待核对]
+symptom: 第一阶段发送后只显示材料与输入框，教师无法判断是否已处理或需要进入下一阶段。
+reproduction:
+- 用户报告发送后没有反馈；修前当前页面第一阶段未呈现消息或处理结果，实际服务快照已处于确认要求阶段。
+root_cause: 横向改版将消息和处理结果仅放在第三阶段折叠记录中，第一阶段没有请求中或任务状态，步骤跳转也未说明下一步。
+resolution: 第一阶段显示本次提交中、最近要求与回复、受信任务状态及满足条件时的确认入口；结果待核对不重发，第二阶段解释需核对要求与版式，阶段切换回到顶部；排队显示等待处理。避免将解析失败定位成生成失败。
+regression:
+- node --test tests/frontend_submission_feedback.test.mjs tests/frontend_conversation_feedback.test.mjs tests/frontend_workbench_status.test.mjs tests/frontend_conversation_guidance.test.mjs tests/frontend_file_mention_composer.test.mjs tests/frontend_textbook_selection.test.mjs
+- npm --prefix apps/web run build
+verified_at: '2026-10-28'
+verification: PARTIAL；桌面已有会话和窄屏显示已核对，运行中及异常状态经组件和隔离浏览器夹具测试；未重发真实任务。
+evidence_refs: [acceptance-runs/workbench-feedback-20261028/report.md]
+events:
+- 2026-10-28 用户反馈后定位改版造成的反馈缺失；保留原任务和已保存结果。
+source_hashes: {}

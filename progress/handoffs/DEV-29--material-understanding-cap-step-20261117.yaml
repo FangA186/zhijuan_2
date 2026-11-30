@@ -1,0 +1,33 @@
+schema_version: 1
+task_id: DEV-29
+session_id: material-understanding-cap-step-20261117
+created_at: '2026-11-17T13:20:00+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  changed_paths: []
+summary: 材料理解输出上限提到32k，处理中显示第N步，截断错误码改为可读提示；真实重试未执行
+next_action: 教师点击“重试理解材料”后核验 32k 是否足够、页面步数是否刷新、结果是否 READY；若仍截断再降 reasoning 或提高上限
+completed:
+- 会话2e357637 材料理解失败根因核对：DSH_OUTPUT_TRUNCATED，turn/end=max-tokens，maxTokens=8192，推理文本第6/7步约19k/28k字符。
+- max_tokens 8192→32768；step/start→run.step 事件；worker 持久化 current_step；快照反馈投影 step。
+- 前端处理弹层显示“处理中 · 第 N 步”。
+- DSH_OUTPUT_TRUNCATED 保留错误码并显示长度上限提示，不再是纯通用文案。
+- 5 项新增测试与相关 17 项测试通过；前端构建与 200 行门禁通过；API/worker 已重载，/readyz READY。
+pending:
+- 真实重试该文档未执行（会产生模型费用），32k 是否足够与页面步数实测未验证。
+decisions:
+- 按用户要求先只提高输出上限，不改变模型与推理档；如仍截断再考虑降低 reasoning effort。
+failed_approaches:
+- 仅保留通用 BACKGROUND_TASK_FAILED 导致页面无法看出截断原因；已补错误码映射。
+evidence_refs:
+- acceptance-runs/material-understanding-cap-step-20261117/report.md
+- tests/test_dsh_step_progress.py
+scope_patterns:
+- services/material_understanding/
+- services/agent_runtime/dsh/session_tracker.py
+- services/workbench/snapshot_feedback.py
+- services/public_errors/jobs.py
+- apps/web/src/pages/conversation/WorkbenchTaskOverlay.tsx
+- apps/web/src/types/conversation.ts

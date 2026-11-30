@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261102-007
+title: 模型余额不足被误报为输出格式错误并重复修复
+status: FIXED
+module: agent_runtime/dsh
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- 新建流程
+- draft-first
+- agent_runtime/dsh
+symptom: 真实模型turn/end明确HTTP402 Insufficient Balance，页面却显示AI修复没有改善，并追加一次调用。
+reproduction:
+- 真实模型turn/end明确HTTP402 Insufficient Balance，页面却显示AI修复没有改善，并追加一次调用。
+root_cause: 适配器在检查失败终态之前解析空输出，返回HERMES_OUTPUT_INVALID；worker因此进入模型修复。
+resolution: 优先处理失败终态，映射稳定余额/认证/限流错误码；页面使用安全具体原因；余额错误直接失败且不自动重试。已部署；页面实际显示HTTP402余额不足，仅一次模型调用，原内容仍在。
+affected_files:
+- services/agent_runtime/dsh/terminal_failure.py
+- services/agent_runtime/dsh/session_tracker.py
+- services/agent_runtime/dsh/adapter.py
+- services/agent_runtime/dsh/session_log.py
+- services/agent_runtime/failure_messages.py
+- services/draft_first/worker.py
+- services/requirements/worker.py
+- services/draft_first/layout_worker.py
+regression:
+- acceptance-runs/new-session-entry-20261102/provider-tests.log
+verified_at: '2026-11-02'
+verification: 见新入口报告，逐层记录，未完成真实正向验证不标整体通过。
+evidence_refs:
+- acceptance-runs/new-session-entry-20261102/REPORT.md
+- acceptance-runs/new-session-entry-20261102/change-impact.md
+- acceptance-runs/new-session-entry-20261102/provider-tests.log
+- acceptance-runs/new-session-entry-20261102/provider402-page.png
+- acceptance-runs/new-session-entry-20261102/provider402-evidence.json
+events:
+- 2026-11-02：按用户真实页面反馈复现并修复，保留原任务与历史内容。
+source_hashes: {}

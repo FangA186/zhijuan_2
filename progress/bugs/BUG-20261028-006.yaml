@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261028-006
+title: 生成材料把“命题者提示”写进学生可见正文，缺少拦截
+status: FIXED
+module: exam/student_generation_checks
+affected_files:
+- services/exam/student_meta_text.py
+- services/exam/student_generation_checks.py
+- services/workbench/native_generated.py
+- services/workbench/generation_reconcile.py
+- services/workbench/layout_fallback.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 命题者提示
+- meta
+- 泄露
+- 学生卷
+- 校验
+- 版式兜底
+symptom: 长郡卷生成完成后，学生卷正文出现“以下为命题者拟写”“命题者提示”“以下联读提示为命题者”等出题用语，现有校验仍判 REVIEW，文件可被当成学生卷使用。
+reproduction:
+- job 7dcfc95c 结果中 q01/q06/q21 的 prompt 文本
+- PYTHONPATH=. .venv/bin/python -c "from services.exam.student_meta_text import meta_text_hits"
+root_cause: 生成校验只看结构、身份、分值与原生组件形状，没有检查学生可见文本是否混入命题者/答案/评分用语；这些短语由模型在改写材料时写入，渲染与导出都不区分。
+resolution: 新增 student_meta_text 检测（命题者提示/以下为命题者/参考答案/评分标准/【解析】等），在 validate_student
+  增加 STUDENT_META_TEXT 规则：命中即 FAIL，进入既有修复重试；对已生成的长郡结果补记 render_fit_report.STUDENT_META_TEXT_LEAK，并把文件标为
+  student_meta_text_leak=true、summary 明确“不可作为学生卷直接使用”。
+regression:
+- .venv/bin/python -m pytest tests/test_student_meta_text.py -q
+verification: 回放 job 7dcfc95c：q01/q06/q21 命中 PROMPT_LEAK/MODEL_INSTRUCTION；加约束后重新规划/生成（job
+  dae4a065），新文件 21 页，pypdf 全文扫描 forbidden_hits=[]，页面抽检不再出现“命题者提示”；旧文件已置 STALE 并保留泄露标记。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- tests/test_student_meta_text.py
+events:
+- 2026-10-28 教师授权版式兜底后发现正文泄露命题者提示，随即加检测并标记文件。
+- 2026-10-28 重生成后独立扫描（verify_paper.py）结果 CLEAN，旧文件标 STALE。
+source_hashes:
+  services/exam/student_meta_text.py: 7e26164076ba46ee89a940611dcdd7992c212c50c52252cc42af8822e7c780b3
+  services/exam/student_generation_checks.py: e60b4e9d3cb9f1c46c3fcd079173accce155df90fefd7a8a8c5de365283384a4

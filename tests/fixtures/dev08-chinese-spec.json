@@ -1,0 +1,68 @@
+{
+  "title": "七年级语文练习卷",
+  "curriculum_system": "中国大陆普通教育",
+  "region": {
+    "province_code": "110000",
+    "city_code": "110100",
+    "data_version": "cn-mainland-2023-06-30-v1"
+  },
+  "confirmed_template": {
+    "template_id": "tpl-dev08",
+    "template_version": 2,
+    "structure_version": 2,
+    "confirmation_id": "confirm-dev08",
+    "target_region": {
+      "province_code": "110000",
+      "city_code": "110100",
+      "data_version": "cn-mainland-2023-06-30-v1"
+    }
+  },
+  "stage": "junior",
+  "stage_year": 1,
+  "grade_label": "七年级",
+  "subject_code": "zh",
+  "subject_label": "语文",
+  "textbook": "统编版七年级上册",
+  "module": "上册",
+  "material_id": "textbook-tongbian-junior-7-first",
+  "taught_scope": {
+    "topics": [],
+    "excluded_topics": [],
+    "permitted_methods": ["按教师选定篇目与要求命题"],
+    "scope_confirmed": true
+  },
+  "purpose": "review",
+  "usage_context": "school_daily_exam",
+  "delivery_mode": "paper",
+  "total_score_x100": 1600,
+  "duration_minutes": 90,
+  "sections": [
+    {
+      "id": "sec_read",
+      "title": "二、古诗文阅读",
+      "question_type": "material_group",
+      "count": 4,
+      "score_each_x100": 100,
+      "total_score_x100": 600,
+      "item_scores_x100": [100, 200, 100, 200],
+      "topics": []
+    },
+    {
+      "id": "sec_essay",
+      "title": "五、写作",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [1000],
+      "topics": []
+    }
+  ],
+  "difficulty_distribution": {"basic": 0, "medium": 100, "advanced": 0},
+  "output_preferences": {"paper_size": "A4", "font_size_pt": 12, "include_answer_space": true},
+  "chinese_config": {
+    "poetry_list": ["《赤壁赋》"],
+    "theme_prompt": "体会景物描写与情感变化",
+    "writing_prompt": "以记叙文写一次成长经历，约600字。"
+  }
+}

@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261101-006
+title: 初稿和答题卡表格显示为管道文本
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 修改
+- 渲染
+- 真实试卷
+symptom: 阅读表格被作为普通文字输出，页面和Word缺少单元格。
+reproduction:
+- 阅读表格被作为普通文字输出，页面和Word缺少单元格。
+root_cause: 初稿text渲染器没有表格结构转换。
+resolution: 严格识别等列管道表，转换为页面表格和可编辑Word表格；不合法输入保留原文。
+affected_files:
+- services/draft_first/text_tables.py
+- services/draft_first/docx_helpers.py
+- apps/web/src/pages/conversation/PaperText.tsx
+- tests/test_draft_text_tables.py
+regression:
+- 本轮定向回归见backend-final.log和frontend-final.log
+verified_at: '2026-11-01'
+verification: 定向回归通过；网页已完成对应交互。最终文件与教学验收单独记录。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/table-tests.log
+- acceptance-runs/real-paper-browser-20261101/backend-final.log
+- acceptance-runs/real-paper-browser-20261101/frontend-final.log
+events:
+- 真实20题试卷网页验收发现并修复；保留原失败及旧版本
+source_hashes:
+  services/draft_first/text_tables.py: d4c06919b2f3c2c55eb93d74c897f514e02b33db62eb812bfeccb747c241bc3b
+  services/draft_first/docx_helpers.py: 046d6b13bf77311ab84d8490bf5596f2dbcc47650a8f5acd6483f525d837a73c
+  apps/web/src/pages/conversation/PaperText.tsx: be138ac1c2ae649852b5a4e17ceb5ed099f5d33e712037f7095aa5ae038a233c
+  tests/test_draft_text_tables.py: 77bbcc6ba11370863bfb5d2080e8c16f4572b33598719ec3c5505352d7729e5e

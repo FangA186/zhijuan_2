@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261009-025
+title: 混合题型和材料引用在确认结构投影中被拒绝或丢失
+status: FIXED
+module: template-documents/generation-structure-projection
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- public_structure
+- material_group
+- mixed-question-types
+- template-slots
+- material_ids
+symptom: 同一大题含材料组与普通题时确认失败；仅普通题型混合时后续slot生成失败；有material_ids的普通叶题会丢关联，多材料题组会被直接拒绝。
+reproduction:
+- 修前运行 ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_mixed_projection -v，public_structure因mixed material/regular slots抛DocumentError；原失败完整保存在BUG-025-before.log。
+- 修后合成端到端测试贯通public_structure、_validate_safe_structure、safe_template_structure、build_template_slots及validate_generation_slot，覆盖两类普通题型、材料/普通题混排、叶题材料引用、多材料共同组及被普通题隔断的材料组。
+root_cause: public投影硬拒mixed组/普通题与多材料引用；单组投影没有并入叶题material_ids；后续safe structure和builder/slot validator把section代表question_type错误当成每个leaf的实际题型，并要求材料组覆盖整大题。
+resolution: section.question_type保留material_group或首leaf kind作兼容代表值，逐题真实question_type/score/order保存在slots。材料引用在父子间取并集；每个连续的相同材料引用run转换为共同生成组，非组题会切断run但原始叶序不变。多个source material只合成为共同生成单位，不暴露材料文本/答案/URL，也不声称保留各材料的独立命题关系。各验证层检查组成员、slot顺序、题型、逐题分值和组合计分，build与generation slot validation逐一处理mixed leaf/group；中文作文等type-specific考点与教师绑定按真实leaf kind分配，混合材料组中的essay叶题仍执行写作要求检查。
+affected_files:
+- services/template_documents/contracts.py
+- services/template_search/generation.py
+- services/exam/template_structure.py
+- services/blueprint/template_slots.py
+- services/exam/template_constraints.py
+- tests/test_template_mixed_projection.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_mixed_projection tests.test_template_documents tests.test_dev08_generation tests.test_dev08_generation_boundaries tests.test_dev08_template_context tests.test_english_generation_integration tests.test_upload_required_and_prompt -v
+- 'Astra pure synthetic cross-title probe: `古诗文与写作综合` with a real essay leaf retains `target_topic=教师作文要求` and `chinese_binding.kind=essay`; poetry-list and writing-prompt gates both remain enforced.'
+verified_at: '2026-10-09'
+verification: 37项纯合成及既有纵向模板生成测试PASS，无模型或数据库调用；3项定向结构测试及Astra mixed-title probe PASS。原失败保留；保守的多材料语义作为单一共同生成单位，不单独投影源材料身份。未验证模型解析、数据库、整体业务验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/BUG-025-before.log
+- tests/test_template_mixed_projection.py
+- acceptance-runs/dev-08/ai-template-editor-20261009/BUG-025-after.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/projection-poetry-essay-initial.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/projection-poetry-essay-regression.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/BUG-025-search-20261009-essay-title.log
+events:
+- 2026-10-09：Astra/root报告mixed material/standalone、heterogeneous ordinary slots和leaf material_ids丢失；按原序投影为连续runs并贯通生成slot与冻结结构校验。
+- 2026-10-09：Astra探针发现标题“古诗文与写作综合”含essay叶题时，作文topic虽正确但标题优先分支把chinese_binding误设为poetry。绑定按真实leaf.kind优先作文要求；section标题诗文篇目门禁继续独立执行。新增跨标题单测与纯合成probe回归。
+- '2026-10-09：按BUG流程进行新一轮检索，但全库检索被另一份Bug记录中的未引用YAML冒号阻断（Role: template_parser）；失败输出保留，未改动该非本任务记录。'
+source_hashes: {}

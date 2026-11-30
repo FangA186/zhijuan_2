@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261001-039
+title: 部分失败试卷弹出双导出框并允许冒充完整成卷
+status: FIXED
+module: frontend/export
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- ExportModal
+- PARTIAL_FAILED
+- 重复弹窗
+- Word
+- 打印
+symptom: 实际部分失败纸卷有2个导出弹窗，成卷动作均可用；Word声称python-docx/OMML但实际是浏览器HTML .doc。
+reproduction:
+- Astra在PARTIAL_FAILED、当前13分/计划16分纸卷点击导出，heading及打印按钮各2个，未真正复制/打印。
+root_cause: Workbench与PrintView重复挂相同ExportModal且未传任务完整性门禁；展示文案超出既有草稿实现能力。
+resolution: 只保留PrintView弹窗；非COMPLETED任务仅预览，打印/下载/复制动作禁用且说明原因；完整任务也标本地待复核草稿。按既有基线禁用未验收DOCX并移除虚构管线/绝对保密承诺，不实现或声称正式发布导出。
+affected_files:
+- apps/web/src/pages/ExamPaperWorkbench.tsx
+- apps/web/src/pages/exam-paper/ExamPaperPrintView.tsx
+- apps/web/src/components/ExportModal.tsx
+- apps/web/src/components/ExportOptions.tsx
+regression:
+- npm run build --prefix apps/web
+- Astra实际partial打开弹窗，确认仅一个、禁用原因和各动作disabled；不调用正式发布。
+verified_at: '2026-10-01'
+verification: Astra实际390px PASS：只有一个弹窗，PDF打印、复制JSON、下载JSON及Word均禁用并显示原因；未实际复制或打印。
+evidence_refs:
+- acceptance-runs/dev-08/frontend/partial-export-search-receipt.json
+- acceptance-runs/dev-08/astra/chrome-partial-export-gate-initial.json
+- acceptance-runs/dev-08/frontend/partial-export-build.log
+- acceptance-runs/dev-08/astra/chrome-partial-export-gate-r2.json
+events:
+- 2026-10-01 先Bug检索并核对PRD-09/10正式发布快照与未验收DOCX应禁用的基线；仅修本地草稿入口，不声称完成正式导出。
+source_hashes:
+  apps/web/src/pages/ExamPaperWorkbench.tsx: 3786fb4f4283707e7d605c6453849458f09132975fca6b16c2e164cf35860a75
+  apps/web/src/pages/exam-paper/ExamPaperPrintView.tsx: 7ad70ff54d2414ea10cd9db930242e200f050f1c2412f088d1534ea05b97c0ce
+  apps/web/src/components/ExportModal.tsx: 36dce74950c60156c039c0e3cb5b12a74f7a55ac6b5c123141f02c89c4c8275b
+  apps/web/src/components/ExportOptions.tsx: a8f540b84140b4a9cbabb35fa0c884d1141b393eec85c748b4d2a0a2d72328e1

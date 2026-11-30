@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "template-parse-result-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document",
+    "answers",
+    "unclassified"
+  ],
+  "properties": {
+    "document": {
+      "$ref": "template-document-v2.schema.json"
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "blocks",
+          "source_ids"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "template-document-v2.schema.json#/$defs/block"
+            }
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unclassified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "text",
+          "source_anchor",
+          "kind",
+          "asset_id"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "source_anchor": {
+            "$ref": "template-document-v2.schema.json#/$defs/anchor"
+          },
+          "kind": {
+            "type": ["string", "null"],
+            "enum": ["text", "image", null]
+          },
+          "asset_id": {
+            "type": ["string", "null"]
+          }
+        }
+      }
+    }
+  },
+  "$comment": "Production consumers compose this contract with template-document-v2.schema.json via tools.template_parse_schema."
+}

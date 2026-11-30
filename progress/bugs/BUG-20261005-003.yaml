@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261005-003
+title: 学生公开投影保留嵌套私有字段并丢失子题结构顺序
+status: FIXED
+module: frontend/public-projection
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- makePublicProjection
+- private
+- option
+- block
+- section_order
+- material_group_id
+symptom: 学生候选投影对根public原样深拷贝，未知答案字段可随JSON数据留在公开投影；子题section/order/material结构字段丢失。
+reproduction:
+- 在合成候选public、prompt block及option中加入private/answer标记，学生投影JSON保留标记；子题order/section/material元数据在结果消失。见print-before.txt失败断言。
+root_cause: 根级拷贝没有公开合同白名单，子题手写投影遗漏结构元数据，option与block原样复用未过滤额外字段。
+resolution: 根及子题共享public-question白名单，options与text/math/asset/table块重建仅公开字段；保留section/order/template_slot/material_group；不支持的块明确拒绝。学生preview继续只接收投影和空answers，不改模型或API合同。
+affected_files:
+- apps/web/src/lib/projection.ts
+- tests/frontend_print_isolation.test.mjs
+- tests/frontend_spec_roundtrip.test.mjs
+regression:
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (68/68 PASS)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 over 200)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS；实际浏览器由独立Astra代理待验，本记录不认证学生API或APP-E2E。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/frontend/projection-bug-search.json
+- acceptance-runs/dev-08/review-20261005/frontend/print-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/report.md
+events:
+- 2026-10-05 沿DEV08共同检索与045线索检查投影，独立根因由主代理分配003；保留失败断言，完成局部修复和离线回归；Notion同步由主代理收尾。
+source_hashes:
+  apps/web/src/lib/projection.ts: d04b4a115f3d0f4ad3e075da382ba1d3652f9b6e6a555b25c277b8211179234f
+  tests/frontend_print_isolation.test.mjs: 7729940d5e358b8e2bf30770597ef801354f720b8a017c175b320c5c8832b899
+  tests/frontend_spec_roundtrip.test.mjs: 277d363f61c778cfadafbb98e0b73f507c038535b5969c98a40b1d5ac833a7ec

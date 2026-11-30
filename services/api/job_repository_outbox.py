@@ -73,9 +73,34 @@ class JobRepositoryOutboxMixin:
 
 
     def results(self, job_id: str) -> list[dict[str, Any]]:
+        from services.exam.question_revisions import edit_revision_token
         with self.psycopg.connect(self.dsn) as conn:
             rows = conn.execute(
-                "SELECT slot_id, candidate, validation FROM generation_job_results WHERE job_id = %s ORDER BY slot_id",
+                "SELECT slot_id,candidate,validation,revision FROM generation_job_results "
+                "WHERE job_id=%s ORDER BY slot_id",
                 (job_id,),
             ).fetchall()
-            return [{"slot_id": row[0], "candidate": row[1], "validation": row[2]} for row in rows]
+            return [{"slot_id": row[0], "candidate": row[1], "validation": row[2],
+                     "revision": row[3], "edit_revision": edit_revision_token(job_id, row[0], row[3], row[1])}
+                    for row in rows]
+
+    def current_results(self, exam_id: str) -> list[dict[str, Any]]:
+        """Read current job, content and edit token from one PostgreSQL statement snapshot."""
+        from services.exam.question_revisions import edit_revision_token
+        with self.psycopg.connect(self.dsn) as conn:
+            rows = conn.execute(
+                "SELECT r.job_id,r.slot_id,r.candidate,r.validation,r.revision "
+                "FROM generation_jobs j JOIN generation_job_results r "
+                "ON r.job_id=j.snapshot->>'job_id' "
+                "JOIN generation_exam_state s ON s.exam_id=j.exam_id "
+                "JOIN generation_exam_revisions v ON v.exam_id=j.exam_id "
+                "WHERE j.exam_id=%s AND (j.snapshot->>'spec_revision')::int=v.spec_revision "
+                "AND j.snapshot->>'spec_revision'=s.state->>'spec_revision' "
+                "AND j.snapshot->>'revision'=s.state->'blueprint'->>'revision' "
+                "AND j.snapshot->'plan_snapshot'->>'plan_hash'=s.state->'blueprint'->>'plan_hash' "
+                "ORDER BY r.slot_id",
+                (exam_id,),
+            ).fetchall()
+        return [{"slot_id": row[1], "candidate": row[2], "validation": row[3],
+                 "revision": row[4], "edit_revision": edit_revision_token(row[0], row[1], row[4], row[2])}
+                for row in rows]

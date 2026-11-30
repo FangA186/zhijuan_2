@@ -17,13 +17,23 @@ RUN_PATH = re.compile(r"^/v1/runs/(run_[A-Za-z0-9_-]+)(/stop|/events)?$")
 FORBIDDEN = frozenset({"private", "answers", "solution", "rubric", "accepted_answers",
                        "correct_option_ids", "answer_text", "explanation", "scoring_rubric", "scoring_mode", "partial_score_x100"})
 QUESTION_KEYS = {"local_id", "kind", "prompt", "options", "score_x100", "material_ids", "children", "answer_space_lines"}
+QUESTION_METADATA_KEYS = {"section_id", "section_title", "section_order", "order", "template_slot_id", "material_group_id"}
+QUESTION_TEXT_LIMITS = {"section_id": 64, "section_title": 120, "template_slot_id": 80, "material_group_id": 128}
+QUESTION_ORDER_LIMITS = {"section_order": 100, "order": 200}
 BLOCK_KEYS = {"text": {"type", "text"}, "math": {"type", "latex"},
               "asset": {"type", "asset_id", "alt"}, "table": {"type", "headers", "rows"}}
 
 
 def validate_public_question(question: object) -> None:
-    if not isinstance(question, dict) or set(question) != QUESTION_KEYS:
+    if (not isinstance(question, dict) or not QUESTION_KEYS <= set(question)
+            or set(question) - QUESTION_KEYS - QUESTION_METADATA_KEYS):
         raise ValueError("unexpected question field")
+    for key, limit in QUESTION_TEXT_LIMITS.items():
+        if key in question and (not isinstance(question[key], str) or not question[key] or len(question[key]) > limit):
+            raise ValueError("invalid public section metadata")
+    for key, maximum in QUESTION_ORDER_LIMITS.items():
+        if key in question and (type(question[key]) is not int or not 1 <= question[key] <= maximum):
+            raise ValueError("invalid public section order")
     def blocks(items: object) -> None:
         if not isinstance(items, list):
             raise ValueError("invalid blocks")
@@ -42,10 +52,13 @@ def validate_public_question(question: object) -> None:
 
 
 def validate_solver_run(body: object) -> dict:
-    if not isinstance(body, dict) or set(body) != {"provider", "model", "instructions", "input"}:
+    required = {"provider", "model", "instructions", "input", "model_options"}
+    if not isinstance(body, dict) or set(body) != required:
         raise ValueError("unexpected run fields")
+    if body["model_options"] != {"reasoning_effort": "xhigh"}:
+        raise ValueError("invalid model options")
     expected_model = os.getenv("HERMES_SOLVER_MODEL_ID")
-    if body["provider"] != "deepseek" or not expected_model or body["model"] != expected_model:
+    if body["provider"] != "custom:totokens" or not expected_model or body["model"] != expected_model:
         raise ValueError("invalid model route")
     if not isinstance(body["instructions"], str) or "Role: solver." not in body["instructions"]:
         raise ValueError("solver role required")
@@ -110,8 +123,9 @@ class Handler(BaseHTTPRequestHandler):
                 data = self.rfile.read(size)
                 public_question = validate_solver_run(json.loads(data))
                 skill = open("/app/blind-solver/SKILL.md", encoding="utf-8").read()
-                data = json.dumps({"provider": "deepseek", "model": json.loads(data)["model"],
-                                   "instructions": skill + SOLVER_OUTPUT_INSTRUCTIONS + "\n题型：" + public_question["kind"] + "。multiple_choice是多项选择，必须列出全部正确选项，不得按单选题作答。",
+                data = json.dumps({"provider": "custom:totokens", "model": json.loads(data)["model"],
+                                   "model_options": {"reasoning_effort": "xhigh"},
+                                   "instructions": skill + SOLVER_OUTPUT_INSTRUCTIONS + "\nRole: solver.\n题型：" + public_question["kind"] + "。multiple_choice是多项选择，必须列出全部正确选项，不得按单选题作答。",
                                    "input": json.dumps({"public_question": public_question}, ensure_ascii=False)},
                                   ensure_ascii=False).encode()
             except (ValueError, TypeError, json.JSONDecodeError):

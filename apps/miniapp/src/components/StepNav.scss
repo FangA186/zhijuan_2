@@ -1,0 +1,56 @@
+.zj-step-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid #e2e4e7;
+  padding: 6px 12px 0;
+}
+
+.zj-step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0 8px;
+  border-bottom: 2px solid transparent;
+}
+
+.zj-step-active {
+  border-bottom-color: #1d1e20;
+}
+
+.zj-step-icon-wrap {
+  position: relative;
+  width: 24px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-step-check {
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #3b6150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zj-step-label {
+  font-size: 11px;
+  color: #8a9199;
+}
+
+.zj-step-label-active {
+  color: #1d1e20;
+  font-weight: 600;
+}

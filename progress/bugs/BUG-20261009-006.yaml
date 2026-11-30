@@ -1,0 +1,56 @@
+schema_version: 1
+id: BUG-20261009-006
+title: 草稿CAS冲突会丢弃已完成的付费模板解析结果
+status: FIXED
+module: template_documents/parse-results
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_parser
+- draft_cas
+- late_result
+- proposal
+- idempotency
+symptom: Hermes已返回成功解析结果但草稿版本变化时，worker只标记结果未写入并丢弃文档/答案，教师若想继续使用只能再次发起解析。
+reproduction:
+- 代码路径：worker先得到完整成功payload，save_parsed_if_current因draft_version CAS失败返回None；旧分支只写result_discarded并return，document/private answers不持久化且没有采用接口。
+- 原实现代码路径已由本轮差异替换；本地保留的失败证据是修复前worker分支（见本Bug事件），尚未在专用PostgreSQL库执行付费运行复现。
+root_cause: CAS冲突只处理了“不覆盖教师草稿”，没有保留成功外部结果；结果仅在worker内存中，进程返回后丢失。
+resolution: 将完整document和私有answers作为不由任务GET暴露的proposal持久保存在任务快照；任务标记COMPLETED/proposal_available。新增教师POST adopt接口，要求当前If-Match和draft_version，事务锁定任务、来源和草稿，原子CAS采用、写私有answers、清旧确认和使当前规划失效。正常解析提交也与job完成状态在同一事务提交，阻止取消竞态覆盖。
+affected_files:
+- services/template_documents/proposals.py
+- services/template_documents/repository.py
+- services/template_documents/worker.py
+- services/template_documents/service.py
+- services/api/routes/template_document_routes.py
+- tests/test_template_documents.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_documents -v
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+- 专用验收库验证上传、CAS冲突、proposal私有性、过期ETag拒绝和显式采用事务；尚未执行
+verified_at: '2026-10-09'
+verification: 35项后端定向测试及专用PostgreSQL/API/worker集成3/3通过；覆盖晚到proposal、当前If-Match采用、答案隔离、迟到取消和旧确认/active plan失效。FakeParser未冒充真实模型。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-006-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+events:
+- 2026-10-09：root分配BUG-20261009-006。先完成私有结果proposal和CAS采用，再在专用库实际验证取消竞态、晚到采用及旧确认/计划失效。
+source_hashes:
+  services/template_documents/jobs.py: d741fa06bba1bc5f33b8f9162e5f6412fcef57e6297ba1bb326c6e86f750fe06
+  services/template_documents/proposals.py: e6171a619f45f847d5950fcfbce503b2db09f3151319b58ca9d87347307e76cb
+  services/template_documents/repository.py: a2878defcab104298ed50c7f5d218def34bbcea3fd5ea5b20721b3220dbfc956
+  services/template_documents/service.py: 3871ebe46f2397ea5353012fe2077b7c01d3d35de3bc3422344fd68df10b797b
+  services/template_documents/worker.py: 365d4d7285db2a53afda1c79a09135f0de8b42b776e27d368f1222a0ccfb7be9
+  services/template_documents/source_anchors.py: ccfea3abb0b9b88c93cb3b66510fc2c44c6db526ecf2313ae780728802a29723
+  services/template_documents/source_content.py: 287526ef8e3fb3a95075b12697dda6cf0845ae33a09dd64883da6fc372b99fff
+  services/template_documents/validation.py: c8490190037eec6a935ade0c0efc8f75a9fcebe3b056dfbd3110508c778de3be
+  services/api/routes/template_document_routes.py: e4bfa141040d3692f64513dd5817b7078b88a2501b68a03cb57ef44fe80fc588
+  tests/test_template_documents.py: 734bd54b641e1a0f99a5b84962c6a062fc56d6361f492448191ab2b03c7857da
+  tests/test_template_document_boundaries.py: c6bed43c19bb36652706db817d48c55c6935ae29c1e61c86061731331d1d6fff
+  tests/test_template_document_source_content.py: 0440afec3c55b39f21f969d137cc861fb828af17f2975352bb7d0cd6d8009c02
+  tests/test_template_document_postgres_integration.py: 58aca36baee98c042ace506d7fe11676e2a769ddee7f28c254e4395f699dfa76
+  tests/template_document_pg_support.py: eefcc7ed7d2614d4b762dac112edf34246646496abaa637fa9ef9469a02c0535

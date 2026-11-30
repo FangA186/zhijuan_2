@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261114-004
+title: 视觉修复工具审计被后续复核覆盖
+status: FIXED
+module: draft-first/layout-review
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- review_audit
+- 审计
+- 视觉修复
+symptom: 修复一次再最终PASS时只留下最后复核的工具审计，修复操作审计丢失。
+reproduction:
+- .venv/bin/python -m unittest tests.test_layout_independent_acceptance.IndependentLayoutAcceptance.test_all_round_audits_survive_final_pass
+  -v
+root_cause: reviewed_layout每轮用vision.audit覆盖累计audit；续修新job也未继承review_audit。
+resolution: 审计按候选/版本/轮次追加，续修和无模型重建继承历史及用量；达到容量停止而不截断。
+affected_files:
+- services/draft_first/layout_review_loop.py
+- services/draft_first/repository_layout_continue.py
+- services/draft_first/layout_review_history.py
+regression:
+- tests/test_layout_independent_acceptance.py
+- tests/test_layout_completion_edges.py
+- tests/integration/test_layout_review_postgres.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-independent-20261114/report.md
+- acceptance-runs/layout-review-independent-20261114/independent-regressions.log
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14 独立离线复现：两次真实分派，1轮应用，终态审计期望2条实际1条。
+- 2026-11-14 接续修复并验证：审计按候选/版本/轮次追加，续修和无模型重建继承历史及用量；达到容量停止而不截断。
+source_hashes: {}

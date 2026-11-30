@@ -54,45 +54,9 @@ def get_material_vocab_image(material_id: str, filename: str):
 
 @router.post("/vocab/upload")
 def upload_vocab_image(payload: VocabUploadPayload):
-    """Upload a custom vocabulary page image (Base64 JSON)."""
-    if not payload.filename or not payload.content_base64:
-        raise HTTPException(status_code=400, detail="Missing filename or content_base64")
-
-    raw_b64 = payload.content_base64.strip()
-    if "," in raw_b64:
-        raw_b64 = raw_b64.split(",", 1)[1]
-
-    try:
-        image_bytes = base64.b64decode(raw_b64)
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid Base64 encoding in content_base64")
-
-    if len(image_bytes) == 0:
-        raise HTTPException(status_code=400, detail="Image content cannot be empty")
-
-    if len(image_bytes) > 15 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Image size exceeds 15MB limit")
-
-    media_type, ext = _detect_image_type(image_bytes)
-
-    # Clean filename and generate safe unique target
-    clean_stem = re.sub(r"[^\w\.-]", "_", Path(payload.filename).stem)
-    if not clean_stem:
-        clean_stem = "custom_page"
-    safe_name = f"custom_{int(time.time())}_{uuid.uuid4().hex[:8]}_{clean_stem}{ext}"
-    target_path = CUSTOM_VOCAB_DIR / safe_name
-    target_path.write_bytes(image_bytes)
-
-    return {
-        "filename": safe_name,
-        "original_filename": payload.filename,
-        "page_num": 1,
-        "order": 1,
-        "rel_path": f"custom/{safe_name}",
-        "url": f"/v1/curriculum/vocab/custom-images/{safe_name}",
-        "size_bytes": len(image_bytes),
-        "mime_type": media_type,
-    }
+    """Vocabulary-page upload is closed; generation no longer uses frozen word lists."""
+    raise HTTPException(status_code=410,
+        detail="词表页上传已关闭：英语不再要求教材词表页，词汇难度按年级控制并标记人工复核。")
 
 
 @router.get("/vocab/custom-images/{filename}")

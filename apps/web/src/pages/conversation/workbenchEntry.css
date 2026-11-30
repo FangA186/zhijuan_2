@@ -1,0 +1,74 @@
+.wb-welcome {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:40px 24px 12vh;
+  background:var(--base);
+  color:var(--ink);
+}
+.wb-welcome-mark { margin-bottom:32px; color:#858e89 }
+.wb-welcome h1 { font-size:34px; font-weight:550; letter-spacing:-.035em }
+.wb-welcome p { margin-top:12px; font-size:14px; color:var(--muted) }
+.wb-start {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:32px;
+  margin-top:32px;
+  padding:13px 24px;
+  border-radius:9px;
+  background:var(--ink);
+  color:#fff;
+  font-size:14px;
+  font-weight:500;
+}
+.wb-start:enabled:hover { background:#3e444a }
+.wb-start:disabled { opacity:.45 }
+.wb-welcome small { display:block; color:var(--muted); margin-top:16px }
+.wb-ppt-link { display:inline-flex; align-items:center; gap:7px; border-radius:8px; padding:8px 10px; color:var(--muted); white-space:nowrap }
+.wb-ppt-link:hover { background:var(--raised); color:var(--ink) }
+.wb-auth-pill { display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--line); background:var(--base); color:var(--ink); font-size:13px; font-weight:500; white-space:nowrap; text-decoration:none }
+.wb-auth-pill:hover { background:var(--raised); border-color:#cfd3d8 }
+
+.wb-paper-background {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  overflow:hidden;
+}
+.wb-paper-background::before,.wb-paper-background::after {
+  content:'';
+  position:absolute;
+  width:clamp(220px,28vw,510px);
+  aspect-ratio:0.76;
+  border:1px solid #dadfd8;
+  border-radius:4px;
+  box-shadow:5px 7px #f6f6f2,6px 8px #dce0da,11px 15px #fafaf7,12px 16px #dde1da;
+}
+.wb-paper-background::before {
+  left:-13%;
+  bottom:-27%;
+  transform:rotate(-17deg);
+  background:linear-gradient(90deg,transparent 82%,#e4d6c8 82% 82.4%,transparent 82.4%),
+    repeating-linear-gradient(0deg,#f7f5ee 0 21px,#e0e2d8 21px 22px);
+}
+.wb-paper-background::after {
+  top:-25%;
+  right:-14%;
+  transform:rotate(17deg);
+  background-color:#f0f4ee;
+  background-image:linear-gradient(#dee6dc 1px,transparent 1px),linear-gradient(90deg,#dee6dc 1px,transparent 1px);
+  background-size:20px 20px;
+}
+@media(max-width:600px) {
+  .wb-welcome h1 { font-size:29px }
+  .wb-welcome-mark { width:58px; height:70px }
+  .wb-paper-background { opacity:.6 }
+  .wb-paper-background::before { left:-150px }
+  .wb-paper-background::after { right:-150px }
+}

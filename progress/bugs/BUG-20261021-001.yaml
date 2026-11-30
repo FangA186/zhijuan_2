@@ -1,0 +1,57 @@
+schema_version: 1
+id: BUG-20261021-001
+title: 化学Word的内嵌WMF无法解码导致结构预处理失败
+status: FIXED
+module: template-documents/source-preprocessing
+updated_at: '2026-10-21'
+task_ids:
+- DEV-12
+keywords:
+- WMF
+- VML
+- DOCX_IMAGE_UNSUPPORTED
+- cannot find loader
+- xml-p23
+symptom: 用户Word原件已上传保存，但预处理发现xml-p23内嵌WMF无法解码，source complete=false，模型前终止且页面只显示笼统结构失败。
+reproduction:
+- 实际失败job f732e47a-08ac-4bdf-b2ea-3169710c4ceb读取到6页197来源段，保存DOCX_IMAGE_UNSUPPORTED/xml-p23。
+- 原文件SHA与服务器原件一致；Pillow对word/media/image10.wmf调用load抛cannot find loader for this WMF
+  file。
+- 该包10个WMF中1个DrawingML blip、9个旧VML imagedata引用；当前_own_images仅遍历DrawingML。
+root_cause: DOCX原始图像流程用Pillow直接像素解码，缺少WMF受控转换；旧式VML图片引用也未被原生图像遍历覆盖。不同于旧PDF页视觉遗漏BUG20261009-019，不将其历史修复当本次验收。
+resolution: 补齐WMF/EMF最小图wrapper隔离转PNG，VML预览按原pN/rId/ordinal及原SHA保留，AlternateContent选单支但不同位置复用不去重；失败仍保持来源不完整。客观超限/旧式对象仅结构提取，受信版本化capability及保存重算追加REVIEW说明，非null原生提案拒绝，未松native/vision/学生隔离守卫。
+affected_files:
+- services/template_documents/source_docx.py
+- services/template_documents/source_bundle.py
+- services/template_documents/source_vector.py
+- services/workbench/native_parser_capability.py
+- services/workbench/structure_runtime.py
+- services/workbench/structure_capability.py
+- services/workbench/structure_worker.py
+- skills/template-structure-parser/SKILL.md
+- tests/test_source_vector.py
+- tests/test_source_docx_vml.py
+- tests/test_native_parser_capability.py
+- tests/test_structure_capability.py
+regression:
+- 37源及直接回归、26能力/原native回归、root保存守卫回归通过，独立24项PASS；构建和200行门禁通过。
+- 真实本地6页40图引用/10WMF9VML complete=true；网页同原件新job5739858e...COMPLETED，v5结构成功且保真能力REVIEW明确，旧FAILED保留，不生成新卷/答案。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev12-chemistry-docx-diagnosis-20261021/report.json
+- acceptance-runs/dev12-chemistry-docx-diagnosis-20261021/bug-search-receipt.json
+- acceptance-runs/dev12-wmf-repair-20261021/real-prepare.json
+- acceptance-runs/dev12-wmf-repair-20261021/vector-experiment.json
+- acceptance-runs/dev12-wmf-repair-20261021/root-capability-tests.log
+- acceptance-runs/dev12-wmf-repair-20261021/final-tests.log
+- acceptance-runs/dev12-wmf-repair-20261021/native-capability-tests.log
+- acceptance-runs/dev12-wmf-repair-20261021/root-regression.log
+- acceptance-runs/dev12-wmf-repair-20261021/review.md
+- acceptance-runs/dev12-wmf-repair-20261021/browser-report.md
+- acceptance-runs/dev12-wmf-repair-20261021/live-final-audit.json
+events:
+- 2026-10-21 用户要求查因；仅只读核查与本地解码复现，未修改源码或重跑付费任务。
+- 2026-10-21 用户明确授权修复；本地真实10 WMF转换和6页40图完整预处理通过，网页复验待执行。
+- 2026-10-21 已通过原会话真实页面新上传和Hermes解析，当前结构提取成功；原生保真仍单独REVIEW，不冒充完整图理解。
+source_hashes: {}

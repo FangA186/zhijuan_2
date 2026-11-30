@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261114-018
+title: 原位换题替换位置正确但丢失原题局部段落与run格式
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- 原Word
+- 局部格式
+- 缩进
+- 行距
+- 字号
+- word_inplace_v1
+symptom: 给合成原卷第一题设置字号18pt、左缩进30pt、段前20pt后，原位替换得到的新第一题左缩进/段前均为None、run字号None；不同题目的不同局部格式被统一成默认样式。
+reproduction:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python - <<'PY'（见 acceptance-runs/word-inplace-repair-20261114/before/repro-output.txt；修前 R2 输出 None None [None]）
+- tests/test_word_inplace_format.py 6 项
+root_cause: render.py 用通用 _render_node 在文档末尾生成新段落再移动到旧题位置；typography.py 只采集整卷排版证据用于选项样式，没有按题目范围提取题干/选项/小问/图片/答题区的段落与run原型，也没有把对应旧题的直接格式应用到新题。
+resolution: 新增 word_inplace/styles.py：按题目范围提取 stem/option/subquestion/answer/image 角色原型并清洗（去 numPr/sectPr/隐藏/修订属性），plan 记录 styles；渲染新题后按书签角色合并段落与run属性（已有序/语义属性优先），再用当前显式内容格式覆盖（优先级：用户显式 > 当前语义 > 原题角色 > 默认），答题区不套用原型以保持留白高度；不同题目分别继承，编号不重复。
+affected_files:
+- services/draft_first/word_inplace/styles.py
+- services/draft_first/word_inplace/compile.py
+- services/draft_first/word_inplace/render.py
+- contracts/word-inplace-v1.schema.json
+regression:
+- .venv/bin/python -m unittest tests.test_word_inplace_format tests.test_word_inplace tests.test_layout_word_only -v
+verified_at: '2026-11-14'
+verification: PASS（合成+真实样卷局部范围）：18pt/30pt/20pt 与第二题不同格式分别继承；段落样式引用保留；用户显式字号/段前优先；新题编号不重复；作答留白行仍为18pt；真实九数样卷新题run为来源10.5pt、无固定行距裁图，页面图见验收目录。
+evidence_refs:
+- acceptance-runs/word-inplace-repair-20261114/report.md
+- acceptance-runs/word-inplace-repair-20261114/before/R2-format.docx
+- acceptance-runs/word-inplace-repair-20261114/offline/page-1.png
+events:
+- 2026-11-14 先行失败复现并按角色原型修复；不把整卷默认样式当作继承。

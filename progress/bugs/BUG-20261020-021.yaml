@@ -1,0 +1,61 @@
+schema_version: 1
+id: BUG-20261020-021
+title: 参考卷与章节范围图片混合发送被旧单原卷上传规则拒绝
+status: FIXED
+module: workbench/uploads
+updated_at: '2026-10-21'
+task_ids:
+- DEV-12
+keywords:
+- PDF
+- 图片
+- 混合上传
+- validate_files
+- supplementary
+- 结构隔离
+symptom: 用户同时发送参考卷PDF和通过@引用的章节范围PNG时，页面返回只能上传单PDF/DOCX或多图片；前端可选多个格式但后端整体当成一份试卷。
+reproduction:
+- 用户截图23:45：PDF约1.3MB、PNG约1.2MB，均在单文件上限内，却提示格式组合限制。
+- 当前storage.validate_files使用PDF+PNG元组立即抛ValueError；失败复现mixed-before.log。
+root_cause: 上传准入和worker重读使用单原卷组合验证；文件用途未进入请求和来源模型，缺少结构主件与补充资料分离。
+resolution: 新增显式structure_upload_indexes及逐附件用途，工作台按原始顺序冻结主组与辅助组并绑定SHA/源版本/幂等摘要。主组沿旧单文档/多图片处理，辅助OCR独立命名空间不混卷页/题图/版式/原文查重，当前上传辅助资料自动供后续受限命令理解；preview可读辅助但公开题面不扩大。无OCR资料模型前明确拒绝。旧无用途调用及其严格规则不变。
+affected_files:
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- apps/web/src/pages/conversation/uploadPurposeSelection.ts
+- apps/web/src/pages/conversation/useUploadPurposes.ts
+- apps/web/src/pages/conversation/conversationSend.ts
+- apps/web/src/lib/apiWorkbench.ts
+- services/workbench/uploads.py
+- services/workbench/upload_source_purposes.py
+- services/workbench/mixed_source_bundle.py
+- services/workbench/source_reference_groups.py
+- services/template_documents/worker.py
+- services/template_documents/source_bundle.py
+- services/workbench/file_reference_admission.py
+- services/workbench/file_reference_content.py
+- services/workbench/message_admission.py
+- services/workbench/template_upload_link.py
+- services/workbench/snapshot.py
+- services/template_search/generation.py
+- services/api/routes/workbench_request_models.py
+regression:
+- 后端76项PASS含20 mixed专项；独立后端30项及前端27项重复复核无未修阻断。
+- 前端32项+用途投影9项（有重叠）及最终构建通过；维护代码200行门禁通过。
+- root真实IAB [PNG,PDF]以structure indexes[1]、@refs[1,0]发送，主卷结构解析COMPLETED、1页2题10分，辅助OCR独立complete且标记不进入primary。
+- 无新附件/无@消息真实Hermes正确读出辅助图片范围、排除第十二章及专有校验词；刷新用途和回复保留；6项实际API非法用途全422且无任务/文件。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev12-mixed-upload-20261020/mixed-before.log
+- acceptance-runs/dev12-mixed-upload-20261020/bug-search-receipt.json
+- acceptance-runs/dev12-mixed-upload-20261020/backend-tests.log
+- acceptance-runs/dev12-mixed-upload-20261020/frontend-tests.log
+- acceptance-runs/dev12-mixed-upload-20261020/live-source-audit.json
+- acceptance-runs/dev12-mixed-upload-20261020/live-final-audit.json
+- acceptance-runs/dev12-mixed-upload-20261020/browser-upload-request.json
+- acceptance-runs/dev12-mixed-upload-20261020/browser-report.md
+events:
+- 2026-10-20 用户报告并授权修改上传逻辑，启动窄修，不合并辅助图片为试卷页。
+- 2026-10-21 完成用途/来源隔离；独立复核通过。
+- 2026-10-21 root真实页面混合发送解析成功，纯文字自动读取辅助范围成功，不生成新卷/答案、不重发旧未知run。
+source_hashes: {}

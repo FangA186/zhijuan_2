@@ -1,0 +1,59 @@
+schema_version: 1
+id: BUG-20261009-022
+title: 多chunk重复输出完整文档导致全卷结构无法可靠归并
+status: OPEN
+module: template_documents/compact-global-mapping
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- multi-chunk
+- stable-question-ids
+- compact-map
+- source-hydration
+- cross-chunk-merge
+symptom: 长卷按source切为多chunk时，每个chunk都被要求输出完整TemplateDocument v2；跨chunk只有少量上下文而无全卷稳定结构ID，模型对大题/材料组/题号的局部判断无法可靠汇合，完整正文在每次输出重复消耗4096 token上限。
+reproduction:
+- 健康DOCX源在旧形状下有144段、约34569字符序列化source、约22个chunk；每个chunk需重复生成完整v2并由随机模型节点ID进行merger。
+- 不以验收答案、预期题数或oracle作为生产prompt/结构判断输入。修前架构证据和源码计算见acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md。
+root_cause: Parser接口把正文拷贝、私有答案、稳定ID生成、分段局部结构和跨chunk结构归并同时交给模型；服务端再依赖模型稳定生成重复节点ID，source_id覆盖也不能保证题目结构未丢、乱序或重复。
+resolution: 改为单次全卷compact semantic map：每个source alias只在document/node/answer/unclassified分组中出现一次；AI返回结构树与来源归属、顺序和少量标签，不返回题面或答案正文。受信service用source alias映射及bundle原始段落hydrate完整TemplateDocument v2并逐源覆盖校验；视觉fallback由teacher-only helper插入unclassified。Compact输入最多80,000 UTF-8字节，完整provider body另由预算proxy以200,000字节在reservation前限制；任一超限都保留原件并明确拒绝完整解析，不截断、不分chunk或自动加调用。表格普通矩形OOXML单元格在同一AI容器下由受信helper合并，跨题/合并格保留原文和视觉核对。
+affected_files:
+- contracts/template-parse-map-v1.schema.json
+- tools/template_parse_mapping_schema.py
+- tools/deepseek_json_contract.py
+- services/hermes_adapter/schema_validator.py
+- services/hermes_adapter/final_payload.py
+- services/template_documents/parse_mapping.py
+- services/template_documents/parse_mapping_validation.py
+- services/template_documents/parse_mapping_validation.py
+- services/template_documents/parse_mapping_issues.py
+- services/template_documents/runtime.py
+- services/template_documents/worker.py
+- services/template_documents/source_tables.py
+- skills/template-parser/SKILL.md
+- tests/test_template_document_boundaries.py
+- tests/test_template_parse_input_limits.py
+- tests/template_document_pg_support.py
+- tests/integration/test_template_document_postgres.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_document_boundaries tests.test_template_documents tests.test_template_parser tests.test_template_parser_boundaries tests.test_template_source_tables -v
+- Dedicated PG/API FakeParser：完整TemplateDocument hydration、answers私有隔离、CAS/proposal/cancel/asset路径；表格单测验证source cell text恢复且跨题不合并。
+- UTF-8容量回归：超过旧16k字符但低于80KB的长中文输入通过；Unicode、JSON转义及多个来源合计超80KB拒绝；严格schema后provider body超过200KB在reservation前拒绝。
+- Strict schema dry run：`jsonschema.Draft202012Validator.check_schema(output_schema('template_parser'))`。
+verified_at: '2026-10-09'
+verification: 定向单测和专用PG/API FakeParser集成通过；无本agent真实模型调用。真实compact run证明长度上限已改善，但全卷语义归类质量仍不足，继续root受限thinking配置实验。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-global-mapping-022.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/live-primary-16384-schema-diagnostic.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/live-primary-thinking-diagnostic.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-022-parent-validation-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-parent-validation.json
+events:
+- 2026-10-09：root分配BUG-20261009-022。按全卷source map一次AI映射及受信精确文本hydrate实现，原多chunk旧架构失败证据保留；健康source真实新解析待root启动。
+- 2026-10-09：root/Astra第五次全卷map实际结果只读审阅：144 aliases中覆盖143/144、无重复，缺s084；结构输出为1 section、12 questions、10 options、2 materials、70 unclassified。说明source-ID归并问题已消除，但语义结构质量未达预期；不采用、不注入验收期望结构，暂停新调用，由root评估仅parser启用thinking high与32768输出上限。
+- 2026-10-09：第六次thinking-high运行通过schema但受信parent-tree验证拒绝section→section层次；144 aliases均恰好一次，无丢重。根因是prompt未说明flat sections/parent矩阵。只修改通用Skill结构说明并新增合同回归；schema保持不变，旧结果不采用，下一次调用等待Astra独立审阅。
+- 2026-10-09：按root批准将全卷应用边界改为compact JSON 80,000 UTF-8 bytes，超限提示更换较短的完整参考卷，不诱导拆分缺页；proxy最终prepared body仍以200,000 bytes在reserve前拒绝。另复现section非空parent引用不存在ID时`check_mapping`错误放行，新增显式父节点存在性检查和回归；不放宽节点层级规则。
+source_hashes: {}

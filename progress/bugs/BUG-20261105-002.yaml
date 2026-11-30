@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261105-002
+title: 临时SQLite调用账本丢失导致代理503并阻止发送
+status: FIXED
+module: runtime/call-ledger
+updated_at: '2026-11-05'
+task_ids:
+- DEV-10
+keywords:
+- PostgreSQL
+- SQLite
+- budget_proxy_ledger_missing
+- '503'
+symptom: 调用账本缺失，后台不可用，发送按钮被禁用。
+reproduction:
+- /internal/budget返回503，原/tmp账本目录为空。
+root_cause: 持久调用记录放在临时目录；午夜系统清理是有依据的推断，缺乏逐文件删除日志。
+resolution: 用户授权不恢复旧账本；四张账本表统一迁入PostgreSQL，专用角色和事务并发控制；恢复后台服务。
+affected_files:
+- tools/live_budget_database.py
+- tools/live_budget_ledger.py
+- tools/live_budget_admission.py
+- tools/live_budget_receipts.py
+- tools/live_budget_status.py
+- tools/live_budget_evidence.py
+- tools/live_budget_stream_receipts.py
+- tools/live_budget_proxy_cli.py
+- infra/workflow-acceptance/compose.yaml
+- database/012_model_call_ledger.sql
+regression:
+- 87项PG/回执/拒重/流式诊断回归通过
+- 实际readyz与当前会话execution_runtime均READY
+verified_at: '2026-11-05'
+verification: API_PASS；浏览器未验证；旧协议全量测试未通过，见报告。
+evidence_refs:
+- acceptance-runs/postgres-ledger-20261105/report.md
+events:
+- 2026-11-05：按用户授权切换PG，新账本调用0，旧任务不重发。
+source_hashes: {}

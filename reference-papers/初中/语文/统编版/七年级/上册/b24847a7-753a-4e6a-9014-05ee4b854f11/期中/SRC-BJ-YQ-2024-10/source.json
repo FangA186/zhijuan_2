@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-YQ-2024-10",
+  "source_title": "延庆区2024-2025学年第一学期期中试卷 七年级语文 (2024.10新教材)",
+  "publisher": "北京市延庆区教育局教学研究室",
+  "source_platform": "北京中考在线 (zgkao.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京延庆",
+  "academic_year": "2024-2025",
+  "purpose": "期中",
+  "material_id": "b24847a7-753a-4e6a-9014-05ee4b854f11",
+  "material_name": "新教材-初中语文统编版七年级上册",
+  "curriculum_dimensions": {
+    "stage": "初中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "七年级",
+    "term": "上册",
+    "is_new_edition": true
+  },
+  "chapter_scope": "前三单元",
+  "local_path": "reference-papers/初中/语文/统编版/七年级/上册/b24847a7-753a-4e6a-9014-05ee4b854f11/期中/SRC-BJ-YQ-2024-10/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 8,
+  "sha256": "64e12f1658f693f098c3a643491d84deb169416ce976fd367f09efa4cbde59e7",
+  "verification_result": "PASS",
+  "has_answer": false
+}

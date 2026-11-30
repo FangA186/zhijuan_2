@@ -1,0 +1,52 @@
+schema_version: 1
+id: BUG-20261115-002
+title: 模板专属署名被做成通用入口且打印预览堆叠开发说明
+status: FIXED
+module: frontend/conversation
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+- DEV-29
+keywords:
+- 署名
+- 打印预览
+- 文案
+- 技术说明
+symptom: 所有模板显示卷头署名工具；预览重复显示Word-only、WPS核对、未做PDF/AI等实现说明。
+reproduction:
+- 用户2026-11-15截图及选中文字；原组件直接渲染这些说明。
+root_cause: 把单一样卷署名需求提升为通用工具，把开发验收状态直接投射为产品文案。
+resolution: 移除独立署名入口；Word-only不显示开发复核卡，简化按钮与下载反馈，真实失败/只读提示保留。；2026-11-16清理考试设置说明/来源/模板解释，简化占位，根AGENTS禁止复发。；按用户最新要求移除参考卷用途选择，新材料缺省按原卷结构换题，保留已保存用途。
+affected_files:
+- apps/web/src/pages/conversation/DraftWorkspaceTools.tsx
+- apps/web/src/pages/conversation/DraftPrintPreview.tsx
+- apps/web/src/pages/conversation/PrintLayoutReview.tsx
+- AGENTS.md
+- apps/web/src/pages/conversation/ExamSettingsView.tsx
+- apps/web/src/pages/conversation/PaperSetupOptions.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+regression:
+- 11项前端回归、构建和200行通过
+- 真实1440/390预览下载刷新及只读角色通过；GET回放失败提示仍显示；内容与署名未变
+- 2026-11-16：6项前端、构建、200行及1440/390真实表单检查；旧测试加载器失败独立记录。
+- 删除用途选择：6项前端、构建、200行及1440/390真实页面拦截提交strict/刷新通过，未写测试设置。
+verified_at: '2026-11-16'
+verification: PASS（本次页面范围）
+evidence_refs:
+- acceptance-runs/preview-ui-cleanup-20261115/report.md
+- acceptance-runs/settings-copy-cleanup-20261116/report.md
+- acceptance-runs/remove-reference-choice-20261116/report.md
+events:
+- 2026-11-15用户明确纠正页面需求，按用户要求简化，不更改后端或已保存署名。
+- 2026-11-16 REOPENED：同类开发/缺值解释在考试设置继续出现，先前只清理打印预览未覆盖设置流程。
+- 2026-11-16 FIXED：移除设置冗余文案，根AGENTS写入用户明确规则；保留输入控件和必填校验。
+- 2026-11-16用户进一步明确删除参考卷用途选择；移除设置入口，新材料缺省strict避免隐藏必填卡住保存。
+source_hashes:
+  apps/web/src/pages/conversation/DraftWorkspaceTools.tsx: af683871ff16c4e3c76710a0d29f133395376761261b4cffcc4509c9f97f59ab
+  apps/web/src/pages/conversation/DraftPrintPreview.tsx: e009a6f7115b0bf270135100852af75f3caeed26d6374f08aad8e20f3f5b6e0f
+  apps/web/src/pages/conversation/PrintLayoutReview.tsx: b13fd643783975c401ce40a307c7e75a4c10ed8231478ec6e60ebe1879636b0f
+  apps/web/src/pages/conversation/ExamSettingsView.tsx: 9e3b73abec5d587b42327fa7b7d3ec9218cd2d733e7205451d82ffe700ab8722
+  apps/web/src/pages/conversation/PaperSetupOptions.tsx: 87e555a0a8f14975a5be186ad7fd85f0f21eb6b39facb13ccfc7cbaca62ca0a8
+  apps/web/src/pages/conversation/GuidanceFields.tsx: ff419882695131f6c0195c7d3e3e40f90416d3354ed7362d15260a4dc86e93e6
+  apps/web/src/pages/conversation/DraftGuidanceCard.tsx: f7c99550bdac89ae2d651f9b92d8f67f476b6cccbb8b8fd9a1f1ed2e35939b56

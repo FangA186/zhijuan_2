@@ -1,0 +1,81 @@
+{
+  "verified_on": "2026-10-15",
+  "timezone": "Asia/Shanghai",
+  "method": "GitHub public repository REST API; official repository and documentation pages for capabilities and licenses",
+  "minimum_stars": 2000,
+  "benchmark_performed": false,
+  "projects": [
+    {
+      "full_name": "PaddlePaddle/PaddleOCR",
+      "html_url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "stargazers_count": 91156,
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-09-16T03:31:50Z",
+      "api_url": "https://api.github.com/repos/PaddlePaddle/PaddleOCR",
+      "license_spdx": "Apache-2.0",
+      "code_license": "Apache-2.0",
+      "docs": "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PP-StructureV3.en.md"
+    },
+    {
+      "full_name": "docling-project/docling",
+      "html_url": "https://github.com/docling-project/docling",
+      "stargazers_count": 68921,
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-10-15T12:40:43Z",
+      "api_url": "https://api.github.com/repos/docling-project/docling",
+      "license_spdx": "MIT",
+      "code_license": "MIT; model licenses separate",
+      "docs": "https://docling-project.github.io/docling/usage/supported_formats/"
+    },
+    {
+      "full_name": "opendatalab/MinerU",
+      "html_url": "https://github.com/opendatalab/MinerU",
+      "stargazers_count": 81805,
+      "archived": false,
+      "default_branch": "master",
+      "pushed_at": "2026-10-14T02:15:22Z",
+      "api_url": "https://api.github.com/repos/opendatalab/MinerU",
+      "license_spdx": "NOASSERTION",
+      "code_license": "MinerU Open Source License; Apache-2.0 with additional conditions",
+      "license_source": "https://github.com/opendatalab/MinerU/blob/master/LICENSE.md"
+    },
+    {
+      "full_name": "elapouya/python-docx-template",
+      "html_url": "https://github.com/elapouya/python-docx-template",
+      "stargazers_count": 2723,
+      "archived": false,
+      "default_branch": "master",
+      "pushed_at": "2026-07-07T12:13:00Z",
+      "api_url": "https://api.github.com/repos/elapouya/python-docx-template",
+      "license_spdx": "LGPL-2.1",
+      "code_license": "LGPL-2.1",
+      "docs": "https://docxtpl.readthedocs.io/en/latest/"
+    },
+    {
+      "full_name": "plutext/docx4j",
+      "html_url": "https://github.com/plutext/docx4j",
+      "stargazers_count": 2385,
+      "archived": false,
+      "default_branch": "VERSION_17_3_3",
+      "pushed_at": "2026-10-14T05:22:06Z",
+      "api_url": "https://api.github.com/repos/plutext/docx4j",
+      "license_spdx": null,
+      "code_license": "Apache-2.0 as stated by official README and website; API license field null",
+      "docs": "https://www.docx4java.org/trac/docx4j"
+    },
+    {
+      "full_name": "typst/typst",
+      "html_url": "https://github.com/typst/typst",
+      "stargazers_count": 56629,
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-10-13T09:31:42Z",
+      "api_url": "https://api.github.com/repos/typst/typst",
+      "license_spdx": "Apache-2.0",
+      "code_license": "Apache-2.0",
+      "docs": "https://typst.app/docs/reference/foundations/sys/"
+    }
+  ]
+}

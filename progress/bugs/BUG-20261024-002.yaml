@@ -1,0 +1,39 @@
+schema_version: 1
+status: FIXED
+module: workbench/contracts
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+verified_at: '2026-10-24'
+source_hashes: {}
+id: BUG-20261024-002
+title: 模型严格输出Schema丢失条件与阶段约束，和后端验收不一致
+keywords:
+- strict_schema
+- allOf
+- scoped-schema
+- 结构化输出
+symptom: scientific类型配mind_map字段可通过旧发出Schema但被后端拒绝；阶段专用output_schema仅作为提示内容；适配器再次包装导致scope未到达网关。
+reproduction:
+- scientific类型配mind_map字段可通过旧发出Schema但被后端拒绝；阶段专用output_schema仅作为提示内容；适配器再次包装导致scope未到达网关。
+root_cause: 转换器静默丢弃allOf及长度/数量等约束；网关只选通用角色Schema；Runtime和Adapter重复input封装未统一解包。
+resolution: 有限判别条件等价展开，保留约束、无法证明的转换拒绝；按阶段ID/数量/实际页码收紧同源Schema；统一解包并在实际请求及后端使用同一规则，缺失scope标记拒绝。
+affected_files:
+- tools/deepseek_json_contract.py
+- tools/strict_schema_compile.py
+- tools/strict_schema_conditions.py
+- tools/scoped_output_schema.py
+- tools/live_budget_responses.py
+- services/hermes_adapter/run_request.py
+- services/hermes_adapter/final_payload.py
+- contracts/template-structure-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+regression:
+- 定向pytest与前端node回归，见报告，不包括未通过的完整成卷验收。
+verification: 反例与同源/作用域测试通过；实际网关scoped=true且Schema哈希和后端一致。六卷最终出卷仍未通过，不能等同业务验收。
+evidence_refs:
+- acceptance-runs/dev12-schema-stages-20261024/regression.log
+- acceptance-runs/dev12-schema-stages-20261024/stage-history.json
+- acceptance-runs/dev21-six-paper-frozen-20261024/schema-parity-live.json
+events:
+- 2026-10-24 用户明确要求同源Schema与独立阶段，禁止放宽校验；旧失败和费用保留。

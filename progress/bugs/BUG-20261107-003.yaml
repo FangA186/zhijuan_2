@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261107-003
+title: 从首页打开历史试卷时已暂存的命题文字变为空
+status: FIXED
+module: frontend/workbench-entry
+updated_at: '2026-11-07'
+task_ids: [DEV-09]
+keywords: [历史试卷, 首页, 命题要求, 会话恢复]
+symptom: 在本标签页暂存文字后进入首页，从历史列表再次进入该试卷，命题要求为空。
+reproduction: [在命题要求输入文字并刷新，随后打开首页，从历史列表重新进入同一会话。]
+root_cause: 旧选择器在首页组件内切换会话；输入状态仍是首页的空字符串，在新会话的数据到达后覆盖了暂存文字。
+resolution: 校验当前待发内容后，按所选会话的真实 URL 打开工作台，使编辑器从目标会话初始化。
+affected_files: [apps/web/src/pages/conversation/useConversation.ts]
+regression: [node acceptance-runs/workbench-entry-20261107/check.cjs]
+verified_at: '2026-11-07'
+verification: 真实 Chrome 桌面和窄屏分别从首页打开历史记录，回读同一会话未发送的文字。
+evidence_refs: [acceptance-runs/workbench-entry-20261107/history-before.log, acceptance-runs/workbench-entry-20261107/browser.json]
+events: [2026-11-07 首页接入后复现并修正，原有带会话的链接继续可用。]
+source_hashes: {}

@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261110-004
+title: 补充 PDF 只要包含图片就阻止生成初稿
+status: FIXED
+module: requirements/pdf-material
+updated_at: '2026-11-10'
+task_ids: [DEV-27]
+keywords: [补充资料, PDF, 扫描件, 视觉, 核对完整文字]
+symptom: 点击生成时提示补充 PDF 包含图片，三页扫描件无法进入初稿输入。
+reproduction: [准备含扫描 PDF 的历史工作台初稿输入。]
+root_cause: 旧文字提取遇到任何图像即抛错，视觉输入也未包含旧解析器保存的 PDF 页图。
+resolution: 从原件提取原生文字，用同文件同页预览逐页请求 AI 转写，并将成功回包加入初稿命题来源。
+affected_files: [services/requirements/pdf_material.py, services/requirements/sources.py, services/requirements/vision.py, services/draft_first/material_readings.py, services/draft_first/runtime.py, services/draft_first/worker.py, tests/test_pdf_material_readings.py]
+regression: [pytest tests/test_pdf_material_readings.py, PYTHONPATH=. .venv/bin/python acceptance-runs/supplementary-pdf-vision-20261110/readback.py]
+verified_at: '2026-11-10'
+verification: 真实三页原件完成初稿输入冻结与三个视觉请求组装，模拟回包覆盖成功、读不清与未知。未验证真实识字质量。
+evidence_refs: [acceptance-runs/supplementary-pdf-vision-20261110/before.log, acceptance-runs/supplementary-pdf-vision-20261110/report.md, acceptance-runs/supplementary-pdf-vision-20261110/tests.log]
+events: [2026-11-10 历史会话重现失败，本地代码修复与无计费回归。]
+source_hashes: {}

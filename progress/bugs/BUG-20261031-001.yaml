@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261031-001
+title: 答题卡仅遍历根小节直接题目导致共享材料与嵌套小节漏题
+status: FIXED
+module: draft-first/answer-sheet
+updated_at: '2026-10-31'
+task_ids:
+- DEV-25
+keywords:
+- 答题卡
+- 共享材料
+- 嵌套
+- 子题
+- F3-R1
+symptom: 合法section/shared_material/question或section/section/question结构导出只有标题，无题号与作答区。
+reproduction:
+- 运行draft-first-fixes-recheck-20261031/extended.py，两个合法内容树的question_present均false。
+root_cause: answer_sheet_docx只遍历根section的直接question子节点，遗漏容器内题目。
+resolution: 按稳定树顺序递归全部题节点，区分父题标题与自己的作答区，子题选项隔离；验证树及输出题目书签覆盖，漏题不能标成功。
+affected_files:
+- services/draft_first/answer_tree.py
+- services/draft_first/render_student.py
+- tests/test_draft_answer_tree.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_draft_answer_tree
+  tests.test_draft_content tests.test_draft_scoring tests.test_independent_scoring_legacy
+  tests.test_draft_worker tests.test_draft_render tests.test_draft_review_fixes
+verified_at: '2026-10-31'
+verification: 43项定向测试通过；两个旧复现题目/选项恢复；两份合成DOCX转PDF各1页视觉核对通过，无新模型/业务库写入，不代表新模式部署完成。
+evidence_refs:
+- acceptance-runs/draft-answer-tree-fix-20261031/report.md
+- acceptance-runs/draft-answer-tree-fix-20261031/before.log
+- acceptance-runs/draft-answer-tree-fix-20261031/after.log
+- acceptance-runs/draft-answer-tree-fix-20261031/extended.json
+events:
+- 独立复验F3-R1仍漏题，用户授权修复；本轮递归遍历与覆盖守卫完成。
+source_hashes:
+  services/draft_first/answer_tree.py: c6c0e630fd8a09173d0eb6c0acce4667a7db980a248df2cc1d3e98ff23117a01
+  services/draft_first/render_student.py: 63615e6020a60b1d97bf23e749eac0b91163f2f4fc24fd9990f509addc0e5643
+  tests/test_draft_answer_tree.py: 871ac2158d32107d3d311e71bb5a99b9ee45785cdac1f31ba39bdfaa1b1e5aa2

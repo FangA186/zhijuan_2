@@ -1,0 +1,42 @@
+schema_version: 1
+status: FIXED
+module: frontend/conversation
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+verification: PASS
+source_hashes: {}
+id: BUG-20261020-017
+title: 学生草稿已完成后原生状态面板仍提示继续生成
+keywords:
+- NativeLayoutStatus
+- completed
+- current_native_draft
+- stale_status
+- browser_feedback
+symptom: 真实学生草稿已完成并提供预览/下载，NativeLayoutStatus仍显示模板已就绪、确认后继续出卷，造成当前完成状态相互矛盾。
+reproduction:
+- root以teacher身份在真实侧栏IAB当前498×764截图像素视口查看已完成会话，原状态面板仍提示继续生成；修前文本留存native-status-before.txt。
+- 刷新同会话并核对workflow completed与当前current_native_draft文件，旧静态提示不随生成结果变化。
+root_cause: 面板只依据native_layout.status=DRAFT_ONLY_READY显示模板准备文案，未区分结构可生成与workflow已完成且当前学生草稿已登记这两个状态。
+resolution: root将workflow.stage=completed与文件current_native_draft联合判断；完成时提示学生草稿已生成、题目与版式待复核，并引导当前预览/下载。保留未完成模板提示及未发布/答案盲解未执行边界，不把机械检查变为正式验收。
+affected_files:
+- apps/web/src/pages/conversation/NativeLayoutStatus.tsx
+regression:
+- final-web-build.log构建PASS。
+- 真实teacher浏览器刷新后session v52，COMPLETED与current draft标签保持，Word/PDF预览均3页，console新增0。
+- 仅当前实际视口的完成反馈修复PASS；用户豁免额外宽屏/390专项，本记录不签全部布局或90%视觉验收。
+evidence_refs:
+- acceptance-runs/dev11-real-v2-continuation-20261020/native-status-before.txt
+- acceptance-runs/dev11-real-v2-continuation-20261020/native-status-bug-search.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-results.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-console.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-web-build.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-completed-after-refresh.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-report.md
+events:
+- 2026-10-20 root真实浏览器QA发现已完成状态仍显示继续生成，先保存修前文本并检索Bug。
+- 2026-10-20 root完成状态条件窄修并构建通过；teacher当前视口刷新v52确认完成提示/草稿标签/预览仍正确、console0。
+- 2026-10-20 登记FIXED/PASS只限该可见反馈；最终仍REVIEW/accepted=false、题目版式待复核，不推导费用为0。

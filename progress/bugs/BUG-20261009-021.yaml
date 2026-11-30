@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261009-021
+title: 教师改写来源归属后私有答案未随草稿版本迁移
+status: FIXED
+module: template_documents/draft-private-source-migration
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- unclassified
+- source_handling
+- private_answers
+- draft_version
+- undo-redo
+symptom: 教师把unclassified来源改成document后草稿PUT成功，但新draft_version的私有answers仍保留该来源；同一来源可同时显示为公开正文和私有未归类文本。撤销后若旧版private记录已被移出，也无法重新恢复待核对来源。
+reproduction:
+- Astra在独立合成模板上将s7从unclassified改为document，PUT创建v18成功；GET answers?draft_version=18仍含s7。修前证据为acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-021-failure-before.md。
+- 专用PG/API回归以FakeParser创建含公开题干、私有答案和unclassified来源的草稿；覆盖document归类、撤销恢复、answer附录归类和普通正文编辑。
+root_cause: TemplateDocumentService.save_draft只验证public document并把旧版private JSON原样复制到新draft_version；没有依据新source_handling从可信source_bundle迁移unclassified/answer数据，也没有在undo时重建private来源。
+resolution: 新草稿保存前按可信source_bundle及当前source_handling重建私有unclassified文本/图像，移除已改为document/excluded的私有副本，并把answer来源原样放进私有答案；有效题目node_id用于对应题目，教师未指定题目时用reference:<source_id>答案附录标识。PRIVATE答案和document以相同CAS版本事务写入。仅验证来源锚点和覆盖，允许教师编辑原文内容；undo/redo按当前来源账本从可信源重建私有条目。
+affected_files:
+- services/template_documents/draft_private.py
+- services/template_documents/service.py
+- services/template_documents/repository.py
+- services/template_documents/source_anchors.py
+- services/template_documents/validation.py
+- tests/test_template_private_migration.py
+- tests/integration/test_template_private_migration_postgres.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_private_migration -v
+- 'Dedicated PostgreSQL/API: tests.integration.test_template_document_postgres.TemplateDocumentPostgresIntegrationTests 3/3 and TemplatePrivateMigrationPostgresTests.test_document_answer_and_undo_migrate_private_source_atomically 1/1; database connection asserted to zhijuan_template_editor_20261009_test.'
+verified_at: '2026-10-09'
+verification: 专用PostgreSQL/API确定性集成通过；Astra在专用合成image fixture、local teacher workbench、1440x1000桌面实测v2→v7的text/image document/answer分类与undo，每版answers/source_assets/private state符合期望，HTTP均200且page_errors=[]。此为有限classification路径验收，不代替移动端、解析模型质量或其他编辑行为验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-private-migration-021.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-021-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r021-classification-summary.json
+events:
+- 2026-10-09：root分配BUG-20261009-021。复现草稿保存后private状态未同步；新增以可信来源和当前source_handling为准的private重建与同版本写入，覆盖undo/redo及无node_id答案附录。
+source_hashes: {}

@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261009-032
+title: Hermes失败任务缺少可按任务引用读取的可信实际用量回执
+status: FIXED
+module: live-budget-proxy/template-parser-usage-receipt
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_parser
+- Run-Ref
+- provider-usage
+- receipt
+- UNKNOWN
+symptom: Hermes任务即使已失败，仍可能已完成上游调用并产生实际token用量；现有累计预算账本不能按Hermes task_ref可信关联，禁止按最新reservation猜测。
+reproduction:
+- 修前运行ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_live_budget_receipts -v，因可信回执helper不存在而导入失败；日志保留在acceptance-runs/dev-08/live-budget-receipts-20261009/BUG-032-before.log。
+- 合成SQLite回归覆盖精确Run-Ref绑定、UNKNOWN用量不补零、无匹配404、重复匹配409、缺账本或缺schema不可用以及旧reservation列保持NULL。
+root_cause: Hermes job失败状态和预算reservation分别持久化，没有服务端生成且写入reservation的安全task_ref；把累计账本最新行当作任务费用会把并发调用或旧任务用量错配。
+resolution: Hermes服务端生成唯一system Run-Ref，proxy在每个reserve_id上写入task_ref、role和requested model；template_parser结果和known failures保存受限token/finish/provider request元数据。StatusMixin提供Bearer授权的只读receipt查询：按task_ref精确0/1/多行映射404/回执/409，缺账本或schema不可用，不猜最新reservation。SUCCEEDED、SUCCEEDED_USAGE_UNKNOWN、UNKNOWN、UPSTREAM_ERROR、INVALID_OUTPUT、TRUNCATED_OUTPUT和NOT_DISPATCHED均可回读；只有prompt/completion/total全为非负整数且prompt+completion=total时usage才标reported，否则为null/unknown。响应不含正文、推理、私有提示或凭据。
+affected_files:
+- tools/live_budget_receipts.py
+- tools/live_budget_status.py
+- tools/live_budget_proxy.py
+- tools/live_budget_proxy_http.py
+- tools/live_budget_proxy_cli.py
+- tools/live_budget_stream.py
+- services/hermes_adapter/http_runner.py
+- services/template_documents/runtime.py
+- tests/test_live_budget_receipts.py
+- tests/live_budget_receipt_proxy_cases.py
+- tests/test_template_parse_reconciliation.py
+- tests/test_template_stream_client_disconnect.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_live_budget_receipts tests.test_live_budget_proxy tests.test_live_budget_parser_output_cap -v
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_live_budget_receipts tests.test_live_budget_proxy tests.test_live_budget_stream_errors tests.test_live_budget_parser_output_cap tests.test_template_parse_reconciliation tests.test_template_stream_client_disconnect -v
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: 59项合成receipt/helper/proxy/stream/runtime边界测试PASS；覆盖known invalid/truncated output usage、NOT_DISPATCHED、缺失或合计不一致usage、task_ref/role/model绑定和运行时拒绝不匹配回执。无真实provider请求、生产ledger或线上真实用量端到端调用；其边界明确未验证。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/live-budget-receipts-20261009/BUG-032-before.log
+- acceptance-runs/dev-08/live-budget-receipts-20261009/BUG-032-after.log
+- acceptance-runs/dev-08/live-budget-receipts-20261009/BUG-032-integrated.log
+- tests/test_live_budget_receipts.py
+- acceptance-runs/dev-08/live-budget-receipts-20261009/report.json
+events:
+- '2026-10-09：修前Bug检索未发现相同任务回执实现；后端与前端按task_ref、role、model和只读GET路径确认合同。'
+- '2026-10-09：helper与StatusMixin完成，38项合成/旧proxy测试通过；backend reserve绑定和HTTP路由未完成，因此保留OPEN。'
+- '2026-10-09：按root复核扩充INVALID_OUTPUT/TRUNCATED_OUTPUT为可读状态，并校验prompt+completion必须等于total；42项helper/代理回归通过，backend完整链路仍待验收。'
+- '2026-10-09：backend接入system Run-Ref、reserve绑定、只读GET路由及runtime严格匹配task_ref/role/model；NOT_DISPATCHED标记未dispatch。59项端到端合成测试PASS，真实provider调用仍未触发。'
+source_hashes: {}

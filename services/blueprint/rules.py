@@ -7,13 +7,17 @@ def validate_score_balance(
     sections: list[dict[str, Any]], total_score_x100: int, tolerance_x100: int = 0
 ) -> tuple[bool, int, int]:
     """Return exact integer score balance; tolerance is retained for old callers only."""
-    actual = sum(section["count"] * section["score_each_x100"] for section in sections)
+    actual = sum(sum(section["item_scores_x100"]) if len(section.get("item_scores_x100") or []) == section["count"]
+                 else section["count"] * section["score_each_x100"] for section in sections)
     difference = total_score_x100 - actual
     return difference == 0, actual, difference
 
 
-def resolve_cognitive_target(kind: QuestionKind, index_in_sec: int, total_in_sec: int) -> str:
+def resolve_cognitive_target(kind: QuestionKind, index_in_sec: int, total_in_sec: int, subject: str = '') -> str:
     """Determine educational cognitive target based on question kind and progression order."""
+    if subject.lower() in {'zh', 'chinese', 'en', 'english'} or any(name in subject for name in ('语文', '英语')):
+        return {'fill_blank': '文本理解、识记与准确表达', 'essay': '依教师文体与主题组织表达',
+                'short_answer': '提取文本依据并分析表达', 'material_group': '共享材料综合理解'}.get(kind, '语境理解与语言运用')
     if kind in ('single_choice', 'multiple_choice', 'true_false'):
         if total_in_sec <= 1:
             return '基础理解'

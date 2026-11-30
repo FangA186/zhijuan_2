@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261114-003
+title: 版式重建重置修复轮次且未授权重建仍调用视觉模型
+status: FIXED
+module: draft-first/layout-rebuild
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- rebuild
+- repair_rounds
+- authorize_model
+- 两轮上限
+symptom: 同内容重建生成新job从0轮开始，可再次自动修复，绕过两轮上限；rebuild接口默认authorize_model=false却仍进入视觉模型调用。
+reproduction:
+- .venv/bin/python -m unittest tests.test_layout_rebuild_gate tests.test_layout_visual_chain.NoModelRebuild
+root_cause: admit_layout未继承上一任务的applied_repair_rounds/repair_limit，worker也无“跳过视觉复核”的无模型重建路径。
+resolution: 同内容同来源已有复核记录时拒绝新建；重建/续修仅接受最新任务，继承轮次和预算；真实隔离PG事务回归通过。
+affected_files:
+- services/draft_first/layout_continuation.py
+- services/draft_first/repository_layout.py
+- services/draft_first/repository_layout_continue.py
+- services/draft_first/layout_worker.py
+- services/draft_first/layout_review_history.py
+regression:
+- tests/test_layout_rebuild_gate.py
+- tests/test_layout_visual_chain.py
+- tests/test_layout_independent_acceptance.py
+- tests/integration/test_layout_review_postgres.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- docs/handoffs/2026-11-13-print-layout-ai-review-backend.md
+- acceptance-runs/layout-review-independent-20261114/report.md
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14 以纯函数门与worker级stub测试证明继承轮次且零模型调用。
+- 2026-11-14 ChatGPT独立验收：新建入口previous_job_id为空可绕过PAUSED并使轮次回到0；独立测试失败，需返修。
+- 2026-11-14 接续修复并验证：同内容同来源已有复核记录时拒绝新建；重建/续修仅接受最新任务，继承轮次和预算；真实隔离PG事务回归通过。
+source_hashes: {}

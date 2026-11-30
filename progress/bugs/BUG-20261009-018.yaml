@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261009-018
+title: 流式严格输出未在转发前核验最终JSON语法
+status: FIXED
+module: budget-proxy/template-parser-stream-contract
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- live_budget_stream
+- output_chunks
+- malformed-json
+- known-usage
+- no-retry
+symptom: Hermes记录native run已完成且partial=false，但template_parser最终output不能解析为JSON；流式网关在校验完整函数arguments之前已逐片转发，因此格式错误的完成结果可以流入Hermes并被标为完成。
+reproduction:
+- 只读native查询job cc4399d2-f252-4995-af5e-0c8deb1ae6dd对应run：status=completed、partial=false、output length=2213 chars、JSONDecodeError L1 C2213、usage=4215 tokens，其中output=948；预算reservation显示HTTP 200/SUCCEEDED和相同用量，未达4096 output-token上限。
+- 在不输出正文的检查中，最终字符串去掉末尾一个码点后可被JSON解析，结构计数显示一处闭合类型mismatch；没有证据认定额外闭合由stream拼接导致，原native输出不修改、不重试。
+- 修前元数据与回归保存在acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-018-failure-before.md。
+root_cause: tools/live_budget_stream.output_chunks只检查finish_reason和function name，收到[ DONE ]前未对累积的arguments或直接content执行最终JSON对象校验；arguments分片先于完成事件写入Hermes。流式reservation又只保存费用元数据，没有持久记录finish_reason与content_json_valid。
+resolution: 缓冲完整content/arguments，确认唯一函数及结束标记后验证JSON对象，再发送单个内容chunk；格式无效时不转发正文、不格式重试。收到完整finish和[DONE]的无效JSON按INVALID_OUTPUT终结并保存已知usage、finish_reason和content_json_valid=false；网络中断仍记UNKNOWN并保留已知request id/usage。
+affected_files:
+- tools/live_budget_stream.py
+- tools/live_budget_ledger.py
+- tests/test_activity_stream.py
+- tests/live_budget_stream_error_cases.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_activity_stream.ActivityTests.test_provider_arguments_are_buffered_until_valid_json_and_hide_reasoning tests.test_activity_stream.ActivityTests.test_extra_closing_brace_is_rejected_before_any_content_chunk tests.live_budget_stream_error_cases -v
+- 真实旧run只读状态已保留，未发起新模型调用；由root重启proxy并运行新真实解析后验证实际上游finish/usage回执。
+verified_at: '2026-10-09'
+verification: 流式语法边界与账本回归通过；completed invalid JSON的fixture保存20 tokens且零内容chunk、零重试，timeout fixture仍UNKNOWN。第二次真实run失败证据保留；fresh native验证尚待root部署与安排。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-stream-json-018.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-018-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+events:
+- 2026-10-09：root分配BUG-20261009-018。只读确认最终JSON含额外顶层闭合结构，无法归因provider或stream拼接；修复为buffer→JSON核验→单chunk交付，并记录已知/未知账务状态。
+source_hashes: {}

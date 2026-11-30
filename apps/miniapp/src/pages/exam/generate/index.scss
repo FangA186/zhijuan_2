@@ -1,0 +1,125 @@
+@import '../../../styles/tokens.scss';
+
+.zj-gen-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zj-gen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-gen-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-gen-grid {
+  display: flex;
+  gap: 8px;
+}
+
+.zj-gen-cell {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: $raised;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zj-gen-val {
+  font-size: 12px;
+  color: $ink;
+  font-weight: 500;
+}
+
+.zj-gen-pct {
+  font-size: 13px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-gen-track {
+  height: 7px;
+  border-radius: 999px;
+  background: $raised;
+  overflow: hidden;
+}
+
+.zj-gen-fill {
+  height: 100%;
+  background: $ink;
+  transition: width 0.3s ease;
+}
+
+.zj-gen-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.zj-gen-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.zj-gen-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid #c4c9cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zj-gen-dot-done {
+  background: $ink;
+  border-color: $ink;
+}
+
+.zj-gen-dot-cur {
+  border-color: $ink;
+  background: $raised;
+}
+
+.zj-gen-stage-txt {
+  font-size: 13px;
+  color: $muted;
+}
+
+.zj-gen-stage-txt-on {
+  color: $ink;
+  font-weight: 500;
+}
+
+.zj-gen-notify {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zj-gen-notify-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.zj-gen-notify-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}

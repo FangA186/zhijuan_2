@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261114-010
+title: dsh多工具步骤用量只保留最后一步导致低报总tokens
+status: FIXED
+module: agent-runtime/dsh-usage
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+- DEV-23
+keywords:
+- dsh
+- usage
+- tokens
+- 多轮工具
+symptom: 真实视觉复核显示75682 tokens，实际10个assistant/message用量合计386076 tokens。
+reproduction:
+- 逐条累计5eb49728-184a-4be8-add2-d4539a13313c:draft:1的用量元数据
+- tests/test_dsh_multi_step_usage.py
+root_cause: SessionTurnTracker与read_terminal覆盖而不累加每个assistant/message的计费用量，多工具回合被低报。
+resolution: 共享UsageAccumulator按消息seq/id去重并累加，终态汇总不重复计费；原真实任务以附加对账记录纠正为386076 tokens，历史旧值保留。
+affected_files:
+- services/agent_runtime/dsh/usage.py
+- services/agent_runtime/dsh/session_tracker.py
+- services/agent_runtime/dsh/session_log.py
+regression:
+- tests/test_dsh_multi_step_usage.py
+- tests/test_dsh_session.py
+- tests/test_dsh_adapter.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+- acceptance-runs/layout-review-completion-20261114/usage-reconciliation.json
+events:
+- 2026-11-14复核原事件，修复累计与只读恢复；22项回归通过，不触发模型。
+source_hashes: {}

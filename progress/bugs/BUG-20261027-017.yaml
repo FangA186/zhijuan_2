@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261027-017
+title: 整册 33 个知识点被复制进每个大题，开始生成时 422
+status: FIXED
+module: workbench/workflow_sections
+affected_files:
+- services/workbench/workflow_sections.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- topics
+- 范围
+- 开始生成
+- '422'
+- ExamSpec
+symptom: '五年级语文全册范围解析出 33 个知识点后，要求确认成功但“开始生成”返回 422：sections.0.topics: [...] is too
+  long。'
+reproduction:
+- POST /v1/workbench/sessions/{id}/guidance，confirm_and_continue=true
+- 已知范围（taught_scope.topics）33 项
+root_cause: _sections 把整册 taught_scope 原样复制到每个大题，而 ExamSpec 对单个大题 topics 限 30 项；整册范围在大书/全册场景必然超限。
+resolution: 每个大题优先取本大题 slot 的 target_topic（且必须在共享范围内），否则使用共享范围的前 30 项；完整范围仍只保存在 taught_scope（上限
+  100），规划侧不丢信息。
+regression:
+- .venv/bin/python -m pytest tests/test_workflow_section_topics.py -q
+verified_at: '2026-10-28'
+verification: 同一会话再次开始生成返回 200，任务进入 planning（job 03182e4d）；大题 topics 均不超过 30。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_workflow_section_topics.py
+events:
+- 2026-10-28 00:05 五年级语文会话开始生成成功。
+source_hashes:
+  services/workbench/workflow_sections.py: f65335f903f37ef30fa99f80b23a2528e3c644157a5697985f3fbc43dc3acb56

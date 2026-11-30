@@ -1,0 +1,260 @@
+schema_version: 1
+task_id: DEV-27
+session_id: optional-question-count-20261111
+created_at: '2026-11-11T07:14:42+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+  - apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+  - apps/web/src/types/conversation.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/listening-material-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/student-candidate.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-10-mineru-reader.md
+  - docs/decisions/DEV-034-reference-layout-fidelity.md
+  - install/mineru-4.0.12.lock
+  - requirements-test.txt
+  - services/draft_first/input.py
+  - services/draft_first/layout_only_input.py
+  - services/draft_first/layout_profile.py
+  - services/requirements/mineru_sources.py
+  - services/requirements/sources.py
+  - services/requirements/vision.py
+  - services/template_documents/parser_selection.py
+  - services/template_documents/service.py
+  - services/template_documents/source_bundle.py
+  - services/template_documents/worker.py
+  - services/workbench/mineru_outline.py
+  - services/workbench/mixed_source_bundle.py
+  - services/workbench/native_parser_images.py
+  - services/workbench/snapshot.py
+  - services/workbench/structure_failure.py
+  - services/workbench/structure_feedback.py
+  - services/workbench/structure_worker.py
+  - services/workbench/supplementary_append.py
+  - services/workbench/template_upload_link.py
+  - services/workbench/uploads.py
+  - tests/test_mineru_switch.py
+  - tools/setup-mineru.zsh
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 3492
+summary: 栏目模板题型题量改为可选补充，恢复AI规划入口
+next_action: 用户确认要求后继续生成，实际题量质量待验收
+completed: [前后端手填必填移除，12项后端和6项前端检查及桌面窄屏通过。]
+pending: [真实模型题量安排与教学质量验收。]
+decisions: []
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/optional-question-count-20261111/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+- apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+- apps/web/src/types/conversation.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/listening-material-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/planner-repair-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/student-candidate.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-10-mineru-reader.md
+- docs/decisions/DEV-034-reference-layout-fidelity.md
+- install/mineru-4.0.12.lock
+- requirements-test.txt
+- services/draft_first/input.py
+- services/draft_first/layout_only_input.py
+- services/draft_first/layout_profile.py
+- services/requirements/mineru_sources.py
+- services/requirements/sources.py
+- services/requirements/vision.py
+- services/template_documents/mineru/
+- services/template_documents/parser_selection.py
+- services/template_documents/service.py
+- services/template_documents/source_bundle.py
+- services/template_documents/worker.py
+- services/workbench/mineru_outline.py
+- services/workbench/mixed_source_bundle.py
+- services/workbench/native_parser_images.py
+- services/workbench/snapshot.py
+- services/workbench/structure_failure.py
+- services/workbench/structure_feedback.py
+- services/workbench/structure_worker.py
+- services/workbench/supplementary_append.py
+- services/workbench/template_upload_link.py
+- services/workbench/uploads.py
+- tests/test_mineru_switch.py
+- tools/setup-mineru.zsh
+files:
+  AGENTS.md: a9c3837296574ca622bb4d2614e5dcdbe9f892e6c1deb270a11799c8456daa85
+  apps/web/package-lock.json: e43777679f1ca3969863d198dacebf5557077ad67e2343f2a70cc789d60d89ad
+  apps/web/package.json: 7993988ee0a2aa5d0ef6762879e56e78f9d2056f4a1ad53ee2aa0744ee2d3556
+  apps/web/src/pages/conversation/ConversationTaskFeedback.tsx: 036cf3df4a9f23e1e31b1ef0f1753559db8a5493c71f02bc83f433f16e26c230
+  apps/web/src/pages/conversation/DraftGuidanceCard.tsx: 8dd0846843d198f195fa2e552fb68b6e06faa1a531a0f64370f2ba76816bb31f
+  apps/web/src/pages/conversation/DraftRequirementsBrief.tsx: 6e6e52e18af34953480d7f6e842966e5b47155f7f1cb7455da13c62bc0b0a624
+  apps/web/src/types/conversation.ts: a5eb4cc37d5bdfbeeb4d4bd849e63633f2de53c2feb23fe3f8a193cefe964aff
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: ead0597918f57c52848bacf88965c9f4034fb81f8d33760aa3c3497d03e83d2b
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-generation-v1.schema.json: 1eb941269ba4513dd0062bae8d61d59c1d7eecf79e78de65c9e90c7588673d33
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: 1a54ff836b15da3a2ad00060c144474296e3081d56c9d64d5c4bb84cfe7e9e22
+  contracts/exam-spec.schema.json: 8298be4a259452bdcb4f04fb1502891cd72749ec911718398aef0a6632a9161d
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/listening-material-v1.schema.json: 06bb460a2336838e45ce2e3016434dc6a6b2ba1592f8e1aac9dbec0a297ea0f5
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: c33b13590ac80d9c80e68efaf7155cfff0681182706cf0a05e982a185db7ffb3
+  contracts/paper-operation-v1.schema.json: 171e5198e695a391e7e24c4355c5288ce98521dda2edfd02eb9743618bf05ca3
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 071cca9dabe0bb845f8c18b0ad9d05d5a7c350a3bc62ee52a6b05e40c2447442
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-10-mineru-reader.md: b67728f7359801be8d8af588139225ed05b28e872df459a78f78aeaef6d21fcc
+  docs/decisions/DEV-034-reference-layout-fidelity.md: e2a35f174708334926adc9e0e1ac7a30c990b34bb2d62b54a2a50c86f54ff23b
+  install/mineru-4.0.12.lock: c2a1f8c16bc63aeab282d8983c07d16e41432c76728fc25a1239894551ebdd4b
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/draft_first/input.py: d8a14d1930fd223adbc056397a6786afc0895788abe0e751b4f7f0bb0442b5c0
+  services/draft_first/layout_only_input.py: a2d2ca5b671a3136c1ebd4fa66a7485e9f41d2b6804532e8edae6181c5d5b41c
+  services/draft_first/layout_profile.py: a6aa887b847b0648a46cc54164f7c6ff5163c4250de44d92925aeb186026a739
+  services/requirements/mineru_sources.py: 36dd478c6e7bfbed95189bef16366a240973a53c7a45e83a2991d7b7c8a9ce51
+  services/requirements/sources.py: e3dc6a54c887ac416d3153df0987457a30169538a1746dcaf961de42c77af55f
+  services/requirements/vision.py: d547d997986881283fc7b43bfb7ff66c4a9ac80623c3ca6dbe64ed66ad857afb
+  services/template_documents/mineru/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  services/template_documents/mineru/blocks.py: b8bf77d35751cf05fa325e439f8c0da1c488f7a0395c112b48f6dd5b8278ffa6
+  services/template_documents/mineru/bundle.py: 93eb95a18f60d6e0136db61fc357847e3ba4684522d2ce5828b6335d8f4b1d65
+  services/template_documents/mineru/child.py: 5bba120091a39cffd79f56944876c5e476894e3bfb10d9c12d2b3270b51c373a
+  services/template_documents/mineru/limits.py: 1cadf0496f09c55218ce1d2e53944505f555cd3f09f8e9ed94291d9d1e5145bd
+  services/template_documents/mineru/pages.py: 109464f1d00a23167be3c2199232191d5ac6081110a4199400d47910d7c963cb
+  services/template_documents/mineru/runner.py: 56e0f4c1df78bda329a3f4f51d2684556a920f87a3f56164b5e1a99cbb16cbd0
+  services/template_documents/mineru/word.py: 0c3f03afc26eba3b40b1f8b6236de3e794b04758a057ef59c49bc9c0540e7a76
+  services/template_documents/parser_selection.py: c311722292de6e331cd4777c0d4154053e8238ce96ab686024e6ee3c259cae5b
+  services/template_documents/service.py: 215687276100e0890676ecef69743ae5cf5c9f4a6c374aa42958db17f0824671
+  services/template_documents/source_bundle.py: 5fec61e9e99fa73dcf1dd613a29c70ca28554f5403f0773f5df0852e972eaf5b
+  services/template_documents/worker.py: debc5e309b04e5899a14f8ba45a8ce9c10b61984eae6ca27ae077595261f6a76
+  services/workbench/mineru_outline.py: 1c3510d9f12dbdbd8995172bbd2fdb1b4585c3ebc075f3fdf88912d10411772e
+  services/workbench/mixed_source_bundle.py: 9728eae52a0c02ac8cf32ced4a59f0de20d086bd6a475f2dc29e097d296613b3
+  services/workbench/native_parser_images.py: b6c88dc58e0829ff7541ec0e38eb65fd3067fdc147946274d60fb112dec7d108
+  services/workbench/snapshot.py: f25f9da9fa77e050dcb84c0a87793079cc1bddc30ed1c36e091ce59cb31e9e2a
+  services/workbench/structure_failure.py: 2b283834672939b0939546341bf47b6af012fd6619c82e8596760d09796887e9
+  services/workbench/structure_feedback.py: c736115c245eb1a5e86ceb90a9ffed63a7163f1cb18dd9a1826241e64d427dca
+  services/workbench/structure_worker.py: 4b9d4cd5d06f088ac3c6c0316aa1ed1f76df2ce595d06f335a33cf9bd0077c1c
+  services/workbench/supplementary_append.py: 3e4dc8d01213fdbc0292013fd2455bcb252e32edf408c57d29af987368315059
+  services/workbench/template_upload_link.py: 22829272df897ced60fd5c3dbe9e95dcbcfe9e25c27d93acbaa5b0727d198cf3
+  services/workbench/uploads.py: 46672772b2f31bfde1524128e9dc13236b2c4d841f1b21c7f899ce850ebfdee9
+  tests/test_mineru_switch.py: a639d576386ac59f6cf8fa120df9614de1252e86a12fcf2badac5ece8a482b38
+  tools/setup-mineru.zsh: e790db1c03713217719243d136ee2d74073f986b4d3fea64ed1fc4a6a25219ba
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+
+bug_ids: [BUG-20261111-004]

@@ -1,0 +1,35 @@
+{
+  "status": "DIAGNOSED_NOT_FIXED",
+  "session_id": "61be5b53-fcc5-5400-ad0d-145497b4b058",
+  "template_id": "517d1eca-90be-439b-a139-54f01536dc4e",
+  "job_id": "f732e47a-08ac-4bdf-b2ea-3169710c4ceb",
+  "job_status": "FAILED",
+  "job_error": "原件隔离预处理未能确认完整性；未调用模型",
+  "hermes_run_id": null,
+  "run_ids": [],
+  "source_complete": false,
+  "source_pages": 6,
+  "source_segments": 197,
+  "file_size": 1443581,
+  "original_matches_uploaded_sha": true,
+  "source_error": {
+    "code": "DOCX_IMAGE_UNSUPPORTED",
+    "paragraph_id": "xml-p23"
+  },
+  "decoder_reproduction": {
+    "relationship": "rId17",
+    "target": "word/media/image10.wmf",
+    "bytes": 872,
+    "format": "WMF",
+    "error": "OSError: cannot find loader for this WMF file"
+  },
+  "other_vector_resources": {
+    "total_wmf_files": 10,
+    "drawing_blip_refs": 1,
+    "legacy_vml_imagedata_refs": 9
+  },
+  "related_but_different_bug": "BUG-20261009-019",
+  "cause": "Current DOCX preprocessing uses Pillow for native embedded picture pixels, without a WMF decoder; legacy VML picture nodes also fall outside current DrawingML-only traversal.",
+  "next": "Add isolated vector rendering and legacy Word embedded-object coverage with source identity preserved; do not skip failed pictures or loosen completeness checks.",
+  "mutations": "No source code changes, no re-upload, model retry, task mutation or service restart."
+}

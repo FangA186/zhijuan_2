@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261102-009
+title: 原模板自动编号污染新阅读段落和答题横线
+status: FIXED
+module: draft-first/template_typography
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- 自动编号
+- numPr
+- 阅读正文
+- 参考版式
+symptom: 从页面新建后，源正文样式含自动编号，输出阅读段落及答题横线被附加（九）到（三十六）等编号，某行标点缺失触发PDF完整性拒绝。
+reproduction:
+- 实际新卷内容v2、版式任务a70afd3e；preview-v2/page4-before.png。
+root_cause: 模板正文pPr被复制到每个公开段落，其中numPr或继承样式编号并不属于当前内容编号。
+resolution: 为当前公开段落显式设置numId=0，保留当前number_label和源模板本身；renderer升至.5。重新渲染后无多余编号，原缺失逗号恢复，5页全文覆盖PASS。
+affected_files:
+- services/draft_first/template_typography.py
+- services/draft_first/layout_versions.py
+- tests/test_draft_template_numbering.py
+regression:
+- acceptance-runs/new-session-entry-20261102/numbering-tests.log
+verified_at: '2026-11-02'
+verification: 同一内容重建预览PASS，实际页面采用、5页PDF逐页查看、WPS预览检查通过。
+evidence_refs:
+- acceptance-runs/new-session-entry-20261102/REPORT.md
+- acceptance-runs/new-session-entry-20261102/preview-v2/numbering-fixed-quality.json
+- acceptance-runs/new-session-entry-20261102/preview-v2/page4-before.png
+events:
+- 2026-11-02真实新建入口逐页验证发现并修复，未通过的候选未采用。
+source_hashes: {}

@@ -1,0 +1,124 @@
+schema_version: 1
+task_id: DEV-15
+session_id: region-dropdown-20261021
+created_at: '2026-10-21T14:02:23+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/pages/conversation/ConversationRegionField.tsx
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/regionSelection.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - tests/frontend_conversation_regions.test.mjs
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - tests/frontend_textbook_selection.test.mjs
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 2009
+summary: 对话要求省市两级下拉、换省清城市，真实教师页面验证
+next_action: 用户通过省市下拉选完整地区再确认；整卷最终验收另会话进行
+completed:
+- 复用现有目录/RegionPair，将目标省市手填改省份和城市两级下拉，不默认首市。
+- 换省清旧城市并清完整地区值；完整旧地区回显，旧省份-only不视为完整，目录读取失败可重试、卸载拒迟到更新。
+- 实际IAB教师浙江→杭州→江西清空→上饶；不完整继续禁用、完整可用，教材/范围/分数保持、无console error、无生成，v3同COMPLETED解析task不变。
+- 前端14、后端4既有地区/guidance HTTP兼容项通过，最终构建/全仓200行通过。
+pending:
+- 按用户要求未重复390px，其他角色和整卷最终应用验收未做；用户另会话验收不代签。
+- 本轮未提交地区表单，未声称服务器保存新地区或未提交草稿跨刷新持久化。
+decisions:
+- 仅新增用户批准的地区下拉交互，不将正常省市不完整的422改为放行。
+- 只从既有可信目录拼完整地区标签，后端原省市及数据版本检查不变，无数据库/模型/费用/权限/合同变化。
+failed_approaches:
+- 首轮新组件harness使用经典JSX缺React引用；补默认import会触发生产unused错误，保留tests-before/build-before。最终保持生产自动JSX，测试用对应自动JSX局部行为harness，14项和生产构建通过，未弱化断言。
+evidence_refs:
+- acceptance-runs/dev15-region-dropdown-20261021/report.md
+- acceptance-runs/dev15-region-dropdown-20261021/browser-check.json
+- acceptance-runs/dev15-region-dropdown-20261021/tests.log
+scope_patterns:
+- AGENTS.md
+- apps/web/src/pages/conversation/ConversationRegionField.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/regionSelection.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/student-candidate.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- tests/frontend_conversation_regions.test.mjs
+- tests/frontend_conversation_ui_steps.test.mjs
+- tests/frontend_textbook_selection.test.mjs
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  apps/web/src/pages/conversation/ConversationRegionField.tsx: 243f8f104d63c84989cde2c418db58075dee959b3d062ae2891a3a169ea0ce0b
+  apps/web/src/pages/conversation/GuidanceFields.tsx: 2cb66557b55f42642e48157ac17513a9c17f29260764d43ff30eb0376cbc8dc7
+  apps/web/src/pages/conversation/regionSelection.ts: f893210edb3f9b12e0d0fdbd084e6c1f41a67664ccd1573ef1148424bdfa4688
+  configs/business-policy.example.yaml: a9b74f4f439b3ecba63720fd88445f119953d660326f8a4a9fa6662cb9129257
+  configs/deepseek.env.example: 41f4aee518d758f4a831fb39d56f21364b5f39970343af230fd407adb689722e
+  configs/hermes-reviewed-fragment.yaml: 6d82cab953970265d58b9621703d279df4b70510e50cc07441c47b6a49cb36de
+  configs/hermes-template-parser.profile.yaml.example: 99298fecff5bb0e47e1411ffcd01702a6985f58b8f97ce3f7a7ad77ddc434c29
+  configs/hermes-template-search.profile.yaml.example: 19f77fe617194678e654baca38d6fd089900f280212466110d86c28a195c1867
+  configs/local-runtime.env.example: 92b41a97def579f3deb184df44ff9999dc80fe6f5d0761ec24f508e37e3caed4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 9d2cd2912e9b93c0632651f7d2e9ed55602dbcd4a74455f5c6dc502a2a331b7c
+  contracts/candidate.schema.json: 3a26acb68e46aaefabb8c50fc70c644a9ba44232a2eca02516aba4385c073f19
+  contracts/exam-spec.schema.json: b57140d3079c4920f8c194b201dafcb1c3886df61fa8a9ad436a6c21e7862a9f
+  contracts/native-semantic-rebind-v1.schema.json: 02f0e58505f9a4743dad814a60913f4afad2b2a9c6e04d40d1a0e5f4322e9e51
+  contracts/native-template-bindings-v1.schema.json: 2dc48c5d20e1b9de2e0aea893807be40350a7090cb6d8f47c0365650136c86dc
+  contracts/public-question.schema.json: 26713585d3ebdfda05426d93360b88cf8df25a35c230e6e4d1aae7055dc900d5
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/student-candidate.schema.json: 00ecbdfb71f2c22bcbad49ddb4f2bb32313cb24305d1bceb4a0da52dd105ecfc
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 18de00ac32a388def0be82d6f8458e082e8a3189f6b487b3177d3bd155736562
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 06f704902ffaf9ad81157263fe3a45a01a9b7778db8cd868cc2cf4a851ec48a9
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  tests/frontend_conversation_regions.test.mjs: 6cefe0613d3056223492e20043645e42570b8949878e784f884d7391bcd830d4
+  tests/frontend_conversation_ui_steps.test.mjs: 0260e250c4b1c5ba48e1421e417a8099aefecb80a7e56bb71eb0f2d6fa36c118
+  tests/frontend_textbook_selection.test.mjs: 24d12daf296feba0deba77422cd5fd2305e769ff731cefd1a1faf7deb1b60983
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

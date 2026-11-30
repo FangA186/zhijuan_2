@@ -71,6 +71,1626 @@
       "url": "https://app.notion.com/p/3eaa7a41f60a8186a710d0969db22c14",
       "content_hash": "498aec39286cfc2e0ebf5771fda8e86b7b922a844a5e2f8f384d27a66138bcd3",
       "synced_at": "2026-09-29T02:39:54+00:00"
+    },
+    "BUG-20260929-004": {
+      "url": "https://app.notion.com/p/3eaa7a41f60a81808214efac0806f41e?pvs=204",
+      "content_hash": "c09d76174a4574ada439039d58722ca8e1ba341bdfebe1c760c6a747af556555",
+      "synced_at": "2026-09-29T14:39:36+00:00"
+    },
+    "BUG-20261001-001": {
+      "url": "https://app.notion.com/p/3eba7a41f60a81789071d80178a01474?pvs=204",
+      "content_hash": "e7cbb99bcd888622f3207b6c8585e92ba8186befc5771e200c8435e6c97c794f",
+      "synced_at": "2026-09-30T18:22:04+00:00"
+    },
+    "BUG-20261001-002": {
+      "url": "https://app.notion.com/p/3eba7a41f60a81e09e78c9d6c67663f3?pvs=204",
+      "content_hash": "50ed7a87c199470f57ab9df7fb32e436238173a4d5a28ad4e7e483e64eaf6f4a",
+      "synced_at": "2026-10-01T08:45:32+00:00"
+    },
+    "BUG-20261001-003": {
+      "url": "https://app.notion.com/p/3eba7a41f60a815eb19beda96fbe5572?pvs=204",
+      "content_hash": "90dbeaa845bdcf90107283b8820172acd2f9becc02940326e37927a2b4a1aad4",
+      "synced_at": "2026-10-01T08:45:36+00:00"
+    },
+    "BUG-20261001-004": {
+      "url": "https://app.notion.com/p/3eba7a41f60a81f2809bdfc68da3eaf1?pvs=204",
+      "content_hash": "00cf975d31beb8e77c78bf3e9032d693b428c4d71ebd1e26f2a9e3aca88ae73b",
+      "synced_at": "2026-10-01T08:45:41+00:00"
+    },
+    "BUG-20261001-005": {
+      "url": "https://app.notion.com/p/3eba7a41f60a81799728ed522e914667?pvs=204",
+      "content_hash": "ef82709148cb1a4d6a04bee169d4eb482880ad4f4ed89b887d92373bf5fdb47e",
+      "synced_at": "2026-10-01T08:45:45+00:00"
+    },
+    "BUG-20261001-006": {
+      "url": "https://app.notion.com/p/3eba7a41f60a8145b431e57c8cad1fce?pvs=204",
+      "content_hash": "f7210aa81ccc2a3484ade96820c221c1b11ab5bea4fc41e436193fc36020cd21",
+      "synced_at": "2026-09-30T18:22:05+00:00"
+    },
+    "BUG-20261001-008": {
+      "url": "https://app.notion.com/p/3eba7a41f60a818691e8dabf30e37788?pvs=204",
+      "content_hash": "bd788861154cbb681b947be4f9373c3ccf000a8207c74bd29495592d1c3bed31",
+      "synced_at": "2026-09-30T18:22:05+00:00"
+    },
+    "BUG-20261001-009": {
+      "url": "https://app.notion.com/p/3eca7a41f60a813292b3eee712b93514?pvs=204",
+      "content_hash": "4084c71442e99e8789e4b8ea9757c01a169fcbba00e59b736191a6c9864b775f",
+      "synced_at": "2026-10-01T08:45:50+00:00"
+    },
+    "BUG-20261001-010": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8193bfacde03ef09bf69?pvs=204",
+      "content_hash": "c02b74eb15963b9f08c07f68eff99481912bf547e8fca044db1e75be35e0d6d1",
+      "synced_at": "2026-10-01T08:46:09+00:00"
+    },
+    "BUG-20261001-011": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81f18072fd3fba149129?pvs=204",
+      "content_hash": "2e6d6567bdcbfaca76f43e76db75e1225ce7244d43fa70884da6801040f9547a",
+      "synced_at": "2026-10-01T05:35:56+00:00"
+    },
+    "BUG-20261001-012": {
+      "url": "https://app.notion.com/p/3eca7a41f60a816fb224ec09f52e4842?pvs=204",
+      "content_hash": "9f90e96f7e13ff1a1ba2ca123139a9c76a850ba7072fdb0210aefedd8c6cb959",
+      "synced_at": "2026-10-01T05:36:01+00:00"
+    },
+    "BUG-20261001-013": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81318e30df2e7e4da45b?pvs=204",
+      "content_hash": "de869c919d4e2ce248dd1aabbc65c689c6e9fb67cf24149098452d339f88ccf3",
+      "synced_at": "2026-10-01T08:46:13+00:00"
+    },
+    "BUG-20261001-014": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81ca9ef6d31b5ce38079?pvs=204",
+      "content_hash": "4e424ceb4f115e3fe7f16809892d3f3cc883873c359f7f3e9bb5586678ae56d8",
+      "synced_at": "2026-10-01T05:38:00+00:00"
+    },
+    "BUG-20261001-016": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81bdbdaac32a2ed5225c?pvs=204",
+      "content_hash": "630d0400f1155cfc7c4340620f281f9aeedf4910b591f49c062b8f3f56b578fa",
+      "synced_at": "2026-10-01T05:38:04+00:00"
+    },
+    "BUG-20261001-017": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81008641d2bbaca4e02d?pvs=204",
+      "content_hash": "87c123c59d6ae39d7c41004a6c138cc886aeaaa70ac7a784864f7571a6c6d5a8",
+      "synced_at": "2026-10-01T05:38:10+00:00"
+    },
+    "BUG-20261001-019": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8184b1e4d1d6955a6e16?pvs=204",
+      "content_hash": "ab3dbd677659498e70e79758918d6bb6d9647b877ccebb46d6dd99293e88ec56",
+      "synced_at": "2026-10-01T07:41:17+00:00"
+    },
+    "BUG-20261001-020": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8123b0c1d3f61bad41ae?pvs=204",
+      "content_hash": "8ed44557089fdaaa5175dc09d13da6b290300db49b48aa4b673809abda3b671e",
+      "synced_at": "2026-10-01T07:41:17+00:00"
+    },
+    "BUG-20261001-021": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8177b053fdd9bccb4a76?pvs=204",
+      "content_hash": "d2d7fac16a05c08f9fb7e5a207ec3479e31b4c2f04d3f3997b51cc10348ef664",
+      "synced_at": "2026-10-01T08:46:22+00:00"
+    },
+    "BUG-20261001-023": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81a68eeff9d07a1d65b3?pvs=204",
+      "content_hash": "902440d8cd096f2a8e10954cfc7f2ae190240c751154ef9a1c4f9f68dda88638",
+      "synced_at": "2026-10-01T07:41:18+00:00"
+    },
+    "BUG-20261001-024": {
+      "url": "https://app.notion.com/p/3eca7a41f60a812ba295db8cdb762f0f?pvs=204",
+      "content_hash": "943e75503f9372a34a2e8737d8dca26dd2189ec54c6fc54d8c115a6efc534a11",
+      "synced_at": "2026-10-01T08:46:53+00:00"
+    },
+    "BUG-20261001-025": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8108b060feaf6514c66f?pvs=204",
+      "content_hash": "4c98055b33d6503d8553928f58ece68799781d9736ff5e08501c13baf418259f",
+      "synced_at": "2026-10-10T14:19:23+00:00"
+    },
+    "BUG-20261001-026": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81a992c0c7a258e996c2?pvs=204",
+      "content_hash": "41d4b76d88ac803a8780953ff31d75a420996fe6134b19106484f5fe08cd2bf0",
+      "synced_at": "2026-10-01T08:46:59+00:00"
+    },
+    "BUG-20261001-028": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8136998dd6f668ad7527?pvs=204",
+      "content_hash": "f8f97112779d918c683ae61fdd60aa2ba46fe7e1f02ad1288066765045706ff5",
+      "synced_at": "2026-10-01T08:33:31+00:00"
+    },
+    "BUG-20261001-030": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81398b10fc3755e64c72?pvs=204",
+      "content_hash": "47fe8ffea3648e56bb226902879c91ee4ec620d95d7458d034fc3eead380ae25",
+      "synced_at": "2026-10-01T07:41:19+00:00"
+    },
+    "BUG-20261001-031": {
+      "url": "https://app.notion.com/p/3eca7a41f60a815c884bd8b0bd9052f8?pvs=204",
+      "content_hash": "57f8fe6f37ade5c9218b6af208e3878e23d5bf20cc9a3611843c44d31f2d29c2",
+      "synced_at": "2026-10-01T08:47:08+00:00"
+    },
+    "BUG-20261001-041": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81bdb2eac9ea41c0d90c",
+      "content_hash": "f23c0b2355e69a24d823ad322969166ffd13335a0d24ec82d30e79fba4533dbc",
+      "synced_at": "2026-10-01T08:40:15+00:00"
+    },
+    "BUG-20261001-018": {
+      "url": "https://app.notion.com/p/3eca7a41f60a819f8a4fd103711a5105",
+      "content_hash": "4b6eaad54d7c8fa543e2547c716ad7cad809b6bf4bffec7119a4f0f9b5ffefdc",
+      "synced_at": "2026-10-01T08:46:17+00:00"
+    },
+    "BUG-20261001-022": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8176ac0efcb6f5d8fd66",
+      "content_hash": "2cc38ee1a81045edaed5abe6aaac41752e2b2c1cda9daa746043b6b648ae791d",
+      "synced_at": "2026-10-01T08:46:27+00:00"
+    },
+    "BUG-20261001-027": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81649d5cefdd98df0f1d",
+      "content_hash": "9ed1cdfc68ae04db6dc99ad7e9cdb12d4729baa9fd03bc3578c5eba94053bd38",
+      "synced_at": "2026-10-01T08:47:03+00:00"
+    },
+    "BUG-20261001-029": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8103810de29fae43b116",
+      "content_hash": "8921131437dbb264f086ae819564f6f81c16de0ff34629dbcc9e533fa66ee6ea",
+      "synced_at": "2026-10-01T08:37:57+00:00"
+    },
+    "BUG-20261001-032": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81e0a33dcd3559cd60fc",
+      "content_hash": "f71388967596b56082405bd7a41d37c98cf260aef6a2ffb30befa58ed349ad9b",
+      "synced_at": "2026-10-01T08:47:45+00:00"
+    },
+    "BUG-20261001-033": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8111bd30d85fcbdfd84e?pvs=204",
+      "content_hash": "cca9ffda1c065cf3f0f16f71166aee41443ef55f33de0d08b77f258cfa7502fc",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-034": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81fd8953fafb86854419",
+      "content_hash": "0f72d4eda9f72cfa0e8514d0e4ef9211f9bff749c5b3eb461538415798da3206",
+      "synced_at": "2026-10-01T08:38:01+00:00"
+    },
+    "BUG-20261001-035": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81c8a72ff37827536f14?pvs=204",
+      "content_hash": "a746622f024b25c2b0ff64b9aec73f2151301cfeafeefdc7d4ee2074b45e0035",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-036": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8184bb87d2f18c5027c3?pvs=204",
+      "content_hash": "451e29ec307bac975e95c2bba3a6f8b2f83352e7ecf1f5e8c992dd774b5e11c3",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-037": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81219eace3a50ad7650a",
+      "content_hash": "1ec3385239975b69ef085a520b6b13edf0ffa5c1fa3c346bc0b31f31015df025",
+      "synced_at": "2026-10-01T08:38:07+00:00"
+    },
+    "BUG-20261001-039": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81d88f75c41250a02e3a",
+      "content_hash": "8303ab5b657faef66e5a8f72613774e2a87ac3f2c0dc857198e6358907d2cc61",
+      "synced_at": "2026-10-01T08:38:08+00:00"
+    },
+    "BUG-20261001-040": {
+      "url": "https://app.notion.com/p/3eca7a41f60a816cb646c891fa0920bd?pvs=204",
+      "content_hash": "52dc83956bddf1c8465048f738be4ee8b9dfd4dd3f3f9aa1bacc1aa2d0ec94b5",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-042": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81b79cf1f107926f13be",
+      "content_hash": "8a22b4f19653e099c51b06eb4c85d6c5345348f7a75aedd1f48acfac7d9a5c0d",
+      "synced_at": "2026-10-01T08:40:20+00:00"
+    },
+    "BUG-20261001-038": {
+      "url": "https://app.notion.com/p/3eca7a41f60a8130acc8dd71ef9ee9f0?pvs=204",
+      "content_hash": "8c7a6c4717b4095003d0b0eca48a5312016609b802d9f872c66d3b5d5ea616cc",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-015": {
+      "url": "https://app.notion.com/p/3eca7a41f60a81578149ff91aa5fa967?pvs=204",
+      "content_hash": "55f668107da3812a5e18fdc2b4c5021a5df51152f1451dde9ca7f81c7de6bd8e",
+      "synced_at": "2026-10-01T08:48:18+00:00"
+    },
+    "BUG-20261001-043": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81ca81c4e5468c81bb2e?pvs=204",
+      "content_hash": "f215c407dd239b197e21b54e901f5646d53d6799a92f5e08ae964f90db3d582f",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-044": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81adb9bdf1bf1b980405?pvs=204",
+      "content_hash": "47d4c0dad452abbdec261f264f0221b13c608966d6e79e9f5343253d68618275",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-045": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81ceb6e1ddb270bfffab?pvs=204",
+      "content_hash": "85a7874fb9b755fbc8cbeb03e8373318ebce9b41dd54192f7c796d76fdada8d4",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-046": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a8160b683c9eda465d618?pvs=204",
+      "content_hash": "aff0f0ee2ee1d7e157ad3235a89b2269c171b6802a2408932f8d9d24acd84586",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261001-047": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a8173b989dfe156564f39?pvs=204",
+      "content_hash": "bb4ff1b7569370884cfe490edac2b86d41f291a90dfb89d043780606c69131f2",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261005-001": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81d7b20ee9e96843d6aa?pvs=204",
+      "content_hash": "6f150943712bfe54f574e74705e849badd2b864e3f80ba8c0251c9db18c05850",
+      "synced_at": "2026-10-05T06:08:37+00:00"
+    },
+    "BUG-20261005-002": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a8114aca3f0cd849e8ac0?pvs=204",
+      "content_hash": "1317d56f63e33a9b40707a6c4ab748cc25b17fbc66700709bda94876bec40093",
+      "synced_at": "2026-10-05T06:08:38+00:00"
+    },
+    "BUG-20261005-003": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81f0b787c2a68c85f537?pvs=204",
+      "content_hash": "1668beaab9eee871b582c5dea7c80b49474c4d5fd8e28d1d784ae594e062420a",
+      "synced_at": "2026-10-05T06:08:38+00:00"
+    },
+    "BUG-20261005-004": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a8166976dd4eec24033c1?pvs=204",
+      "content_hash": "42936fadf5a3c4ee26894ec95538553d78d21ae93854b2380796f08f5efde50f",
+      "synced_at": "2026-10-05T06:08:38+00:00"
+    },
+    "BUG-20261005-005": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81778b66f3d2b14bc84a?pvs=204",
+      "content_hash": "87ae682348de5f2c610b675e5158670fe2d100221d36905cee0d65fe3a640c3c",
+      "synced_at": "2026-10-05T06:08:38+00:00"
+    },
+    "BUG-20261005-006": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a810bb3ccfcbdb14c2b67?pvs=204",
+      "content_hash": "931447fa82083e842dacd34b11b2ac71dbf8dcab5bcd9e6cd189d209724ad5e9",
+      "synced_at": "2026-10-05T06:08:38+00:00"
+    },
+    "BUG-20261005-007": {
+      "url": "https://app.notion.com/p/3f0a7a41f60a81f9bcf7f2a120c07c1b?pvs=204",
+      "content_hash": "86e726667f4c9e6443cab531f3312e3f6318ce878b345b62aba1b7d4ac937601",
+      "synced_at": "2026-10-05T06:09:18+00:00"
+    },
+    "BUG-20261007-001": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a814790a9d3c19781ff4c?pvs=204",
+      "content_hash": "7b3fcc885365f1b03979a8f06afb945ba3c282d3849d80ff2b72157d7de50c98",
+      "synced_at": "2026-10-09T03:32:46+00:00"
+    },
+    "BUG-20261009-001": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a8167a49dcb966ffcea1f?pvs=204",
+      "content_hash": "fcfc9bcb572e8535741fceb49575d5978acbe4bcd54d3338f030c4690bdb31f4",
+      "synced_at": "2026-10-09T03:32:46+00:00"
+    },
+    "BUG-20261009-002": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81d09976dcc864ee7fc9?pvs=204",
+      "content_hash": "e7361828229ce59ed402aa8f603efbee2d8920d7064a960119116216995d36f2",
+      "synced_at": "2026-10-09T03:32:46+00:00"
+    },
+    "BUG-20261009-004": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81fe8a23d59c11bc903c?pvs=204",
+      "content_hash": "c2361d19c4abbf98ac1eaf9f68da709fb2a4bb332e1f26fb47b84b6270ea70ca",
+      "synced_at": "2026-10-09T03:32:46+00:00"
+    },
+    "BUG-20261009-008": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a8198b6c0c19bcc7b3b9d?pvs=204",
+      "content_hash": "2b536def897522a6148255655369ff97407ff7cb47ce11a1d337771c43657dd2",
+      "synced_at": "2026-10-09T03:32:46+00:00"
+    },
+    "BUG-20261009-009": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a8164b30cd51f878ea92b?pvs=204",
+      "content_hash": "0c5bf74ea95b4dbaeb6e2bafb610696730c7d94f9dc72478f8426bad98b2cd31",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-010": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81b39225fc49ddf83e34?pvs=204",
+      "content_hash": "ea4e6021f148d29aa019d42f551fb4b56b0ef2056ab4b321dd91459962c8249d",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-011": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81719dfbf60e6b3257f9?pvs=204",
+      "content_hash": "93e3fb5f976c0155916cec059a2616276eae5bdb6dc863f2eecb4a99e9a596fb",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-012": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a811b9ccdd90e4ed30902?pvs=204",
+      "content_hash": "72abc97d5b38f1dfb81233743b8f0f2baef870f32f70a9a2bf12efbd2be3042f",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-015": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81fc8220d8c8217294d1?pvs=204",
+      "content_hash": "f9fc869f982d570d99741cc0b3b687f7d09d0d2c3e4ea7fbdc93f83106d919a9",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-016": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81d8be9fca74cc68bbb2?pvs=204",
+      "content_hash": "e350a0be4230e889228a810e1f4ba62928514128ec34a3799af3997e2320b06b",
+      "synced_at": "2026-10-09T03:32:47+00:00"
+    },
+    "BUG-20261009-017": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81b88b61ca3af6af53d6?pvs=204",
+      "content_hash": "1b424395cda30462af470eb94a3e8d9380a34a3a3c2e15037093672359b695ec",
+      "synced_at": "2026-10-09T03:32:48+00:00"
+    },
+    "BUG-20261009-020": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a8144a839c755e153087c?pvs=204",
+      "content_hash": "7571a5a2f3a9ef0f158cf838695bb661ae9fb08a0d2289edf832ca6ca36386d9",
+      "synced_at": "2026-10-09T03:32:48+00:00"
+    },
+    "BUG-20261009-023": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a815b8755f853320a05ed?pvs=204",
+      "content_hash": "38a9ce48f850818bb30867866d5253aa3e0071bf3bd570c55461b2e068bf84eb",
+      "synced_at": "2026-10-09T03:32:48+00:00"
+    },
+    "BUG-20261009-024": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81b88176e548814e065e?pvs=204",
+      "content_hash": "17693f5daf58421ec1d5d6fab210738e30094fdf05ae58bd5d4af0189f67d930",
+      "synced_at": "2026-10-09T03:32:48+00:00"
+    },
+    "BUG-20261009-025": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81f59facf7ffe8c40d68?pvs=204",
+      "content_hash": "ac376524c427abccb4e4fc08d2c86fdaa6e53187291d26a48bf9863bb2e5568d",
+      "synced_at": "2026-10-09T03:51:40+00:00"
+    },
+    "BUG-20261009-034": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a812fbdf4d9d9de35b2d4?pvs=204",
+      "content_hash": "6ae863de02a8f5dc7a0a4686372df06132ef8448536fedfd8791ee93f014ddc5",
+      "synced_at": "2026-10-09T04:49:19+00:00"
+    },
+    "BUG-20261009-035": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a818bb9d6ef24be3d538a?pvs=204",
+      "content_hash": "1b9e8ecc3644ffa162478dfea3b6a694474e5638be7906c845e8fb9f31854af9",
+      "synced_at": "2026-10-09T04:49:19+00:00"
+    },
+    "BUG-20261009-036": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81599e9bd69e19bf0e79?pvs=204",
+      "content_hash": "48b61306fb7b92e7705eba3e4fcdc28126cb6ef2ee18f1a0b3f5e3047d5053ac",
+      "synced_at": "2026-10-09T04:49:19+00:00"
+    },
+    "BUG-20261009-032": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81f1a36fca572fa276c6?pvs=204",
+      "content_hash": "0b9b3da97c2b1c0849758ed4068c667416dd86af9fc0502cca3772646f94d20c",
+      "synced_at": "2026-10-09T04:50:41+00:00"
+    },
+    "BUG-20261009-044": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a8191a8c2feec7b118304",
+      "content_hash": "bf2698002ea52770d39798ed2f5db3d471a200f14ccc2ddfa6ec713c1b0e2ecb",
+      "synced_at": "2026-10-09T07:53:27+00:00"
+    },
+    "BUG-20261009-045": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a818aa709e07a3e00d922",
+      "content_hash": "7bcd53ec67f316e9484940b7dfde2ccdc74b685db7dedf9ed9ddb78c5c666377",
+      "synced_at": "2026-10-09T12:04:26+00:00"
+    },
+    "BUG-20261009-046": {
+      "url": "https://app.notion.com/p/3f4a7a41f60a81258a7bf15ec26fa537",
+      "content_hash": "a58d2722cd284916f6d823cb63172b02660a3e5642ad13e202077a95f1b7e426",
+      "synced_at": "2026-10-09T12:24:20+00:00"
+    },
+    "BUG-20261010-001": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a819288aeddbd5c4ec1f8?pvs=204",
+      "content_hash": "36a0deffe20e74e79e19c204b92acbb6d0acdcd26738c6b152250f37d87b1080",
+      "synced_at": "2026-10-10T10:08:48+00:00"
+    },
+    "BUG-20261010-002": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a8173949cd92066e21195?pvs=204",
+      "content_hash": "ac1c3443f4e3f15fc59152fbc888192b54c2e3a94210498c1e1b6dd4bd597119",
+      "synced_at": "2026-10-10T10:29:45+00:00"
+    },
+    "BUG-20261010-003": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a8124867ae43e35e3e31b?pvs=204",
+      "content_hash": "bd8bf7d5ed2ad6ba729340812c598ec73d5839e240d3b57e4ae8bdf21ead94a9",
+      "synced_at": "2026-10-10T10:43:10+00:00"
+    },
+    "BUG-20261010-004": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a81948da7da5bb1923dd2?pvs=204",
+      "content_hash": "c758490d2e2ff7e6b28deb96a3879731aec51db6489dd37546f5e7320c38523d",
+      "synced_at": "2026-10-10T10:43:12+00:00"
+    },
+    "BUG-20261010-005": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a81ea9a6ace9771beb9d3?pvs=204",
+      "content_hash": "1508b21ba5f2b758b8580433f8d2975d7020c6fdc1c1eb1977111fa20001bb71",
+      "synced_at": "2026-10-10T11:12:40+00:00"
+    },
+    "BUG-20261010-006": {
+      "url": "https://app.notion.com/p/3f5a7a41f60a81528997e13ff8f162ca?pvs=204",
+      "content_hash": "2d2dfce6ffb007d9b60128b3164affd31ecadabcf60311108080a4f23243ff6c",
+      "synced_at": "2026-10-10T15:14:08+00:00"
+    },
+    "BUG-20261011-001": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a81a88711ebfdc1f68311?pvs=204",
+      "content_hash": "a320b713abec8fde5e86866371f9828261a001b71ed356413871b002a8b7402e",
+      "synced_at": "2026-10-11T14:33:28+00:00"
+    },
+    "BUG-20261011-002": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a819fa413d188341b81da?pvs=204",
+      "content_hash": "1780f57d81d49dcbd352887427848a2551fe0dbf23503550a7765868ccd66929",
+      "synced_at": "2026-10-11T14:33:28+00:00"
+    },
+    "BUG-20261012-001": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a81608be9d724a3b4876b?pvs=204",
+      "content_hash": "c1f47864703beb94c98febf28bf09cc141ef0e9c7ceac1c492cc1d13eb34c44c",
+      "synced_at": "2026-10-11T16:46:23+00:00"
+    },
+    "BUG-20261012-002": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a8128af97e29056a7df13?pvs=204",
+      "content_hash": "cb19c53ee91a3731a6858bf8f7280324a1390e38a255a848031f41a7e963a175",
+      "synced_at": "2026-11-03T12:29:52+00:00"
+    },
+    "BUG-20261012-004": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a8111ac0ed8dfd94adae8?pvs=204",
+      "content_hash": "a5ace4921fa4610c2d6d6ebbf3471147ca943b666d32c023e32c6f3ddffb1eee",
+      "synced_at": "2026-10-11T16:53:01+00:00"
+    },
+    "BUG-20261012-003": {
+      "url": "https://app.notion.com/p/3f6a7a41f60a8149b2c6c54f0c59f4c1?pvs=204",
+      "content_hash": "6f4ac5e904bbffdf289cc1ba2afcbc931612ccf62c038e6004e8ea8a6373c196",
+      "synced_at": "2026-10-11T16:56:38+00:00"
+    },
+    "BUG-20261012-005": {
+      "url": "https://app.notion.com/p/3f7a7a41f60a8134b491fd606bb5a84b?pvs=204",
+      "content_hash": "c94b4f95285181bbfbb862d9a6ee7b242af9fc8e9cdc2744a638dba7d90e79e7",
+      "synced_at": "2026-10-12T04:28:50+00:00"
+    },
+    "BUG-20261012-006": {
+      "url": "https://app.notion.com/p/3f7a7a41f60a81229fd0d689c21fc6e5?pvs=204",
+      "content_hash": "3b7daf81dd931144aff0cd64b51822c9a6ee5b611b6840c54d5ebd605186e06e",
+      "synced_at": "2026-10-12T04:28:50+00:00"
+    },
+    "BUG-20261012-007": {
+      "url": "https://app.notion.com/p/3f7a7a41f60a811198a8d9359ef57294?pvs=204",
+      "content_hash": "3955db2e7611afcdfcd85c0f04aae2e9dc7c33b16fae4c3945369f5ae750f5f7",
+      "synced_at": "2026-10-12T04:28:50+00:00"
+    },
+    "BUG-20261013-001": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a81979d29d5209b2c2441",
+      "content_hash": "c4e93263f704eaa064ce6dfb158253f8e69270ce93abbe5c71854c385956251f",
+      "synced_at": "2026-10-13T14:04:28+00:00"
+    },
+    "BUG-20261013-002": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a812eb572f2ef98fc5c7b",
+      "content_hash": "b2fc8c1451b45c65468575f6f94d25103baaa88d374ae73c5ee163306b20001b",
+      "synced_at": "2026-10-13T14:04:28+00:00"
+    },
+    "BUG-20261013-003": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a81f19d47e607f527d6e3",
+      "content_hash": "8a29b49de24c0141e1d7ffe12dc2106ee0a9d997fe36256f5c7ab36e126c1b32",
+      "synced_at": "2026-10-13T14:09:06+00:00"
+    },
+    "BUG-20261013-004": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a81989941c985b45e93d5",
+      "content_hash": "4199c21a08dc19829b39526efbdbf4c8c4b200e0033f80cc3cfe0811240e0256",
+      "synced_at": "2026-10-13T14:45:45+00:00"
+    },
+    "BUG-20261013-006": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a8137a11ad347e138889f",
+      "content_hash": "3107ef75d0c46cf5b545ad5358c08a6a676697e2f1c67b341bccb432a2edaed8",
+      "synced_at": "2026-10-13T15:33:43+00:00"
+    },
+    "BUG-20261014-001": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a8149b3d4ff802e605e5e",
+      "content_hash": "99d6147bcfa4c28f5a9dd308fc1f56e67ace74cd01f93326144854f1808e4044",
+      "synced_at": "2026-10-13T16:30:05+00:00"
+    },
+    "BUG-20261014-002": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a812b91bfd21c2290cc93",
+      "content_hash": "5be5dcee8f37ad092f26aca66336b48b2d05f8d969913e644450caaeb87f9ec1",
+      "synced_at": "2026-10-13T16:30:06+00:00"
+    },
+    "BUG-20261014-003": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a8115afa7d14134aeacbf",
+      "content_hash": "086e3eb723e7960c87f21a68324f67badf63c50d33126daa18ca7755fac9c120",
+      "synced_at": "2026-10-13T16:30:06+00:00"
+    },
+    "BUG-20261014-004": {
+      "url": "https://app.notion.com/p/3f8a7a41f60a8162b3aed4149b40f705",
+      "content_hash": "95e0f13a8a9f1134ca349bb09f4be75bdbc226347800e63df4f2df080bb2ec6a",
+      "synced_at": "2026-10-13T16:49:40+00:00"
+    },
+    "BUG-20261014-005": {
+      "url": "https://app.notion.com/p/3f9a7a41f60a81a3a19df2897deb9bf0",
+      "content_hash": "a3a5d2b11e1bf3e3ad7ee44e374796bd08b0f1e1536a55bc067364f9373787e9",
+      "synced_at": "2026-10-14T03:45:20+00:00"
+    },
+    "BUG-20261014-006": {
+      "url": "https://app.notion.com/p/3f9a7a41f60a8108abead38bbbff1294",
+      "content_hash": "f539f07004386cbc0b111eab5fdcb74f69927e547aaf9d75d2aaaf646e0b17a3",
+      "synced_at": "2026-10-14T03:45:20+00:00"
+    },
+    "BUG-20261014-007": {
+      "url": "https://app.notion.com/p/3f9a7a41f60a8149b81deafc0289ad20",
+      "content_hash": "d854968adc9d40d942bcfaa70504e06fa69d175392855826d4c094d92d1c22a2",
+      "synced_at": "2026-10-14T04:12:18+00:00"
+    },
+    "BUG-20261015-003": {
+      "url": "https://app.notion.com/p/3faa7a41f60a81078767ec91f635cdf5",
+      "content_hash": "ee87914997d34d6ebce95a43a7ba0042dc1fed196d0fe46f37e64b8c85941ade",
+      "synced_at": "2026-10-15T13:07:39+00:00"
+    },
+    "BUG-20261015-004": {
+      "url": "https://app.notion.com/p/3faa7a41f60a810f93ddc03f8f9d0430",
+      "content_hash": "cc753917420e2da8031885f5f4eb442722e8810e804e78ffbe00d14cf00c1526",
+      "synced_at": "2026-10-15T13:07:40+00:00"
+    },
+    "BUG-20261018-001": {
+      "url": "https://app.notion.com/p/3fca7a41f60a81a89c97c6569dc3f9fa?pvs=204",
+      "content_hash": "60e3fcf6e222e705e9a9db4853810a1d54e6bcf4bf9cbbc9420a90620699e0e3",
+      "synced_at": "2026-10-17T17:45:31+00:00"
+    },
+    "BUG-20261018-002": {
+      "url": "https://app.notion.com/p/3fca7a41f60a810a985fead7b2cb52e9?pvs=204",
+      "content_hash": "bbc0c1876b1960b18400b4468b8f0d02df6bb1cb4a700d69ed7d6e963f950b4f",
+      "synced_at": "2026-10-17T17:45:31+00:00"
+    },
+    "BUG-20261018-003": {
+      "url": "https://app.notion.com/p/3fca7a41f60a8105a8ead411897584df?pvs=204",
+      "content_hash": "c226377caab0bd8a4acc32a2ddcacd2429daf7bfb66a39b101d68ec71002c39f",
+      "synced_at": "2026-10-17T17:45:32+00:00"
+    },
+    "BUG-20261018-004": {
+      "url": "https://app.notion.com/p/3fca7a41f60a815fb6b7e3fc13fa134b?pvs=204",
+      "content_hash": "7392167d356e8503c4ea1d8c5cef14e57e3e4a6bf837c4bcf57119b27947d1c1",
+      "synced_at": "2026-10-17T17:50:07+00:00"
+    },
+    "BUG-20261018-005": {
+      "url": "https://app.notion.com/p/3fca7a41f60a816ba1e2db926e1c5815?pvs=204",
+      "content_hash": "55d8ee19f8299348a5b5416b6a37f171369ea4943a4999f97f291db47751be20",
+      "synced_at": "2026-10-17T17:48:39+00:00"
+    },
+    "BUG-20261018-006": {
+      "url": "https://app.notion.com/p/3fca7a41f60a812dacd9c2314f9c5f35?pvs=204",
+      "content_hash": "3c05dfd875ef10f9516244bf00f2e4b22ffc98b764f621df8b078383c576f7c9",
+      "synced_at": "2026-10-17T17:51:47+00:00"
+    },
+    "BUG-20261018-007": {
+      "url": "https://app.notion.com/p/3fca7a41f60a817ea018f4c113434e88?pvs=204",
+      "content_hash": "40374cd0c8a870ffa9272884404a0b8d40220194207bb713f0c3087955133939",
+      "synced_at": "2026-10-17T17:55:32+00:00"
+    },
+    "BUG-20261018-008": {
+      "url": "https://app.notion.com/p/3fca7a41f60a8144b8b7cd1ed14be908?pvs=204",
+      "content_hash": "5cc89f1df7ee160b945c1be5d6a4ede20f85855ff2cc2f4ab489f7ab87907026",
+      "synced_at": "2026-10-17T18:02:49+00:00"
+    },
+    "BUG-20261018-009": {
+      "url": "https://app.notion.com/p/3fda7a41f60a8149a3a0c48b2fe37413?pvs=204",
+      "content_hash": "92b1bff48d95a3bea36092a247bb99374c5897e58f9b3f830f04c7f50eb052c9",
+      "synced_at": "2026-10-18T13:50:52+00:00"
+    },
+    "BUG-20261018-010": {
+      "url": "https://app.notion.com/p/3fda7a41f60a81b49a93e13da900a9fa?pvs=204",
+      "content_hash": "05d37b336639b1babf452bab64ea4aaedbd8c468bdee8d310eafc865b32409f4",
+      "synced_at": "2026-10-18T13:50:52+00:00"
+    },
+    "BUG-20261018-011": {
+      "url": "https://app.notion.com/p/3fda7a41f60a815c8468f4e31187753e?pvs=204",
+      "content_hash": "627efe69d60baf7875e64acc7d47e18f4f0fde939e196ac5f5a942e6612e5f22",
+      "synced_at": "2026-10-18T13:50:52+00:00"
+    },
+    "BUG-20261018-012": {
+      "url": "https://app.notion.com/p/3fda7a41f60a816a81c9e912137b4add?pvs=204",
+      "content_hash": "d3af8975fc376db916ef4ee70d86183357c75826582d83a582238fb5059eee8a",
+      "synced_at": "2026-10-18T13:50:53+00:00"
+    },
+    "BUG-20261018-015": {
+      "url": "https://app.notion.com/p/3fda7a41f60a817d9feacb152a14d37e",
+      "content_hash": "825fa6391e72e10aa604ee682319e5671ac6a6d95c54da16e0448bcba576d9ba",
+      "synced_at": "2026-10-18T15:36:52+00:00"
+    },
+    "BUG-20261018-016": {
+      "url": "https://app.notion.com/p/3fda7a41f60a813b9d2afa325a630b95",
+      "content_hash": "d4d8c798e97a035b6eb9bcf91cab31d579e8ab4c825a8f3c47f239650add3cf0",
+      "synced_at": "2026-10-18T15:46:21+00:00"
+    },
+    "BUG-20261019-002": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81adb395c0c9f556afa3",
+      "content_hash": "d941dc0d293576e4f6c7ff433401adccd71e636be2a4a70b89a66832b483902a",
+      "synced_at": "2026-10-19T14:59:11+00:00"
+    },
+    "BUG-20261019-003": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81cca18cf8ca2a2b3e68",
+      "content_hash": "76ded749e44d884fc57a384247830535f315b394c90a509a8000bce56647ada6",
+      "synced_at": "2026-10-19T15:01:52+00:00"
+    },
+    "BUG-20261019-004": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81fb8372fb4191d80f58",
+      "content_hash": "e92b5288e00a31d2aef7950a9151414df9547bd94ac6a55cf70fffcb526b7c77",
+      "synced_at": "2026-10-19T15:13:43+00:00"
+    },
+    "BUG-20261019-001": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81e28894f23af4922ea7?pvs=204",
+      "content_hash": "b2d8f68bce0dc722dd8fa375a61d2f66490db4ba0e99537328780647fd8372e8",
+      "synced_at": "2026-10-19T15:24:56+00:00"
+    },
+    "BUG-20261019-005": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81eba3d8ef6f29de93a9?pvs=204",
+      "content_hash": "df6d90a30c969d926e8acd0d204e073af0a67fc0c239b4d9806815a7be5698e5",
+      "synced_at": "2026-10-19T15:24:56+00:00"
+    },
+    "BUG-20261019-006": {
+      "url": "https://app.notion.com/p/3fea7a41f60a814c9bfbf795faee2c3f?pvs=204",
+      "content_hash": "62b5f89f47170646c23ebbe52d16fc77529df11e417dc1ae460b810ae4457082",
+      "synced_at": "2026-10-19T15:29:57+00:00"
+    },
+    "BUG-20261019-007": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81a9b8e0fd91e611c71c",
+      "content_hash": "78887660ed4e7a5d75cd6f72ff1c85ee99c0981c6183350516698a01fbff8fbb",
+      "synced_at": "2026-10-19T15:35:12+00:00"
+    },
+    "BUG-20261019-008": {
+      "url": "https://app.notion.com/p/3fea7a41f60a813ab5e2cbc5bed45d34?pvs=204",
+      "content_hash": "70cad61204ad60d21a781e19a4a22d7cbfd09fd2e9d81e4b5e5baf5f86ea8739",
+      "synced_at": "2026-10-19T15:35:50+00:00"
+    },
+    "BUG-20261019-009": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81669cf2e2029ab895b4?pvs=204",
+      "content_hash": "512ffea01b7c0b579dd42a9a8d656e10f3ae4bef991c7f43bdd02e6e38b5da17",
+      "synced_at": "2026-10-19T16:00:07+00:00"
+    },
+    "BUG-20261019-010": {
+      "url": "https://app.notion.com/p/3fea7a41f60a8148a067fec777149852?pvs=204",
+      "content_hash": "8ab85ac7aa0a7fe6f26b6888990df125ae229567c224bcce5b1499745e898cc4",
+      "synced_at": "2026-10-19T16:00:07+00:00"
+    },
+    "BUG-20261020-001": {
+      "url": "https://app.notion.com/p/3fea7a41f60a8128a97df97a1613f945?pvs=204",
+      "content_hash": "ac46841d05ba02fb6a6f1f6b11c69bb426926784d7b368c6999d8e767e2296b2",
+      "synced_at": "2026-10-19T16:06:39+00:00"
+    },
+    "BUG-20261020-002": {
+      "url": "https://app.notion.com/p/3fea7a41f60a812f9b61e0c5df0a8e68",
+      "content_hash": "b4b040c39ab41fb79d731f85339ab72e0ea2abccbcab6f8d12cad8d0ac239784",
+      "synced_at": "2026-10-20T14:21:29+00:00"
+    },
+    "BUG-20261020-003": {
+      "url": "https://app.notion.com/p/3fea7a41f60a81f8a9e9c7fb7e6eb3db",
+      "content_hash": "7e118c375c1582eac87987fe7619c600462045f68e54da3cb3ea7e19fc3f2d31",
+      "synced_at": "2026-10-19T16:15:24+00:00"
+    },
+    "BUG-20261020-004": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a817ea7b7f0ed4c866fa2",
+      "content_hash": "a5a47686055e23fbbd2a80d2d928887072c0d7405394622ae1635f94f5fe40d6",
+      "synced_at": "2026-10-20T09:23:49+00:00"
+    },
+    "BUG-20261020-005": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81248d43e492dffb3cbc",
+      "content_hash": "6704893d10419683beba10ec306fc603cc896c746dd9222339a4df2174cd8ef1",
+      "synced_at": "2026-10-20T09:52:32+00:00"
+    },
+    "BUG-20261020-006": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a8107917af3e0fcfd7c5b?pvs=204",
+      "content_hash": "d3ac1cfd4afc972e6e3fd223371ce98d30b5050d024b23348d20d364bf8ffb9d",
+      "synced_at": "2026-10-20T11:07:30+00:00"
+    },
+    "BUG-20261020-007": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81859631d52b58f4139c?pvs=204",
+      "content_hash": "659a925df24f8b1bc18746ddba5a8a6c3fd1eae29f856aa0009850b491024446",
+      "synced_at": "2026-10-20T11:07:31+00:00"
+    },
+    "BUG-20261020-008": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81e0ac54efbabb07ff90?pvs=204",
+      "content_hash": "04f2730bb99e72b79c1e772ca4992b943841c3a0890e91ce0cbc71b814f4e846",
+      "synced_at": "2026-10-20T11:07:31+00:00"
+    },
+    "BUG-20261020-009": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81fea79dfdaa24431c41?pvs=204",
+      "content_hash": "58431a5ad82c8035e187ad89fe62d645ec70b95e443a4246b180dbcf562c9931",
+      "synced_at": "2026-10-20T11:07:31+00:00"
+    },
+    "BUG-20261020-010": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81ea8e4debf688b813cc?pvs=204",
+      "content_hash": "75228584501467f6207f0cbf43a13af3c34b0f69c4874905290d2367da67f83a",
+      "synced_at": "2026-10-20T11:07:31+00:00"
+    },
+    "BUG-20261020-011": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81269ad1dc32e52d0e44?pvs=204",
+      "content_hash": "fff7cbc78964483983143e590482084f64b60f0fac3be37f0c0b66bae078d69f",
+      "synced_at": "2026-10-20T12:55:10+00:00"
+    },
+    "BUG-20261020-012": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a811facfbd1cd3df36895?pvs=204",
+      "content_hash": "ca7cddc5f2d9d73fa3afc8d980ee509d303cd6774a78473bb06263b2d5783414",
+      "synced_at": "2026-10-20T13:57:18+00:00"
+    },
+    "BUG-20261020-013": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81f9b109d8c5320fcd2e?pvs=204",
+      "content_hash": "0876259bf2da63753fb888fbb1463f7a9b0c866ce440cca8bf7c80ad6f8bfbc1",
+      "synced_at": "2026-10-20T12:55:11+00:00"
+    },
+    "BUG-20261020-014": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81c38daad67c94e9dd3b?pvs=204",
+      "content_hash": "d971c5a7ff16d73d2bea243b68cf53c0c4a2e80214f1a418aa057566d7a58226",
+      "synced_at": "2026-10-20T13:57:18+00:00"
+    },
+    "BUG-20261020-015": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81e29ee6ca18722a16fc?pvs=204",
+      "content_hash": "b22d876265a3dd50358170da9cf32d869a71c1d75b3fa12474a61c5550f0026c",
+      "synced_at": "2026-10-20T14:21:29+00:00"
+    },
+    "BUG-20261020-016": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a814ab2c3c5a5529ffbe8?pvs=204",
+      "content_hash": "4519975c5d988e239f558f8455f6664a5abcd69dc90dda768e84cd9ffd809e15",
+      "synced_at": "2026-10-20T14:21:29+00:00"
+    },
+    "BUG-20261020-017": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81a7aac8cb9114373ba1?pvs=204",
+      "content_hash": "d522c9a1340ed6b360f9a9eb9dc781e10495d7c69960497493995c4efe4f0cc4",
+      "synced_at": "2026-10-20T14:21:30+00:00"
+    },
+    "BUG-20261020-018": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81e888dddfe852919278?pvs=204",
+      "content_hash": "11779a5c8654f471a5aed8d84620765c9e6cb9d73dd66312c0531123e9a61a15",
+      "synced_at": "2026-10-20T14:21:30+00:00"
+    },
+    "BUG-20261020-019": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a81d38e15e58c7ccf3328?pvs=204",
+      "content_hash": "c768bb2523247a2c9dac2bb87f5c1331b122225515a8f7b8ad2055d4cee0a201",
+      "synced_at": "2026-10-20T15:30:00+00:00"
+    },
+    "BUG-20261020-020": {
+      "url": "https://app.notion.com/p/3ffa7a41f60a816dbec3fae153b968ed?pvs=204",
+      "content_hash": "b00d92558c38312dcc732b490cb4288cf5e68e6b46c58e67957e952ea5bc1cce",
+      "synced_at": "2026-10-20T15:30:00+00:00"
+    },
+    "BUG-20261020-021": {
+      "url": "https://app.notion.com/p/400a7a41f60a81ecafebfa165a86d4fe?pvs=204",
+      "content_hash": "ca86ae3304b16adac5a69339f00ceb4892d6218a21b1e773263780bc004af960",
+      "synced_at": "2026-10-21T06:28:36+00:00"
+    },
+    "BUG-20261020-022": {
+      "url": "https://app.notion.com/p/400a7a41f60a81d18107f14a19e43eca?pvs=204",
+      "content_hash": "09c2af15a7fc0818812cc15b8fb909119b7fae78c6a7087c33476de4b2dd358d",
+      "synced_at": "2026-10-21T06:28:36+00:00"
+    },
+    "BUG-20261021-001": {
+      "url": "https://app.notion.com/p/400a7a41f60a81a8b02ccdfa7f9119e2?pvs=204",
+      "content_hash": "ca6f4ab28d568cb08b1b337c1b1923b76ca2854556bdcfe00c8202de4a79d644",
+      "synced_at": "2026-10-21T09:16:48+00:00"
+    },
+    "BUG-20261021-002": {
+      "url": "https://app.notion.com/p/400a7a41f60a81378047dace135e7714",
+      "content_hash": "5040ed435a602e285ee9adce1363fde79bb5dc04af48e1c2a34bf5dc4e0a5a7a",
+      "synced_at": "2026-11-12T17:53:33+00:00"
+    },
+    "BUG-20261021-003": {
+      "url": "https://app.notion.com/p/400a7a41f60a810b93b8d2bfc5c5753c?pvs=204",
+      "content_hash": "a72b7fc6e9224a1bc7c437d4d7562efced41ffdb93047288f8fc11f52c7e15d2",
+      "synced_at": "2026-10-23T19:47:41+00:00"
+    },
+    "BUG-20261021-004": {
+      "url": "https://app.notion.com/p/400a7a41f60a81febcdecf5528dffaf8?pvs=204",
+      "content_hash": "7a0fe72e6d21fa3b6499b6849ed4efc762a2102f9c6ff2891b565fccd21b644b",
+      "synced_at": "2026-10-21T12:33:19+00:00"
+    },
+    "BUG-20261021-005": {
+      "url": "https://app.notion.com/p/400a7a41f60a81cfa1ece91b72eefec6",
+      "content_hash": "57e14768b8796b184ca4c45d90e778b764c6865154ad707ecb2836c3779aa799",
+      "synced_at": "2026-10-21T13:27:07+00:00"
+    },
+    "BUG-20261021-006": {
+      "url": "https://app.notion.com/p/400a7a41f60a81128275c3f6eee21631",
+      "content_hash": "175819f36bb671c07d7d59cb89cc700f5d6df948150d5a46db2000f6b3164764",
+      "synced_at": "2026-10-21T14:21:00+00:00"
+    },
+    "BUG-20261021-007": {
+      "url": "https://app.notion.com/p/400a7a41f60a81fa8a3adfff082fe902",
+      "content_hash": "bf04698a65578ac3f3c5b031ef539455bd278a451f3c38abd377ee6e0a7445e5",
+      "synced_at": "2026-10-21T15:02:59+00:00"
+    },
+    "BUG-20261021-008": {
+      "url": "https://app.notion.com/p/400a7a41f60a810d9f13e958182b4adc",
+      "content_hash": "d6a5825e5237641b6c2e870aeb4e8c22fc9e67167dbe66b30f1a256332de7b7c",
+      "synced_at": "2026-10-21T15:02:59+00:00"
+    },
+    "BUG-20261021-009": {
+      "url": "https://app.notion.com/p/400a7a41f60a811d8f41f364bcabc8f1",
+      "content_hash": "ea1575f45d84302a35a97d311812ad5fa1341fc3d0000a643e06e86b7054143d",
+      "synced_at": "2026-10-21T15:02:59+00:00"
+    },
+    "BUG-20261021-010": {
+      "url": "https://app.notion.com/p/400a7a41f60a81e0aab1ecb23fdc4d03",
+      "content_hash": "fe8f60f87caffd19439a0de9acc0dd23b9f0f34208a511f916d476f567bb863d",
+      "synced_at": "2026-10-23T08:38:19+00:00"
+    },
+    "BUG-20261023-001": {
+      "url": "https://app.notion.com/p/402a7a41f60a81fa9e53df2e94b4f612",
+      "content_hash": "9eeed9725de30cb8adba1b7469174edcaf4d70b239dc90241366e87bd25fc5a6",
+      "synced_at": "2026-10-23T08:51:55+00:00"
+    },
+    "BUG-20261023-002": {
+      "url": "https://app.notion.com/p/402a7a41f60a81b6ab55d91338956b97",
+      "content_hash": "8bdbe1d8ffc15ac1a9460cf6f5c9334e730499dd152cb910f45327a42de479e9",
+      "synced_at": "2026-10-23T16:01:35+00:00"
+    },
+    "BUG-20261023-003": {
+      "url": "https://app.notion.com/p/402a7a41f60a816cb7a8d55bd9ea7cd1",
+      "content_hash": "0e8f97cb5459cbc01771fc7b9c00ec53632889039c3ceda1fdc84c21c35556e0",
+      "synced_at": "2026-10-23T16:01:35+00:00"
+    },
+    "BUG-20261023-004": {
+      "url": "https://app.notion.com/p/402a7a41f60a812dbb78f02183f930e1",
+      "content_hash": "75038d220b520ee6e3af39869cfd63c88b7725bee21961cd62e47bc417a84a5b",
+      "synced_at": "2026-10-23T16:01:36+00:00"
+    },
+    "BUG-20261023-005": {
+      "url": "https://app.notion.com/p/402a7a41f60a814e82d1df46b875e927",
+      "content_hash": "b01a3e5edcaa1bf787186630018f1bd6ce14d0522e4a366e2c20f0a7e6912f5c",
+      "synced_at": "2026-10-23T16:01:36+00:00"
+    },
+    "BUG-20261023-006": {
+      "url": "https://app.notion.com/p/402a7a41f60a8168a855f6992285c27d",
+      "content_hash": "3cf1f07425ff0fb28035fb0dac9e78b4c13d3a7bd80f7b3395df88f4bd95c2d0",
+      "synced_at": "2026-10-23T16:01:36+00:00"
+    },
+    "BUG-20261023-007": {
+      "url": "https://app.notion.com/p/402a7a41f60a816ab61fc89c631da316",
+      "content_hash": "d799b64d934750fc0af4e59a0677738ac9da330e405b9fffc2ad0d901bbd5e31",
+      "synced_at": "2026-10-23T16:06:14+00:00"
+    },
+    "BUG-20261024-001": {
+      "url": "https://app.notion.com/p/402a7a41f60a811bb5a8cbc4cbb87db9",
+      "content_hash": "33ff1c4fd0bf2dcab4cc682428c431b4f576dc152d27438be179133d61dbafe6",
+      "synced_at": "2026-10-23T16:06:15+00:00"
+    },
+    "BUG-20261024-002": {
+      "url": "https://app.notion.com/p/402a7a41f60a8187b837ec45972b9a64?pvs=204",
+      "content_hash": "6420032c34ce4ee2e2a48045d46c0460c0220ede3a8f0a10f66ae0ec9ab91ed2",
+      "synced_at": "2026-10-23T19:47:42+00:00"
+    },
+    "BUG-20261024-003": {
+      "url": "https://app.notion.com/p/402a7a41f60a814888f5dede889dc521?pvs=204",
+      "content_hash": "2857ec8dad209b31f7fc6d55adba470cc5337430b7be74c17544b71b9d6673e9",
+      "synced_at": "2026-10-23T19:53:33+00:00"
+    },
+    "BUG-20261024-004": {
+      "url": "https://app.notion.com/p/402a7a41f60a81dc9306fd6899997673?pvs=204",
+      "content_hash": "4a5cc01fe3792f1c74629db63be5f56ece6d9c005898cc98d77ec15de4d5390e",
+      "synced_at": "2026-10-23T19:47:43+00:00"
+    },
+    "BUG-20261024-005": {
+      "url": "https://app.notion.com/p/402a7a41f60a81a7a491dc9313bba70f?pvs=204",
+      "content_hash": "f5e9389f599706b9ce7f2069d350ea86004970d850fc243d8a230b0c04567d2f",
+      "synced_at": "2026-10-23T19:53:34+00:00"
+    },
+    "BUG-20261026-001": {
+      "url": "https://app.notion.com/p/405a7a41f60a81a893a4eae869414ace?pvs=204",
+      "content_hash": "2821dd1b1569428e55a58138d60bcb97ae2d377dbee0780960bcd4da0018f7ff",
+      "synced_at": "2026-10-26T07:50:29+00:00"
+    },
+    "BUG-20261026-002": {
+      "url": "https://app.notion.com/p/405a7a41f60a81c7be6ce5cc50319bbb?pvs=204",
+      "content_hash": "831c256d95fbcb4daedb6de3a4e1c9539c1e8ce39256de9151eae99cc27f6ea2",
+      "synced_at": "2026-10-26T07:50:29+00:00"
+    },
+    "BUG-20261026-003": {
+      "url": "https://app.notion.com/p/405a7a41f60a81d69eaed42ffb0cc289?pvs=204",
+      "content_hash": "e4c1c4a1c4b8ae61e48732fc2918951739e229c89f1e5d492a7eccbef586c607",
+      "synced_at": "2026-10-26T07:50:30+00:00"
+    },
+    "BUG-20261026-004": {
+      "url": "https://app.notion.com/p/405a7a41f60a81f8b19cedd936fbc1ee?pvs=204",
+      "content_hash": "9fac5b187bd82416d43bd372fb9e77bb1ddcd2bd536c1ae8eee99bba3c80d7d5",
+      "synced_at": "2026-10-26T07:50:30+00:00"
+    },
+    "BUG-20261026-005": {
+      "url": "https://app.notion.com/p/405a7a41f60a81ba8e76d2cc937d617a?pvs=204",
+      "content_hash": "29c3a4d20db2286d80d358914b2418250d07c0e69ea9a06510d77305e7f8da7d",
+      "synced_at": "2026-10-26T07:50:30+00:00"
+    },
+    "BUG-20261026-006": {
+      "url": "https://app.notion.com/p/405a7a41f60a811382faeb06c2e24569?pvs=204",
+      "content_hash": "b19258738c006f1e22e7d6cf94afdf58fd11a15edac9d6528d1a61fdec68efbd",
+      "synced_at": "2026-10-26T07:50:31+00:00"
+    },
+    "BUG-20261026-007": {
+      "url": "https://app.notion.com/p/405a7a41f60a81768fe0dde09c50c42c?pvs=204",
+      "content_hash": "9f19797408c6890277a4e175e0ce9dd7c46dc09697c86e6c5f6fd0f60d456a82",
+      "synced_at": "2026-10-26T07:50:31+00:00"
+    },
+    "BUG-20261026-008": {
+      "url": "https://app.notion.com/p/405a7a41f60a819c8773cd2657e5fa6d?pvs=204",
+      "content_hash": "c0dfa403b3ea4c9aca80973af766e683167d47e11420552870ab08d8282a868a",
+      "synced_at": "2026-10-26T07:50:31+00:00"
+    },
+    "BUG-20261026-009": {
+      "url": "https://app.notion.com/p/405a7a41f60a81119cddcd2cdc0c36c3?pvs=204",
+      "content_hash": "118bed195b0b8ca39d7847581ba37565a9cea4c8466d87d7ef54eb867610ae8b",
+      "synced_at": "2026-10-26T07:50:32+00:00"
+    },
+    "BUG-20261026-010": {
+      "url": "https://app.notion.com/p/405a7a41f60a8157a837ee5d5a1433ed?pvs=204",
+      "content_hash": "24029166dfc142576e6ebd6e3bcd74e10f7d8092d529c21618f4fd82ef185db4",
+      "synced_at": "2026-10-26T07:50:32+00:00"
+    },
+    "BUG-20261026-011": {
+      "url": "https://app.notion.com/p/405a7a41f60a819b947dc978607e7f0c?pvs=204",
+      "content_hash": "d1028a9864701d40829719ba5333aa5d59048c00b9b7edb49a333f3f3780cad3",
+      "synced_at": "2026-10-26T07:50:32+00:00"
+    },
+    "BUG-20261026-012": {
+      "url": "https://app.notion.com/p/405a7a41f60a819180b5e231317348ed?pvs=204",
+      "content_hash": "5ff73836484efbc41a085d593f40e6e3fc273e0f9a2af90b882e5f28600d2578",
+      "synced_at": "2026-10-26T07:50:33+00:00"
+    },
+    "BUG-20261026-013": {
+      "url": "https://app.notion.com/p/405a7a41f60a81de9caef94c667f0b5d?pvs=204",
+      "content_hash": "21df9178f665c3c74b5eb9af4e4afc32593719fff30a68531e43fa8da10f8728",
+      "synced_at": "2026-10-26T07:50:33+00:00"
+    },
+    "BUG-20261026-014": {
+      "url": "https://app.notion.com/p/405a7a41f60a813ebfdfe73d5a6174fd?pvs=204",
+      "content_hash": "8f7f8d3559d10bdc6b292a40383fce04d616826591692dafea7ab6689e0f86af",
+      "synced_at": "2026-10-26T07:50:34+00:00"
+    },
+    "BUG-20261026-015": {
+      "url": "https://app.notion.com/p/405a7a41f60a818687fdede9ef7a61a2",
+      "content_hash": "e1065ddb61c1f3f3f3094d5a0528a834b6db0327aa4e1870df38d57936e880b7",
+      "synced_at": "2026-10-26T12:32:27+00:00"
+    },
+    "BUG-20261027-001": {
+      "url": "https://app.notion.com/p/405a7a41f60a81e7afe7febda223b679",
+      "content_hash": "5469f9394b1496433328891b093d64f19c797ddda233be2b562f8a417f143d0c",
+      "synced_at": "2026-10-26T16:55:02+00:00"
+    },
+    "BUG-20261028-014": {
+      "url": "https://app.notion.com/p/407a7a41f60a81a28190d5d1718efa3b",
+      "content_hash": "135f4830c4b21a94083bc7ee5db78b68fb2ff6dc92879d3c5d55cbecf8a9ea8e",
+      "synced_at": "2026-10-28T08:52:50+00:00"
+    },
+    "BUG-20261028-015": {
+      "url": "https://app.notion.com/p/407a7a41f60a813d891dcc22a5e53780",
+      "content_hash": "ebfd5100f281188e7c761fe5ba9ebf14b03c287579674e2092e666df6bc7157a",
+      "synced_at": "2026-10-28T08:50:38+00:00"
+    },
+    "BUG-20261028-016": {
+      "url": "https://app.notion.com/p/407a7a41f60a81218d52f1b7e11359f4",
+      "content_hash": "2694e2e40226be3f6103f2c55e533041ec72773329db16cca63f5ae0e95b208a",
+      "synced_at": "2026-10-28T09:09:08+00:00"
+    },
+    "BUG-20261028-017": {
+      "url": "https://app.notion.com/p/407a7a41f60a8130952cca6358a60710",
+      "content_hash": "83d104081223db653c1d750c0adcc444ac88084b869ec0a68f88e5cf99e8504b",
+      "synced_at": "2026-10-28T09:15:52+00:00"
+    },
+    "BUG-20261028-018": {
+      "url": "https://app.notion.com/p/407a7a41f60a816d9f5beb668b117cec",
+      "content_hash": "8714885ab26064f6263717afcd6ac9f47752130e5fa8ac2e7d2823f486e9b486",
+      "synced_at": "2026-10-28T09:22:47+00:00"
+    },
+    "BUG-20261028-019": {
+      "url": "https://app.notion.com/p/407a7a41f60a810ab5b6c34057069917?pvs=204",
+      "content_hash": "70e9aea32eb64abfac114cff7edd52a3730bb64551dd67a325508f23008b39f6",
+      "synced_at": "2026-10-28T13:45:28+00:00"
+    },
+    "BUG-20261029-001": {
+      "url": "https://app.notion.com/p/408a7a41f60a817f829eec901bd0c6ee?pvs=204",
+      "content_hash": "cd417bd162b69a21f26ead39e9b5ed5a350ab096b5f25832074b9ac3fe933e3d",
+      "synced_at": "2026-10-29T06:25:10+00:00"
+    },
+    "BUG-20261029-002": {
+      "url": "https://app.notion.com/p/408a7a41f60a8167bea7f4b2bdc26cdd?pvs=204",
+      "content_hash": "80139f420d15fa9be8f972cc251263f476fbd1f358f64bec94599f6f413021b7",
+      "synced_at": "2026-10-29T06:25:10+00:00"
+    },
+    "BUG-20261029-003": {
+      "url": "https://app.notion.com/p/408a7a41f60a81618b24ec3db2bd7d52?pvs=204",
+      "content_hash": "57a842868c1b4a808fe64e8b0cf6101a91bc2a224000950125f44d43c52a74a2",
+      "synced_at": "2026-10-29T06:25:11+00:00"
+    },
+    "BUG-20261029-004": {
+      "url": "https://app.notion.com/p/408a7a41f60a8154ab9fe5cd9672a314?pvs=204",
+      "content_hash": "d3a0de4e53df4aef8d7f72dcd67f762d83906434dcf45c0a6d3a9e4beef37a46",
+      "synced_at": "2026-10-29T06:25:11+00:00"
+    },
+    "BUG-20261029-005": {
+      "url": "https://app.notion.com/p/408a7a41f60a811b944dc1b0d37398a2?pvs=204",
+      "content_hash": "eacf193e9004f079341684a451fb9a8abdce1ea9a6a646a17cd2ee6769cdf181",
+      "synced_at": "2026-10-29T06:25:11+00:00"
+    },
+    "BUG-20261029-006": {
+      "url": "https://app.notion.com/p/408a7a41f60a8140b4b4dafa7a49de09?pvs=204",
+      "content_hash": "efe1b122c7825c65da7a4fc7dc6c70c6806a904a9f694345a2310ff914c75ba4",
+      "synced_at": "2026-10-29T06:25:12+00:00"
+    },
+    "BUG-20261030-001": {
+      "url": "https://app.notion.com/p/409a7a41f60a811992a4e9908f5e1f98?pvs=204",
+      "content_hash": "2cc5999c9df7983ea4323df05732e77e7ad1c13d9170ffd25c31b2908d2e040b",
+      "synced_at": "2026-10-30T07:41:26+00:00"
+    },
+    "BUG-20261030-002": {
+      "url": "https://app.notion.com/p/409a7a41f60a81faa46ff529f8b9dfd4?pvs=204",
+      "content_hash": "418a47a5d49cd5886d1b6c82802c981250f12ea8fba5de5d5da2be2727ea7a7e",
+      "synced_at": "2026-10-30T07:54:25+00:00"
+    },
+    "BUG-20261030-003": {
+      "url": "https://app.notion.com/p/409a7a41f60a81829513ffc470439fd9?pvs=204",
+      "content_hash": "f80df66f436a89548c274388cf900b867e23a0dac216a3ee038ce5e5dadc7017",
+      "synced_at": "2026-10-30T14:17:41+00:00"
+    },
+    "BUG-20261030-004": {
+      "url": "https://app.notion.com/p/409a7a41f60a8155b04ceb0301df5e13?pvs=204",
+      "content_hash": "a84a3a74f58cfcace1c36d55505d1bd68eeb54a685a56e41b6addca555a0ef7f",
+      "synced_at": "2026-10-30T14:44:46+00:00"
+    },
+    "BUG-20261031-001": {
+      "url": "https://app.notion.com/p/409a7a41f60a81c5bb69d2c3994ef009?pvs=204",
+      "content_hash": "a2ce72220f4a1c3b40c741b156e261956e9e6755405611e2e6b5d814b5e39969",
+      "synced_at": "2026-10-30T17:48:02+00:00"
+    },
+    "BUG-20261101-001": {
+      "url": "https://app.notion.com/p/40ba7a41f60a817eac0ac286a371654e?pvs=204",
+      "content_hash": "c0a71255c5498dc453c329e5c74e5a6906386597cef1329535b29780c45e0057",
+      "synced_at": "2026-11-01T09:54:55+00:00"
+    },
+    "BUG-20261101-002": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81178c61d3eb02f9c450?pvs=204",
+      "content_hash": "626d7fb3a0105ce98422d19e30ea3c6400766c5d85e5e6b4f0151b9867988301",
+      "synced_at": "2026-11-01T09:54:55+00:00"
+    },
+    "BUG-20261101-003": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81dd8fe5ca61ffbedd8a?pvs=204",
+      "content_hash": "45d5092d2b905263064c6d28d6dcd1fed568a28b88ab5474c1076318489fa5e3",
+      "synced_at": "2026-11-01T09:54:55+00:00"
+    },
+    "BUG-20261101-004": {
+      "url": "https://app.notion.com/p/40ba7a41f60a814fb71ec785560b7e89?pvs=204",
+      "content_hash": "51a6c4bc419787fecec43415bf011909484634cc724a461f5c14c2735e5159d4",
+      "synced_at": "2026-11-01T09:54:56+00:00"
+    },
+    "BUG-20261101-005": {
+      "url": "https://app.notion.com/p/40ba7a41f60a8189b5abf4a8610e45bd?pvs=204",
+      "content_hash": "c21683a67f40ac508d45daff772f6648366a4c3276c3a2dcf10181b314bc5fc7",
+      "synced_at": "2026-11-01T12:38:29+00:00"
+    },
+    "BUG-20261101-006": {
+      "url": "https://app.notion.com/p/40ba7a41f60a813ba058c7f4652a6c76?pvs=204",
+      "content_hash": "4283cbea118e63a77cef2b827c20ba3fee5bebfc2e8227a405d84a39d1fa9292",
+      "synced_at": "2026-11-01T13:11:41+00:00"
+    },
+    "BUG-20261101-007": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81208a9dfa3812c3fc50?pvs=204",
+      "content_hash": "62f11f0f0bb67da90e754a577cd990f8124b089bbbe06b27d4a3d7a5d7f1eac6",
+      "synced_at": "2026-11-01T13:11:42+00:00"
+    },
+    "BUG-20261101-008": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81e1a3edf3b0e81f12f2?pvs=204",
+      "content_hash": "e3ae379b48d143b1d7aa977d6953ee6eefcfbd69d887d00ed9e9c7aec6deae53",
+      "synced_at": "2026-11-01T12:38:30+00:00"
+    },
+    "BUG-20261101-009": {
+      "url": "https://app.notion.com/p/40ba7a41f60a8144a21ad1a7343dc593?pvs=204",
+      "content_hash": "623671d0235ad467c0b13c0152d07ff29ecd38ccf787fd2c1130d12288b6d083",
+      "synced_at": "2026-11-01T12:38:31+00:00"
+    },
+    "BUG-20261101-010": {
+      "url": "https://app.notion.com/p/40ba7a41f60a8170adedd9e04c992796?pvs=204",
+      "content_hash": "286d17f339ab616189b2946b93aee5768f7896c0d7e5598c15d45d2b6aaf7db8",
+      "synced_at": "2026-11-01T13:11:45+00:00"
+    },
+    "BUG-20261101-011": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81098ec8c6e862255d88?pvs=204",
+      "content_hash": "0f8462ccf55d4898fef27782c44ead29aadb9db67c777d2d9f9ec22cb7aafc58",
+      "synced_at": "2026-11-01T13:11:46+00:00"
+    },
+    "BUG-20261101-012": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81b5a4dad6e711187e64?pvs=204",
+      "content_hash": "b798163cbc0a0bd27c9084ecdb4dbf3e3a286c997499a180d54ff22bb9475b4e",
+      "synced_at": "2026-11-02T11:07:48+00:00"
+    },
+    "BUG-20261101-013": {
+      "url": "https://app.notion.com/p/40ba7a41f60a811a9d61fd2d90d82e1b?pvs=204",
+      "content_hash": "b9321a1f6501bdc6f9f84a9d0df22898a9dd62914da5c11f69daa8dff33b98f6",
+      "synced_at": "2026-11-02T11:07:48+00:00"
+    },
+    "BUG-20261101-014": {
+      "url": "https://app.notion.com/p/40ba7a41f60a8164be3af7023a62bfd8?pvs=204",
+      "content_hash": "e38b1dc3923624e0aed907231d17ee6fdf848ae8ae0e74fb72637db84c124707",
+      "synced_at": "2026-11-02T11:07:49+00:00"
+    },
+    "BUG-20261101-015": {
+      "url": "https://app.notion.com/p/40ba7a41f60a816d9befdd3a6021812a?pvs=204",
+      "content_hash": "dc712fae9149d7c10f6c9281aed481d4f66f90378d410b639e9150dd1c2fb701",
+      "synced_at": "2026-11-02T11:07:49+00:00"
+    },
+    "BUG-20261101-016": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81b49222e2f5c65a3f72?pvs=204",
+      "content_hash": "4327f472fbd73b24500c0109285feb52e08cb7c8aba0080069bedde501ed14cb",
+      "synced_at": "2026-11-02T11:07:50+00:00"
+    },
+    "BUG-20261102-001": {
+      "url": "https://app.notion.com/p/40ba7a41f60a810a816bcadd124dc5d6?pvs=204",
+      "content_hash": "4963a15c582b60e59c7ad8eb30214b2d8ff420da1db29b715b1e8396e6b15322",
+      "synced_at": "2026-11-02T11:07:50+00:00"
+    },
+    "BUG-20261102-002": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81b3acdece6f860c00d8?pvs=204",
+      "content_hash": "bf35fce05be5687da330217d720bea453f16cb8ac1bce33e51ad77185e390e39",
+      "synced_at": "2026-11-02T11:07:50+00:00"
+    },
+    "BUG-20261102-003": {
+      "url": "https://app.notion.com/p/40ba7a41f60a81edb6b5f0541bf8953d?pvs=204",
+      "content_hash": "b980bef783c7af1c8795d88e307a1a5e2efb8ea7a7eaa2c3f1dcd9e5f53e8b4d",
+      "synced_at": "2026-11-02T11:07:51+00:00"
+    },
+    "BUG-20261028-012": {
+      "url": "https://app.notion.com/p/40ca7a41f60a81f0819edbfb249c493c?pvs=204",
+      "content_hash": "5ec5da034c673a515b374366f5fa4e9485a9ce10d6f8490f1d497f40847b3b10",
+      "synced_at": "2026-11-02T09:14:18+00:00"
+    },
+    "BUG-20261102-004": {
+      "url": "https://app.notion.com/p/40ca7a41f60a810a9479c4b508e234b7?pvs=204",
+      "content_hash": "bb0b93a5b7a2b07b21bb4bfaaed0b1a5f95643a3b0ef8b99b3aba6ed8d68ffce",
+      "synced_at": "2026-11-02T09:14:18+00:00"
+    },
+    "BUG-20261102-005": {
+      "url": "https://app.notion.com/p/40ca7a41f60a81359b57d141b2f6c4cb?pvs=204",
+      "content_hash": "36d4b438490280d88373efdf188857d3695343b26df6be36da9dd77ff08b7f3a",
+      "synced_at": "2026-11-02T09:14:19+00:00"
+    },
+    "BUG-20261102-007": {
+      "url": "https://app.notion.com/p/40ca7a41f60a8186a184d879892b3971?pvs=204",
+      "content_hash": "8fe7b2b12b438c878b9616b294afddee8cb6ad1565f5cccc110ebf8eb01d7e4b",
+      "synced_at": "2026-11-02T09:14:19+00:00"
+    },
+    "BUG-20261102-008": {
+      "url": "https://app.notion.com/p/40ca7a41f60a81d0a3f4daf08e302c66?pvs=204",
+      "content_hash": "b22431300681034ce9dbe14372722f9d50aef78978d6d068b0b86657b304d7c0",
+      "synced_at": "2026-11-02T09:14:20+00:00"
+    },
+    "BUG-20261102-006": {
+      "url": "https://app.notion.com/p/40ca7a41f60a81c1ba5be1fb0bc93cfe?pvs=204",
+      "content_hash": "a75a54d9276018b4b26cea2d19dbab820120ffb3924a06fbf15b1a066c56f75f",
+      "synced_at": "2026-11-02T09:44:31+00:00"
+    },
+    "BUG-20261102-009": {
+      "url": "https://app.notion.com/p/40ca7a41f60a8172b2abf1ef0e9dab26?pvs=204",
+      "content_hash": "f3c06ec9d1a7032d7984de4b52792fb005f853c173b46dbeb7e377f1292272b1",
+      "synced_at": "2026-11-02T09:44:32+00:00"
+    },
+    "BUG-20261102-010": {
+      "url": "https://app.notion.com/p/40ca7a41f60a818ab218ceb8f53d8f88?pvs=204",
+      "content_hash": "122f282e1c6bf80fb0a7415d50e281fc0080d9c7a8fb8f0254f6e44d8746114a",
+      "synced_at": "2026-11-02T11:45:34+00:00"
+    },
+    "BUG-20261103-001": {
+      "url": "https://app.notion.com/p/40da7a41f60a81e98638c2a47276a38e?pvs=204",
+      "content_hash": "0275b57b30b2359a7783566c22a73f959bd8efeee2671b07b401bd241f0276fb",
+      "synced_at": "2026-11-03T03:19:54+00:00"
+    },
+    "BUG-20261103-002": {
+      "url": "https://app.notion.com/p/40da7a41f60a81ce9a80ca492ef97c67?pvs=204",
+      "content_hash": "7fb6257e4cb3d711b10b62d26aaa8eb11101aac4a5b5ad319d0d50a7e593dedc",
+      "synced_at": "2026-11-03T09:58:28+00:00"
+    },
+    "BUG-20261103-003": {
+      "url": "https://app.notion.com/p/40da7a41f60a81ddb0abd073b0ad81a6?pvs=204",
+      "content_hash": "ee4a2d75ded87a3f63f2616e61a770112c03b2657b48767161b2dbf92c36d247",
+      "synced_at": "2026-11-03T09:58:29+00:00"
+    },
+    "BUG-20261103-004": {
+      "url": "https://app.notion.com/p/40da7a41f60a81049410fcd021849ede?pvs=204",
+      "content_hash": "54ea16c86ccf16227e6bd553ec1ed7c6e88bc35f5f4c2b44d29619175a194116",
+      "synced_at": "2026-11-03T09:58:30+00:00"
+    },
+    "BUG-20261103-005": {
+      "url": "https://app.notion.com/p/40da7a41f60a815bbcd0fef5cc41e0c7?pvs=204",
+      "content_hash": "692b7103437ffcb926e427cd822252eadb67a89f2bd2c05bbed13ea75acfe5f6",
+      "synced_at": "2026-11-03T12:38:03+00:00"
+    },
+    "BUG-20261103-006": {
+      "url": "https://app.notion.com/p/40da7a41f60a812e8d7dd30cb8c2b697?pvs=204",
+      "content_hash": "a65f50e386ee5c9feda2ff125d6dd2cfe8665fbc0fa55e7851a9bae2a1c2ebf5",
+      "synced_at": "2026-11-03T17:08:23+00:00"
+    },
+    "BUG-20261104-001": {
+      "url": "https://app.notion.com/p/40da7a41f60a81fcadcff67dfc288d31?pvs=204",
+      "content_hash": "4d09ed6dbc5f3e9a746bda0d0f8392e94db48a69eff0451bdc3bd2050ddd5089",
+      "synced_at": "2026-11-03T17:00:44+00:00"
+    },
+    "BUG-20261105-002": {
+      "url": "https://app.notion.com/p/40fa7a41f60a8137b93cfc64b2739e0f",
+      "content_hash": "8d77ed94a07e8a63eed97e035847a8d7b158e53a4076205df8a078462498c1d3",
+      "synced_at": "2026-11-05T07:50:30+00:00"
+    },
+    "BUG-20261105-003": {
+      "url": "https://app.notion.com/p/40fa7a41f60a81dcacdff7d7b5ceae5c",
+      "content_hash": "44a1b193d09871b01597d7eaf0b42d6fbc2246ff4c7fe753b0781679126cbd83",
+      "synced_at": "2026-11-05T11:48:52+00:00"
+    },
+    "BUG-20261105-004": {
+      "url": "https://app.notion.com/p/40fa7a41f60a81a7a960f2c5cedb6c97",
+      "content_hash": "0e4e64d601aa849656bbcaa5c89f6722d9372281cdaa38b72ca583bf975e0c2b",
+      "synced_at": "2026-11-05T14:17:30+00:00"
+    },
+    "BUG-20261105-005": {
+      "url": "https://app.notion.com/p/40fa7a41f60a81d6ba1dc7f709a1bbf6",
+      "content_hash": "72652eec9f2cc8751a381534603acbdafebccfbc39259d6955cf7364ab707458",
+      "synced_at": "2026-11-05T14:17:30+00:00"
+    },
+    "BUG-20261105-006": {
+      "url": "https://app.notion.com/p/40fa7a41f60a81048cfcd87b04f501c2",
+      "content_hash": "6969b75249b7efe4059de7a21d3148e7e51cd2beb4d0d2bb63586589326c3ed4",
+      "synced_at": "2026-11-05T14:17:31+00:00"
+    },
+    "BUG-20261106-001": {
+      "url": "https://app.notion.com/p/40fa7a41f60a815e9815d99dd74a33de",
+      "content_hash": "e73fc73af66013f4e107ef98c1095410b57a36df313280f1eb0d8a94bd1fb8f5",
+      "synced_at": "2026-11-05T16:16:48+00:00"
+    },
+    "BUG-20261106-002": {
+      "url": "https://app.notion.com/p/40fa7a41f60a81eaa31ef63dda6e9c91",
+      "content_hash": "07b7810a1656da562af6df3effd0e0a8004a36c85122d412d878918ebf44b7c8",
+      "synced_at": "2026-11-05T17:22:57+00:00"
+    },
+    "BUG-20261106-003": {
+      "url": "https://app.notion.com/p/40fa7a41f60a8156a64cef8c150c2ed8",
+      "content_hash": "a5af2701b71f0b5e56b0f01c693fa218e45b7708284ce64ae5694e1917b41707",
+      "synced_at": "2026-11-05T17:22:58+00:00"
+    },
+    "BUG-20261106-004": {
+      "url": "https://app.notion.com/p/410a7a41f60a8166a38ff305ed63d674?pvs=204",
+      "content_hash": "e92df1bd6efd1f870c73635051b51a79122a88a2ada6fdea8c3558aa904d0efd",
+      "synced_at": "2026-11-06T09:55:03+00:00"
+    },
+    "BUG-20261106-005": {
+      "url": "https://app.notion.com/p/410a7a41f60a81dca59fd5b6812aa107?pvs=204",
+      "content_hash": "46f2e87b005829970b76d4d1ab5c0442302df8dd21f5641d72cd2762cca3147f",
+      "synced_at": "2026-11-06T12:05:25+00:00"
+    },
+    "BUG-20261107-001": {
+      "url": "https://app.notion.com/p/410a7a41f60a81b782bfd6a58ee58727?pvs=204",
+      "content_hash": "84d26d5ba1aba432cfd0cc10ee353e373fa2fe3ddcdc4f65c4ef4f90c8c7e657",
+      "synced_at": "2026-11-06T19:50:25+00:00"
+    },
+    "BUG-20261107-002": {
+      "url": "https://app.notion.com/p/410a7a41f60a81e5ae96ec65d9539fdd?pvs=204",
+      "content_hash": "dea2451b518c0a5823a6105c8f61ef091547cd2e091d96ba10557e2757593bfc",
+      "synced_at": "2026-11-06T19:53:05+00:00"
+    },
+    "BUG-20261107-003": {
+      "url": "https://app.notion.com/p/410a7a41f60a81c6ac2ef4b898dd40f4?pvs=204",
+      "content_hash": "fee7f9c9fd48c27e1533a792c91d0978b3f3efd90951d8530d6636d1bc5c23af",
+      "synced_at": "2026-11-06T20:29:53+00:00"
+    },
+    "BUG-20261108-001": {
+      "url": "https://app.notion.com/p/412a7a41f60a81e3a605e8fd613712b9?pvs=204",
+      "content_hash": "0c0ed83a645e6155a79c89372bf4bf526ad67d7154f7dc0acf396561646246d3",
+      "synced_at": "2026-11-08T08:18:54+00:00"
+    },
+    "BUG-20261110-001": {
+      "url": "https://app.notion.com/p/414a7a41f60a810a8bddc51d8f2c15a7?pvs=204",
+      "content_hash": "9462733fb5e19702eb10bc45977577d81048470c2085ce7d5c9907b160d39e73",
+      "synced_at": "2026-11-10T03:19:21+00:00"
+    },
+    "BUG-20261110-002": {
+      "url": "https://app.notion.com/p/414a7a41f60a8195ac3ad833ca108896",
+      "content_hash": "b9682bea45be3d2aa521550e953165485285bd102b68fadf6b2f54184ce82b08",
+      "synced_at": "2026-11-11T08:21:28+00:00"
+    },
+    "BUG-20261110-003": {
+      "url": "https://app.notion.com/p/414a7a41f60a8110aa07e55373baeded?pvs=204",
+      "content_hash": "834513e15409211024242e1eae8f0d55a5448dcef300d2fe59f4d3e0a2713b83",
+      "synced_at": "2026-11-10T08:48:17+00:00"
+    },
+    "BUG-20261110-004": {
+      "url": "https://app.notion.com/p/414a7a41f60a813dafb4c301b9c1d63f",
+      "content_hash": "1d4c2fd2b1aa93a3137489e9def0443d0d4d93ff276fe6c4ddf388f53348dabe",
+      "synced_at": "2026-11-10T12:06:34+00:00"
+    },
+    "BUG-20261111-001": {
+      "url": "https://app.notion.com/p/415a7a41f60a81e4b376e8b5d9fb1052",
+      "content_hash": "dbb91e14c9db6e732c29df631190cc5f230eb170925d75b8d75ad683d8dd7734",
+      "synced_at": "2026-11-11T03:19:00+00:00"
+    },
+    "BUG-20261111-002": {
+      "url": "https://app.notion.com/p/415a7a41f60a81e491c6e0e1c779c635",
+      "content_hash": "567fb06415788c58f9a80acd6ea5d170e0ce66a73c3aaa8606aca2dd1c90d281",
+      "synced_at": "2026-11-11T03:43:13+00:00"
+    },
+    "BUG-20261111-003": {
+      "url": "https://app.notion.com/p/415a7a41f60a8106ba6ac1f78d0cfb04",
+      "content_hash": "d96c5427e7c1b8bae6ee686a3cbf30cf0cb0ac9323212a145897fea0414eb57f",
+      "synced_at": "2026-11-11T04:01:13+00:00"
+    },
+    "BUG-20261111-004": {
+      "url": "https://app.notion.com/p/415a7a41f60a81b7aef7cafd447c83ff",
+      "content_hash": "95ec462f4a2c87b8e13c6b47696547240c5919eb11bb3852a6bb7c99905420bd",
+      "synced_at": "2026-11-11T07:16:45+00:00"
+    },
+    "BUG-20261111-005": {
+      "url": "https://app.notion.com/p/415a7a41f60a81138438f1a1273b9666",
+      "content_hash": "b7d23c96c2e5a36d82cf2f017bcccaa68d0df85110b4f7e0bdd8089b7698861b",
+      "synced_at": "2026-11-11T08:21:28+00:00"
+    },
+    "BUG-20261111-006": {
+      "url": "https://app.notion.com/p/415a7a41f60a815a863fdaa5b6690c33",
+      "content_hash": "33f847dd25baa5430a1730c2216b7f6da7b2d578403ba20b06dea25a0e8a949e",
+      "synced_at": "2026-11-11T12:56:43+00:00"
+    },
+    "BUG-20261112-001": {
+      "url": "https://app.notion.com/p/415a7a41f60a81e2806ff9968e1d4c87",
+      "content_hash": "23ad763b45688d9ab833f0f27573d7fafe4550642cc60c105f49d4051d13636d",
+      "synced_at": "2026-11-11T16:46:31+00:00"
+    },
+    "BUG-20261112-002": {
+      "url": "https://app.notion.com/p/416a7a41f60a8128afd6f5ae777f1242",
+      "content_hash": "d371bddfa2745cdb75116b04ffca86fc7ed7abdeb4548a96b896e97f17e89065",
+      "synced_at": "2026-11-12T02:38:03+00:00"
+    },
+    "BUG-20261112-003": {
+      "url": "https://app.notion.com/p/416a7a41f60a8164b2bad73d57dc5db4",
+      "content_hash": "4474129cbce92d6b2fb571cb02ea13713e43b2732250a2bfd6e45e42cc4a973c",
+      "synced_at": "2026-11-12T02:38:03+00:00"
+    },
+    "BUG-20261112-004": {
+      "url": "https://app.notion.com/p/416a7a41f60a81218397fc5a24fff33e",
+      "content_hash": "9f8b7052dc44afa9f8756e0080dbf15756b0d24ca4946b11eceeee59b06a8072",
+      "synced_at": "2026-11-12T03:21:17+00:00"
+    },
+    "BUG-20261112-005": {
+      "url": "https://app.notion.com/p/416a7a41f60a8146acd5d8b7906dd8c8",
+      "content_hash": "8c8fadf17db67f4519ea0c7a03214caf6cd503a06cccffd772ec0d9718120334",
+      "synced_at": "2026-11-12T07:53:14+00:00"
+    },
+    "BUG-20261112-006": {
+      "url": "https://app.notion.com/p/416a7a41f60a81e59575e7998de2df84",
+      "content_hash": "768f4c6eec1a0ca4b6a4d49d6ccb036d5dc1a7ea846c1e9c6b2fe45f686002f6",
+      "synced_at": "2026-11-12T10:54:17+00:00"
+    },
+    "BUG-20261112-007": {
+      "url": "https://app.notion.com/p/416a7a41f60a8172a696c709673d1a58",
+      "content_hash": "6caac94fcfb09d0ca27cf3ed0d18c9f6dd6d738230fd0fdaf4a22ab5428834fd",
+      "synced_at": "2026-11-12T10:54:17+00:00"
+    },
+    "BUG-20261112-008": {
+      "url": "https://app.notion.com/p/416a7a41f60a812abfffc5bd7b2b208f",
+      "content_hash": "0b553c183457ea02e9defd3388871c88b880405ad3f17877873475a9ca2627c4",
+      "synced_at": "2026-11-12T12:43:49+00:00"
+    },
+    "BUG-20261112-009": {
+      "url": "https://app.notion.com/p/416a7a41f60a8165a012ec41ab8d9fd3",
+      "content_hash": "f35115269dd86165b88c2de14a9c4dd830065e9e59e92930ab6c93da987e070e",
+      "synced_at": "2026-11-12T15:36:53+00:00"
+    },
+    "BUG-20261113-001": {
+      "url": "https://app.notion.com/p/416a7a41f60a81a6b1f7cb17821a8f1e",
+      "content_hash": "03e8031d17fa0cd2bd350f2d1d842754e2aeb5930b829df4e95e88827ce4c232",
+      "synced_at": "2026-11-12T17:53:34+00:00"
+    },
+    "BUG-20261113-002": {
+      "url": "https://app.notion.com/p/416a7a41f60a816ebc4bd7b44a8648aa",
+      "content_hash": "6f4e56d5001b5f6c5a4719ab0eda520f68e8cd66c12efaa8b337bbc409a1f3a0",
+      "synced_at": "2026-11-12T17:53:35+00:00"
+    },
+    "BUG-20261113-003": {
+      "url": "https://app.notion.com/p/417a7a41f60a8130890dc180dfccf7c6",
+      "content_hash": "95ffddc5bd1793ca06fb1fd01b7a95250e7f3ec7ba3d8eb4d5f75f1454a16f9d",
+      "synced_at": "2026-11-13T02:34:02+00:00"
+    },
+    "BUG-20261113-004": {
+      "url": "https://app.notion.com/p/417a7a41f60a8116b2e3d7bf6af8d0f4",
+      "content_hash": "722339e79f19444e16fc40dbb9a75975f1cd1ff03ff43fc21284bf21ffeb6bb8",
+      "synced_at": "2026-11-13T10:38:43+00:00"
+    },
+    "BUG-20261113-005": {
+      "url": "https://app.notion.com/p/417a7a41f60a81708ba6c2b42917ed53",
+      "content_hash": "6eeae0bcf2f69f041f526346dad58432c5feb7cbf85195b55cea458e9792b8ee",
+      "synced_at": "2026-11-13T12:49:31+00:00"
+    },
+    "BUG-20261113-006": {
+      "url": "https://app.notion.com/p/417a7a41f60a81219d30e2e54fb4b628?pvs=204",
+      "content_hash": "006eaccc15810a818186b7accfeec4574b510f4cd23b300701e019251087a4ef",
+      "synced_at": "2026-11-13T16:55:42+00:00"
+    },
+    "BUG-20261114-001": {
+      "url": "https://app.notion.com/p/417a7a41f60a81749b64c4de45780788?pvs=204",
+      "content_hash": "d59daeb6183bf35bf839997d1d08d56c5c61d9e1f180c3376ae5211f3161de30",
+      "synced_at": "2026-11-13T16:55:37+00:00"
+    },
+    "BUG-20261114-002": {
+      "url": "https://app.notion.com/p/417a7a41f60a81208186fbfeb425401b?pvs=204",
+      "content_hash": "4a29c93791c8b9de01fadac7c3781ceb6862c2967b90f9c582346253c048c1de",
+      "synced_at": "2026-11-13T16:55:38+00:00"
+    },
+    "BUG-20261114-003": {
+      "url": "https://app.notion.com/p/417a7a41f60a81c990d9c4e8ac4c5dbd?pvs=204",
+      "content_hash": "f8b4d5ba55c88980daf526417814f466d1b777d395d6f0141974f27b5a3d5494",
+      "synced_at": "2026-11-13T16:55:38+00:00"
+    },
+    "BUG-20261114-004": {
+      "url": "https://app.notion.com/p/417a7a41f60a81daa548f90a02a17daf?pvs=204",
+      "content_hash": "5653e14473e0a360f4fa35217cb89b368bc18d2288cb459f6c423fcbf044efb9",
+      "synced_at": "2026-11-13T16:55:39+00:00"
+    },
+    "BUG-20261114-005": {
+      "url": "https://app.notion.com/p/417a7a41f60a811a844fcf62af44e129?pvs=204",
+      "content_hash": "71ab2fe17590df00c4d1ac8a1bd30c04faee3cdbf99dd80b106aae41128426d4",
+      "synced_at": "2026-11-13T16:55:39+00:00"
+    },
+    "BUG-20261114-006": {
+      "url": "https://app.notion.com/p/417a7a41f60a812f91e0df7ba99bddc5?pvs=204",
+      "content_hash": "a0cac96d6e4afa4f1f6a4642f283986f80cec7237078f219f5195394d2ab1010",
+      "synced_at": "2026-11-13T16:55:40+00:00"
+    },
+    "BUG-20261114-007": {
+      "url": "https://app.notion.com/p/417a7a41f60a8141bf2bd8a4c9db5331?pvs=204",
+      "content_hash": "4bd79b8e4d624dd794123518a9542633edc7b24c94a3b7ed90fa106f2d1c3bb6",
+      "synced_at": "2026-11-13T16:55:40+00:00"
+    },
+    "BUG-20261114-008": {
+      "url": "https://app.notion.com/p/417a7a41f60a8169864af34a65e645f5?pvs=204",
+      "content_hash": "f5d6cb29b18bcb2c6908b7184cefde20aab804c1aac3ffabf9dc57912ff4b7f9",
+      "synced_at": "2026-11-13T16:55:41+00:00"
+    },
+    "BUG-20261114-009": {
+      "url": "https://app.notion.com/p/417a7a41f60a81c18585f4e7060ac925",
+      "content_hash": "7e76c4795d81e49f44c8bee481160e43c6dad081f63a8a041901948275ba8fe7",
+      "synced_at": "2026-11-13T18:28:33+00:00"
+    },
+    "BUG-20261114-010": {
+      "url": "https://app.notion.com/p/417a7a41f60a81f19c48fea722eb5199?pvs=204",
+      "content_hash": "0a62fa556db58343ab023db201ebafdaa45130003a30ce03fa439e9b0d15c0e0",
+      "synced_at": "2026-11-13T17:00:11+00:00"
+    },
+    "BUG-20261114-011": {
+      "url": "https://app.notion.com/p/417a7a41f60a81ae9591cae42d89f31c?pvs=204",
+      "content_hash": "995238142d8dae1993ed96af329c3724cf5d9a95f66b4ca509ff82dd937438ec",
+      "synced_at": "2026-11-13T18:22:29+00:00"
+    },
+    "BUG-20261114-012": {
+      "url": "https://app.notion.com/p/417a7a41f60a81558015cc5d973a194f?pvs=204",
+      "content_hash": "52fbafe626648c0f0adb26abf79fd6da3167a89ceeaa5643e4b835328717db6d",
+      "synced_at": "2026-11-13T18:22:30+00:00"
+    },
+    "BUG-20261114-013": {
+      "url": "https://app.notion.com/p/417a7a41f60a8186a625c02298922a0f?pvs=204",
+      "content_hash": "1e8756999e3938131211b2686f1bc4dd75f83895875c300b6b3f6309d0f6f99b",
+      "synced_at": "2026-11-13T18:22:31+00:00"
+    },
+    "BUG-20261114-014": {
+      "url": "https://app.notion.com/p/417a7a41f60a819794ddc600ee326052?pvs=204",
+      "content_hash": "69f5fb0cd1c2356fcaccc0f5b1fa34d0d9c9c374cd45edbe09bfe6351f8fc288",
+      "synced_at": "2026-11-13T18:22:32+00:00"
+    },
+    "BUG-20261114-015": {
+      "url": "https://app.notion.com/p/417a7a41f60a813b8c1bfb984da6f0d4?pvs=204",
+      "content_hash": "c705154d9dfc640bf57d7efcf890c88db5472f3f414427981030437525e7140e",
+      "synced_at": "2026-11-13T18:22:33+00:00"
+    },
+    "BUG-20261016-002": {
+      "url": "https://app.notion.com/p/417a7a41f60a810a8513f78d701b8883",
+      "content_hash": "6db9a67f9c57efd3369c1c2ac7977a6d852ca5518100029fff076f3901438420",
+      "synced_at": "2026-11-13T19:06:52+00:00"
+    },
+    "BUG-20261115-001": {
+      "url": "https://app.notion.com/p/418a7a41f60a8102b4c1ee8dc17fc423",
+      "content_hash": "ab4f19ea471823df21f7d0b368116b668947f20b29810634d0adf1df23ade7e5",
+      "synced_at": "2026-11-14T16:22:06+00:00"
+    },
+    "BUG-20261115-002": {
+      "url": "https://app.notion.com/p/418a7a41f60a815aa43afccfebe7b97d",
+      "content_hash": "6a44f125ac37d9345af0fc7a1dc2614211891924bb3c01c1959841ef5ad6fe41",
+      "synced_at": "2026-11-16T09:15:07+00:00"
+    },
+    "BUG-20261116-001": {
+      "url": "https://app.notion.com/p/41aa7a41f60a81409ebbef7730beeed3",
+      "content_hash": "e0a3a70703e9057157355de8cf1252af181a95f6d64cf00b94ff26bebf829bce",
+      "synced_at": "2026-11-16T03:44:38+00:00"
+    },
+    "BUG-20261116-002": {
+      "url": "https://app.notion.com/p/41aa7a41f60a81f2b750cdf2ce2b596b",
+      "content_hash": "b83378f5f5318aee524f6739b2ee1b3009784583b1b4ac770eacc169d59bf736",
+      "synced_at": "2026-11-16T08:38:18+00:00"
+    },
+    "BUG-20261116-003": {
+      "url": "https://app.notion.com/p/41aa7a41f60a81f8bd6fc4732aba8957",
+      "content_hash": "d87fa4f71a5ecb466319903c996ad460dd1317e0b33c42fca45e5321db384bd8",
+      "synced_at": "2026-11-16T14:05:05+00:00"
+    },
+    "BUG-20261116-004": {
+      "url": "https://app.notion.com/p/41aa7a41f60a811ea633e65389294522",
+      "content_hash": "ce1fca45590482fdadfe0672b77c481adb5b89d01f70d81037c09b5ffa5a9b8b",
+      "synced_at": "2026-11-16T14:44:51+00:00"
+    },
+    "BUG-20261116-005": {
+      "url": "https://app.notion.com/p/41aa7a41f60a818897ecc93212495183",
+      "content_hash": "84af170dc7075f263806c4bccb5dbbcb4a41221f284f4ccd48aafad3240d0ba0",
+      "synced_at": "2026-11-16T14:44:52+00:00"
+    },
+    "BUG-20261116-006": {
+      "url": "https://app.notion.com/p/41aa7a41f60a8122a8e6f93bcfcd44d9",
+      "content_hash": "65763d7d9fc75184ac8ffa28c8a2bc93a148eda31e69e7aeef6502bf1280d6fb",
+      "synced_at": "2026-11-16T14:44:53+00:00"
+    },
+    "BUG-20261116-007": {
+      "url": "https://app.notion.com/p/41aa7a41f60a818e822cf92153b91c8a",
+      "content_hash": "a863664ab59dcec78788d1117fa899297a01d17f4d344afe636801241a15a45c",
+      "synced_at": "2026-11-16T15:06:45+00:00"
+    },
+    "BUG-20261116-008": {
+      "url": "https://app.notion.com/p/41aa7a41f60a81f19f6dd6137a4ef9b3",
+      "content_hash": "25863ff9d38f4a6bc175a7732f410eaafe045c6cac44d17bc0803fbc9e21d3fb",
+      "synced_at": "2026-11-16T15:06:46+00:00"
+    },
+    "BUG-20261117-001": {
+      "url": "https://app.notion.com/p/41aa7a41f60a81eda0ebcf3a384fa46c",
+      "content_hash": "4a44a23dd485757b00293a45c4a8772069548e05998491bfef5ebfefc1426674",
+      "synced_at": "2026-11-16T16:52:30+00:00"
+    },
+    "BUG-20261118-001": {
+      "url": "https://app.notion.com/p/41ca7a41f60a818ea796dc52fdef031c",
+      "content_hash": "202f8aaf188923bf481d1be3045842b7052cd22efd12af3fe4b90d822e48690e",
+      "synced_at": "2026-11-18T07:24:59+00:00"
+    },
+    "BUG-20261118-002": {
+      "url": "https://app.notion.com/p/41ca7a41f60a8189b201dd684de6ec01",
+      "content_hash": "187b784e65a97a9ed3f547d01d3eaaeaa9b67a8844e7be9b273e0585c000feb1",
+      "synced_at": "2026-11-18T08:59:22+00:00"
+    },
+    "BUG-20261118-003": {
+      "url": "https://app.notion.com/p/41ca7a41f60a8166880fe069f3ddba87",
+      "content_hash": "c06ed85a426d8026f798c46a87234f8ac621bf3a80695f600f8e1969f06a8d85",
+      "synced_at": "2026-11-18T13:07:20+00:00"
+    },
+    "BUG-20261118-004": {
+      "url": "https://app.notion.com/p/41ca7a41f60a815fa8d6e8cfbf4ade5f",
+      "content_hash": "517062fb70d5acf55dccbe7707a4cf56dec779b83f68d851857a2d440d2a06df",
+      "synced_at": "2026-11-18T13:38:05+00:00"
+    },
+    "BUG-20261118-005": {
+      "url": "https://app.notion.com/p/41ca7a41f60a81ac88dbeadd0af0524f",
+      "content_hash": "88d0827ad3efb32fd09943ad4dd327115912a4f0186f585a2abc63cd9a76319a",
+      "synced_at": "2026-11-18T13:38:05+00:00"
+    },
+    "BUG-20261118-007": {
+      "url": "https://app.notion.com/p/41ca7a41f60a8181a271c894882ec8cb",
+      "content_hash": "0900d6b159de1340ad721a5344ff5a24f2c97f4b0f3ba3cce1389f8447e6daf5",
+      "synced_at": "2026-11-18T15:16:14+00:00"
+    },
+    "BUG-20261114-016": {
+      "url": "https://app.notion.com/p/41ca7a41f60a813fa598d30847f1e69c?pvs=204",
+      "content_hash": "1ccb0f9c9e6ceea138d8100f52bd4a87ca317f85450d6053037e2b96c4794f5e",
+      "synced_at": "2026-11-18T16:17:49+00:00"
+    },
+    "BUG-20261118-006": {
+      "url": "https://app.notion.com/p/41ca7a41f60a81968762de1aa0a21354",
+      "content_hash": "0d9ee5e23bc0f79f14e9cb524b4b1c1110fdbdcbc58ac2ea04fd3b2ce1aeee2d",
+      "synced_at": "2026-11-18T15:21:30+00:00"
+    },
+    "BUG-20261119-001": {
+      "url": "https://app.notion.com/p/41ca7a41f60a816d8e44d2677c0b2329",
+      "content_hash": "e20256d42ad1374fa68162413949a989d52de3a3a71cbff861e306b3c77f42d6",
+      "synced_at": "2026-11-18T16:17:50+00:00"
+    },
+    "BUG-20261119-002": {
+      "url": "https://app.notion.com/p/41ca7a41f60a810f9e15db32f4251305",
+      "content_hash": "09a3e802ccb503f8954c3dcd02429cac722b3655b5090a2946e49591a2d644b2",
+      "synced_at": "2026-11-18T17:06:40+00:00"
+    },
+    "BUG-20261119-003": {
+      "url": "https://app.notion.com/p/41ca7a41f60a81c5853df59986387047",
+      "content_hash": "e866f47c363866bc9738118b0afb28d1b4863b7fa0e7359b3ba55d66c524c2f7",
+      "synced_at": "2026-11-18T18:51:59+00:00"
+    },
+    "BUG-20261119-004": {
+      "url": "https://app.notion.com/p/41da7a41f60a81c4a427c0e7a771b9ba",
+      "content_hash": "77a6783c3f46c0c36330e0a4f3f76a985380ab1122d2a87db9c972239233a0ce",
+      "synced_at": "2026-11-19T03:25:42+00:00"
+    },
+    "BUG-20261119-005": {
+      "url": "https://app.notion.com/p/41da7a41f60a8169bad6d575e1c17423",
+      "content_hash": "92e18e26d125b025824dc5854e44fe8f36d6198b33355bc02aadfb3c07690de8",
+      "synced_at": "2026-11-19T08:02:24+00:00"
+    },
+    "BUG-20261119-006": {
+      "url": "https://app.notion.com/p/41da7a41f60a81ba8802db693837b0bb",
+      "content_hash": "0447d26c6781a3ff4ef264456a945a46b7ff92b9f08df903afc63cf77e0e07b7",
+      "synced_at": "2026-11-19T08:22:12+00:00"
+    },
+    "BUG-20261119-007": {
+      "url": "https://app.notion.com/p/41da7a41f60a81268db4e941e95da438",
+      "content_hash": "e4fe81324ef331d2cae7223452f1955d06dc38c65fc0430aa9a70f1f5bc07257",
+      "synced_at": "2026-11-19T08:38:22+00:00"
+    },
+    "BUG-20261123-001": {
+      "url": "https://app.notion.com/p/421a7a41f60a81bc8f64c11dfd10d1b3",
+      "content_hash": "896f5b85ffabaabd0b8941028d7863dbf97e9364814846f91d2c803f8bffe17a",
+      "synced_at": "2026-11-23T08:00:45+00:00"
+    },
+    "BUG-20261123-002": {
+      "url": "https://app.notion.com/p/421a7a41f60a81b3a395cf3f23100c85",
+      "content_hash": "97658151495743fe08882a5981340084cd18a3fb7055d28733d73aa874b3201d",
+      "synced_at": "2026-11-23T08:19:22+00:00"
     }
   }
 }

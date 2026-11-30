@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261114-020
+title: 静态英文页码不支持结论与实现测试不一致
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- 页眉页脚
+- 英文页码
+- 测试结论
+- 验收报告
+- word_inplace_v1
+symptom: 报告与测试声称“静态英文页码数字明确不支持”，但 audit 在标题白名单设为 Math Test 时对“Math Test Page 1 of 2”实际放行；原测试使用中文夹具，失败实际来自英文标题不匹配，未能证明该结论。
+reproduction:
+- ZHIJUAN_SKIP_DOTENV=1 脚本见 acceptance-runs/word-header-footer-safety-20261114/followup/repro-before.txt（P2 audit title=Math Test 返回 parts，说明实际支持）
+- tests/test_word_inplace_header_footer.py 旧用例 test_static_english_page_numbers_are_explicitly_blocked
+root_cause: 实现层 FRAMES 已允许英文 Page…of… 框架中的静态数字 N；但测试夹具使用中文标题，命中标题不匹配分支；报告沿用测试表面结果，把标题不匹配误写成“静态英文页码不支持”，且错误提示也写成“静态数字不受支持”，三处不一致。
+resolution: 明确决策为“英文 Page…of… 框架在标题完整匹配时支持静态页码数字（与中文静态页码同理，数字仅限框架位置）”；替换旧测试为正确标题通过用例与中文卷英文页脚标题不匹配阻断用例；错误提示改为“英文页码标题与当前标题不匹配”；报告第 3、4、6、7 节同步更正；整卷英文标题构建未实测，不冒充通过。
+affected_files:
+- services/draft_first/word_inplace/header_footer_fields.py
+- tests/test_word_inplace_header_footer.py
+- acceptance-runs/word-header-footer-safety-20261114/report.md
+regression:
+- .venv/bin/python -m unittest tests.test_word_inplace_header_footer -v
+verified_at: '2026-11-14'
+verification: PASS：正确英文标题下静态页码 audit 通过；中文卷英文页脚阻断原因指向标题而非“不支持”；合法中文双栏公式页脚与中文静态页码仍通过；报告/测试/实现一致。
+evidence_refs:
+- acceptance-runs/word-header-footer-safety-20261114/followup/repro-before.txt
+- acceptance-runs/word-header-footer-safety-20261114/followup/repro-after.txt
+- acceptance-runs/word-header-footer-safety-20261114/report.md
+events:
+- "2026-11-14 登记并修复：复核指出结论、测试与实现不一致，已按“标题匹配时支持”决策对齐三者并记录未实测边界。"

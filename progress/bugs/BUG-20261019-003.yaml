@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261019-003
+title: 模板补齐完成叶子分值后缺失汇总总分仍阻塞应用
+status: FIXED
+module: workbench/completion
+updated_at: '2026-10-19'
+task_ids:
+- DEV-11
+keywords:
+- template_completion
+- 模板总分无效
+- aggregate
+- score_x100
+symptom: 模型返回完整逐题分值且符合教师总分，但原模板聚合总分为空导致补齐结果无法应用。
+reproduction:
+- 只读调用实际作业410356bf-e7fc-4230-b962-9102da5c0b79存储proposal：26行合计10000，confirmed_total10000，header/sections总分null，apply_completion报模板总分无效。
+root_cause: 仅修改缺失叶子题型和分值，没有派生缺失聚合总分，也没有移除已解决的精确分值注记。
+resolution: 仅从完整叶子分值派生原null父题、大题与卷头总分，显式以教师确认总分约束合计，保留已知值并继续原结构校验；只删除本次已解决的精确分值注记。
+affected_files:
+- services/workbench/template_completion.py
+- services/workbench/completion_worker.py
+- tests/test_template_completion_totals.py
+regression:
+- 20项定向离线测试PASS，check_code_lines.py PASS
+- 真实已存proposal只读apply与project通过；总分10000，四section1600/1000/1000/6400，叶子ID顺序相同，无blocking
+  issues，native recompile通过。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS + 真实已完成输出只读校验；业务应用和最终成卷由主任务验收。
+evidence_refs:
+- acceptance-runs/dev11-completion-totals-20261019/report.md
+- acceptance-runs/dev11-completion-totals-20261019/tests.log
+events:
+- 2026-10-19 修前实际只读复现后定向修复；不重发模型或改动数据库。
+source_hashes:
+  services/workbench/template_completion.py: edbb179a8acf7410c22c2dbe0a63222b02aa00959d84387e8c713b722a86964d
+  services/workbench/completion_worker.py: 94969d8591131c4e28bad1238fea7e9d0a1eb7ac6e3c915d333841e8b4fb0008
+  tests/test_template_completion_totals.py: 9093625b0b1eac85365011ef82bac3e98764824f9eaa285c735ce66f502438f0

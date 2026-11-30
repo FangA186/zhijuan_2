@@ -1,6 +1,6 @@
 """Hermes Adapter for Zhijuan.
 
-A thin Python boundary connecting to DeepSeek official API using Hermes Skills,
+A thin Python boundary connecting to the approved GPT relay using Hermes Skills,
 enforcing strict JSON Schema outputs, blind-solving isolation, and token usage accounting.
 """
 

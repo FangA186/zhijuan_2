@@ -1,0 +1,110 @@
+schema_version: 1
+id: BUG-20261021-002
+title: 结构任务已排队但本机worker和scheduler未注册导致始终未投递
+status: FIXED
+module: runtime/queue
+updated_at: '2026-11-13'
+task_ids:
+- DEV-13
+- DEV-25
+keywords:
+- QUEUED
+- outbox107
+- worker
+- scheduler
+- consumers0
+symptom: 结构解析任务长时间QUEUED且页面等待，任务尚未到模型执行阶段。
+reproduction:
+- 旧job d7135268...为QUEUED/v1、无started/run；原outbox107未投递，Rabbit消费者0。
+- API/Web运行而local.worker/local.scheduler未注册；旧进程退出。
+- 2026-10-23任务从09:08:27Z入队到09:51:56Z被用户取消，started_at为空、run_ids为空、outbox未派发；作用域预算记录未命中。
+- 2026-10-23 API/Web活着而当前后台心跳过期，页面曾继续显示参考卷解析中和长时间排队。
+root_cause: 后台worker和scheduler服务注册缺失，原outbox没有消费者执行投递。停止或注销来源未知，旧ImportError不能当本次根因。
+  2026-10-23复发：当前runtime的Worker/Dispatcher心跳最后为06:55Z且local服务未注册；上传与命令准入未检查后台可用性，前端只按QUEUED及guidance转圈，没有暴露离线阻塞。注销来源仍未知，未将旧ImportError当本轮原因。
+  2026-11-13：Docker退出后MQ尚未恢复，worker进程不存在，scheduler仍在重试投递；区别于旧次两个服务同时缺失。
+resolution: 明确授权后恢复两个既有服务，原outbox107正常派发到同job；不新建任务、不手工重复计费。服务恢复及当前消费链通过，不声称永久守护策略已修复；KeepAlive=false和注册丢失来源仍为运行维护边界。
+  前一检查点：2026-10-23已补同runtime心跳可用性投影、新任务503准入、静态阻塞卡与终态优先显示；保存编辑和中断仍可用。用户已取消本次任务，保持取消且不重启；后台服务仍未恢复，整体缺陷保持REOPENED。
+  当前检查点：后续用户明确要求重启后台；核对无QUEUED/RUNNING/PAUSED，未派发项只有已取消任务后，恢复原local Worker与Scheduler的launchd服务。/readyz
+  READY，generation消费者1、ready/unacked均0。取消任务、4个旧RECONCILING及28条UNKNOWN账保持。此关闭仅对应本次恢复，不证明注销来源或长期守护已解决。
+  2026-11-13恢复仅针对原已提交未开始任务，不新建重试；增加全局离线静态提示和完成门禁。旧网关AUTHOR/SOLVER的整体readyz缺口未扩展恢复。
+affected_files:
+- services/workbench/structure_feedback.py
+- tests/test_template_task_progress_projection.py
+- services/workbench/execution_runtime.py
+- services/workbench/snapshot.py
+- services/workbench/guidance_submission.py
+- services/api/routes/workbench_routes.py
+- services/api/routes/workbench_control_routes.py
+- apps/web/src/pages/conversation/analysisProgress.ts
+- apps/web/src/pages/conversation/ConversationAnalysisProgress.tsx
+- apps/web/src/pages/conversation/ExecutionRuntimeNotice.tsx
+- apps/web/src/pages/conversation/executionProgressState.ts
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- tests/test_workbench_execution_runtime.py
+- tests/frontend_analysis_runtime_component.test.mjs
+- tests/frontend_execution_status.test.mjs
+- apps/web/src/pages/conversation/controlRequest.ts
+- apps/web/src/pages/conversation/WorkbenchControls.tsx
+- apps/web/src/types/conversation.ts
+- tests/frontend_analysis_progress.test.mjs
+- tests/frontend_file_mention_composer.test.mjs
+regression:
+- 当前消费者恢复1、原outbox已派发、同job真实started；随后期限问题另记003，旧未知费用不填零。
+- 新隔离smoke job7a3a4528...实际COMPLETED，planned_calls=1，非旧d713重试。
+- 2026-10-23后端27项、前端19项、build及200行PASS；隔离真实页面桌面/390px验证静态阻塞、发送禁用原因、取消和刷新。
+- 2026-10-23真实API/Web显示后台不可用和任务已中断；新请求503且隔离DB任务、消息、文件、outbox数量不变；不是后台已恢复。
+- 重启后真实/readyz READY、Worker/Dispatcher新鲜心跳、generation消费者1且ready/unacked0；所有before/after不变量通过。
+- 当前runtime-before/after：原job首次开始，16条历史未知/暂停不变；浏览器离线静态反馈不放行。
+verified_at: '2026-11-13'
+verification: 当前材料通道恢复与原任务消费PASS；整体readyz旧网关仍未就绪，不声明长期运行或全流程验收
+evidence_refs:
+- acceptance-runs/dev12-chat-ui-progress-20261021/bug-search-receipt.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/backend-report.md
+- acceptance-runs/dev12-chat-ui-progress-20261021/runtime-before.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/service-bootstrap.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/runtime-after.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/reconciliation-safe.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/live-smoke-completed.json
+- acceptance-runs/dev13-queue-offline-20261023/before.json
+- acceptance-runs/dev13-queue-offline-20261023/report.md
+- acceptance-runs/dev13-queue-offline-20261023/admission-rejection.json
+- acceptance-runs/dev13-queue-offline-20261023/browser-evidence.json
+- acceptance-runs/dev13-queue-offline-20261023/backend-tests-final.log
+- acceptance-runs/dev13-queue-offline-20261023/frontend-tests-final.log
+- acceptance-runs/dev13-queue-offline-20261023/deployment-verification.json
+- acceptance-runs/dev13-backend-restart-20261023/report.md
+- acceptance-runs/dev13-backend-restart-20261023/before.json
+- acceptance-runs/dev13-backend-restart-20261023/bootstrap.json
+- acceptance-runs/dev13-backend-restart-20261023/ready-after.json
+- acceptance-runs/dev13-backend-restart-20261023/after-verification.json
+- acceptance-runs/preparation-loading-20261113/report.md
+- acceptance-runs/preparation-loading-20261113/runtime-before.json
+- acceptance-runs/preparation-loading-20261113/runtime-after.json
+events:
+- 2026-10-21 根据本轮修前检索、直接回归与实际运行证据记录当前修复边界；旧未知任务和费用保留，不冒充最终验收。
+- 2026-10-23用户报告排队37分钟并说明已手动终止；同根因复发沿用002，未新建重复Bug。
+- 2026-10-23修复可用性反馈和准入；未启动Worker/Scheduler、未重新提交或恢复已取消任务，后台恢复与守护策略仍待处理。
+- 2026-10-23用户明确授权后台重新启动；bootstrap恢复两个原服务，Worker线程池threads/concurrency1。当前会话v3与取消任务全字段保持，账本计数不变，无模型调用。
+- 2026-11-13 REOPENED：当前任务长期QUEUED，MQ退出、worker PID不存在，scheduler仍活；仅一条未派发任务，未入模型。
+- 2026-11-13 FIXED（本次运行恢复）：启动既有MQ和worker，原job开始处理；随后SVG失败另记BUG-20261113-002。16条历史未知/暂停的status及run_ids不变。非长期守护保证。
+source_hashes:
+  services/workbench/execution_runtime.py: e96c417d05d3851f072ad305d0fd313abca586bd84be09380dc4dda123d9a153
+  services/workbench/snapshot.py: 64f345bb1f6e6d620f6838812f8d0f02538e3e64ef4957e21e3bcb7d8947aea8
+  services/workbench/guidance_submission.py: 385ac8ddeef7c140beccf2a7cc01ee0fa4858e26e0cff6936072977b242fe690
+  services/api/routes/workbench_routes.py: 6c807a4a5258edfffab298beb75366a891592448a6d599b16c4f6fa0da0f1e50
+  services/api/routes/workbench_control_routes.py: b3eae84945b514c72ef4e7922865c18b1fc19a27ea89a8c46fd4e50e9c6c7708
+  apps/web/src/pages/conversation/analysisProgress.ts: 8d89db625e44cf915c639f928fbe5e5a1afb01f1ce696277a117e1a3a7197b2d
+  apps/web/src/pages/conversation/ConversationAnalysisProgress.tsx: fa82720cf481fb2eab39debfa941966eb1b8f0c75be3a80bd28693f0e6a18fe6
+  apps/web/src/pages/conversation/ExecutionRuntimeNotice.tsx: ea76ee727534831477a49cb063a7c6ce7d62f391d566e0cc94ecb0fe974e8bb7
+  apps/web/src/pages/conversation/executionProgressState.ts: cbc8036a3cb0080f40f0d8f7c45089d48cb358899be761b313c4ee0caa6f16f3
+  apps/web/src/pages/ConversationalWorkbench.tsx: 3ff4d1bf7382f6a8f8d199e60f0b847329862572662f2df6aa753006860b3318
+  apps/web/src/pages/conversation/ConversationComposer.tsx: 87cbf20758ef6582ffd1bf50abfaa3f60a94ee35dd390dbe22aef789b7dab9f9
+  tests/test_workbench_execution_runtime.py: 5edcb2cbff310227af04cae9c730110edd66db2c76b841e64d9c76640b26d495
+  tests/frontend_analysis_runtime_component.test.mjs: cef971fa854b73d169cecc610395bd994b45a5a45f334eb47d08a7f262d4c33c
+  tests/frontend_execution_status.test.mjs: ffae524fcce66b169e03eba6b536752aa3b65abe62d71088b394b59e16998665
+  apps/web/src/pages/conversation/controlRequest.ts: bba512faa8c9e03bb9e4a38d1ff6daf2970b94161b5166a64d4ec9e0611bfe51
+  apps/web/src/pages/conversation/WorkbenchControls.tsx: 8446d4bafe5aa8a6d01094370e43f6869014e259fb53dd0285d1d04b4ca0fcc1
+  apps/web/src/types/conversation.ts: 90c9cf668bacf34b3fe2ba223898c8dc3a498bcce7dc0270f17965f049453d98
+  tests/frontend_analysis_progress.test.mjs: e950af751e586049773185cd9a261e270ff7623e518cfb400e4ea8f2655334a0
+  tests/frontend_file_mention_composer.test.mjs: 3c5116782266a6a3eed6fc4e98dbe1f14d35cea0961a9a7b3fe16a3cf81f61ab

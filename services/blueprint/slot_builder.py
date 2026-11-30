@@ -16,9 +16,10 @@ class SlotBuilder:
         target_topic: str,
         material_id: Optional[str] = None,
         chapter_id: Optional[str] = None,
+        subject: str = '',
     ) -> BlueprintSlotDefinition:
         slot_id = f'slot_{order:02d}'
-        cognitive = resolve_cognitive_target(kind, index_in_sec, total_in_sec)
+        cognitive = resolve_cognitive_target(kind, index_in_sec, total_in_sec, subject)
         difficulty = resolve_difficulty(kind, index_in_sec, total_in_sec)
         lines = resolve_answer_space_lines(kind)
 

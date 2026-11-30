@@ -125,7 +125,7 @@ export const FoolproofSetupBasics: React.FC<{ model: FoolproofSetupModel }> = ({
           {templateApplied && (
             <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900 flex items-center gap-2">
               <FileUp className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              <span>当前套用的是{templateApplied.source === 'uploaded' ? '上传的' : '精选'}「{templateApplied.name}」模板——按自定义模板出卷，不再按上方预设（题数 {totalQuestions} 题、时长 {spec.duration_minutes ?? '—'} 分钟、满分 {formatScoreX100(spec.total_score_x100)} 分）。如需回到快捷预设，点击对应卡片即可。</span>
+              <span>当前套用的是{templateApplied.source === 'uploaded' ? '上传的' : templateApplied.source === 'searched' ? '检索到的' : '精选'}「{templateApplied.name}」模板——按自定义模板出卷，不再按上方预设（题数 {totalQuestions} 题、时长 {spec.duration_minutes ?? '—'} 分钟、满分 {formatScoreX100(spec.total_score_x100)} 分）。如需回到快捷预设，点击对应卡片即可。</span>
             </div>
           )}
 

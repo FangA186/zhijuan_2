@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261114-002
+title: 视觉复核persist丢弃update返回的新版本，终态finish被RUNNING+version CAS拒绝
+status: FIXED
+module: draft-first/visual-review
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- WorkbenchConflict
+- version
+- CAS
+- finish_layout
+symptom: 所有视觉复核终态都可能因finish_layout要求RUNNING且version为最新而抛出冲突，迟到结果被拒绝。
+reproduction:
+- .venv/bin/python -m unittest tests.test_layout_visual_chain.Chain.test_full_chain_finishes_with_the_current_job_version
+root_cause: reviewed_layout.persist未把update返回的递增版本job写回闭包变量，finish传入旧version；旧stub不校验版本。
+resolution: persist与每轮update都回写job=update(...)，finish使用最新版本；保留finish_layout的CAS不放宽。
+affected_files:
+- services/draft_first/layout_review_loop.py
+regression:
+- tests/test_layout_visual_chain.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- docs/handoffs/2026-11-13-print-layout-ai-review-backend.md
+events:
+- 2026-11-14 用带真实版本递增与RUNNING校验的stub证明终态CAS通过。
+source_hashes: {}

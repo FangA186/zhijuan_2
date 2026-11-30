@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261009-023
+title: 新模板确认版本冲突被旧路由翻译为服务不可用
+status: FIXED
+module: api/template-confirmation
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- DraftConflict
+- If-Match
+- 模板确认
+- '409'
+- '503'
+symptom: v2确认遇DraftConflict返回503而非409，部分服务构造及legacy前置查询位于错误包装外。
+reproduction:
+- HTTP定向回归中服务抛DraftConflict，预期409实际503；BUG-023-before.log保留失败。
+root_cause: 复用旧template_search路由_invoke时未补v2 DraftConflict，服务实例化先于包装执行；同步上传旧测试仍期待201且无幂等头。
+resolution: 共用路由将DraftConflict映射409；上传先校验文件，服务实例化与legacy前置查询进入受控错误包装。更新上传测试为202与幂等头，保留403、413、422及v2禁止legacy绕过检查。
+affected_files:
+- services/api/routes/template_search_routes.py
+- tests/test_template_search_routes.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_search_routes
+  -v
+verified_at: '2026-10-09'
+verification: 9项HTTP边界回归通过；使用mock领域服务、无数据库和模型调用。实际v2页面确认仍待Astra整体验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/route-bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/BUG-023-before.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/BUG-023-after.log
+events:
+- 2026-10-09全量离线扫描发现旧测试合同漂移，追踪确认入口时复现真实409被吞为503，修复后保留正负边界回归。
+source_hashes:
+  services/api/routes/template_search_routes.py: c0183d09e3a7b5d5df87e905dd2673f3bcdf4052b3963e6244a28a917b00e187
+  tests/test_template_search_routes.py: 3b5359b749da04688d823d1c75f1cd6b542498cb2188419a6c3831b9012180e9

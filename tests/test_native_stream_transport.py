@@ -6,6 +6,7 @@ from dataclasses import replace
 import httpx
 from services.hermes_adapter.http_adapter import HermesHttpAdapter
 from tests.test_hermes_runs_transport import request
+from tools.live_budget_responses import PROVIDER, configured_model
 
 
 class StreamTransportTests(unittest.TestCase):
@@ -30,7 +31,8 @@ class StreamTransportTests(unittest.TestCase):
             return httpx.Response(200, json={'run_id': 'run_test', 'status': 'failed', 'completed': False,
                                             'error': 'provider rejected: HTTP 400'})
         adapter = HermesHttpAdapter('http://test', 'secret', httpx.Client(transport=httpx.MockTransport(handler)), .01)
-        result = adapter.run_stage(replace(request(), capability_grant_ref='isolated-local-generation'), emitted.append)
+        result = adapter.run_stage(replace(request(), provider=PROVIDER, model_id=configured_model(),
+            capability_grant_ref='isolated-local-generation'), emitted.append)
         data = [e['data'] for e in emitted if e['event'] == 'activity']
         self.assertEqual(data[0]['event'], 'message.delta')
         self.assertEqual(data[-1]['event'], 'run.result')

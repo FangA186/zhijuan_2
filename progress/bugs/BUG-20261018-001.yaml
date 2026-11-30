@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261018-001
+title: 学生作者丢失原生图类别约束并把所有图骨架设为对话图
+status: FIXED
+module: generation
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [student_only, native_content_requirements, diagram_kind, diagram_shape]
+symptom: 原生拼音和思维导图要求经过作者输入白名单后丢失类别与形状，骨架固定为dialogue；物化检查只验证asset块类型，允许错类别与错数量。
+reproduction:
+  - native_content_requirements携带pinyin的syllable_count及blank_count，经author_slot后语义字段丢失。
+  - apply_shape为任意asset生成dialogue，物化后component_shape_matches仅比较asset类型。
+root_cause: author_slot白名单未纳入已验证的图形语义，骨架与物化校验未绑定该冻结合同。
+resolution: 复用原生语义验证器严格过滤kind与shape；按三类形状生成骨架；基于可由受信renderer复现的资产元数据校验类别、数量、留空和连线拓扑。无语义asset明确失败。
+affected_files:
+  - services/exam/student_generation_input.py
+  - services/exam/student_generation_skeleton.py
+  - services/exam/student_native_diagrams.py
+  - skills/student-question-author/SKILL.md
+  - tests/test_student_generation_privacy.py
+  - tests/test_student_native_diagrams.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_student_generation tests.test_student_generation_privacy tests.test_student_generation_worker tests.test_student_native_diagrams tests.test_student_workflow_mode tests.test_public_diagram_assets -v
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-student-diagram-20261018/unittest.txt
+  - acceptance-runs/dev11-student-diagram-20261018/report.md
+events:
+  - '2026-10-18 FIXED：离线回归通过；Notion同步待主线程处理；未调用模型或声称真实网页学生卷通过。'
+source_hashes: {}

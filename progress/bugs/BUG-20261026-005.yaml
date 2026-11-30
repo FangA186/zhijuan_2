@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261026-005
+title: 同一作业重新出文件会覆盖旧学生产物
+status: FIXED
+module: workbench/generated-file-identity
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- generated_file_identity
+- content_sha256
+- immutable
+symptom: 原文件ID仅绑定job和格式，文件重建使用replace_existing覆盖同一路径，不满足保留旧产物要求。
+reproduction:
+- 按本轮冻结会话、现有题目与实际文件复现；详见关联验收证据。
+root_cause: 文件身份没有包括输出内容版本。
+resolution: 新文件ID绑定作业、受众、格式和内容SHA；存储不再覆盖。当前文件投影严格匹配最新渲染报告摘要，旧格式ID只保留兼容读取。
+affected_files:
+- services/workbench/generated_file_identity.py
+- services/workbench/generation_reconcile.py
+- services/workbench/generated_file_projection.py
+- tests/test_generated_file_identity.py
+- services/workbench/snapshot.py
+- tests/test_generated_preview_pair.py
+regression:
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: '2026-10-26'
+verification: PASS：地理v36、九数v39的适用修复范围经当前文件、逐页及真实网页核验；不表示其余四组完成。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/geo-live-files.json
+- acceptance-runs/dev21-repair-20261026/artifact-tests.log
+- acceptance-runs/dev21-repair-20261026/current-preview-tests.log
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 独立验收后按用户授权持续修复，保留冻结结构、蓝图、已保存题目和旧UNKNOWN。
+- 2026-10-26 实际网页复现当前Word预览404：配套PDF选择取同job第一条历史文件。修复为READY且同版本/受众/会话，并匹配当前渲染报告；歧义拒绝。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+source_hashes: {}

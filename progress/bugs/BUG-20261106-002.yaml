@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261106-002
+title: 新卷排版设置放在预览标签内导致原卷可编辑的误解
+status: FIXED
+module: frontend/finalize-preview
+updated_at: '2026-11-06'
+task_ids:
+- DEV-25
+keywords:
+- 原卷参考
+- 新版排版
+- 颜色
+- linked
+- docx-preview
+symptom: 新卷排版设置放在预览标签内导致原卷可编辑的误解
+reproduction:
+- 切换原卷/新版标签；对照原Word样式与浏览器computed span color。
+root_cause: 同一新卷输出配置共享在原卷与新版预览容器内，语义归属不清。
+resolution: 将唯一新版排版方式移到步骤1，左侧原卷只读，切标签不改设置。
+affected_files:
+- apps/web/src/pages/conversation/FinalizeLayoutChoice.tsx
+- apps/web/src/pages/conversation/FinalizePreview.tsx
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+regression:
+- 17项前端检查及构建通过
+- 1440/390真实浏览器只读切换；黑/红/绿/字符样式/主题色匹配；0 POST
+verified_at: '2026-11-06'
+verification: 当前文件及颜色fixture浏览器PASS；不代签完整Word渲染保真。
+evidence_refs:
+- acceptance-runs/preview-color-20261106/report.md
+events:
+- 2026-11-06：根据用户WPS与网页对比截图修复，原文件不改。
+source_hashes: {}

@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261028-003
+title: 原生排版失败只回一个笼统错误码，且提示“重渲染可恢复”具有误导性
+status: FIXED
+module: workbench/generation_reconcile
+affected_files:
+- services/workbench/generation_reconcile.py
+- services/workbench/generated_paper.py
+- services/workbench/render_failure_summary.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 渲染
+- 版式容量
+- QUESTION_REGION_CAPACITY
+- 错误提示
+- 原生排版
+symptom: 长郡卷生成 9/9 完成后排版失败，界面只显示 CONTENT_BINDING_INVALID / NATIVE_SOURCE_FLOW_REGION_UNSUPPORTED，并提示“可以在对话中要求重新生成文件”，但重渲染不会通过。
+reproduction:
+- 长郡会话 1087af28，生成 job 7dcfc95c COMPLETED
+- 复现 _student_docx，捕获 SourceFlowError 得到 failures
+root_cause: generated_paper 捕获 ValueError 时丢弃了 SourceFlowError.report，只保留异常字符串；reconcile
+  对所有渲染失败使用同一句“重新生成文件”提示，没有区分容量不足。
+resolution: 把 report.failures 映射为 render_fit_report.issues（code/owner/net_points，最多
+  12 条）；新增 layout_failure_summary：容量类失败明确写“需要缩短或重新生成超出部分，重渲染同样不会通过”，非容量失败保持通用措辞，并列出涉及的题号。
+regression:
+- .venv/bin/python -m pytest tests/test_render_failure_summary.py tests/test_pdf_component_renderer.py
+  -q
+verification: 离线复现长郡渲染失败，issues 中可见 mg_reading_i(140.4pt)、q5(46.8pt)、q9、q14 等；新 summary
+  文本由 3 项单测锁定，不再把容量失败描述成可重试。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- tests/test_render_failure_summary.py
+events:
+- 2026-10-28 长郡首次原生排版失败时发现并修复提示与诊断。
+source_hashes:
+  services/workbench/generation_reconcile.py: be044c644cbada2377be41f226dbb823ffc9443d8edee238351e8123342fc5ab
+  services/workbench/generated_paper.py: 6d40c64de461b062b167a39a0c9124132e72ad0493cbcec0014a11a9a5a2f904
+  services/workbench/render_failure_summary.py: b19f17a080b90f4991b8602983c4bb60ca445d35025cd99ab307203fd80d9828

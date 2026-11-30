@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261113-003
+title: MinerU导出旧式公式SVG的数学符号在栅格化后变成错误字符
+status: OPEN
+module: template_documents/mineru
+updated_at: '2026-11-13'
+task_ids:
+- DEV-25
+keywords:
+- SVG
+- Symbol
+- WMF
+- 公式
+- MT Extra
+- Euclid Extra
+symptom: 原Word重试成功，但部分非零条件与角符号渲染错误，不能认定完整公式识别。
+reproduction:
+- 已授权原会话重试完成，共27题；对照全部49图像资产和6页预览。
+- 至少4处源PDF与SVG栅格结果符号不一致；另2处三角记号待原Word核对。
+root_cause: 已定位SVG以Symbol/MT Extra/Euclid Extra字体保存旧式编码字符；当前栅格输出按错误字符形状显示。具体转换/字体映射修复点待验证。
+resolution: 未修复；本轮仅重试与审计。
+affected_files:
+- services/template_documents/mineru/svg_export.py
+- services/template_documents/mineru/child.py
+regression:
+- 重新解析原件成功，PNG原图像素匹配11/11；公式视觉核对FAIL。
+verified_at: '2026-11-13'
+verification: FAIL
+evidence_refs:
+- acceptance-runs/word-svg-retry-20261113/report.md
+- acceptance-runs/word-svg-retry-20261113/audit-summary.json
+events:
+- 2026-11-13 用户授权重试，发现新符号质量问题；原SVG按位图崩溃修复仍有效。
+source_hashes: {}

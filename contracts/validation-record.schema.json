@@ -4,6 +4,7 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "execution_status": {"type": "string", "enum": ["COMPLETED", "NOT_RUN"]},
     "check_id": {
       "type": "string",
       "format": "uuid"

@@ -1,0 +1,56 @@
+schema_version: 1
+id: BUG-20261020-016
+title: 原生表头孤栏与含结构作答cell的小计划表跨页拆分
+status: FIXED
+module: reference_layout/native_table_pagination
+updated_at: '2026-10-20'
+task_ids: [DEV-11]
+keywords: [native, table_header, tblHeader, keepNext, answer_space_for, small_leaf_table]
+symptom: 原3页产物table0双层header独留前栏、data在次栏且无header；首轮修复后table1四行小计划表仍拆至page2/page3且次页无header，q19标题题干与计划表分离。
+reproduction:
+- render-v2中table0 rows0/1的非空映射全为table_header，而row2起为row_label/table_cell/rating；原实现未生成受信重复表头和header到首data行的有限连排。
+- render-v2-pagination中table1首行双header、后续data含p128/p130可信blank+answer_space_for=q19，fill前仍含原空白和圈号，被原rowfacts误认为unmapped，导致table1完全跳过。
+- q19 p122/p123/p124均短question_heading或question_stem，同sourceowner=q19并投影同公开leaf q17.6；table1同owner/leaf共4行，具备有限整表连排条件。table2单行含header与4道判断内容，不具备纯header行条件。
+root_cause: 缺少源table_coordinates约束下开头连续纯header行识别和有限分页；后续忽略了可信blank作答cell在fill前仍有原圈号/文字但之后必被正常blank处理清除的时序，且未为小型同叶表提供有界整表及短题头连接。
+resolution: 仅源坐标匹配、开头连续最多4个header-only行设置tblHeader重复，含table_cell/rating等其他公开角色绝不作为header；大表只连header与首data行。整cell各段必须受信blank、同answer_space_for、无公开selectors/images且仅普通text runs，owner与同行唯一公开owner一致，才忽略待清空作答cell；不保留其原词或圈号。全表sourceowner唯一且投影同真实leaf、总行不超过4且最多3个data行时有限keep整表，末段0；向前最多4个同owner/leaf且各不超过80字符的短heading/stem，无hardbreak或其他owner边界。不改merge、rowheight、字体、正文、atoms或页数门禁。
+affected_files:
+- services/reference_layout/native_pagination.py
+- services/reference_layout/native_table_row_facts.py
+- services/reference_layout/native_table_pagination.py
+- services/reference_layout/native_render.py
+- tests/test_native_pagination_tables.py
+- tests/test_native_small_table_pagination.py
+- tests/test_native_pagination_render.py
+regression:
+- 最终70项相关回归PASS、无跳过，200行门禁PASS；覆盖双层纯header、混合table2拒绝重复、trusted blank owner与field/sym/未知段负例、同leaf小表/短前缀边界、末keepNext0、大表范围及v1默认不变。
+- 完整renderer源形状E2E确认blank内原圈号/旧答案sentinel不进入输出且小表keep生效；分页阶段未提前删源、改blank为replace或修改候选。small-table-before.log保留旧识别隔离重放失败。
+- 独立预算审查一次19项分页专项PASS，无当前阻断；未重复linebox测试。
+- root最终本地生产重渲染3页机械PASS，逐页开发QA确认table0 caption及两层header与data完整在同栏；q19三段前缀及完整4行table1同page3；table2判断内容没有重复表头。
+- 仅本缺陷开发renderQA闭环，产物整体仍REVIEW/accepted=false；不签90分、正式视觉验收或网页交付。
+- root实际当前老师网页session52/workflow completed，同job052的Word与PDF均预览3页，下载及刷新成功；HTTP200且下载件hash等于backend/report，DOCX XML与render-v2-final相等，actual PDF三页逐页像素差为0。仅当前老师链路与对应产物证据，不签90分或APP-E2E。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-native-pagination-20261020/report.md
+- acceptance-runs/dev11-native-pagination-20261020/before.log
+- acceptance-runs/dev11-native-pagination-20261020/small-table-before.log
+- acceptance-runs/dev11-native-pagination-20261020/small-table-after.log
+- acceptance-runs/dev11-native-pagination-20261020/code-lines.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-pagination/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/student.pdf
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/page-2.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/page-3.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-results.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/pixel-comparison.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-1.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-2.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-3.png
+events:
+- 2026-10-20 root原产物逐页QA发现table0孤表头/无次栏表头，保留失败产物及真实renderer失败测试。
+- 2026-10-20 纯header及首data策略改善table0；root继续逐页发现table1空作答cell未识别，沿同一表分页缺陷追加修复，不以机械PASS停止。
+- 2026-10-20 可信blank识别和同叶小表有限连排完成，70回归及独立19专项通过；root最终产物确认table0/table1正确且table2不重复整题。原失败目录保留，Notion由root统一同步。
+- 2026-10-20 root实际老师网页完成Word/PDF三页预览、下载及刷新，并验证actual下载件身份与本地最终开发QA产物一致；不扩为90分或APP-E2E签收，Notion由root统一同步。
+source_hashes: {}

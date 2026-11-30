@@ -1,0 +1,735 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TemplateStructureV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "template_id",
+    "version",
+    "header",
+    "layout",
+    "sections",
+    "material_groups",
+    "unresolved"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "template_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "total_score_x100",
+        "duration_minutes",
+        "student_fields",
+        "source_region"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "total_score_x100": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "duration_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "student_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paper_size",
+        "columns",
+        "font_size_pt"
+      ],
+      "properties": {
+        "paper_size": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "columns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 3
+        },
+        "font_size_pt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 6,
+          "maximum": 36
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "material_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question_ids",
+          "source_pages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_pages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "reason"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "native_binding_proposal": {
+      "anyOf": [
+        {
+          "title": "NativeTemplateSemanticBindingsV1",
+          "description": "Private parser proposal only. Trusted service verifies every paragraph and relationship against immutable OOXML; this is neither admission nor certification.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "source_sha256",
+            "bindings"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "source_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bindings": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "paragraph_id",
+                  "action",
+                  "selectors",
+                  "images"
+                ],
+                "properties": {
+                  "paragraph_id": {
+                    "type": "string",
+                    "pattern": "^xml-p[1-9][0-9]*$"
+                  },
+                  "action": {
+                    "enum": [
+                      "replace",
+                      "blank",
+                      "exclude"
+                    ]
+                  },
+                  "selectors": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "pattern": "^(context/(student_field_line|course_metrics|seat_label|academic_term|exam_metrics|full_exam_metrics|subject_paper_label|notice/(heading|answer_sheet|return_papers)|section_band/[^/]+|atomic_masses(/part/[0-9]+)?|title|grade_label|subject_label|grade_subject_label|total_score|duration_minutes|section/[^/]+/title)|[^/]+/(prompt/[0-9]+|option/[A-Za-z0-9_-]+/[0-9]+)(/(header/[0-9]+|cell/[0-9]+/[0-9]+))?)$"
+                        },
+                        {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 4,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^/]+/option/[A-Da-d]/0$"
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 10,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^/]+/prompt/[0-9]+$"
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "minItems": 3,
+                          "maxItems": 5,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^/]+/(prompt/[0-9]+|option/[A-D]/0)$"
+                          }
+                        }
+                      ],
+                      "pattern": "^(context/(student_field_line|course_metrics|seat_label|academic_term|exam_metrics|full_exam_metrics|subject_paper_label|notice/(heading|answer_sheet|return_papers)|section_band/[^/]+|atomic_masses(/part/[0-9]+)?|title|grade_label|subject_label|grade_subject_label|total_score|duration_minutes|section/[^/]+/title)|[^/]+/(prompt/[0-9]+|option/[A-Za-z0-9_-]+/[0-9]+)(/(header/[0-9]+|cell/[0-9]+/[0-9]+))?)$"
+                    }
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "relationship_id",
+                        "selector"
+                      ],
+                      "properties": {
+                        "relationship_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "selector": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "pattern": "^(context/(student_fields|public_margin/xml-p[0-9]+/rId[0-9]+)|[^/]+/(prompt/[0-9]+|option/[A-Za-z0-9_-]+/[0-9]+)(/(header/[0-9]+|cell/[0-9]+/[0-9]+))?)$"
+                            },
+                            {
+                              "type": "array",
+                              "minItems": 4,
+                              "maxItems": 4,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[^/]+/option/[A-Da-d]/0$"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "answer_space_for": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "student_section_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^xml-p[1-9][0-9]*$"
+            },
+            "asset_semantics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "selector",
+                  "diagram_kind",
+                  "diagram_shape"
+                ],
+                "properties": {
+                  "selector": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^/]+/(prompt/[0-9]+|option/[A-Za-z0-9_-]+/[0-9]+)(/(header/[0-9]+|cell/[0-9]+/[0-9]+))?$"
+                  },
+                  "diagram_kind": {
+                    "type": "string",
+                    "enum": [
+                      "pinyin",
+                      "dialogue",
+                      "mind_map",
+                      "scientific"
+                    ]
+                  },
+                  "diagram_shape": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "syllable_count",
+                          "blank_count"
+                        ],
+                        "properties": {
+                          "syllable_count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8
+                          },
+                          "blank_count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "speaker_count"
+                        ],
+                        "properties": {
+                          "speaker_count": {
+                            "const": 2
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "node_count",
+                          "blank_node_count",
+                          "edges"
+                        ],
+                        "properties": {
+                          "node_count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "blank_node_count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10
+                          },
+                          "edges": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "maxItems": 20
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "family",
+                          "panel_count",
+                          "aspect_ratio"
+                        ],
+                        "properties": {
+                          "family": {
+                            "enum": [
+                              "apparatus",
+                              "particle_model",
+                              "graph",
+                              "chemical_expression",
+                              "illustration"
+                            ]
+                          },
+                          "panel_count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8
+                          },
+                          "aspect_ratio": {
+                            "type": "number",
+                            "minimum": 0.05,
+                            "maximum": 20
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "diagram_kind": {
+                          "const": "scientific"
+                        }
+                      },
+                      "required": [
+                        "diagram_kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "diagram_shape": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "family",
+                            "panel_count",
+                            "aspect_ratio"
+                          ],
+                          "properties": {
+                            "family": {
+                              "enum": [
+                                "apparatus",
+                                "particle_model",
+                                "graph",
+                                "chemical_expression",
+                                "illustration"
+                              ]
+                            },
+                            "panel_count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8
+                            },
+                            "aspect_ratio": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "diagram_kind": {
+                          "const": "pinyin"
+                        }
+                      },
+                      "required": [
+                        "diagram_kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "diagram_shape": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "syllable_count",
+                            "blank_count"
+                          ],
+                          "properties": {
+                            "syllable_count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8
+                            },
+                            "blank_count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "diagram_kind": {
+                          "const": "dialogue"
+                        }
+                      },
+                      "required": [
+                        "diagram_kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "diagram_shape": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "speaker_count"
+                          ],
+                          "properties": {
+                            "speaker_count": {
+                              "const": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "diagram_kind": {
+                          "const": "mind_map"
+                        }
+                      },
+                      "required": [
+                        "diagram_kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "diagram_shape": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "node_count",
+                            "blank_node_count",
+                            "edges"
+                          ],
+                          "properties": {
+                            "node_count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            },
+                            "blank_node_count": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10
+                            },
+                            "edges": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "maxItems": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number_label",
+        "kind",
+        "score_x100",
+        "source_pages",
+        "answer_space",
+        "children"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "number_label": {
+          "type": "string"
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score_x100": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "source_pages": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "material_group_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer_space": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lines",
+            "height_mm"
+          ],
+          "properties": {
+            "lines": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "height_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "response_format": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "standalone_choice",
+            "passage_choice",
+            "inline_blank",
+            "word_bank_fill",
+            "chinese_hint",
+            "initial_letter",
+            "given_word",
+            "mixed_hint",
+            "writing",
+            null
+          ]
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "score_x100",
+        "questions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "score_x100": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

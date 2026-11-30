@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import os
 from typing import Any
 
 
@@ -48,8 +49,13 @@ class ExamStoreCandidateMixin:
 
 
     def get_adjudications(self) -> dict[str, Any]:
-        return copy.deepcopy(self.adjudications) if (self.candidate_spec_revision == self.spec_revision
-            and self.candidate_plan_revision == self.blueprint.get("revision")) else {}
+        with self._lock:
+            self._refresh()
+            # No trusted version-bound approval repository exists for persistent results yet.
+            if os.getenv('DATABASE_URL'):
+                return {}
+            return copy.deepcopy(self.adjudications) if (self.candidate_spec_revision == self.spec_revision
+                and self.candidate_plan_revision == self.blueprint.get("revision")) else {}
 
 
     def submit_adjudication(self, record: dict[str, Any]) -> None:

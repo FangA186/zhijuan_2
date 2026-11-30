@@ -1,0 +1,51 @@
+schema_version: 1
+id: BUG-20261001-003
+title: 古诗文预设作者后缀导致合法篇目被误判
+status: FIXED
+module: validators/chinese-poetry
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 古诗文
+- 书名号
+- 篇目绑定
+- 原创性
+symptom: 教师从真实UI选择《赤壁赋》苏轼后，题面标注《赤壁赋》仍触发CHINESE_POETRY_CONTENT FAIL。
+reproduction:
+- 允许列表使用apps/web/src/components/chinesePresets.ts的原始标签[《赤壁赋》苏轼]，题面和参考卷使用裸篇名[《赤壁赋》]；执行validate_candidate。
+- Astra初次书名号复现见generation-boundaries-initial.json的ASTRA-GEN-02；真实UI预设复发见poem-ui-preset-initial.json
+  ASTRA-GEN-06。
+root_cause: 初版规范化只去除字符串两端书名号，未提取预设标签中的篇名而遗留作者后缀；允许篇名与题面篇名因此不相等。
+resolution: 从含书名号的标签精确提取篇名后比较；仅标题完全相同才匹配，禁止用子串把《后赤壁赋》归并到《赤壁赋》。
+affected_files:
+- services/validators/candidate.py
+- tests/test_dev08_generation.py
+- tests/test_dev08_generation_boundaries.py
+- apps/web/src/components/chinesePresets.ts
+regression:
+- .venv/bin/python -m unittest tests.test_dev08_generation tests.test_dev08_generation_boundaries
+  -v
+- 遍历真实chinesePresets.ts全部篇目标注，逐篇验证合法篇名PASS，并验证《后赤壁赋》不匹配《赤壁赋》。
+verified_at: '2026-10-01'
+verification: 本地22项定向回归PASS，覆盖真实UI预设篇目及精确标题负测；Astra真实UI预设r3独立复测PASS；未执行真实命题。
+evidence_refs:
+- acceptance-runs/dev-08/astra/generation-boundaries-initial.json
+- acceptance-runs/dev-08/astra/poem-ui-preset-initial.json
+- acceptance-runs/dev-08/astra/poem-ui-preset-astra-r3.json
+- acceptance-runs/dev-08/astra/report-r2.md
+- acceptance-runs/dev-08/generation/originality-search-receipt.json
+- acceptance-runs/dev-08/generation/report.md
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：Astra合成用例复现；标题格式化导致合法教师选择误报。
+- 2026-10-01：归一化篇名并保留未选择篇目拒绝测试；离线复测PASS。
+- 2026-10-01：Astra从Chrome使用的真实UI预设《赤壁赋》苏轼复现同一根因，Bug状态短暂重开。
+- 2026-10-01：改为从预设标签精确抽取篇名；所有当前UI预设及《后赤壁赋》负例通过定向测试。
+- 2026-10-01：Astra用真实Chrome预设标签独立复测PASS（r3证据源hash为候选校验器版本号更新前；篇名比较逻辑未再改变）。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/validators/candidate.py: 487a262c2f2cf71e401b4017d1789e01a8bf3da748d6b1c9e9d0319fac07ff13
+  tests/test_dev08_generation.py: 3eacb325c82ca1a377fdae739bdabae8878e7161eb3b5d6de0a8e0fc1894e181
+  tests/test_dev08_generation_boundaries.py: cb49c02d4d8e8dbef38381f404cbe2656a16e79fac49a74c7865e174f09372b8
+  apps/web/src/components/chinesePresets.ts: dcc499b8a4b69a8374162f61ecc1e5c4370b597efa266e16af8f0056e0008beb

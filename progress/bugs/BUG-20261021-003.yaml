@@ -1,0 +1,57 @@
+schema_version: 1
+id: BUG-20261021-003
+title: 结构解析单调用时限从创建时计算且模型前过期被误映射为未知结果
+status: FIXED
+module: workbench/deadline
+updated_at: '2026-10-24'
+task_ids:
+- DEV-13
+- DEV-21
+keywords:
+- deadline
+- started_at
+- DEADLINE_EXPIRED_BEFORE_ADMISSION
+- RECONCILING
+- upload:message_id
+symptom: 长排队后结构worker启动时单调用期限已经过期，调用前停止却被回执层泛化为UNKNOWN；页面投影未区分真实阶段。
+reproduction:
+- d713 created09:38:42Z、deadline09:50:42Z、started09:51:51Z，排队已耗尽阶段窗口。
+- http_runner在POST前命中精确期限guard，旧回执缺受信receipt时将结果泛化UNKNOWN。
+root_cause: 阶段期限错误消耗排队时间；无receipt统一UNKNOWN规则没有保留可信模型前到期的严格负向事实。任务投影还需按精确task/message绑定状态，未知不能误标失败。
+resolution: 新普通结构任务从真实started冻结单call阶段窗口且不超过原总deadline，保存原bound；semantic规则保持。仅精确TIMED_OUT+模型前过期+空输出/usage/providerIDs+合法已过期限转明确FAILED；网络与正向线索仍RECONCILING。投影增加kind/message_id/真实时间，并兼容upload:消息前缀，不推断started或费用零。旧d713经独立评审后完成一次精确事务CAS终态校正：FAILED/v8、session/v3；分类inferred_from_trusted_control_flow，original_code_recovered=false、cost_known=false。原error/deadline/usageunknown/source及唯一outbox107保留；没有模型调用、新投递或重试。
+  2026-10-24原生绑定新增队列/执行分离：仍拒绝已超过入队期限的任务；在入队期限内开始后，单独给一次12分钟执行窗口并保留original_deadline_utc。因此总墙钟上界为队列期限加执行窗口，模型调用次数/Token/费用守卫不变，旧运行对账不延长。
+affected_files:
+- services/workbench/structure_deadline.py
+- services/workbench/structure_worker.py
+- services/workbench/structure_feedback.py
+- services/hermes_adapter/budget_receipt.py
+- tests/test_structure_phase_deadline.py
+- tests/test_budget_receipt_never_dispatched.py
+- tests/test_template_task_progress_projection.py
+- services/workbench/native_binding_deadline.py
+- services/workbench/native_binding_worker.py
+- services/workbench/native_binding_retry.py
+- tests/test_native_binding_deadline.py
+regression:
+- deadline-final-tests.log 45项通过，closeout-final-tests.log 49项通过；包含真实runner到receipt零POST、unknown保持、总bound与阶段上界。
+- 新真实smoke COMPLETED、阶段deadline从started计算，planned_calls=1；旧d713经独立评审及精确CAS为FAILED/v8、session/v3，原费用unknown不变，其他4个unknown哈希不变；非重试，不声明零费用或原错误码已恢复。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev12-chat-ui-progress-20261021/bug-search-receipt.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/backend-report.md
+- acceptance-runs/dev12-chat-ui-progress-20261021/deadline-safe.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/deadline-final-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/closeout-final-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/closeout-audit-dryrun.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/live-smoke-completed.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/final-backend-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/closeout-review.md
+- acceptance-runs/dev12-chat-ui-progress-20261021/closeout-applied.json
+- acceptance-runs/dev12-schema-stages-20261024/math-get-only-reconciliation.json
+- acceptance-runs/dev12-schema-stages-20261024/settled-binding-retries.json
+events:
+- 2026-10-21 根据本轮修前检索、直接回归与实际运行证据记录当前修复边界；旧未知任务和费用保留，不冒充最终验收。
+- 2026-10-21 独立closeout-review允许特定任务收尾后，root执行精确CAS成功；inferred_from_trusted_control_flow，original_code_recovered=false、cost_known=false；原记录保留，无新调用或重投递。
+- 2026-10-24 原生绑定路径复发：排队耗掉执行窗口，数学run被本地取消但代理已有成功用量。GET核实终态后保留原费用，再作独立新尝试。
+source_hashes: {}

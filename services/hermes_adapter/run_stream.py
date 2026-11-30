@@ -1,5 +1,6 @@
 """Read native Hermes SSE; only publish explicit output and safe event fields."""
 import json
+import os
 import queue
 import re
 import threading
@@ -8,9 +9,35 @@ import httpx
 
 
 def safe_text(value):
-    text = str(value or '')
-    text = re.sub(r'(?i)(bearer\s+|(?:api[_-]?key|authorization|password|token)\s*[=:]\s*)[^\s,;"}]+', r'\1[hidden]', text)
-    return re.sub(r'\bsk-[A-Za-z0-9_-]+', '[hidden]', text)
+    from services.agent_runtime.validation.text import safe_text as _shared
+    return _shared(value)
+
+
+_SECRET_KEY = re.compile(r'(?i)(authorization|api[_-]?key|token|password|cookie|secret|credential)')
+
+
+def debug_raw_event(raw):
+    """Temporary local debug capture; only with ZHIJUAN_DEBUG_RAW_EVENTS=1.
+
+    Never used for products, checks or exports: sanitized, bounded and kept in the
+    local job activity only so a teacher can inspect the raw gateway events.
+    """
+    if os.getenv('ZHIJUAN_DEBUG_RAW_EVENTS') != '1':
+        return None
+    def clean(value, depth=0):
+        if depth > 6:
+            return '[truncated]'
+        if isinstance(value, str):
+            return safe_text(value)[:2000]
+        if value is None or isinstance(value, (int, float, bool)):
+            return value
+        if isinstance(value, dict):
+            return {str(key)[:80]: ('[hidden]' if _SECRET_KEY.search(str(key)) else clean(item, depth + 1))
+                    for key, item in list(value.items())[:40]}
+        if isinstance(value, list):
+            return [clean(item, depth + 1) for item in value[:40]]
+        return safe_text(str(value))[:200]
+    return {'event': 'debug.raw', 'raw': clean(raw)}
 
 
 def public_event(raw):
@@ -38,6 +65,7 @@ class RunStream:
         self.run_id = None
         self.error = None
         self.saw_delta = False
+        self.debug_count = 0
 
     def start(self, run_id):
         self.run_id = run_id
@@ -64,6 +92,12 @@ class RunStream:
                         if raw.get('run_id') != self.run_id:
                             raise ValueError('RUN_ID_MISMATCH')
                         event = public_event(raw)
+                        debug = debug_raw_event(raw) if self.debug_count < int(
+                            os.getenv('ZHIJUAN_DEBUG_RAW_EVENT_LIMIT', '120')) else None
+                        if debug:
+                            self.debug_count += 1
+                            try: self.events.put(debug, timeout=.2)
+                            except queue.Full: pass
                         if event:
                             while not self.stop.is_set():
                                 try:
@@ -111,7 +145,5 @@ class TransportInfo:
 
 
 def terminal_failure(state, usage):
-    from reference_code.adapter_contract import RunResult
-    if 'upstream_result_unknown' in str(state.get('error', '')):
-        return RunResult('UNKNOWN', None, (), usage, 'HERMES_PROVIDER_RECONCILE')
-    return RunResult('FAILED', None, (), usage, 'HERMES_PARTIAL' if state.get('partial') else 'HERMES_FAILED')
+    from services.agent_runtime.validation.terminal import terminal_failure as _shared
+    return _shared(state, usage)

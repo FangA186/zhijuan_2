@@ -1,0 +1,49 @@
+schema_version: 1
+id: BUG-20261005-004
+title: Repository顶层依赖exam包造成Worker与Scheduler冷启动循环导入
+status: FIXED
+module: backend/runtime-imports
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- celery
+- worker
+- scheduler
+- cold
+- partially initialized
+- repositories
+- circular import
+symptom: 实际Celery Worker冷启动无法解析app，ImportError cannot import name PostgresJobRepository
+  from partially initialized services.api.repositories；API不同导入顺序与既有同进程测试掩盖问题。
+reproduction:
+- 独立子进程先import services.worker.jobs或services.api.repositories，触发循环；cold-start/failure-before.txt保留4项失败trace。
+root_cause: job_repository_outbox和job_repository_revisions在顶层导入services.exam.question_revisions，触发exam/__init__加载job_service，而job_service又请求尚未初始化完成的repositories。
+resolution: 两个repository模块的question_revisions helper导入移入results/current_results/revise_candidate方法体，保留原helper和全部业务门禁，不扩展lazy框架。新增子进程冷入口/CLI回归，避免既有进程导入缓存掩盖cycle。
+affected_files:
+- services/api/job_repository_outbox.py
+- services/api/job_repository_revisions.py
+- tests/test_runtime_cold_imports.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_runtime_cold_imports
+  tests.test_split_imports tests.test_question_revisions tests.test_worker_usage_settlement
+  tests.test_run_receipt_binding tests.test_generation_pipeline -v
+- 专用PostgreSQL执行tests.integration.test_question_revisions_postgres（6项）
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-05'
+verification: 25项直接回归PASS，其中5项fresh子进程API/repositories/Worker/Scheduler首tick/Celery
+  worker --help检查；6项真实PG直接行为回归PASS。无计费调用/consumer启动，不代替root的实际运行健康验证。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/backend/cold-start/bug-search.json
+- acceptance-runs/dev-08/review-20261005/backend/cold-start/failure-before.txt
+- acceptance-runs/dev-08/review-20261005/backend/cold-start/tests-after.txt
+- acceptance-runs/dev-08/review-20261005/backend/cold-start/postgres-after.txt
+- acceptance-runs/dev-08/review-20261005/backend/cold-start/report.md
+events:
+- 2026-10-05：root实际启动Worker发现cycle，分配BUG004；先检索、保存cold失败用例，核对两个repo模块顶层依赖再最小修复。
+- 2026-10-05：初始memory broker测试配置被现有RabbitMQ门禁拒绝，改为仅CLI解析的不可达AMQP地址，不放宽产品配置约束。
+source_hashes:
+  services/api/job_repository_outbox.py: 941b9e7348a9f28742e7cdac140075d674f217f8b7825a9fea5dd050ef509b17
+  services/api/job_repository_revisions.py: b079e31228e4123634d4752e4dedc12dcaa1fdff0b004cf22454377bdfaee0ce
+  tests/test_runtime_cold_imports.py: 87ec7b141002cb07fe5edb2bb9fb4dfdb7b7eb6a96b6bc056c9961f6efd37f16

@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261024-005
+title: 多学科原版式绑定覆盖及扫描PDF可编辑重建未打通
+status: OPEN
+module: workbench/native-binding/reference-layout
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- NATIVE_QUESTION_COVERAGE_INCOMPLETE
+- NATIVE_INITIAL_CHOICE_COVERAGE_REQUIRED
+- PDF_PAGE_NO_TEXT
+symptom: 六组新原件中结构可独立保存，但地理缺完整题区、九数复合选择图无法绑定；扫描PDF没有可编辑文字元素，混合道法PDF有353元素却无题区绑定。最终学生卷被正确阻断。
+reproduction:
+- scoped-matrix.json使用6组原件SHA，不复用已生成产物。
+- 地理50e0f780-f1a8-4778-8088-2fb0401dfec3：NATIVE_QUESTION_COVERAGE_INCOMPLETE。
+- 九数3987c095-7d75-454f-9e6d-5d5c8d91903f：NATIVE_INITIAL_CHOICE_COVERAGE_REQUIRED:q1。
+- 云南PDF8页0元素；道法PDF4页353元素0题区绑定，均REVIEW_REQUIRED。
+root_cause: 已确认模型绑定候选缺覆盖、选择题复合图与渲染绑定契约尚不匹配；扫描PDF路径只读取文本层，未形成可信的可编辑题区。各题的进一步映射根因仍需逐项处理。与BUG-20261018-008同组幂等误判及BUG-20261021-010特定化学卷已完成修复不同。
+resolution: 未修复。不删除覆盖检查、不将参考页预览或规范排版当原版式验收；保留当前结构、失败候选及费用。
+affected_files:
+- services/workbench/native_binding_compile.py
+- services/workbench/native_binding_runtime.py
+- services/reference_layout/
+regression:
+- 本轮真实运行仍FAIL/REVIEW_REQUIRED；后续须逐份原版式学生Word/PDF逐页对照及真实页面下载。
+verified_at: ''
+verification: NOT_PASS
+evidence_refs:
+- acceptance-runs/dev21-six-paper-frozen-20261024/stage-results.json
+- acceptance-runs/dev21-six-paper-frozen-20261024/layout-bug-search.json
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-24 同源Schema与阶段分离后暴露的独立版式缺口；不得据5/6结构通过声称完整出卷成功率。
+- 2026-10-26 当前修复继续：地理v36/九数v39已完成当前Word/PDF、逐页和桌面/窄屏预览下载验收；语文原生绑定已保存且38组46小问生成中；八数本地候选完整编译通过待服务保存；两组PDF尚在逐元素映射实现，未声明六组完成。
+source_hashes: {}

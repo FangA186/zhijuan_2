@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261009-033
+title: 参考卷解析界面向教师显示内部状态枚举和原始用量JSON
+status: OPEN
+module: frontend/template-parser-status
+updated_at: '2026-10-09'
+task_ids: [DEV-08]
+keywords: [unknown, queued, 用量, 解析, JSON, 中文]
+symptom: 真实上传后画面显示unknown、queued和[]，没有清楚说明用量尚未报告。
+reproduction:
+- Astra从真实文件input上传DOCX，browser-upload-admission.json记录实际页面文案和202响应。
+root_cause: 编辑器直接拼接job.stage/usage_status并JSON.stringify usage，使用了内部协议字段作为产品文案。
+resolution: 阶段统一中文显示，用量缺失显示等待服务返回；仅汇总实际报告的合法total_tokens，部分用量缺失明确标为至少及待核实，不补零。保留真实GET轮询、取消和reconcile行为。
+affected_files:
+- apps/web/src/lib/templateParseDisplay.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplateDocumentEditor.tsx
+- tests/frontend_template_parse_display.test.mjs
+- tests/frontend_template_reconcile.test.mjs
+regression:
+- node --test tests/frontend_template_parse_display.test.mjs tests/frontend_template_reconcile.test.mjs
+- npm run build --prefix apps/web
+verified_at: ''
+verification: 定向formatter与对账action回归、构建后等待Astra实际解析页复验；暂OPEN。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/parse-display-bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-upload-admission.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/parse-display-tests-r2.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/parse-display-build.log
+events:
+- 2026-10-09从真实上传入口证据复现；root替换用户文案并保留未知用量边界。
+source_hashes: {}

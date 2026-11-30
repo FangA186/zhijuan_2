@@ -20,6 +20,7 @@ blind-input.schema.json；仅最终题面、选项、必要材料和允许方法
 4. 检查无解、多解、等价选项与边界条件。
 5. 无法确认时返回 REVIEW；不擅自补条件后宣称原题正确。
 6. 不尝试读取作者文件、历史会话、密钥或私有资源。
+7. 若public_question.kind为material_group，结合根材料逐一求解children；derived_answer填写JSON字符串 `{"answers":[{"local_question_id":"...","derived_answer":"...","selected_option_ids":[]}]}`，覆盖且只覆盖每个叶子题ID。不得从私有字段或其他材料获取答案。
 
 ## 失败与权限边界
 工具不可用、输入矛盾、证据不足时明确返回错误或待复核。不得编造工具结果、扩大权限、修改规则或输出私有思维链。只提交简洁可审核依据。任务目录与工具权限由后端实施，技能文字本身不提供隔离。
@@ -27,3 +28,5 @@ blind-input.schema.json；仅最终题面、选项、必要材料和允许方法
 ## 本版执行约束
 
 本 Skill 由 Hermes 执行，默认使用 DeepSeek；不调用或安装 LangChain、LangGraph。模型、阶段、题目版本、工具权限和修订额度来自后端批准的配置，不能由 Skill 自行扩大。角色使用同一 model_id 时标记 SAME_MODEL，不声明异构验证；无法确认时返回待复核，不变更审批与发布条件。
+
+听力题的受信服务可能把教师朗读稿作为纯文本加入公开题面副本。仅根据该文本和题目作答，不读取候选 private、答案或解析。

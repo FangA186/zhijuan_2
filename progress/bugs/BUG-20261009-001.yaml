@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261009-001
+title: 模板上传和重新解析调用使前端构建类型检查失败
+status: FIXED
+module: apps/web/template-documents
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template-upload
+- reparse
+- randomUUID
+- TypeScript
+symptom: 前端构建在上传和重新解析调用处报参数类型不匹配，调用方传入string但默认参数推断为UUID模板字符串类型。
+reproduction:
+- 修前运行 npm run build --prefix apps/web，在 RegionalTemplatePanel.tsx 与 TemplateUploadPanel.tsx 两个调用处出现 TS2345。
+- 修后运行同一命令，TypeScript与Vite构建通过。
+root_cause: 两个API方法的可选幂等键参数由 crypto.randomUUID() 推断出过窄类型，没有声明接口实际接受的string。
+resolution: 为上传和重新解析方法的幂等键参数显式标注string，保留默认crypto.randomUUID行为。
+affected_files:
+- apps/web/src/lib/apiRegionalTemplates.ts
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateUploadPanel.tsx
+regression:
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 构建通过。未调用上传API或触发任何解析。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-001.json
+events:
+- 2026-10-09：按API签名类型和构建错误定位，修复参数声明并通过前端构建。
+source_hashes: {}

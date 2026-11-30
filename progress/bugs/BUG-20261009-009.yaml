@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261009-009
+title: 跨大题移动共享材料会复制出重复内容块ID
+status: FIXED
+module: apps/web/template-document-operations
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- moveQuestion
+- material
+- duplicate-block-id
+symptom: 跨大题移动引用共享材料的小题时，目标大题材料副本沿用原材料块ID，整卷文档出现重复block ID并被严格草稿合同拒绝。
+reproduction:
+- 运行 acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs，修前move_duplicate_material_block_ids包含material-block。
+- 修后运行同一probe，move_duplicate_material_block_ids为空；定向测试还核对复制材料保留原文、source_ids与source_anchor，且全卷块ID唯一。
+root_cause: moveQuestion为目标节复制material时只生成新material ID，没有为复制的blocks生成新ID。
+resolution: 新material副本及其blocks使用独立UUID，复制文本、来源ID和来源锚点；题目ID保持稳定，来源节材料继续保留。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- tests/frontend_template_document.test.mjs
+regression:
+- node acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs
+- node --test tests/frontend_template_document.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 独立探针两个缺陷均消失；结构回归、构建通过。未提交真实解析或计费请求。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-009.json
+events:
+- 2026-10-09：Astra独立探针复现重复block ID；复制material blocks时分配新ID并保留来源锚点与source_ids。
+source_hashes: {}

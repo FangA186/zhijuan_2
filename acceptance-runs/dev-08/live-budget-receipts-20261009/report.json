@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task": "DEV-08",
+  "bug_id": "BUG-20261009-032",
+  "environment": "Local synthetic SQLite and unit tests only; no external provider/model request or service database",
+  "contract": {
+    "marker": "Only one standalone Run-Ref line in the unique system message of role template_parser is trusted.",
+    "binding": "Hermes injects one server-issued marker; proxy binds request role/model and task_ref to the exact reserved row before upstream I/O.",
+    "read": "read_receipt uses SQLite mode=ro; exact lookups return 404/200/409 for zero/one/multiple rows, missing ledger/schema returns 503.",
+    "payload_allowlist": [
+      "task_ref",
+      "role",
+      "model",
+      "status",
+      "usage",
+      "usage_status",
+      "finish_reason",
+      "provider_request_id",
+      "provider_model"
+    ]
+  },
+  "checks": {
+    "targeted_tests": "PASS: 59 integrated synthetic helper/proxy/stream/runtime reconciliation tests",
+    "line_limit": "PASS: 0 maintained files exceed 200 lines",
+    "git_diff_check": "PASS"
+  },
+  "boundaries": [
+    "No latest-reservation guessing; task_ref must match exactly one row and runtime also matches role/model.",
+    "Known INVALID_OUTPUT, TRUNCATED_OUTPUT, and NOT_DISPATCHED statuses remain distinguishable.",
+    "Unknown, partial, negative, or total-inconsistent token counts remain null/unknown; totals are not repaired or filled with zero.",
+    "Read does not create a ledger or migrate schema; absent receipt columns return unavailable.",
+    "No live provider request or production ledger was accessed; all integration tests use synthetic responses."
+  ]
+}

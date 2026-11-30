@@ -1,0 +1,86 @@
+schema_version: 1
+id: BUG-20261012-002
+title: 工作台结构解析持续显示0且缺少解析阶段反馈
+status: FIXED
+module: workbench/structure-task-feedback
+updated_at: '2026-11-03'
+task_ids:
+- DEV-09
+- DEV-25
+keywords:
+- workbench
+- structure-worker
+- progress-feedback
+- server-sent-events
+symptom: 结构解析任务始终显示parsing阶段和0进度，活动期间没有可用阶段或流式接收反馈。
+reproduction:
+- 父代理只读现场摘要见 acceptance-runs/workbench-stream-feedback-20261011/diagnostic.json；本记录不保存原卷或模型输出。
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_workbench_structure_unknown
+  使用fake完整运行worker admission/activity/completion/reconcile路径验证进度计数、错误码与私密内容投影。
+root_cause: workbench_routes._snapshot对所有非completed job都硬编码progress=0并仅投影少量字段；structure_worker只接收admitted/completed事件，不消费activity(message.delta)更新任务状态。SSE变化marker不含feedback字段。
+  2026-11-03复发：DSH事件链未转发llm/retry；前端失败卡仍固定泛化文案并重复展示摘要，之前RunStream修复未覆盖此链路。
+resolution: worker只持久阶段白名单、源页数、消息delta字符数、末次输出时间及经过TemplateStructureV1验证后的sections/leaf
+  questions/unresolved数量；固定中文摘要和有界事件环，按字符阈值或时间节流，忽略run.result全文与所有模型正文/答案/推理。API按当前session绑定的当前job
+  ID白名单投影feedback/error_code/run_id；活动百分比为null，不再伪报0。SSE marker纳入feedback.updated_at和received_chars，以便内容不改session版本时仍触发刷新。
+  Sol界面移除固定百分比，新增当前task绑定反馈卡、阶段记录与折叠诊断，保留已保存旧结构明确标注；结构parser精确role/capability才启动原生只读RunStream订阅，不授工具。
+  2026-11-03：新增内容无关的retry白名单元数据、安全failure摘要及恢复操作；绑定当前上传消息抑制重复通用回复，不改历史消息。
+affected_files:
+- services/workbench/structure_feedback.py
+- services/workbench/structure_worker.py
+- services/api/routes/workbench_routes.py
+- tests/test_workbench_structure_unknown.py
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+- apps/web/src/pages/conversation/ConversationFiles.tsx
+- apps/web/src/types/conversation.ts
+- tests/frontend_conversation_feedback.test.mjs
+- services/hermes_adapter/http_runner.py
+- tests/test_hermes_structure_runstream.py
+- services/agent_runtime/dsh/provider_feedback.py
+- services/agent_runtime/dsh/session_tracker.py
+- services/agent_runtime/dsh/terminal_failure.py
+- services/workbench/structure_failure.py
+- services/workbench/structure_error_codes.py
+- apps/web/src/pages/conversation/SubmissionFeedback.tsx
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_workbench_structure_unknown
+- tests/test_structure_provider_feedback.py
+- tests/test_dsh_provider_failures.py
+- tests/frontend_submission_feedback.test.mjs
+verified_at: '2026-11-03'
+verification: 前端定向检查与build通过，后端fake及真实adapter到RunStream再到feedback保存的直接fake通过。Astra桌面与375x667验证通过。用户授权的唯一真实解析中，Chrome无需手动刷新从0更新到16390字符；最终18397字符、6大题76小题、9项原结构待确认，完整阶段记录到done，约78秒。不是用历史meta代替此次实时验证。
+  本次验证范围与保留失败详见parser-error-feedback-20261103/REPORT.md；重试视图是只读回放，不声称真实503再次发生。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-stream-feedback-20261011/diagnostic.json
+- acceptance-runs/workbench-stream-feedback-20261011/report.md
+- tests/test_workbench_structure_unknown.py
+- acceptance-runs/workbench-stream-feedback-20261011/runtime.json
+- acceptance-runs/workbench-stream-feedback-20261011/historical-correction.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-admission.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-observations.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-result.json
+- acceptance-runs/workbench-preview-20261012/report.md
+- acceptance-runs/parser-error-feedback-20261103/REPORT.md
+- acceptance-runs/parser-error-feedback-20261103/diagnostic-restoration.json
+events:
+- 2026-10-12：fresh DEV-09检索覆盖结构解析JSONDecodeError和0进度反馈症状。此项根因与Responses EOF终态错误不同，单独记录。
+- 2026-10-12：没有改动前端；沿用已定TaskFeedback协议并添加后端安全投影。阶段、运行态和真实页面效果待父代理部署/限定验收。
+- 2026-10-12：按UI→后端→Astra顺序修复；本地验收后用户明确授权1次5图真实解析，已完成且只产生1个模型回执，PDF/DOCX均HTTP200。整卷生成及内容正确性不在本次范围。
+- 2026-10-12：随后用户报告右侧预览挤压；另以BUG-20261012-003修复，能力边界以004修复。原反馈10项前端定向回归通过；本记录历史验证不等于整卷生成验收。
+- 2026-11-03 REOPENED：用户真实503/500重试未显示，沿用此反馈缺陷ID；旧验收不代表DSH事件链。
+- 2026-11-03 FIXED：安全事件链与生产组件回放通过；真实用户新解析已成功，不制造新的计费失败。
+source_hashes:
+  services/workbench/structure_feedback.py: 6ff9ee49e977c090106a62a5fbeb8d7d171b65e727da778e630299e6d4d8dbb8
+  services/workbench/structure_worker.py: a936d2a5b02e4c0c9c4b81a611202496dd3e30184a5138857d7d40d3a8f702f9
+  services/api/routes/workbench_routes.py: f9eab6e1362882b0c7b302cf406ed71c2db54d04cf07c5a59e87b8b294984dce
+  tests/test_workbench_structure_unknown.py: dcd087f20f12c8c3a83c2c799a908fd03cb6651bb4261c467cd76435dff158a5
+  apps/web/src/pages/ConversationalWorkbench.tsx: 5c88a7003150200384edb280302994df871d01fd1c946d5d1d58332ccce4e63f
+  apps/web/src/pages/conversation/ConversationTaskFeedback.tsx: f208cca9a25a712f532b7bae89fe83803092c0dfe1fab12806aee92d39e363ac
+  apps/web/src/pages/conversation/ConversationMessages.tsx: 018260c74e5913c7f6d6b148e9280afdf61f715b4132be76a7c6cba1b0668ca6
+  apps/web/src/pages/conversation/ConversationFiles.tsx: 562992281dd81f729fefbab009adfdc572ad6821c1577b48deeed56f42ed9cee
+  apps/web/src/types/conversation.ts: 3c657d6ff1c26e163266142173471d1d399ba16cbd95d531689f267bf0a50f59
+  tests/frontend_conversation_feedback.test.mjs: 1391efcd6465f70e70f584bf8f8563629c27049e3dce5f9adba3d040bd246c1d
+  services/hermes_adapter/http_runner.py: db695de0b3039c75f1ae88b27ba07c3688fc27c0eac715d3dacadb0612c1ebd2
+  tests/test_hermes_structure_runstream.py: a2dbbc5672666fe19f885129458853b5b55060cef1fd9d318600a668fcbd1bc4

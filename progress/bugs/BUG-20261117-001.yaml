@@ -1,0 +1,64 @@
+schema_version: 1
+id: BUG-20261117-001
+title: 初稿缺原创配图资产闭环且原位Word遗漏新增图片部件
+status: FIXED
+module: draft-first/diagrams
+updated_at: '2026-11-17'
+task_ids:
+- DEV-25
+keywords:
+- 配图
+- diagram
+- 图片资产
+- Word
+- media
+symptom: 原流程只能引用已有图片；新绘图未登记到paper和导出，Word原位包未带新图片。
+reproduction:
+- 用户旧卷27题image=0；新合成端到端测试复现Word有blip无media。
+root_cause: 初稿wire/worker缺绘图数据物化及session注册；Word组装仅用原source包关系与media。
+resolution: 接入可选diagrams及可信PNG渲染、事务注册、当前版本图片GET/投影、布局导出资产、Word新图片打包和完整性检查；不以文件成功冒充数学通过。
+affected_files:
+- services/draft_first/diagrams.py
+- services/draft_first/diagram_projection.py
+- services/draft_first/worker.py
+- services/draft_first/repository_jobs.py
+- services/draft_first/repository_content.py
+- services/draft_first/repository_layout.py
+- services/draft_first/repository_artifacts.py
+- services/draft_first/word_inplace/image_parts.py
+- services/draft_first/word_inplace/render.py
+- services/draft_first/word_inplace/package.py
+- services/draft_first/word_quality.py
+- services/draft_first/docx_helpers.py
+- services/api/routes/workbench_draft_diagram_routes.py
+- services/workbench/snapshot_files.py
+- contracts/draft-generation-v1.schema.json
+- skills/draft-author/SKILL.md
+- tests/test_draft_diagrams.py
+regression:
+- 89项测试、34子测试；独立PG worker/回滚/恢复/HTTP、PC合成页面及真实图片HTTP、Word单页目视、构建/200行通过。
+verified_at: '2026-11-17'
+verification: OFFLINE_PASS及隔离PG/合成UI通过；真实模型生成质量和教学未测。
+evidence_refs:
+- acceptance-runs/draft-diagram-integration-20261117/report.md
+- acceptance-runs/draft-diagram-integration-20261117/regression-final.log
+- acceptance-runs/draft-diagram-integration-20261117/integration.json
+- acceptance-runs/draft-diagram-integration-20261117/browser.json
+events:
+- 2026-11-17 用户要求接入；实现与合成验证通过，0模型请求，旧卷未改。
+source_hashes:
+  services/draft_first/diagrams.py: fb5ca07351c4d6a1641832afc814efcccc8cc521c01899eee8d617135f22c127
+  services/draft_first/diagram_projection.py: 625f8759402bc60d9cebc01a936330a9c946a390708dcc9baba4c639d3264fc5
+  services/draft_first/worker.py: 672dc48399d8899f451c8d24ba754c8bfb44a7370cfbd77bf3c1becb199068ef
+  services/draft_first/repository_jobs.py: 50c109f81ecfe09c219d90f6b187ebf6fa352da8daa9abaabbd9364693ff1c5d
+  services/draft_first/repository_content.py: 8b4ed07ee7b564f67efc59644173e0ce2153c58ec3f24f9e7115f6001aece7f6
+  services/draft_first/repository_layout.py: ef0a67a417ba6042b61cfaf8ba6a4fb88ec3f65fd3834f57aaff622045472f05
+  services/draft_first/repository_artifacts.py: 86e6424c40c0a9617bce42067084d56a970a0ed66e3a4722024be69fb55624ce
+  services/draft_first/word_inplace/image_parts.py: 2a3fcfe49b715cf1d837513017e11f9412b4d57449d0603845d36f59ef328a33
+  services/draft_first/word_inplace/render.py: ae8b32b779227d79948afb4a9fa8fad87c2fb2d4fb0d9e1bc704778468d4dd2a
+  services/draft_first/word_inplace/package.py: 12fa84bb96fa4e4d9e856c4e879217340d12fe6ad4d56324f2a9f05acede7b60
+  services/draft_first/word_quality.py: 8f343146dbf6d54e6a9a8fcd742f9981f3e57b1a6f111dc005a665e151e80623
+  services/draft_first/docx_helpers.py: 4240040c2f4d171985b84b927a7717dc8865edf8245be6b5b80717c0d327844d
+  services/api/routes/workbench_draft_diagram_routes.py: 1a08986f62d3d3a8fe23b6e024ed70ea47971f977e26a391490c85b26182f0ba
+  services/workbench/snapshot_files.py: 52e0a88955d57ed4de84d03f61358c6cc97398f62ac27023522d5beeed4ddc19
+  tests/test_draft_diagrams.py: 633166e906fd93cf07e5eb1655c3620a9c066a7313d9574d89ff3f0575cc9ea3

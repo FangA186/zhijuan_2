@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261115-001
+title: Word安全规则升级后旧预览仍被当作当前版本复用
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-15'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- renderer
+- 缓存
+- 预览
+- 过期
+symptom: 安全规则修复后renderer未变，旧完成结果仍renderer_current=true，预览跳过新安全检查直接复用；轮询完成分支未复验版本。
+reproduction:
+- before-backend.log旧.6投影应失效断言失败
+- before-frontend.log旧worker完成应拒绝下载断言失败
+root_cause: 安全规则升级未升级renderer身份；完成分支缺少第二次版本检查。
+resolution: 升级Word renderer至20261115.1，沿用服务端版本投影使旧缓存失效；前端完成分支复验renderer_current，旧历史不重写。
+affected_files:
+- services/draft_first/word_inplace/compile.py
+- apps/web/src/lib/referencePrintPreview.ts
+- tests/test_word_cache_version.py
+- tests/frontend_word_inplace_preview.test.mjs
+regression:
+- 58项不同后端用例、11项前端、构建和200行通过
+- 真实1440/390教师重建一次与刷新复用、只读禁用通过；安全负例worker不保存
+verified_at: '2026-11-15'
+verification: PASS（本轮缓存失效范围），非全产品签收
+evidence_refs:
+- acceptance-runs/word-cache-invalidation-20261115/report.md
+events:
+- 2026-11-15用户授权直接修复；修前失败保留，重载前无QUEUED/RUNNING，真实新任务attempts=0。
+source_hashes:
+  services/draft_first/word_inplace/compile.py: 84778c717599e6f35a821cdc4d41a2a18924174abd6ccb2462f07635d31a30fd
+  apps/web/src/lib/referencePrintPreview.ts: b72610c6b5eb143d3d0384d5c2ce418020fce25f73e55845be1afd9e049e3824
+  tests/test_word_cache_version.py: bdff1ded84f26b46c6d1d16606149814f914f355cfc6fa976da8750e16cbd901
+  tests/frontend_word_inplace_preview.test.mjs: cd306eb57b3e7f1e0cb663e93bb624cfc39582b8fda20754cfc62396533755da

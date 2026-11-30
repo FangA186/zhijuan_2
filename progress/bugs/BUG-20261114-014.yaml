@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261114-014
+title: WPS将多行标题说明及短题小问拆到下一页
+status: FIXED
+module: draft-first/pagination
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 原卷
+- 视觉复核
+- 分页
+symptom: 大题标题与说明分离，短题末小问孤立到下一页。
+reproduction: &id001
+- tests/test_layout_keep_together.py
+root_cause: 仅keepNext未设置段内keepLines。
+resolution: 章节标题与短题设置段内keepLines，长材料可分页；导出属性与真实WPS三页回读通过，章节说明、q25三小问、q26/q27完整且未跨页断开。
+affected_files:
+- services/draft_first/template_fields.py
+- services/draft_first/render_student.py
+regression: *id001
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-final-20261114/report.md
+- acceptance-runs/layout-review-final-20261114/wps-renderer3-page2.png
+- acceptance-runs/layout-review-final-20261114/wps-renderer3-page3.png
+events:
+- 2026-11-14持续开发验证，历史失败证据保留。
+- 2026-11-14用户解锁后，实际WPS核对renderer3候选三页，前述拆页消失。
+source_hashes: {}

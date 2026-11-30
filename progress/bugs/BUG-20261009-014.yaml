@@ -1,0 +1,61 @@
+schema_version: 1
+id: BUG-20261009-014
+title: 模板解析Provider schema与worker完整v2文档形状不一致
+status: FIXED
+module: template_documents/parser-schema-and-merge
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_parse_result_v2
+- TemplateDocument_v2
+- schema_validator
+- merge_results
+- strict_output
+symptom: 真实native template_parser输出被标为SchemaValidationError；provider schema的document只是抬头，而worker后续要求完整TemplateDocument v2。多chunk merger还在document错误层级读blocks/source_ids。
+reproduction:
+- 已授权真实首次run：job efe11884-c08d-4c05-a1ec-6a61860f00a0/run_516bad2f84104db2bd255dd992c00948在第1/22段FAILED，HERMES_OUTPUT_INVALID:SchemaValidationError；reported usage 3061 tokens。
+- 修前安全证据保存在acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-014-failure-before.md；原Astra观察报告不改写。
+root_cause: template-parse-result-v2.schema.json自有的document定义与canonical template-document-v2 schema分叉；strict provider output_schema与postvalidation共用错误形状；merge_results按旧的根层blocks/source_ids合并。
+resolution: 用template_parse_schema动态组合唯一canonical TemplateDocument v2 schema，provider strict output_schema与postvalidation共用compose helper；answers/unclassified复用namespaced block/anchor定义。Runtime给精确full-v2空形状提示，Skill说明document header与sections/assets等同级；source/context预算不计静态shape/schema。merge_results按document.document header/root sections/assets/unresolved/source_handling正确合并，稳定字段冲突拒绝而不静默丢失。
+affected_files:
+- contracts/template-parse-result-v2.schema.json
+- tools/template_parse_schema.py
+- tools/deepseek_json_contract.py
+- services/hermes_adapter/schema_validator.py
+- services/template_documents/parse_service.py
+- services/template_documents/runtime.py
+- skills/template-parser/SKILL.md
+- tests/test_template_document_boundaries.py
+- tests/template_document_pg_support.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_document_boundaries tests.test_template_documents tests.test_template_parser tests.test_template_parser_boundaries -v
+- 专用PG子进程运行tests.test_template_document_postgres_integration；FakeParser每个正常chunk先调用validate_template_parse_result，再经merge_results/split_result。
+- strict schema dry-run：jsonschema.Draft202012Validator.check_schema(output_schema('template_parser'))。
+- 下一次真实run由root在重启budget proxy/cache/Worker后明确安排；旧真实失败job不重试。
+verified_at: '2026-10-09'
+verification: 44项本地parser/document定向测试通过；专用PostgreSQL/API/worker集成3/3通过，FakeParser两chunk完成full-v2 merge→strict validate→source/answer split。真实失败作修前证据保留，fresh native model验证尚待root安排。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-template-schema-014.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-014-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/live-first-attempt.md
+events:
+- 2026-10-09：root分配BUG-20261009-014。以真实run错误定位provider/schema/merge形状分叉；用共享schema组合器和双chunk端到端合成测试修复，未读取真实私有输出。
+source_hashes:
+  tools/template_parse_schema.py: 56213a68870b80c17f32eea22ee3fc150c0f433f9daac3306a8c129d15e10844
+  tools/deepseek_json_contract.py: 67e2edd69094cde359c73de15c02e2e13e49cb811bbab2fc89e1c9a9b07b3871
+  services/hermes_adapter/schema_validator.py: e3ce58562cc9647dedf3b26b3683184bd2d3d62e8edeb7b6844a8cd604612932
+  services/template_documents/parse_service.py: 0b4d744a2cb805d631598d749e2c995d1e4d6dc2e30d75877d6b9a42eebbb914
+  services/template_documents/runtime.py: f3ff8e149f8fa079dacc5c095f165dd6c690e07b1f5e44bbd235d407ed0fb134
+  services/template_documents/source_content.py: 287526ef8e3fb3a95075b12697dda6cf0845ae33a09dd64883da6fc372b99fff
+  services/template_documents/source_anchors.py: ccfea3abb0b9b88c93cb3b66510fc2c44c6db526ecf2313ae780728802a29723
+  services/template_documents/validation.py: c8490190037eec6a935ade0c0efc8f75a9fcebe3b056dfbd3110508c778de3be
+  services/template_documents/jobs.py: 9b1193197eeaa0f57181e1d0a9df4e6d43d78bceffa31c5238ec8a52318b36b6
+  services/api/routes/template_document_routes.py: e4bfa141040d3692f64513dd5817b7078b88a2501b68a03cb57ef44fe80fc588
+  tests/test_template_document_boundaries.py: c6bed43c19bb36652706db817d48c55c6935ae29c1e61c86061731331d1d6fff
+  tests/test_template_documents.py: 734bd54b641e1a0f99a5b84962c6a062fc56d6361f492448191ab2b03c7857da
+  tests/test_template_document_source_content.py: 0440afec3c55b39f21f969d137cc861fb828af17f2975352bb7d0cd6d8009c02
+  tests/test_template_document_postgres_integration.py: 58aca36baee98c042ace506d7fe11676e2a769ddee7f28c254e4395f699dfa76
+  tests/template_document_pg_support.py: d3dd3c751e64280c604681b9fef7842338aa1cb1e92a91a61f14e54d1405de43

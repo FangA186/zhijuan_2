@@ -60,8 +60,9 @@ def stream_activity():
         while True:
             try:
                 snapshot = await asyncio.to_thread(activity_snapshot)
-            except HTTPException:
-                yield 'event: error\ndata: {"detail":"Activity unavailable"}\n\n'
+            except Exception:
+                from services.public_errors.stream import error_event
+                yield await error_event('ACTIVITY_STREAM_UNAVAILABLE', 'current', '任务记录暂不可用，请重新读取。')
                 return
             if snapshot and snapshot['version'] != previous:
                 yield f"event: init\ndata: {json.dumps(snapshot, ensure_ascii=False)}\n\n"

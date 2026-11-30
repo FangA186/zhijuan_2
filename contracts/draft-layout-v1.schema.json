@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftLayoutProfileV1",
+  "description": "Versioned, evidence-backed reference-major layout profile for draft-first rendering. Unknown geometry stays null with an explicit unknown_fields entry; it is never folded into an A4/single-column default.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "strategy",
+    "status",
+    "source",
+    "sections",
+    "tables",
+    "textboxes_count",
+    "fonts",
+    "unknown_fields",
+    "layout_hash",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "strategy": {
+      "enum": [
+        "reference_major_layout_v1",
+        "standard_draft_v1"
+      ]
+    },
+    "status": {
+      "enum": [
+        "NOT_DETERMINED",
+        "PARTIAL",
+        "READY"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template_id",
+        "source_revision",
+        "original_sha256"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "converted_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "converter_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original_media_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "converted_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "page_size_pt",
+          "page_size_mm",
+          "orientation",
+          "margins_pt",
+          "native_columns"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size_pt": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ]
+          },
+          "page_size_mm": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            }
+          },
+          "orientation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "portrait",
+              "landscape",
+              null
+            ]
+          },
+          "margins_pt": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "top": {
+                "type": "number"
+              },
+              "right": {
+                "type": "number"
+              },
+              "bottom": {
+                "type": "number"
+              },
+              "left": {
+                "type": "number"
+              }
+            }
+          },
+          "native_columns": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "column_spacing_pt": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "section_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "description": "Table grids kept separately from native w:cols so table-simulated columns are never collapsed into one column count.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "grid_columns",
+          "columns_defined",
+          "rows",
+          "merged_cells"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "grid_columns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "columns_defined": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "merged_cells": {
+            "type": "boolean"
+          },
+          "nested_table": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "textboxes_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referenced",
+        "aliased",
+        "needs_substitution"
+      ],
+      "properties": {
+        "referenced": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aliased": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "needs_substitution": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unknown_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "reason"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "layout_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

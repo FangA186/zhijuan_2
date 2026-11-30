@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261019-006
+title: 学生作者解码遗漏已存在的冻结骨架可选材料组空值归一
+status: FIXED
+module: hermes_adapter/student_generation
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [student_author, material_group_id, minLength, normalize_author_output]
+symptom: 真实学生作者run完成且只有public，但多余material_group_id空字符串导致严格schema minLength拒绝，后续生成器错误进入模型修订。
+reproduction:
+- run_5ecfe088c2be4c71be54efd734bafcdd已完成，public.material_group_id为空，而对应冻结骨架不含该字段。
+- 正常author已有安全归一，student_author直接校验schema缺少该步骤。
+root_cause: 独立学生角色新增后未复用既有normalize_author_output，造成同一冻结骨架可选字段的等价输出不一致。
+resolution: student_author解码在原validate_student_candidate之前复用同一normalize_author_output；仅在匹配唯一local_id的冻结骨架缺省材料组时删除生成的空字符串，其余类型/非空/期望绑定/未知ID不变。严格schema、private字段拒绝与后续validate_student可信检查不变。
+affected_files:
+- services/hermes_adapter/final_payload.py
+- tests/test_student_author_normalization.py
+regression:
+- 定向测试见tests.log，包括学生与全作者归一、生成、隐私、worker回归；无跳过。
+- 骨架预期绑定、未知ID、无骨架均不删除非法空值；private根和嵌套答案字段继续拒绝。
+- tools/check_code_lines.py通过。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-student-group-normalization-20261019/report.md
+- acceptance-runs/dev11-student-group-normalization-20261019/tests.log
+events:
+- 2026-10-19 学生解码等价归一实现完成；真实已完成输出只读重验、后续可信检查和未知502修订回执由主任务处理。
+source_hashes: {}

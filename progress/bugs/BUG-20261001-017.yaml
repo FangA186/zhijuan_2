@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261001-017
+title: 第三步均分编辑破坏已确认逐题分值且无法重新确认
+status: FIXED
+module: frontend/template-scoring
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 逐题分值
+- 模板冻结
+- 分值编辑
+- 重新确认
+symptom: 第三步把原不等分小题改成均分，界面仍显示平衡且可启动规划，后端因不符合确认快照拒绝。
+reproduction:
+- 在16分有效规格中将材料题每题分值改为1.5，原[1,2,1,2]被替换为[1.5,1.5,1.5,1.5]；独立BlueprintGenerator拒绝同一输入。
+root_cause: 第三步复用普通题型均分编辑，没有提供更新模板确认版本的交互，界面编辑与冻结版本约束冲突。
+resolution: 第三步显示已确认逐题分值并提供返回模板核对入口；第二步支持修改结构并重新确认，新确认版本同步规格并使旧规划失效。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/WizardStepSections.tsx
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- apps/web/src/pages/foolproof-setup/FoolproofSetupForm.tsx
+regression:
+- npm run build --prefix apps/web
+- 实际操作返回第二步修改逐题分值，重新确认产生新版本，再核对第三步分值。
+verified_at: '2026-10-01'
+verification: Astra独立Chrome实际复验通过：第三步保留逐题不等分；返回第二步修改并确认v3，刷新后保持v3，再主动还原确认v4并保存ETag3规格。
+evidence_refs:
+- acceptance-runs/dev-08/template-score-bug-receipt.json
+- acceptance-runs/dev-08/astra/step3-score-freeze-actual-ui.json
+- acceptance-runs/dev-08/astra/chrome-step3-changed-score.txt
+- acceptance-runs/dev-08/astra/ui-structure-confirm-v3.json
+- acceptance-runs/dev-08/astra/chrome-template-v3-restored.txt
+- acceptance-runs/dev-08/astra/chrome-step3-frozen-scores-r3.png
+- acceptance-runs/dev-08/astra/ui-structure-confirm-v4-and-spec.json
+events:
+- 2026-10-01 Astra真实表单与后端冻结校验复现；根代理修前检索后统一修改入口。
+- 2026-10-01 Astra实际修改、确认、刷新、还原产生v3/v4，服务端与UI一致，复测PASS。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/wizard/WizardStepSections.tsx: 66b9f178dacd132be478d31c9c58d789ad003d2c6d20dee999500b4614337625
+  apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx: 36135d9ba1e62351924069b00c0c47b8df8683859a8e442e6caec386be9f7674
+  apps/web/src/pages/foolproof-setup/FoolproofSetupForm.tsx: 44f18cd1d05be1d50e50d124e306eb4c42c8efa6b38944c0c2d444623f5a9fc1

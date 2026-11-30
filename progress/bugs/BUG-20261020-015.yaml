@@ -1,0 +1,49 @@
+schema_version: 1
+id: BUG-20261020-015
+title: 原生叶题题干与独立题图跨页分离
+status: FIXED
+module: reference_layout/native_pagination
+updated_at: '2026-10-20'
+task_ids: [DEV-11]
+keywords: [native, diagram, question_stem, leaf, keepNext, pagination]
+symptom: render-v2/page1底部留下q12题干，独立题图位于page2，虽然机械门禁通过但读题与图像分离。
+reproduction:
+- 实际源p46为q12/prompt0、question_stem，p47为q12/prompt1、diagram且仅一图；两者同sourceowner并经selector_aliases投影同公开leaf q11.2。
+- 原生产render缺少该有限图题分页关系；before.log保留真实renderer题干和图段未设置keepNext的失败复现。
+root_cause: 既有有限分页只覆盖同叶题题干与文字选项，未覆盖源已证明为同owner/同公开叶题的相邻题干段与单图独立段。
+resolution: 仅原始邻接body段、同sourceowner及同真实公开leaf、语义question_stem到diagram且source_order匹配、图段image-only且恰一图时建立二段keepNext=1/0。parent材料、不同owner/leaf、blank/table/exclude/材料间隔、硬分页、混图文、多图和无可信语义均拒绝。不改图尺寸、题干、atoms、编号、纸张或门禁。
+affected_files:
+- services/reference_layout/native_pagination.py
+- services/reference_layout/native_render.py
+- tests/test_native_pagination_render.py
+- tests/test_native_pagination_diagrams.py
+regression:
+- 首轮64项及table1补充后的最终70项相关回归PASS，无跳过；200行门禁PASS。覆盖边界、图几何不变、v1默认None不改XML/report及原公开闭包守卫。
+- 独立预算审查一次19项分页专项PASS，无阻断；未重复linebox测试或修改实现。
+- root实际同job生产renderer最终重渲染3页，mechanical_pdf_validation=PASS；metadata明确diagram_pairs为xml-p46/xml-p47，逐页开发QA确认q12题干与图同page2。
+- 仅确认本缺陷的开发renderQA，整体产物仍status=REVIEW、accepted=false；未签90分、正式视觉验收或网页最终交付。
+- root实际当前老师网页session52/workflow completed，同job052的Word与PDF均预览3页，下载及刷新成功；HTTP200且下载件hash等于backend/report，DOCX XML与render-v2-final相等，actual PDF三页逐页像素差为0。仅当前老师链路与对应产物证据，不签90分或APP-E2E。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-native-pagination-20261020/report.md
+- acceptance-runs/dev11-native-pagination-20261020/before.log
+- acceptance-runs/dev11-native-pagination-20261020/after.log
+- acceptance-runs/dev11-native-pagination-20261020/small-table-after.log
+- acceptance-runs/dev11-native-pagination-20261020/code-lines.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/student.pdf
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2-final/page-2.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-results.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/pixel-comparison.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-1.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-2.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/page-3.png
+events:
+- 2026-10-20 root逐页开发QA发现原3页产物中q12题干在前页而图在后页，机械PASS不能代替该可读性检查。
+- 2026-10-20 源证明同叶题图有限分页及回归完成，独立分页专项审查无阻断。
+- 2026-10-20 root最终本地生产产物开发QA确认q12图题同page2，保留原失败目录；整体仍REVIEW且未签正式视觉验收。
+- 2026-10-20 root实际老师网页完成Word/PDF三页预览、下载及刷新，并验证actual下载件身份与本地最终开发QA产物一致；不扩为90分或APP-E2E签收，Notion由root统一同步。
+source_hashes: {}

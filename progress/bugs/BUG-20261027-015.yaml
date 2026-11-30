@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261027-015
+title: 材料组父题声明了组但组列表没有父题，校验报绑定冲突
+status: FIXED
+module: workbench/structure_group_normalization
+affected_files:
+- services/workbench/structure_group_normalization.py
+- services/hermes_adapter/final_payload.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 材料组
+- 绑定冲突
+- 父题
+- material_groups
+symptom: 湖南卷在修好重复 ID 后仍失败：「共享材料组小题绑定冲突」。父题 material_group_id=mg_reading_a，但 material_groups.question_ids
+  只列 q21…q23。
+reproduction:
+- 对已归一化的 Hermes 输出直接 validate_structure
+- 对比父题 material_group_id 与组 question_ids
+root_cause: normalize_declared_groups 只补“组→题”的缺省链接，不补“题声明了组→加入组列表”的反向缺失，严格校验因此拒绝。
+resolution: 新增 complete_declared_membership：把显式声明某组的题（含父题）补入该组 question_ids，保持父题在前的阅读顺序；不推断新的共享材料、不合并组。
+regression:
+- .venv/bin/python -m pytest tests/test_structure_group_normalization.py -q
+verified_at: '2026-10-28'
+verification: 同一份湖南卷通过结构校验并保存；4 大题 28 个小题、共享材料组 7 个全部保留。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_structure_group_normalization.py
+events:
+- 2026-10-27 23:53 湖南卷保存成功。
+source_hashes:
+  services/workbench/structure_group_normalization.py: 397844716513aeb9a90adcaea019eee41326801e1ea84760144332af58115e73
+  services/hermes_adapter/final_payload.py: 164dea7fa4dae7ed15f428bd28f25093df452e188d7d7b3f6974831e86d5d298

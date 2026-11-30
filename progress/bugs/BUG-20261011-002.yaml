@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261011-002
+title: 工作台已登记空白模板无法通过模板资产接口下载
+status: FIXED
+module: workbench/blank-asset-read
+updated_at: '2026-10-11'
+task_ids:
+- DEV-09
+keywords:
+- workbench_files
+- blank_template
+- TemplateService.read_asset
+- download_404
+symptom: 结构解析恢复完成且空白DOCX/PDF已生成并登记到workbench_files，但对应模板资产下载URL返回404“模板原件不存在”。
+reproduction:
+- 父代理只读现场证据见 acceptance-runs/workbench-kind-fix-20261011/recovery.json；本记录不含原卷内容或原始模型输出。
+- .venv/bin/python -m unittest tests.test_workbench_blank_asset_read 使用临时存储与内存登记记录复现资产读取并验证错模板和非blank记录拒绝。
+root_cause: structure_worker通过TemplateFileStore.save写入空白产物并在workbench_files登记，但TemplateService.read_asset只查模板快照file_refs和source_bundle.assets，未包含工作台登记记录。
+resolution: 按file_id读取单条workbench_files登记；仅接受id/template_id精确匹配、kind=blank、status=READY且PDF/DOCX媒体类型受限的记录。由可信UUID和受限媒体类型构造既有TemplateFileStore键，再复用其路径围栏读取；错误登记fail-closed且不进入source_bundle回退。结构与原件bundle均不修改。
+affected_files:
+- services/workbench/upload_repository.py
+- services/template_search/service.py
+- tests/test_workbench_blank_asset_read.py
+regression:
+- .venv/bin/python -m unittest tests.test_workbench_blank_asset_read
+verified_at: '2026-10-11'
+verification: 2项纯fake通过；API重启后父代理实际GET当前会话的已登记空白PDF与DOCX均HTTP200，分别87382/37332字节且魔数正确，API就绪。未重生成产物、未调用模型。浏览器工具两次连接失败，预览页面未验证。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-kind-fix-20261011/blank-asset-download.md
+- acceptance-runs/workbench-kind-fix-20261011/recovery.json
+- tests/test_workbench_blank_asset_read.py
+- acceptance-runs/workbench-kind-fix-20261011/readback.json
+events:
+- 2026-10-11：fresh DEV-09查询“工作台 空白模板 下载 404 模板原件不存在 read_asset”命中其他PDF OCR与旧代理404记录；本次独立根因为workbench_files已登记blank未被TemplateService资产读取链消费。
+- 2026-10-11：限定资产读取为精确登记和受限媒体类型，继续通过TemplateFileStore.read执行路径围栏；2项离线fake通过，实际资产GET待父代理重启API验证。
+- 2026-10-11：父代理完成精确现场恢复/资产GET回读，证据仅记状态、ID和用量，不记录原题或模型私有推理。
+source_hashes:
+  services/workbench/upload_repository.py: 2dd08866d73375f273944d0ec917e9719c45b4346f8c799011de8cc6a06ed652
+  services/template_search/service.py: b93ae4d3d724993d77743bf37b534906204785a2f850d075ec04da7cacc9f7b0
+  tests/test_workbench_blank_asset_read.py: 8c927a16378bf4b503e755596327aa1d3c0032ad0f0e83e941ef83e1013f13be

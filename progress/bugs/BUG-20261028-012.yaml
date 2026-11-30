@@ -1,0 +1,47 @@
+schema_version: 1
+id: BUG-20261028-012
+title: 源卷只给大题合计、且题型不在模板枚举内时确认/规划被永久卡住
+status: FIXED
+module: workbench/generation_workflow+exam/template_structure
+affected_files:
+- services/workbench/score_derivation.py
+- services/workbench/generation_workflow.py
+- services/exam/template_structure.py
+- services/workbench/snapshot.py
+- services/workbench/guidance.py
+- services/workbench/template_binding.py
+- tests/test_requirements_entry_repair.py
+task_ids:
+- DEV-21
+- DEV-25
+updated_at: '2026-11-02'
+keywords:
+- 分值
+- 逐题
+- composite
+- constructed_response
+- 模板确认
+- 兜底
+symptom: 云南卷第二节只写“本题共4小题，共52分”，解析结果 9 个叶子分值为 null、题型为 composite/constructed_response，模板确认报“模板题槽题型或分值无效”，规划无法开始；此前只能靠人工改结构。
+reproduction:
+- 会话 8da922d8 结构第二节：count=9、item_scores=[]、slots.score=null、kind=constructed_response
+- GenerationWorkflowService.advance(confirm_template=True) → ValueError
+root_cause: 1) 模板确认要求每个题槽有合法题型和分值，但源卷确实没有逐题分值；2) 解析器输出的 composite/constructed_response
+  不在模板允许的 7 种题型内；3) 两者都没有通用兜底，导致任何“只给大题合计”的试卷都会卡死。
+resolution: 新增 score_derivation（等分+余数给最后一题，guidance 标注）；template_structure 增加题型别名：constructed_response/composite→short_answer；fill_in_blank/diagram_based_fill_in/measurement_and_fill_in→fill_blank；comparison→short_answer；diagram_based_multiple_choice→multiple_choice；written_calculation/calculation/diagram_based_operation/drawing/word_problem→solution；未知题型仍拒绝。；2026-11-02补齐大题层和投影层的同一别名表，未将mixed强行归类。
+regression:
+- .venv/bin/python -m pytest tests/test_score_derivation.py tests/test_template_kind_aliases.py
+  tests/test_workbench_guidance.py -q
+verification: 云南：模板确认+规划完成；三数：确认通过并进入规划；三年级英语：分值推定后只剩词表页；相关单测 8 项通过。
+verified_at: '2026-10-28'
+evidence_refs:
+- docs/plans/2026-10-28-shijuan-six-paper-verdict.md
+- acceptance-runs/new-session-entry-20261102/tests.log
+events:
+- 2026-10-28 用户要求“不要问、修问题本身”；实现通用推定与题型别名。
+- 2026-10-28 扩到数学题型别名；三数进入规划。
+- 2026-11-02复发：大题层及project_structure遗漏fill_in_blank别名；统一到已有别名表，mixed未知类型仍拒绝，明确提示而不重试。
+source_hashes:
+  services/workbench/score_derivation.py: 3e51906101b257e44b8df214eefbb0557d797dbb4703897777d56c9af3ef8b06
+  services/exam/template_structure.py: cccd0c0422b1eae2a66d9c063332cfa44639c24a1f3b103425f6884f7f236719
+  services/workbench/generation_workflow.py: e1c8e062f4e8b7ccc63450afb6fce093dd1fedfa3838eed3c363c24456a4c912

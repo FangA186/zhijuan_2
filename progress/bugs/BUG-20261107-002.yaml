@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261107-002
+title: 手机适宽模式的 Word 预览偏到右侧，仅露出纸张左边缘
+status: FIXED
+module: frontend/finalize-preview
+updated_at: '2026-11-07'
+task_ids: [DEV-25]
+keywords: [窄屏, 预览, 适宽, CSS缩放]
+symptom: 在 390px Chrome 打开新版预览时，文档区域出现大块空白。
+reproduction: [打开已有 Word 新版预览，在适宽 100% 下测量视窗及纸张的左右边界。]
+root_cause: 外层已经通过 CSS zoom 缩放，min-width 再除以同一倍率，造成预览表面的宽度重复补偿。
+resolution: 外层最小宽度使用单一的 100%，保留实际大小和放大时的局部滚动。
+affected_files: [apps/web/src/pages/conversation/finalizeWorkspace.css]
+regression: [node acceptance-runs/workbench-dark-20261107/check.cjs]
+verified_at: '2026-11-07'
+verification: 344px 文档视窗的滚动宽度从 900px 恢复至 344px。312px 纸张完整落在预览视窗内。
+evidence_refs: [acceptance-runs/workbench-dark-20261107/mobile-fit-before.png, acceptance-runs/workbench-dark-20261107/mobile-fit-after.png]
+events: [2026-11-07 在真实 Chrome 核对截图后定位重复宽度补偿。]
+source_hashes: {}

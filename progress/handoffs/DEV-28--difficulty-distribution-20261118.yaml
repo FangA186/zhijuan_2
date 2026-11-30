@@ -1,0 +1,312 @@
+schema_version: 1
+task_id: DEV-28
+session_id: difficulty-distribution-20261118
+created_at: '2026-11-18T03:03:12+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/pages/conversation/AIGenerationStage.tsx
+  - apps/web/src/pages/conversation/DifficultyField.tsx
+  - apps/web/src/pages/conversation/DraftBriefEditor.tsx
+  - apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+  - apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/difficultyLevels.ts
+  - apps/web/src/pages/conversation/guidanceFacts.ts
+  - apps/web/src/pages/conversation/taskFeedback.css
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-difficulty-review-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-11-paper-difficulty.md
+  - requirements-test.txt
+  - services/agent_runtime/dsh/prompt.py
+  - services/agent_runtime/validation/final_payload.py
+  - services/draft_first/difficulty.py
+  - services/draft_first/difficulty_plan.py
+  - services/draft_first/generation_validation.py
+  - services/draft_first/guidance_values.py
+  - services/draft_first/input.py
+  - services/draft_first/reference_contract.py
+  - services/draft_first/repository_jobs.py
+  - services/draft_first/repository_style_advice.py
+  - services/draft_first/runtime.py
+  - services/draft_first/setup_state.py
+  - services/draft_first/worker.py
+  - services/material_understanding/draft_input.py
+  - services/workbench/guidance_facts.py
+  - skills/draft-author/SKILL.md
+  - skills/paper-reviewer/SKILL.md
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - tests/frontend_difficulty_distribution.test.mjs
+  - tests/frontend_guidance_facts.test.mjs
+  - tests/frontend_guidance_plan_reuse.test.mjs
+  - tests/frontend_material_understanding_guidance.test.mjs
+  - tests/test_draft_difficulty.py
+  - tests/test_draft_difficulty_runtime.py
+  - tests/test_draft_generation_difficulty.py
+  - tools/scoped_output_schema.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 4089
+summary: 完成难度预设、自定义比例和初稿逐题难度核对
+next_action: 按实际网页联调结果交接，教学质量待实卷评测
+completed:
+- 实现四档比例回显、自定义校验、设置保存与初稿逐题配额、独立难度复核。
+- PC 教师页实存 15/55/30 后刷新回显一致，API 与 worker 无本次错误，验收会话恢复中等档。
+pending:
+- 真实付费生成与学科难度校准尚未执行。
+decisions:
+- 按顶层题数计算，组合题算一题；仅有待解析材料时，以结构有效候选确定题数。
+- 历史冻结任务缺比例沿用原规则。
+failed_approaches:
+- 首次桌面验收拦截保存响应，仅能证明界面交互；另以真实后端请求核对保存。
+evidence_refs:
+- acceptance-runs/difficulty-distribution-20261118/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/pages/conversation/AIGenerationStage.tsx
+- apps/web/src/pages/conversation/DifficultyField.tsx
+- apps/web/src/pages/conversation/DraftBriefEditor.tsx
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+- apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/difficultyLevels.ts
+- apps/web/src/pages/conversation/guidanceFacts.ts
+- apps/web/src/pages/conversation/taskFeedback.css
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/answer-template-visual-v1.schema.json
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-difficulty-review-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/error-explanation-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/layout-review-state-v1.schema.json
+- contracts/layout-visual-review-v1.schema.json
+- contracts/listening-material-v1.schema.json
+- contracts/listening-script-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/material-understanding-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/paper-setup-options-v1.yaml
+- contracts/planner-repair-v1.schema.json
+- contracts/public-error-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/six-step-authoring-v1.yaml
+- contracts/student-candidate.schema.json
+- contracts/style-advice-v1.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/word-inplace-v1.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-11-paper-difficulty.md
+- requirements-test.txt
+- services/agent_runtime/dsh/prompt.py
+- services/agent_runtime/validation/final_payload.py
+- services/draft_first/difficulty.py
+- services/draft_first/difficulty_plan.py
+- services/draft_first/generation_validation.py
+- services/draft_first/guidance_values.py
+- services/draft_first/input.py
+- services/draft_first/reference_contract.py
+- services/draft_first/repository_jobs.py
+- services/draft_first/repository_style_advice.py
+- services/draft_first/runtime.py
+- services/draft_first/setup_state.py
+- services/draft_first/worker.py
+- services/material_understanding/draft_input.py
+- services/workbench/guidance_facts.py
+- skills/draft-author/SKILL.md
+- skills/paper-reviewer/SKILL.md
+- tests/frontend_conversation_ui_steps.test.mjs
+- tests/frontend_difficulty_distribution.test.mjs
+- tests/frontend_guidance_facts.test.mjs
+- tests/frontend_guidance_plan_reuse.test.mjs
+- tests/frontend_material_understanding_guidance.test.mjs
+- tests/test_draft_difficulty.py
+- tests/test_draft_difficulty_runtime.py
+- tests/test_draft_generation_difficulty.py
+- tools/scoped_output_schema.py
+files:
+  AGENTS.md: 57043f0674769bdebfca852b2ef9b12de74172a7249957c51ff90441ffd3c0cf
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  apps/web/src/pages/conversation/AIGenerationStage.tsx: 02ebc1442eb4ada6f9f2a3e369471fba0d3e1027c1110591bb017812ccb3619c
+  apps/web/src/pages/conversation/DifficultyField.tsx: 24cd6212028158159caac49db7287610f572f284115f3a16ff553bcd7d155f92
+  apps/web/src/pages/conversation/DraftBriefEditor.tsx: 266ec383a3dd089cffa4287eb07c54a68992e79961a0cf256a9a51295a1347dc
+  apps/web/src/pages/conversation/DraftGuidanceCard.tsx: d7586e892bda41e7c85e90ea55e609c14c8ae6a01b5d9b918348c553c76e92ee
+  apps/web/src/pages/conversation/DraftRequirementsBrief.tsx: 2ca801f0adf92d6bd27e979a024402cc1e089a21e4ed4b0372ab0ea67e847602
+  apps/web/src/pages/conversation/GuidanceFields.tsx: 8835fc6e7f25fd30444868bc9c379d3d51ee015a30ebe4cc9eebb446aad0575a
+  apps/web/src/pages/conversation/difficultyLevels.ts: 5516dfc8f618e84cee79bd54b225287751ed5fc7a40743ae7120ccc4d13c6f44
+  apps/web/src/pages/conversation/guidanceFacts.ts: 810a35e4b7228296d1aa0421fdfa18ef9766b092d53ebdfca5fa59009914a40a
+  apps/web/src/pages/conversation/taskFeedback.css: 739b17514b5e4f249d830917dba3128d0644fa7200255af322eb0ce4b4adf71e
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-difficulty-review-v1.schema.json: 1e3560ee254778e794a72c7ac800c4900870ebe0a39b6d1ba9e950e0f70734f5
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: 4bc04d616d65cbe9e96d99abca32646bef8d25ca3c7214b02aeaf1d3944e8b9a
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 6412bf6521272fe17f9dac24363615c32c8706b68d70c3f2049734c74853b84a
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 4ab196e955f47e6c04fcce07ab0d198ec8211117142264ace97d28a836937882
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/workbench-api.yaml: 071cca9dabe0bb845f8c18b0ad9d05d5a7c350a3bc62ee52a6b05e40c2447442
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-11-paper-difficulty.md: 98bb8951826cc4d95b7c3aeab2192cfaaa5eaad04b3996e2a3943bffd9b8aa2e
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/agent_runtime/dsh/prompt.py: 6704b90e303a74f34289eda9f950b717f524001e9bf14d461ca1cd3f0d828bb9
+  services/agent_runtime/validation/final_payload.py: 77ffe34a2234ecbdaca67a9ab8999c9e8c68cf854be881288c2a53b0e3a08222
+  services/draft_first/difficulty.py: f9fd27864501a02b9e575a2cd175f0e5d266dfe2e78c47b7bb25327e9abf134c
+  services/draft_first/difficulty_plan.py: d3f26299dd7573b45b61aa1b33f65271139261b60023ea0ed0131ba51e70c471
+  services/draft_first/generation_validation.py: 4528179ea6bfb07ce7456cf5628bedc0baed01daee0d2d9fb3f9a2f17cfce3e7
+  services/draft_first/guidance_values.py: caa62ea47efcca2385c5c618132d639f374e2739ccc653aab2c076420cff779c
+  services/draft_first/input.py: d4072fd71e37b240c74a38afec518662ae98e91ceae85533d085d78e29bf32e0
+  services/draft_first/reference_contract.py: 573ca6e01cdbd625baea9a4bface9477c67d712549ca60bf05e886e51fa3c391
+  services/draft_first/repository_jobs.py: 94ec8ff3596cf295dbba06a188551754ed0d946466d5ac1ce182f4887786668a
+  services/draft_first/repository_style_advice.py: 9d8c7481c7378bf681b5bd1bcea04eadae121f9b85e49b7c3f7c75947c9118da
+  services/draft_first/runtime.py: a4ce9b7b851b9df68e3bc0db542bdb3a07354db10bd2170a63806efde918cc2d
+  services/draft_first/setup_state.py: d763ce58ac7706a144b584498bca831e809da2e8a03a703a243e5aee273e65a5
+  services/draft_first/worker.py: b319b8b247cfc3f40cad5fd21b45092f5fae6712772319c1a1b7ad8e08842d21
+  services/material_understanding/draft_input.py: 2633318366469c2c007c25944d7f17fb05d9bdb50e9562440e7a32c476bcfe9f
+  services/workbench/guidance_facts.py: e739af41cdd521fc3e5cb22eb76c8a4e5f3d3dbb03c2584f35a2a07896346ca8
+  skills/draft-author/SKILL.md: 6b9ad56a200af69592cc455d21b5c65d3546e6c9f0bad8c6306997792bc8c018
+  skills/paper-reviewer/SKILL.md: 93e45f398c44bca87cace1547518a0ec89db9d3a3b689faddef98dbb82709214
+  tests/frontend_conversation_ui_steps.test.mjs: f506f8e1902b6eef9d9632359e1774a2bb26d766184451aef268a290773cedb3
+  tests/frontend_difficulty_distribution.test.mjs: fba3e4e2831c5ec9a80be7f8aac5bcc282d4df52adcdea4b37a662609315fa3c
+  tests/frontend_guidance_facts.test.mjs: c6d28383e83547706e7904a9fbc6015c2128197adde1c4c2dc44ee6dcd0b5b11
+  tests/frontend_guidance_plan_reuse.test.mjs: 7fc74e721316e7a6a85aec1a70291a583ef4a6f932e026902736183633c8b375
+  tests/frontend_material_understanding_guidance.test.mjs: 43c79e07da1cdbe1697e4bd55cb9e9ab97e927d1ac9e84685cce8658f0bcb897
+  tests/test_draft_difficulty.py: 08b4c92506adf56fbc8af54a645a75c1d967f75c5eda034b0741d0d1ab553722
+  tests/test_draft_difficulty_runtime.py: 315947ba88d52d1675432a21f19a12b67b878737e27de23de795ee9fcd3dc866
+  tests/test_draft_generation_difficulty.py: 8513a0f5b11ac5dba18a443be6d9d55acd2b3f2b87dc3605f5f625570400ebb5
+  tools/scoped_output_schema.py: 73eb97b7a241261600a86208c66d56317944d4c6c7747f49fdd87a0b09091364
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

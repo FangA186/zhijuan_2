@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261019-008
+title: 原生公开渲染丢失结构题号并重复生成选项标签
+status: FIXED
+module: reference_layout/native_render
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [printed_label, native_render, question_number, duplicate_option_label]
+symptom: 学生作者题干不带题号，原生替换后原卷题号消失；选项正文已含A.时源标签再次拼接，出现A.A.。
+reproduction:
+- 实际首题public prompt0无题号，选项A/B/C正文均含对应字母标签。
+- 旧render_selector直接消费题干文字，选项分支保留源前缀后再次拼接已带标签的生成值。
+root_cause: 语义原子替换未区分经源结构确认的有限打印题号与题面正文；选项保留源标签未做匹配标签去重。
+resolution: 从已校验结构递归索引稳定owner与number_label，仅prompt/0且源开头打印题号与该编号严格匹配时保留源标点空白；仅删除生成值开头同编号的冗余标签。选项同样只在源已有合法A-D标签时删除生成值开头匹配字母及标点。不同编号/不同标签、引用字母、无源标签、后续prompt和小数算式不改写；不拷贝任何源题面正文。
+affected_files:
+- services/reference_layout/native_printed_labels.py
+- services/reference_layout/native_selectors.py
+- services/reference_layout/native_render.py
+- tests/test_native_printed_labels.py
+regression:
+- 23项定向测试通过，无跳过，含真实OOXML题号与选项样式、复合A/B选项去重与stable owner生成alias重映射。
+- 主材料题及子题编号、重复生成编号、不同编号不删、小数1.2不当作题号、无源编号不补均覆盖。
+- tools/check_code_lines.py通过。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-printed-labels-20261019/report.md
+- acceptance-runs/dev11-native-printed-labels-20261019/tests.log
+events:
+- 2026-10-19 有限打印标签保留及去重实现完成，真实学生卷渲染与逐页验收由主任务继续。
+source_hashes: {}

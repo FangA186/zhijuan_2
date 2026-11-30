@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261010-001
+title: 本机工作台代理指向不含工作台路由的旧 API
+status: FIXED
+module: local-runtime/workbench-proxy
+updated_at: '2026-10-10'
+task_ids:
+  - DEV-09
+keywords:
+  - Not Found
+  - '404'
+  - workbench
+  - '3002'
+  - '8018'
+  - Vite proxy
+symptom: 通过 127.0.0.1:3002 打开工作台时，工作台会话请求被旧 API 返回 404 Not Found。
+reproduction:
+  - GET http://127.0.0.1:8018/v1/workbench/sessions/current 返回 HTTP 404。
+  - runtime Vite 配置覆盖项目 /v1 代理并指向 8018。
+root_cause: 本机 review Vite 配置保留了旧后端 8018 的 /v1 代理覆盖；该进程没有 DEV-09 工作台路由。项目 Vite 配置已将 /v1 代理到注册该路由的本机 API 8000。
+resolution: 删除 runtime 配置中陈旧的 proxy 覆盖，继承 apps/web/vite.config.ts 的 /v1 到 127.0.0.1:8000 代理；保留本机 host、3002 端口和 strictPort。
+affected_files:
+  - acceptance-runs/conversational-workbench-20261010/proxy-fix/report.md
+regression:
+  - GET http://127.0.0.1:3002/v1/workbench/sessions/current 返回 HTTP 200。
+  - GET http://127.0.0.1:8018/v1/workbench/sessions/current 仍返回 HTTP 404；8000 返回 HTTP 200。
+verified_at: '2026-10-10'
+verification: HTTP 代理路由与父代理在原 Chrome 标签页的当前页面读取 PASS；未覆盖窄屏和业务操作。
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/proxy-fix/report.md
+  - progress/generated/bug-search/DEV-09.json
+events:
+  - 2026-10-10 按 DEV-09 症状检索历史 Bug；未发现同一根因记录，保留本轮检索回执。
+  - 2026-10-10 移除 runtime Vite 配置中的旧 8018 代理覆盖；Vite 仍运行在 3002，代理请求返回 200。
+  - 2026-10-10 父代理在用户原 Chrome 标签页观察 Not Found 消失、会话读取成功、当前能力禁用态保留；控制台无 error/warn，截图已保存。
+  - 2026-10-10 本修复只切换本机 API 路由目标，不迁移、复制或删除数据库数据；未验证窄屏与业务操作。
+source_hashes: {}

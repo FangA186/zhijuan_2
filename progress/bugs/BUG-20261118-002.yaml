@@ -1,0 +1,63 @@
+schema_version: 1
+id: BUG-20261118-002
+title: 源 Word 大题数不同导致当前初稿无法预览
+status: FIXED
+module: draft-first/word-preview
+updated_at: '2026-11-18'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- 预览
+- 原位替换
+- 源卷大题
+- 当前章节
+- 结构不匹配
+symptom: 教师已有可编辑初稿，点击 Word 预览后，原卷两道大题和新卷三个章节不一致，页面只有原位替换失败提示，无法查看初稿 Word。
+reproduction:
+- 本机桌面 Chrome 1440×1000，以教师打开已有会话 2e357637… 的内容 v1，从初稿进入 Word 预览。
+- 原布局任务 b1a532e0… 已失败，弹窗显示源卷大题 2 个与当前章节 3 个不一致。当时初稿有 3 个章节、25 道主问题、8 个选项、12 处作答区和
+  2 份共享材料。
+root_cause: Word 预览依赖原卷原位换题任务。大题无法逐一对应时，原位范围识别按安全要求拒绝，前端沿用原位任务的失败状态，缺少从当前公开初稿直接生成
+  Word 的路径。
+resolution: 新设版本化只读 Word 预览读取当前公开初稿，优先使用经机械检查的现有版式或原位渲染；参考路径不可用时，用完整当前题面生成标准 Word。
+affected_files:
+- services/api/routes/workbench_draft_delivery_routes.py
+- services/api/routes/workbench_draft_word_preview_route.py
+- services/draft_first/draft_word_preview.py
+- services/draft_first/render_student.py
+- services/draft_first/render_template.py
+- services/draft_first/word_inplace/render.py
+- apps/web/src/lib/apiDraftPaper.ts
+- apps/web/src/lib/draftPreview.ts
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/pages/conversation/DraftPrintPreview.tsx
+regression:
+- Chrome 桌面教师再次打开同一会话，点击 Word 预览并刷新复查。两次 GET 200，章节一至三和 25 道主问题完整，无新增 POST 或控制台错误。
+- 无参考卷对照初稿刷新前后 GET 200；请求另一版本 GET 409 并提示刷新。
+- WPS 打开原会话产物，目视首页和末页，共 7 页并记录字体警告。
+verified_at: '2026-11-18'
+verification: 原问题与标准初稿对照的桌面预览子链路通过。WPS 核首页和末页；原位复用正例、图片、其他角色、正式文件和全量离线套件无本轮证据。
+evidence_refs:
+- acceptance-runs/word-preview-open-20261118/report.md
+- acceptance-runs/word-preview-open-20261118/live.md
+- acceptance-runs/word-preview-open-20261118/live-observations.json
+- acceptance-runs/word-preview-open-20261118/live-before.png
+- acceptance-runs/word-preview-open-20261118/live-after.png
+- acceptance-runs/word-template-inplace-20261118/report.md
+events:
+- BUG-20261116-004 是冻结来源适配问题，BUG-20261116-005 是子题守卫误拒。本次原位拒绝符合原位契约，缺陷是初稿预览缺少独立路径。
+- 2026-11-18 原会话的历史布局失败保留。新入口实时读取同一内容 v1 的公开投影，教师恢复预览，无新增模型调用。
+- 2026-11-18 新规则要求有模板时不得降级空白重排。模板结构不匹配路径新增 word_inplace_v2：按题序映射原题库位并保留卷头/评分表/作文格；本
+  Bug 原“回落标准初稿”行为对新模板撤回，其余历史验收范围不变。证据 acceptance-runs/word-template-inplace-20261118/report.md
+source_hashes:
+  services/api/routes/workbench_draft_delivery_routes.py: 5b7465089c179e337fcc0c5be711621ab53a25b911a08498f70aa9a6f08d2bf6
+  services/api/routes/workbench_draft_word_preview_route.py: 9fcfe2df9724f27162761778163e551d18b7e47c5d473eed0bc24d9914533d77
+  services/draft_first/draft_word_preview.py: c5784354ece6d098a9b9f90604534ea4ad4e864a878b824ad14734e7777f4f5d
+  services/draft_first/render_student.py: ed7b104dbe198b3406396d94489e33671030dcd272a41c7199db04d13f2f12bc
+  services/draft_first/render_template.py: f7734d13728635f2075093ef0e3bd53c47010ea653347e2548c0b4b343adbd14
+  services/draft_first/word_inplace/render.py: f728888bd379ca1fba05ee5f04355635fd145f6c1b9b60ec6f3b5907dfbbfc48
+  apps/web/src/lib/apiDraftPaper.ts: 22ddd01f926490c1c55a3037427d83a893a629e9fa084ab1e048297b677390f5
+  apps/web/src/lib/draftPreview.ts: d68bbf54a9d45b6da8ffceb72d3c61b61d090ca0d2ba1a3a703d359aa4595b54
+  apps/web/src/pages/conversation/useDraftPaper.ts: 4d0c97ae7182c28cdcb500762a66ecefbe48cbed7bcedcf124e329ab2cb4b3c9
+  apps/web/src/pages/conversation/DraftPrintPreview.tsx: 50b7ed2ff931c64266025e02bf94ab34f5eff01365ffada77a6e3241575d47cc

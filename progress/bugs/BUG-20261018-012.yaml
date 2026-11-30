@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261018-012
+title: 受限绑定修复提示首句与必须新增图片绑定的例外相冲突
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids:
+- DEV-11
+keywords:
+- structure_repair
+- image_stem_repairs
+- instructions
+- images
+symptom: 已完成的单次修复只改部分绑定，两个学生图文段images仍空，可信校验拒绝且未保存READY。
+reproduction:
+- 真实run_546bb4de76d949a3a2f9efe59b4a0dd5终态completed；xml-p36应含4个rId、xml-p47应含1个rId，实际两者images均为空。
+- attach_repair_input首句只允许修改selectors，与后文action/images/asset_semantics例外相矛盾。
+root_cause: 修复范围扩展后首条提示未同步；这是可复现的提示合同冲突，但不能据此断言模型漏图唯一由该句导致。
+resolution: 首句改为仅允许显式限定的proposal字段变更；增加逐段required_image_bindings、精确关系ID/数量/图类型/最低空白项及必须非空images与对应semantics要求。原run与输出不修改，原失败继续保留；未扩尝试次数或重发调用。
+affected_files:
+- services/workbench/structure_repair_runtime.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_structure_repair
+  tests.test_structure_repair_images tests.test_structure_repair_composite tests.test_structure_repair_admission
+  tests.test_native_answer_space -v
+- 19项离线回归通过；check_code_lines.py通过。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-final-checkpoint-20261018/offline-tests.log
+- acceptance-runs/dev11-page-generation-20261018/report.md
+events:
+- 2026-10-18 FIXED仅指提示合同冲突；实际修复run仍FAILED，无最终学生卷；新提示尚无真实模型验收，原一次修复上限保留。
+source_hashes: {}

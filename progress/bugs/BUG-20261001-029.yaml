@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261001-029
+title: 预算代理丢失Provider HTTP拒绝状态与对账标识
+status: FIXED
+module: local-runtime/budget-proxy
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [HTTPError, streaming, reservation, UNKNOWN, request_id, error_code, reconciliation]
+symptom: 流式或非流式模型调用收到urllib.HTTPError后，代理只保存通用UNKNOWN或UPSTREAM_ERROR并丢掉上游HTTP状态、错误码和trace/request ID，导致确定拒绝与外部结果未知无法正确分类或对账。
+reproduction:
+  - 第二次真实planning reservation 828关联HTTPError约0.737秒后任务进入RECONCILING；旧stream catch将其记为UNKNOWN，没有保存provider HTTP状态或请求trace。原reservation与job由根代理独立核对，具体HTTP状态无法从原记录恢复。
+  - 独立合成协议probe曾在strict enum节点缺type时收到400；BUG-20261001-028已修复枚举schema类型并通过合成probe02 200，但该证据不证明原reservation 828是400，也不等同完整规划验收。
+  - 离线模拟400/429、408、500、socket timeout及响应开始后的流中断，分别核对状态、元数据、重试次数、用量缺省值和不保留响应/思考正文。
+root_cause: serve_stream把HTTPError、网络异常及流协议失败一律记为UNKNOWN；非流式forward_upstream虽保留HTTP状态，却丢弃provider error code和trace。两个路径都把HTTPError body送入RawCapture，可能保存原始错误响应。流中断时已观察到的request ID也没有在reservation中保存。
+resolution: 流式与非流式路径共用限8KiB的HTTPError解析helper，只提取白名单过滤后的provider error type/code和x-ds-trace-id、x-request-id或安全body request ID；原始body不进入账本、日志或Hermes响应。错误码/类型用两个可空reservation字段保存，trace/request ID复用provider_request_id，不增加预算calls/reserved值。明确4xx拒绝（408除外）落为UPSTREAM_ERROR并向Hermes返回通用upstream_rejected；408、5xx、网络失败和流中断仍为UNKNOWN并返回upstream_result_unknown，不自动重试。无真实usage保持SQL NULL。流式路径停止把SSE帧写入RawCapture，以免保存私有推理或响应正文；只留安全状态元数据。
+affected_files:
+  - tools/live_budget_proxy.py
+  - tools/live_budget_upstream.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_ledger.py
+  - tests/live_budget_stream_error_cases.py
+  - tests/test_live_budget_stream_errors.py
+  - tests/live_budget_upstream_error_cases.py
+  - tests/test_live_budget_upstream_errors.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_live_budget_upstream_errors tests.test_live_budget_stream_errors tests.test_live_budget_proxy tests.test_live_budget_preflight tests.test_strict_json_output tests.test_json_format_retry tests.test_raw_api_capture tests.test_activity_stream -v
+  - .venv/bin/python -m py_compile tools/live_budget_proxy.py tools/live_budget_upstream.py tools/live_budget_stream.py tools/live_budget_ledger.py tests/live_budget_stream_error_cases.py tests/test_live_budget_stream_errors.py tests/live_budget_upstream_error_cases.py tests/test_live_budget_upstream_errors.py
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-01'
+verification: 59项预算代理离线回归通过，覆盖流式与非流式400/429拒绝、408/500及网络/流中断UNKNOWN、共享安全HTTPError解析、trace/code持久化、原始错误正文/私有推理不落盘、每次仅一次上游调用和缺少usage保持NULL。未读取或更改reservation 828，未发provider/model请求，也未重启容器。真实HTTP状态、错误码和request ID对reservation828不可恢复；禁止将合成probe结果套用到该历史调用。
+evidence_refs:
+  - acceptance-runs/dev-08/search/bug-search-BUG-20261001-029.json
+  - acceptance-runs/dev-08/search/budget-stream-errors-20261001.json
+events:
+  - 2026-10-01：按DEV-08运行修前Bug检索；核对BUG019用量状态持久化、BUG028 schema 400和旧BUG002流式记录，确认此次根因是预算stream捕获HTTPError元数据。
+  - 2026-10-01：stream与non-stream共用HTTPError安全元数据helper；账本添加可空错误元数据字段并复用provider_request_id保存安全trace。
+  - 2026-10-01：保留原828 RECONCILING状态与reservation不动；由根代理继续审计原调用，不根据合成probe推断其provider状态。
+source_hashes:
+  tools/live_budget_proxy.py: 2590b7ca3443b9e36d2cb4a9e5776d03f25c602dff0d8bcd5184ae226d27968d
+  tools/live_budget_upstream.py: 1aba956bf77e5b128232131b15eee293fe62016de36d9e74c704d73028e367db
+  tools/live_budget_stream.py: 5667c15099a8b90f7ea9eda8f5a42e4c97b4097c09662a1a959574e79d4b89fa
+  tools/live_budget_ledger.py: 2bf39d6702f7863c564735f57781c7e9f5450e08b0cd6752ffad06d98d77cf39
+  tests/live_budget_stream_error_cases.py: 63bde3d439ace76631626414f66b21dee05b8a4c27be6d68aec3e39a9bde458c
+  tests/test_live_budget_stream_errors.py: 283a97b4198df930d593dc853d2e96be19215a20c6608a31171d8123b1f8ee64
+  tests/live_budget_upstream_error_cases.py: 27221e28bb14334b517b6599f1b2e77d36d729405f9100e189157974468742a2
+  tests/test_live_budget_upstream_errors.py: 25c36471b5a34e405fc0cf443d95d59920a47cc08824fa5b9fe8037663072768

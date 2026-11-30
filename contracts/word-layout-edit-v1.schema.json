@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhijuan.local/contracts/word-layout-edit-v1.schema.json",
+  "title": "WordLayoutEditV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "issues", "applied_changes"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FIXED", "REVIEW"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "description"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1, "maxLength": 64},
+          "severity": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"]},
+          "page": {"type": ["integer", "null"], "minimum": 1},
+          "block_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
+          "description": {"type": "string", "minLength": 1, "maxLength": 240}
+        }
+      }
+    },
+    "applied_changes": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  }
+}

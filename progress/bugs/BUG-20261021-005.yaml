@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261021-005
+title: 多本教材匹配仅报歧义但确认表单缺少封面和明确选择入口
+status: FIXED
+module: frontend/conversation-guidance
+updated_at: '2026-10-21'
+task_ids:
+- DEV-14
+keywords:
+- 教材匹配
+- 封面
+- material_id
+- 人教版
+- 多本匹配教材
+symptom: 教师填人教版九年级化学上册后确认被多本匹配422拒绝，表单无候选入口而需猜完整版本。
+reproduction:
+- 当前会话3fdbc4fb…v3解析已COMPLETED，旧/新两本同坐标均匹配人教版；服务端正确拒绝歧义。
+root_cause: 前端教材仅文本输入，无目录候选/封面选择及material_id传递；不同于BUG20261015-005的固定默认和跨年级兜底，本轮保留其严格校验。
+resolution: 用户纠正后移除教材手填框，按学科年级及可选册次自动展示对话内封面列表，版本下拉筛选，点封面填名称/真实册次/具体ID。原服务端校验不变。坐标变化失效，异步迟到和卸载拒绝，失败重试/字段保持；不默认教材或自动生成。
+affected_files:
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+- apps/web/src/pages/conversation/textbookMatches.ts
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+regression:
+- 前端9项/后端9兼容回归PASS，构建及200行PASS。
+- 真实教师IAB两本封面完整加载、选定完整名称/其他值保留、确认前弹窗、单本展示、Escape关闭、无console error；无生成/model调用，原会话v3同job不变。
+- 当前inline报告：前端10项及构建/200行通过；实际未填教材/未选册次自动19本、筛选人教上册2本、点封面带册次/已选封面/更换，表单保持、继续可用，console
+  error空，无新模型/任务。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev14-textbook-covers-20261021/bug-search.json
+- acceptance-runs/dev14-textbook-covers-20261021/report.md
+- acceptance-runs/dev14-textbook-covers-20261021/tests.log
+- acceptance-runs/dev14-textbook-covers-20261021/browser-check.json
+- acceptance-runs/dev14-textbook-covers-20261021/session-after.json
+- acceptance-runs/dev14-inline-textbooks-20261021/report.md
+- acceptance-runs/dev14-inline-textbooks-20261021/browser-check.json
+- acceptance-runs/dev14-inline-textbooks-20261021/tests.log
+events:
+- 2026-10-21用户要求教材匹配后弹出封面，实际教师页面验证；保留独立最终验收和整卷范围。
+- 2026-10-21 用户指出上一弹窗方案仍需手填，不满足需求；沿同ID修正为对话内自动加载/点选，当前真实页验证通过，旧报告为过期检查点。
+source_hashes: {}

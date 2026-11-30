@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "required": ["error"], "additionalProperties": false,
+  "properties": {"error": {"type": "object", "required": ["schema_version", "id", "code", "category", "title", "message", "field_errors", "actions", "retryable", "trace_id", "explanation_source"], "additionalProperties": false,
+    "properties": {"schema_version": {"const": 1}, "id": {"type": "string"}, "code": {"type": "string"}, "category": {"enum": ["validation", "permission", "not_found", "conflict", "rate_limit", "upstream", "internal"]}, "title": {"type": "string"}, "message": {"type": "string"}, "field_errors": {"type": "array", "items": {"type": "object", "required": ["field", "code", "message"], "properties": {"field": {"type": "string"}, "code": {"type": "string"}, "message": {"type": "string"}}, "additionalProperties": false}}, "actions": {"type": "array", "items": {"type": "object", "required": ["id", "label", "kind"], "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "kind": {"enum": ["retry", "navigate", "edit", "contact", "dismiss"]}}, "additionalProperties": false}}, "retryable": {"type": "boolean"}, "trace_id": {"type": "string"}, "explanation_source": {"enum": ["ai", "fallback"]}}}}
+}

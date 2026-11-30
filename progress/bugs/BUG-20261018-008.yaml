@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261018-008
+title: 共享材料组同时列父题子题被误判多个材料组冲突
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [TemplateStructureV1, material_groups, 共享材料组, NATIVE_QUESTION_COVERAGE_INCOMPLETE]
+symptom: 已完成Hermes结构输出被HERMES_OUTPUT_INVALID TemplateStructureV1 ValueError拒绝。
+reproduction:
+  - 只读GET run_78d347863fea40e294eec498ac7e372f已完成assistant JSON，validate_structure报小题被重复分配至多个共享材料组。
+  - 每组question_ids同时列出父题和子题；组间没有交叉，显式material_group_id一致，父子分值没有冲突。
+root_cause: validator展开父题后已给子题登记group_id，再访问同组显式子题时只检查是否登记，误把同组幂等覆盖当跨组冲突。
+resolution: 同一group_id允许父子展开幂等登记；不同group_id仍拒绝。显式重复question_ids仍由原检查拒绝。原响应无需修改即可通过结构验证，但后续原生编译仍拒绝q19-1和q19-2缺少prompt selector，不能保存READY。
+affected_files:
+  - services/workbench/structures.py
+  - tests/test_structure_material_group_overlap.py
+regression:
+  - .venv/bin/python -m unittest tests.test_structure_material_group_overlap tests.test_native_template_workflow tests.test_native_proposal_strict_schema tests.test_native_public_renderer -q
+  - 27项通过，含同组父子允许、跨组冲突拒绝、显式重复拒绝；200行检查通过。
+  - 同一真实response修前失败复现，修后validate_structure通过；compile_proposal仍NATIVE_QUESTION_COVERAGE_INCOMPLETE，未绕过。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-native-followup-20261018/material-group-contract-audit.json
+events:
+  - '2026-10-18 FIXED：服务合同兼容性修复；原run未恢复。两个子题仅有blank answer_space_for，缺必需公开prompt映射；生成后所有公开atoms必须穷尽映射，不猜测重写语义。'
+source_hashes: {}

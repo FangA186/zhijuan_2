@@ -1,0 +1,126 @@
+{
+  "version": "native-public-footer-frames.v1",
+  "source_sha256": "5d42ee367f4cf71816df6e4c9ec9adbd242f9f6b9216cc1a0de406dfe90e67de",
+  "public_title_sha256": "68b6288f68ff188e69ad1aa81f68fd79922c9b41d64f3e04a397b665b5a398e3",
+  "items": [
+    {
+      "part": "word/footer1.xml",
+      "logical_page_labels": [
+        1,
+        2
+      ],
+      "total": 6,
+      "frame_geometry_pt": [
+        [
+          293.35,
+          1.45,
+          76.4,
+          144.0
+        ],
+        [
+          782.75,
+          1.6,
+          76.4,
+          144.0
+        ],
+        [
+          816.25,
+          1.95,
+          76.4,
+          144.0
+        ]
+      ],
+      "title_origins_pt": [
+        [
+          157.8,
+          47.704
+        ],
+        [
+          638.1,
+          47.704
+        ]
+      ],
+      "source_prose_retained": false
+    },
+    {
+      "part": "word/footer2.xml",
+      "logical_page_labels": [
+        3,
+        4
+      ],
+      "total": 6,
+      "frame_geometry_pt": [
+        [
+          293.35,
+          1.45,
+          76.4,
+          144.0
+        ],
+        [
+          782.75,
+          1.6,
+          76.4,
+          144.0
+        ],
+        [
+          816.25,
+          1.95,
+          76.4,
+          144.0
+        ]
+      ],
+      "title_origins_pt": [
+        [
+          157.8,
+          47.704
+        ],
+        [
+          644.1,
+          47.704
+        ]
+      ],
+      "source_prose_retained": false
+    },
+    {
+      "part": "word/footer3.xml",
+      "logical_page_labels": [
+        6,
+        5
+      ],
+      "total": 6,
+      "frame_geometry_pt": [
+        [
+          782.75,
+          1.6,
+          76.4,
+          144.0
+        ],
+        [
+          291.5,
+          1.15,
+          76.4,
+          144.0
+        ],
+        [
+          816.25,
+          1.95,
+          76.4,
+          144.0
+        ]
+      ],
+      "title_origins_pt": [
+        [
+          157.8,
+          47.704
+        ],
+        [
+          644.1,
+          47.704
+        ]
+      ],
+      "source_prose_retained": false
+    }
+  ],
+  "status": "APPLIED",
+  "page_label_semantics": "frozen_source_logical_dual_column_pages"
+}

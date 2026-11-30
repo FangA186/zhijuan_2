@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261103-005
+title: 空白版式模板占位编号被锁成新卷固定题量
+status: FIXED
+module: draft-first/reference-policy
+updated_at: '2026-11-03'
+task_ids:
+- DEV-25
+keywords:
+- 空白模板
+- 题槽
+- layout_only
+- 教师题量
+symptom: 空白Word只有1和25两个占位项，实际新稿被参考合同限制为2题并标记PARTIAL。
+reproduction:
+- 用户会话bef17f72-e5b6-551b-b199-3484159eba3f，内容v1/v2均只有两个question；教师要求25单选和6主观。
+root_cause: reference_contract将已题参考卷和空白版式模板统一处理，declared_slots只重编现有节点；占位项被当成既有试题身份，覆盖教师命题数量要求。
+resolution: 新增教师显式选择layout_only，用途只继承布局，不形成占位题槽约束；作者输入移除reference_structure的假题槽，另传布局上下文；本次确认题量以独立来源冻结，不改写旧要求和旧稿。
+affected_files:
+- services/draft_first/reference_policy.py
+- services/draft_first/layout_only_input.py
+- services/draft_first/input.py
+- services/draft_first/worker.py
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+- skills/draft-author/SKILL.md
+regression:
+- tests/test_blank_layout_reference.py
+- tests/test_pdf_composite_repair.py
+- tests/test_draft_worker.py
+- tests/frontend_draft_guidance.test.mjs
+verified_at: '2026-11-03'
+verification: 真实页面生成v3：31题=25单选+6主观，29—31共同主题下三份不同材料；刷新保持，旧v1/v2保留。已验证用途和题量修复；未签收官方素材、答案评分或导出文件。
+evidence_refs:
+- acceptance-runs/blank-layout-template-20261103/input-check.json
+- acceptance-runs/blank-layout-template-20261103/generation-admission.json
+- acceptance-runs/blank-layout-template-20261103/browser-layout-only.png
+- acceptance-runs/blank-layout-template-20261103/REPORT.md
+- acceptance-runs/blank-layout-template-20261103/generated-verification.json
+- acceptance-runs/blank-layout-template-20261103/history-preserved.json
+events:
+- 2026-11-03：与BUG-20261103-003的缺少参考约束根因不同；此缺陷是把约束错误套到空白模板，单独记录。
+- 2026-11-03：用户明确25+6及3+3分组；任务47ff0520-1ecb-4844-ace9-7f39ea150d59一次生成成功，实际点选与刷新核对。
+source_hashes: {}

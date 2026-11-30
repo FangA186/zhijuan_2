@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261001-028
+title: DeepSeek严格输出合同未给enum节点声明类型
+status: FIXED
+module: hermes-adapter/strict-output
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [DeepSeek, strict, enum, type, invalid_request_error, '400']
+symptom: 规划输出schema的difficulty只有enum，官方严格输出API返回HTTP400，要求type、anyOf或ref之一。
+reproduction:
+  - 独立合成协议诊断仅使用相同planner schema与极小输出预算，获得HTTP400 invalid_request_error；未重发原教师规划。
+  - Astra独立报告第三轮真实规划调用由provider返回HTTP 200、Hermes native completed=true/partial=false；reservation 829记录4125 input、874 output、4999 total、256 cache-read tokens。业务因规划冲突FAILED，无可用蓝图；这不代表完整规划成功，也不证明旧reservation 828是同一结果。
+root_cause: 通用JSON Schema允许enum隐式限定类型，但DeepSeek strict子集要求明确类型；转换器复制enum/const时未补充同质值的类型。
+resolution: 转换器对同质字符串、整数、浮点和布尔enum/const补明确类型；混合或null无类型枚举要求显式合同并在本地拒绝。不改业务schema、不关strict模式，真实输出继续受信验证。
+affected_files:
+  - tools/deepseek_json_contract.py
+  - tests/test_strict_json_output.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_strict_json_output tests.test_live_budget_preflight
+  - 使用合成协议输入验证修复后provider schema准入；不等同生产规划验收。
+verified_at: '2026-10-01'
+verification: 11项离线严格输出回归通过；真实第三轮规划provider返回HTTP 200并留有用量回执，但任务因业务冲突FAILED，无可用蓝图。合成schema probe与这次真实付费调用均不改写原reservation 828的未知结果，也不等同完整命题验收。
+evidence_refs:
+  - acceptance-runs/dev-08/strict-enum-search-receipt.json
+  - acceptance-runs/dev-08/generation/planner-schema-probe-01.json
+  - acceptance-runs/dev-08/astra/chinese-planning-round3-provenance.json
+events:
+  - 2026-10-01 原828 HTTPError缺HTTP细节保持UNKNOWN；单独合成协议诊断明确复现400，不把新request ID冒充原请求。
+  - 2026-10-01 修前Bug检索后按官方strict规则补类型，保留strict与各角色业务校验。
+  - 2026-10-01 Astra独立核对第三轮真实planner request为HTTP 200并从reservation 829读回实际token用量；因业务冲突任务FAILED，未标记生成通过。
+source_hashes:
+  tools/deepseek_json_contract.py: 376512df6c1b22c6be1f830b64033ff43c71fe5bcc3db5a5977aa16693f55a54
+  tests/test_strict_json_output.py: 606d28be2ab2d7118894de7530cee5fb6f066f5fbe39f98bf84be0dacb065640

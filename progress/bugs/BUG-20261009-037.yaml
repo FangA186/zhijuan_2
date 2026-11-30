@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261009-037
+title: 客户端取消后的完整有效provider流因BrokenPipe被记为UNKNOWN
+status: FIXED
+module: live-budget-proxy/stream-client-disconnect
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- stream_done
+- content_json_valid
+- BrokenPipeError
+- client-disconnect
+- usage-receipt
+symptom: 用户取消解析后Hermes任务保持CANCELLED，但上游provider已经发完带usage的有效JSON；预算代理在向断开的Hermes客户端写content chunk时遇到BrokenPipeError，仍把reservation记为UNKNOWN，丢失了已知provider终态。
+reproduction:
+- 真实任务27b5c33e-07ee-4eee-8203-165602618122对应reservation 877。安全proxy日志显示stream_done=true、content_json_valid=true、finish_reason=tool_calls、usage为3959/1349/5308，写客户端时BrokenPipeError；只读ledger中reservation仍为UNKNOWN。job保持CANCELLED。
+- 修前证据：acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-037-before-safe.json。旧reservation 877保留原样，未回写或重试。
+- 合成回归使用完整[DONE]、finish_reason=tool_calls、有效JSON、usage和抛BrokenPipe的客户端输出端，修前账本应错误记UNKNOWN；修后应记SUCCEEDED并保存provider usage/terminal metadata。
+root_cause: serve_stream在provider流消费与客户端SSE写入同一try块中，record_result(SUCCEEDED)只在所有client writes完成后执行。output_chunks已消费provider [DONE]、验证JSON并产生usage后，客户端先断开便跳到通用错误分支，将provider结果降格为UNKNOWN。
+resolution: 严格区分provider终态与Hermes客户端交付：只在明确客户端写入发生BrokenPipe/connection reset、且已确认stream_done=true、content_json_valid=true、finish_reason为stop或tool_calls时，预算账本记录provider SUCCEEDED及真实usage；若provider流未完成或JSON无效，原UNKNOWN/INVALID_OUTPUT逻辑不变。该代理修复不改变Hermes业务任务的取消状态，不重放或恢复job。
+affected_files:
+- tools/live_budget_stream.py
+- tools/live_budget_stream_receipts.py
+- tools/live_budget_ledger.py
+- tests/test_template_stream_client_disconnect.py
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-037-before-safe.json
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_stream_client_disconnect tests.test_live_budget_stream_errors tests.test_live_budget_proxy tests.test_live_budget_parser_output_cap
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: 43项client disconnect/stream invalid/truncation/proxy/parser-cap回归通过；合成BrokenPipe在provider完整、有效且[DONE]后保留SUCCEEDED与3959/1349/5308真实token。未改真实reservation 877，未调用模型、未触碰任务数据库。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-cancelled-stream-037.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-037-before-safe.json
+- tests/test_template_stream_client_disconnect.py
+events:
+- '2026-10-09：root分配BUG-20261009-037；只读确认真实reservation 877因BrokenPipe被错误记UNKNOWN，provider terminal日志已完整且JSON有效。'
+- '2026-10-09：serve_stream现在在provider完成和JSON验证后将下游断连视为送达失败，独立保存provider SUCCEEDED与usage；未修改取消的Hermes业务job，也未重写旧reservation。'
+source_hashes: {}

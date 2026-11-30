@@ -1,0 +1,47 @@
+# Reference only: container_profile.profile generates a fresh per-job config.
+# URL, bearer token and API_SERVER_KEY are unique lease values; do not reuse them.
+model:
+  provider: custom:totokens
+  default: deepseek-flash
+  streaming: true
+providers:
+  totokens:
+    api: http://budget-proxy:8650/v1
+    key_env: ZHIJUAN_BUDGET_PROXY_TOKEN
+    transport: responses
+    extra_body:
+      store: false
+platform_toolsets:
+  api_server: [zhijuan_search]
+toolsets: []
+gateway:
+  standalone: true
+tools:
+  tool_search:
+    enabled: 'off'
+agent:
+  max_turns: 14
+  api_max_retries: 1
+  auto_recovery_cycles: 0
+  reasoning_effort: xhigh
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+skills:
+  write_approval: true
+
+mcp_servers:
+  zhijuan_search:
+    url: "http://host.docker.internal:<lease-port>/mcp"
+    headers:
+      Authorization: "Bearer <per-job-token>"
+    tools:
+      include: [web_search, web_read]
+      resources: false
+      prompts: false
+
+web:
+  keyless_fallback: false
+  keyless_rescue: false
+
+# Do not add terminal, filesystem, browser, memory, web, delegation or shell toolsets.

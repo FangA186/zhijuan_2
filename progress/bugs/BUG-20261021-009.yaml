@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261021-009
+title: 教材custom hook热更新复用旧槽位触发Hooks数量与依赖数组错误
+status: FIXED
+module: frontend/hot-refresh
+updated_at: '2026-10-21'
+task_ids:
+- DEV-16
+keywords:
+- Rendered fewer hooks
+- useEffect
+- HMR
+- refresh reset
+symptom: 用户长期打开页面在教材选择改版热更新中记录依赖数组大小改变及fewer hooks错误。
+reproduction:
+- 用户长期打开页面在教材选择改版热更新中记录依赖数组大小改变及fewer hooks错误。
+root_cause: 自定义hook实现跨版本由两effect变一effect、依赖由key变key+enabled，热更新保留旧组件槽位；当前正常render所有hooks在早返回前。
+resolution: 添加React Refresh reset标记，使开发修改强制重新挂载调用方；验证实际Babel输出forceReset和当前真实页面。保留历史console记录，不冒称未提交草稿持久化。
+affected_files:
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- tests/frontend_guidance_hot_refresh.test.mjs
+regression:
+- 实际react-refresh/babel变换断言forceReset=true通过；当前真实页面冷载与更新操作无新增React error。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev16-worker-ui-recovery-20261021/bug-search.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/root-tests.log
+- acceptance-runs/dev16-worker-ui-recovery-20261021/final-frontend-tests.log
+- acceptance-runs/dev16-worker-ui-recovery-20261021/review.md
+events:
+- 2026-10-21 用户明确要求修复并同步Notion；本记录按已修与未解决事实分别标记。
+source_hashes: {}

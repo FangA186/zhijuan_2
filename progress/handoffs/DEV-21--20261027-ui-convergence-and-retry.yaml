@@ -1,0 +1,222 @@
+schema_version: 1
+task_id: DEV-21
+session_id: ui-convergence-and-completion-retry
+slug: ui-convergence-and-completion-retry
+created_at: '2026-10-27T16:20:00+08:00'
+status: PARTIAL
+bug_ids: [BUG-20261027-002, BUG-20261027-004, BUG-20261027-005, BUG-20261027-006, BUG-20261027-007, BUG-20261027-008, BUG-20261027-009, BUG-20261027-010, BUG-20261027-011]
+summary: >-
+  主区已收敛为“对话流 + 一张任务状态卡”，要求确认、参考卷排版、文件重建与全部重试入口移入右侧图标导轨；
+  补齐失败（含 TEMPLATE_COMPLETION_RECONCILE_TIMEOUT）新增一键重试后端投影/路由与前端入口；
+  云南单选升版已实际执行：24 题改单选、第 28 题三段任务、28/28 REVIEW（31 次调用/565,951 tokens）；
+  整卷渲染被材料组组件错位与 CJK 宽度问题拒绝（BUG-20261027-005），文件未登记；七年级道法扫描件链路未动。
+
+next_action: >-
+  优先修 BUG-20261027-005：材料组按 component_path/role 生成、容量改显示宽度，然后只重渲染（不再调用模型）；
+  之后再做七年级道法扫描件链路。UI 侧只剩既有 template_reconcile 两例旧测试文案待对齐。
+completed:
+  - id: main-column-convergence
+    detail: >-
+      主区只保留消息流与单张 WorkbenchStatusCard；ConversationGuidanceCard / ReferenceLayoutCard /
+      NativeLayoutStatus / 文件胶囊 / GenerationProgress / ConversationAnalysisProgress 移入
+      WorkbenchRail 的“状态/出卷要求/文件与版式/可用操作”面板（WorkbenchRail*.tsx）。
+      顺手修复上一轮导轨末尾的游离“);”文本（BUG-20261027-004）。
+  - id: completion-retry
+    detail: >-
+      services/workbench/completion_retry.py：只允许当前终态 FAILED、诊断码白名单（含 RECONCILE_TIMEOUT）且结构未变的
+      补齐任务复用冻结 structure/args/requirements 重新派发；snapshot 增加 completion_retry 投影；
+      POST /v1/workbench/sessions/{id}/retry-completion（If-Match + Idempotency-Key + authorize_new_call）。
+      状态卡在失败态直接给“重新补齐题型与分值”，并披露可能再次计费、旧运行保留、未知结果不重放。
+  - id: yunnan-revision-prep
+    detail: >-
+      services/workbench/pdf_component_rebase.py：仅 source-proven 的 multiple→single 可重绑 PDF 组件结构身份，
+      其余字段/分值/题号/目标映射有差异即拒绝；只读脚本产出 structure v2→v3、24 single_choice、
+      template v4→v5、plan revision 1→2、重冻结版式与新 job 快照（mutations=0）。
+      acceptance-runs/dev21-revision-20261027/。
+  - id: yunnan-revision-executed
+    detail: >-
+      新增 source-choice-revision 与 source-choice-slot-retry 路由；两次调用前失败（模板快照/槽位形状）已回滚，
+      第三次 28 槽生成 + 失败槽单独重试成功，24 single_choice、第28题三段任务、28/28 REVIEW；
+      计费 31 次/565,951 tokens。渲染未通过，见 pending。
+  - id: upload-purpose-swap
+    detail: >-
+      会话 34f47b95 结构解析失败的根因是附件用途对调（试卷说明=template、长郡试题=supplementary，模板仅 2 页）。
+      默认用途改为文件名语义（说明/大纲→补充资料，试题/试卷优先参考卷）；空结构返回 EMPTY_SECTIONS 并提示核对用途。
+      已用“编辑要求与材料”对调后重新解析成功（v6、3 大题 21 小问、1 次调用 122,706 tokens）。
+  - id: parse-failure-diagnostics
+    detail: >-
+      两个真实解析失败会话均定位并恢复：34f47b95 为附件用途对调（已修复默认规则与 EMPTY_SECTIONS 文案），
+      54d2fb1a 为上游流未返回终态（已补 HERMES_RECONCILED_TERMINAL 文案），两次重试均成功得到结构
+      （3 大题 / 21 与 22 小问）。重试分别计费 122,706 与 121,100 tokens。
+      尚缺“无输出终态失败”的一键重试，目前走编辑材料后重新解析。
+  - id: flow-simplification
+    detail: >-
+      确认要求表单自动预填：学科（附件名）、年级/用途（标题）、册次（说明范围）、教材（唯一匹配写入 material_id）；
+      missing 改为按已知值计算，只留目标地区与页数核对；确认卡只保留“补全 N 项并开始生成”，去掉“更多操作”，
+      原生绑定/参考版式入口在要求确认前隐藏，无原始数据时隐藏调试图标（导轨默认 4 项）。
+  - id: contextual-buttons-and-auto-ack
+    detail: >-
+      页数核对改为自动（bundle 完整时 source_completeness 直接确认，无复选框）；导轨按钮按步骤出现：
+      要求阶段只剩任务状态/出卷要求/文件与版式，材料编辑入口移入要求面板；状态卡直接列出缺项。
+  - id: term-shortname-fix
+    detail: >-
+      教材检索改为 term_key 匹配（上册 == 选择性必修 上册），提交保留带前缀册次，guidance 用说明范围全名
+      覆盖短名；会话 54d2fb1a 恢复教材选择，缺失项 0。
+  - id: manual-textbook-selection
+    detail: >-
+      删除学科/年级/册次输入与程序推断；教材改为从可见目录搜索并手动选择，选中后由教材 dims 填学科/年级/册次，
+      提交带 material_id；服务端 term_key 兜底保留。
+  - id: debug-flags-removed
+    detail: >-
+      .env 的 ZHIJUAN_DEBUG_RAW_EVENTS / ZHIJUAN_DEBUG_RAW_TEXT 已删除；API/worker/scheduler 已重启且环境变量复核为 0；
+      真实会话 debug_events=0、debug_text 空。
+  - id: verification
+    detail: >-
+      后端相关 39 项通过；前端 320 项通过（2 项既有失败见 pending）；check_code_lines 0 超限；
+      真实浏览器 1440/390 操作导轨五面板、状态卡、审核员禁用态、刷新；控制台无 error、网络仅 GET、未触发计费。
+
+pending:
+  - id: yunnan-revision-render
+    detail: >-
+      升版与内容生成已执行（job 6e70063f… COMPLETED，28/28 REVIEW，structure v3/plan revision 2）。
+      整卷渲染 14 项问题被拒：材料组卡片/题头组件错位（c223/c226/c244/c266/c273）与 CJK 宽度超框
+      （c44/c106/c107/c126/c172）。会话 v37 停在 failed/rendering，旧文件 STALE，候选 PDF/DOCX 仅未验证证据。
+      下一步只需修生成块映射与宽度容量后本地重渲染，不应盲目重发 28 次模型调用。
+  - id: civics-scan-paper
+    detail: 七年级道法 4 页横版扫描件仍只有源清单/字形测量，未绑定未生成；扫描 PDF 原版式链路缺 API/UI 入口。
+  - id: preexisting-ui-failures
+    detail: >-
+      tests/frontend_template_reconcile.test.mjs 2 例失败：TemplateParseProgress 按钮文案已改为“正在核对…”，
+      测试仍找“正在核对解析状态”；与本次改动无关，未修。
+  - id: records
+    detail: >-
+      finish 门禁仍 FAIL，唯一剩余问题是“最新交接未覆盖本任务变更”：工作区有 2631 条任务范围外的历史未提交路径
+      （AGENTS.md、contracts/、configs/、tools/strict_* 等），不是本轮改动；不把这些路径写进 files 冒充已核对。
+      Bug 检索回执与 bug_ids 已补齐；未同步 Notion、未提交 Git。
+
+environment:
+  services: >-
+    API 127.0.0.1:8000（nohup uvicorn，已重启）；worker/scheduler 用 .runtime/run-generation-service.py 手动起，
+    doctor 全绿；launchd 的 com.zhijuan.dev08.* 是另一套 vhost，勿混。
+  ui_entry: http://localhost:3002/ ；completion retry live 投影见会话 78848f02（v8）。
+
+known_pitfalls:
+  - 服务已重启，调试开关关闭；不要为排查再次写回 .env。
+  - 升版脚本是只读的（acceptance-runs/dev21-revision-20261027），重跑不会写库；真正派发需另行实现与授权。
+  - 扫描 PDF 仍无页面链路；Word 原件 native 链路可用。
+  - stop/start-generation 会被历史 RECONCILING 记录挡住，用 wrapper 手工起。
+
+evidence_refs:
+  - acceptance-runs/dev21-ui-convergence-20261027/README.md
+  - acceptance-runs/dev21-ui-convergence-20261027/browser-checks.json
+  - acceptance-runs/dev21-revision-20261027/README.md
+  - acceptance-runs/dev21-revision-20261027/yunnan-revision-job.json
+  - docs/decisions/2026-10-27-source-choice-job-revision.md
+  - progress/bugs/BUG-20261027-002.yaml
+  - progress/bugs/BUG-20261027-004.yaml
+  - acceptance-runs/dev21-revision-20261027/execution-20261027.json
+  - acceptance-runs/dev21-revision-20261027/render/report.json
+  - acceptance-runs/dev21-revision-20261027/component-mismatches.json
+  - progress/bugs/BUG-20261027-005.yaml
+  - progress/bugs/BUG-20261027-006.yaml
+  - acceptance-runs/dev21-upload-purpose-20261027/README.md
+  - acceptance-runs/dev21-upload-purpose-20261027/evidence.json
+  - acceptance-runs/dev21-upload-purpose-20261027/retry-terminal-stream.json
+  - acceptance-runs/dev21-upload-purpose-20261027/session-54d2fb1a-retried.png
+  - acceptance-runs/dev21-upload-purpose-20261027/status-card-simplified.png
+  - acceptance-runs/dev21-upload-purpose-20261027/final-one-click.png
+  - acceptance-runs/dev21-upload-purpose-20261027/final-requirements-autoack.png
+  - progress/bugs/BUG-20261027-009.yaml
+  - progress/bugs/BUG-20261027-010.yaml
+  - progress/bugs/BUG-20261027-011.yaml
+  - acceptance-runs/dev21-upload-purpose-20261027/manual-textbook-picker.png
+  - acceptance-runs/dev21-upload-purpose-20261027/term-fixed.png
+  - acceptance-runs/dev21-upload-purpose-20261027/requirements-prefilled-v2.png
+  - progress/bugs/BUG-20261027-008.yaml
+  - progress/bugs/BUG-20261027-007.yaml
+
+files:
+  services/workbench/completion_retry.py: 02e88253f61a3a3d181ee38d418e32e5696a60f27d16360d476ba88a590cdc43
+  services/workbench/pdf_component_rebase.py: 5e16d423bc84325c9061ef9c19d7af8abb59146f1cd40849fcc433edc650e42f
+  services/api/routes/workbench_structure_repair_routes.py: a4c6941d5612767c1c5cbdea6eb28c49f841cf858ac660b6c1431551ff7f236d
+  services/workbench/snapshot.py: f27a7c40e41258183cfd72aae733cbd9855f804d2989b0163c93f34bdb258498
+  apps/web/src/pages/conversation/WorkbenchRail.tsx: 2a809cb5cc5f6a7380730df8d6af3941e9887e15a95fa6a7475aef9dc48b3959
+  apps/web/src/pages/conversation/WorkbenchRailStatus.tsx: 9af3c0d66e4bcb0c87d7ee0061b2071091ee2bc67847caa509c23080278a28f4
+  apps/web/src/pages/conversation/WorkbenchRailFiles.tsx: aaa106fe72c67b4379f907b472102ede427b12fd1aed6e8023e160ec867ee5be
+  apps/web/src/pages/conversation/WorkbenchRailActions.tsx: 513b62b5af0ffc0341ace22e3552d835d7fdb2012ae6e3dfbd87f9745763cbb3
+  apps/web/src/pages/conversation/WorkbenchRailDebug.tsx: 41228bb737c523bd66ba071548a601a7f8e6f1b5b433b4be3ad565c612eb5b7b
+  apps/web/src/pages/conversation/WorkbenchStatusCard.tsx: 4adce363755c0195322b814f56dd8dedd6a27b22330adca7352cf5ded6312dd9
+  apps/web/src/pages/conversation/workbenchStatus.ts: ad069b5d0133496edbf643d74afa58fdbb4b0bd8af1aea27f472d4b4b1160a73
+  apps/web/src/pages/conversation/CompletionRetryAction.tsx: 536aaf3c31fcf82a0ed19fddb44e2638fa17a22fd5bd02c18619710e57977fb2
+  apps/web/src/pages/conversation/completionRetryRequest.ts: 7d02f95d185ff09b11d94822f3a50c9fa08145a3d2880e8819da447deb860d84
+  apps/web/src/pages/conversation/ConversationMessages.tsx: 3a8f8bac7dafc00692020999f9a3e43f80bbd781ca597103e58184c0e517ca31
+  apps/web/src/pages/ConversationalWorkbench.tsx: 7c454087171caea385dc37839c4a7091ab9bbdd85e16168b7222ebfc3a07da6b
+  apps/web/src/pages/conversation/useConversation.ts: d36cb38e012314a4cadfb225e21ac4967dd002774b2e5f775ab656baa90e0998
+  apps/web/src/pages/conversation/GenerationLiveFeed.tsx: 6b493a8c587d72f578c3ed0957699c63173dcee42dae4964f41a280fb1311428
+  apps/web/src/lib/apiWorkbench.ts: 07935c6c3387769255c90b8ae0caf9cdb53418e6162d3bb5d6373b8cbb04fea6
+  apps/web/src/types/conversation.ts: 07377bf9bed5ed0afcba7e55f570833922569f6ec67bdaa32b75a7ba08023a11
+  tests/test_completion_retry.py: 597cb9fcc75785198f4524a3613b3bb17ebdbf2115ae671bb8778ab67bfef6e4
+  tests/test_pdf_component_rebase.py: 6d56cdd0e3db47e44b1d37867a38b353f154bf8ec46e3ee24e871db75f17173c
+  tests/frontend_completion_retry.test.mjs: 3a1c82336980598ae26028cfd76f54f67c1ec7507c1e37a510004ef792555e69
+  tests/frontend_workbench_status.test.mjs: 0e26032cbebd7574d8f94cdb678d305836f9bab3c2d97a86fcb15b30ca166de1
+  tests/frontend_workbench_rail.test.mjs: 11b23f899778060cd9d26637a16e7ff60fc08c17490b9954e16625e25c6299b6
+  tests/frontend_chat_message_layout.test.mjs: dd73a45e641fa2067af5c42464bc3bde3b5ca0c6e54e556f51e12d7818d98bfb
+  tests/frontend_conversation_polling.test.mjs: b57c3f4d80f56ddb1f77952096d979cc22e64d7dc3b63798dbfea3478d4bea04
+  tests/frontend_conversation_reconnect.test.mjs: 4e60732419affabc298e1c92cbc49fc93e526b66f430ac4380c9e2e74d6e2025
+  tests/frontend_unified_send.test.mjs: cd3d315b5b0356a4eabccdb948a887e52ba76c1f2bc2f256e1091881548fecc9
+  docs/decisions/2026-10-27-source-choice-job-revision.md: 6ad01d365ac916a82fe2e4aee55068b0ac15c04aeea40728cab5c483ef02b50a
+  acceptance-runs/dev21-ui-convergence-20261027/browser-checks.json: 1f20d4991c3fad323c7cbff47b46bab144e179d23bcb17f56930137ba2ea2bf1
+  acceptance-runs/dev21-ui-convergence-20261027/README.md: b8242d4e29307e084afddd02b2723e05daf511979de264f683757ca285450ff2
+  acceptance-runs/dev21-revision-20261027/prepare_yunnan_revision_job.py: 41ef6b3b43b72c4477c242e32f0e6328896433b903b0471f5d2e66f4b9bb05ce
+  acceptance-runs/dev21-revision-20261027/yunnan-revision-job.json: 8fcaf38b2cc7a1abc54c6e4d6af1336aae81af8e65f36d0d6b523ce98c080048
+  services/workbench/source_choice_job.py: beee49a6cf439c4cd77f91d13601cff325b53e6c9d33f1b0029f54762b566d08
+  services/workbench/source_choice_job_revision.py: 767e839af97544d85b27566c5b33bbe69b69db172c6ba5d2ca1e62eee20139be
+  services/workbench/source_choice_slot_retry.py: d48af181d0c5aa146efdeffb99134c0abbd2e184ca951cae0227206c610ff2c6
+  services/api/routes/workbench_revision_routes.py: dadcc03c26d0534564ef5ba213fee2efa88958fad849ccfd5d4269fda51a1f14
+  services/api/main.py: da651943f6daed27ab024ecc65c9fe4d38c1564f7fc6e43207e6fd36e6dc9f6f
+  services/exam/student_generation.py: d3e27a50ec1178c9f1dcfd0e28369fdc786890376b41792a848ada07a4a72625
+  tests/test_source_choice_job.py: 922b7b953971b159bed6ce38a44827efb29a5d5ac61a614a94da7738938c05a3
+  acceptance-runs/dev21-revision-20261027/execution-20261027.json: 52d63677b1f11770a0102d54c34eb80c4c6e0b4b509583c1eeb6baa75e2c06c6
+  acceptance-runs/dev21-revision-20261027/render/report.json: 859c9bf982f7e914bf16b7c1ff8efd66631f0bca2faf0fd72f22deabbdc8beac
+  acceptance-runs/dev21-revision-20261027/component-mismatches.json: c1408ec7af46287b115ee9fc9cc284871c0d5d9ac0263d4e1cc27450018395c8
+  acceptance-runs/dev21-revision-20261027/yunnan-revision-candidate-UNVALIDATED.pdf: 529c3bb4227986f36fd4c845b908d38f9c8481e73c39c44e73a88963bc7eb380
+  acceptance-runs/dev21-revision-20261027/yunnan-revision-candidate-UNVALIDATED.docx: 395e34bb6486e3bc5f9bb1b5ca29f2868f6f2e8425cff943691a370e0e859d52
+  progress/bugs/BUG-20261027-005.yaml: 0d10c625ff85ab8107584d818d15d420ead41700bc2396c9ee8a1d37acdf7994
+  apps/web/src/pages/conversation/uploadPurposeSelection.ts: 38e683e3dc5182bae5c695234ce6e6e67652dd48b95f91e6464b6693ef3ba72c
+  services/workbench/structures.py: 1ace693293d9a826a61e81414a1113898de740443e12bdaa7727a3010de8b862
+  services/workbench/structure_feedback.py: 805d29dee09fd983ebe54844268c8660249d21cd26a4fefafe12d35ff90c741d
+  tests/frontend_upload_purposes.test.mjs: 8f45654c9ab723042d22daf1df3f1414fac9859ba5feeaeca85054d9dc40f874
+  tests/test_workbench_structure_contract.py: a65a38aeecec4440953784b53f9eb5025dd917de0f9566cc4b4435aa26669c4f
+  progress/bugs/BUG-20261027-006.yaml: b11a7a3be0e392b14fa8162769578b6195c3d79ce06a994a4978d3152b3acf5c
+  acceptance-runs/dev21-upload-purpose-20261027/README.md: da7abacf8367168f97ffd63b121be625b804766fa04c4b7db17a26d123201783
+  acceptance-runs/dev21-upload-purpose-20261027/evidence.json: 4e4afd1eb2be0eb9bd72dcdf7238fd5e55b1d032e3d08fe523e006af17451d8d
+  acceptance-runs/dev21-upload-purpose-20261027/reparsed-session.png: 9b7ad4a5ac8f6ad2a103a5688f319c42380fd5d1ba0b645ee3d55c6a287edd23
+  tests/test_template_task_progress_projection.py: 7d58a947bacee897d21905abb5c054ddfebd74148c95296e8009e65ef26081ea
+  progress/bugs/BUG-20261027-007.yaml: a750780b9ee9bf636525f481857d5351f642a7eeb6e85909cce655e4e74f054e
+  acceptance-runs/dev21-upload-purpose-20261027/retry-terminal-stream.json: b9168dcae09d1de07c5d49f51e3856be4e4d975c5ff12c47162ff3b5dfdc7aba
+  acceptance-runs/dev21-upload-purpose-20261027/session-54d2fb1a-retried.png: ede479b6b697e24a35fca466e8beb3bd9cab8ae40f7a197359f1055613eed700
+  services/workbench/guidance_facts.py: ab5e8eff72b4952ebd3ab41a68971ebfc90bc0c426e2382267dd049b2bf4c808
+  services/workbench/guidance.py: f46d0ca42713d898c6168d06bf5eb6acee590a59aa2171921e40fe0deac9f983
+  apps/web/src/pages/conversation/useTextbookSelection.ts: f34106fa04882b9ef02e8dbb09beb3b5a3efe477ac83df3be0b3f30b4534984d
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 1137e59f081e76cf62be432126b49a2143f8f6d52a674a04e2dba191ae6f3456
+  apps/web/src/pages/conversation/NativeBindingActions.tsx: de6c8e264c00cd6cf9d56549ffcee9b19716e3374e7065f207cb2eb354cbefef
+  tests/frontend_textbook_selection.test.mjs: e89d3e52d01c7a6a74793e95fea887372a3b7ae9a983223febd9bda90304bd3d
+  tests/frontend_native_binding_actions.test.mjs: da866c26b4ffb431a7ced01d04328e93bc111b8789d6637ca387115e1beeab1b
+  tests/test_workbench_guidance_facts.py: 0e6199b26d5af4cd7fc7db15f80e35fa178accaa613a110652e8f43165c3099a
+  progress/bugs/BUG-20261027-008.yaml: a1c645928e78ad377737e0487cd39b2bc8feb71d915e71f457e9e7297fdedec9
+  acceptance-runs/dev21-upload-purpose-20261027/status-card-simplified.png: 9d7eea8b081c82208aeae96a45d2a93f5c1ac1b601b9196b7dcc2ad2dd09d72f
+  acceptance-runs/dev21-upload-purpose-20261027/requirements-prefilled-v2.png: a19fc81b0459b64cd182bb14415daf589f73bb5c39dfb2fb8ea226c1c9861102
+  services/workbench/guidance_submission.py: 479bcf2c2a3d4b7b28d3ef79f4188bf780e4d78f2e04c0a5fff4689b2bce072a
+  progress/bugs/BUG-20261027-009.yaml: be4aa50e6566d9c5c9e6ed06ed8a1a66f49e9de01717f6a901170c59f1259a51
+  acceptance-runs/dev21-upload-purpose-20261027/final-one-click.png: eed6526c4d91c986388d61bd753efb51fba9e6435753f874008b3052ba92c230
+  acceptance-runs/dev21-upload-purpose-20261027/final-requirements-autoack.png: c24e281726935b54b21422a16d0d0f71b2221dba420a6978a264c21847ff45eb
+  services/curriculum/service.py: 16ed1436eef9a50649bd1fd0ef1f5c5c4a4e2c8f0ece7cd5bb74b79e0fff0651
+  tests/test_curriculum_domain.py: fb6014cdefb2535672513def4680fcbe9363478dd6591782109d5b58e7f474f8
+  progress/bugs/BUG-20261027-010.yaml: 22a3c9e96f3cec0fa769429bd8c5b3b0cb448ca8201e0892a8d6c3ce27ff7f30
+  acceptance-runs/dev21-upload-purpose-20261027/term-fixed.png: ec6186d1c708dfaabd71abc8c6dea0ec4dc2097373cb7f4c04868a7cfb6a4ecf
+  apps/web/src/pages/conversation/InlineTextbookSelector.tsx: 8ede277f025c517aa56ca35403a8b37e106c8f3a3bbe980d48efae4c6e0e4b6c
+  apps/web/src/pages/conversation/GuidanceFields.tsx: f96dc0f8d67b9d891bf363c9f1d0d4c2677debb21483c31662f5d6cde32351a7
+  apps/web/src/pages/conversation/guidanceFacts.ts: f6b6bb40cc272f02281032175279b47ae8181791979c7ffe9fa0c6dbd956100e
+  tests/frontend_guidance_facts.test.mjs: 1c098ec8c4957c10f21a19c018c81687b8dbd56e682df2162c95630573808979
+  progress/bugs/BUG-20261027-011.yaml: 38b7cef04a2860f9b1808ae7fe88598de5b4bf9d369fd004e01c5675d7d1694a
+  acceptance-runs/dev21-upload-purpose-20261027/manual-textbook-picker.png: dbdf7f4da5677b93fc981a4fecc38fc64f37669b54fb6bb325765526d97efb18

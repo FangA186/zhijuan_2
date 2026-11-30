@@ -1,0 +1,57 @@
+schema_version: 1
+id: BUG-20261020-002
+title: 原生学生卷机械通过但材料位置表格语义与编号视觉验收失败
+status: OPEN
+module: reference_layout/native_semantics
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- visual_review
+- material_placement
+- table_roles
+- duplicate_numbering
+- missing_labels
+- native_semantic_binding
+symptom: 实际学生Word/PDF已正常注册，机械门禁3页6图且无缺字通过；逐页视觉与教学结构验收失败，不能声明达到90%版式目标。
+reproduction:
+- 打开会话90d500d0-2e7a-54d9-b98a-9e1150918887生成job a25e7f32-d3d9-40c8-9083-a9ebee2ea449的已注册学生试卷Word/PDF。
+- render-after/page-2.png可见右上原表格被填入跨句碎片，不能作为完整评价表阅读；材料阅读位置晚于部分依赖题。
+- page-2.png可见12.（3）、（1）（4）等重复编号，多处主编号11/16/17/19/20缺失由主线程逐页记录。
+root_cause: 当前原生闭包主要证明atom类型数量及源容器可覆盖，未充分冻结源表格单元格的教学角色、语义分组和容量，也未把共享材料与依赖题的源阅读顺序以及主子题编号角色建模成独立约束。生成父题聚合后语义正文与原容器角色错配，打印编号仅靠单个owner.number_label不足以表达原卷层次。具体段落/表格绑定需后续逐项重核，不能把此初步分析当已修复。
+resolution: 本轮已部分修复并真实输出v2草稿：源材料/表格归属及编号建模、最低文字占高、作答线、题干选项/独立图连接、纯表头与小表连排均有开发证据；机械3页PASS且当前网页已预览下载刷新。正式90%视觉/教师内容验收未签，仍不能关闭；第9题相邻图文语义疑点已证来自原始public组合，须后续受控内容修订，不能靠交换本地映图掩盖。历史修复方向：尚未修复。后续应重核源段落材料组与题目依赖顺序，建立表头/行标签/数据格/自评格等有限教学语义角色与逐格容量约束；使用稳定主题和子题编号映射，区分原印编号与生成正文中的编号角色。先验证语义绑定和公开结构再生成或局部修订，保留每个公开内容atom，禁止通过截断、缩小字体、任意删重复文字或放宽机械门禁掩盖问题。
+affected_files:
+- services/workbench/native_template_workflow.py
+- services/workbench/native_requirements.py
+- services/reference_layout/native_components.py
+- services/reference_layout/native_printed_labels.py
+- services/reference_layout/native_render.py
+- services/exam/student_generation_input.py
+regression:
+- 当前实际机械门禁PASS只证明3页6图、边界和PDF文字保留等范围，不证明视觉或教学结构。
+- 本条为未解决缺陷，无代码修复，无新增模型调用，无输出覆盖；视觉结果FAIL。
+- 本轮开发逐页查看真实2页失败诊断：材料顺序/表格归属改善，发现第9题生成拼音图词语与相邻句子上下文还需内容复核；机械结构和不泄漏字段不等于图文语义正确，不将该候选认定教学PASS。
+verified_at: '2026-10-20'
+verification: FAIL
+evidence_refs:
+- acceptance-runs/dev11-student-paper-20261019/report.md
+- acceptance-runs/dev11-student-paper-20261019/render-after/page-1.png
+- acceptance-runs/dev11-student-paper-20261019/render-after/page-2.png
+- acceptance-runs/dev11-student-paper-20261019/render-after/page-3.png
+- acceptance-runs/dev11-native-visual-gap-20261020/report.md
+- acceptance-runs/dev11-semantic-v2-20261020/report.md
+- acceptance-runs/dev11-semantic-rebind-flow-20261020/report.md
+- acceptance-runs/dev11-semantic-continuation-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/v2-adopted.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-first-failure.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/browser-results.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/final-export/pixel-comparison.json
+- acceptance-runs/dev11-q9-diagram-binding-20261020/report.md
+events:
+- 2026-10-20 主线程实际逐页验收FAIL，用户优先查看当前真实稿；保留已生成文件和全部证据，不声明90%通过，待后续语义绑定修复。
+- 2026-10-20 语义v2及重绑流程离线已接线；本轮源编号提示复用受信MAIN/SUB，修前3失败、修后11定向通过。旧任务经正常显式对账业务FAILED/费用pending_unknown；网页切换gpt-6.1-sol。新语义任务f35c77ff因预算SSE协议异常无终态停RECONCILING，1025用量未知未重发；独立微型Hermes诊断completed且预算1026报告744tokens。v2未采纳，最终视觉验收留待用户独立会话。
+- 2026-10-20 真实cd57dde8采纳structure4/profile2（134组件/29编号/6图），原材料顺序及table owner修正；真实052学生卷12单元完成、全部public/16children无答案字段。首次渲染仅pagecount3→2失败，原件无hardbreak且生成文本短，自然回流，未放宽机械检查。作答线/题干选项连接另在012/013修复；正在源linebox最低占高开发。最终90%/Astra视觉验收仍未签。
+- 2026-10-20 最终本轮teacher网页v52正常本地重建完成，同job052/structure4/profile2，Word/PDF当前学生草稿各3页。实际预览下载刷新、HTTP200、下载hash=backend=renderreport、Word正文XML=最终开发QA、PDF三页像素0差；答案/盲解NOT_RUN、26小问REVIEW、acceptedfalse。q9原始public图文语境问题仍需后续内容复核，不签90或APP-E2E。
+source_hashes: {}

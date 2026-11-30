@@ -1,0 +1,16 @@
+contract: layout-fidelity-v1
+lock_endpoint: POST /v1/workbench/sessions/{session_id}/reference-layout/lock
+field: fidelity_policy
+values: [exact_layout_v1, major_layout_v1]
+new_lock_default: major_layout_v1
+legacy_missing_value: exact_layout_v1
+freeze: policy_must_match_locked_policy_and_job_snapshot
+major:
+  similarity_score: null
+  preserve: [content, scores, options, images, answer_spaces, paper, columns, main_layout]
+  allow: [bounded_font_change, bounded_position_change, spacing, line_breaks, bounded_pagination]
+  page_delta_limit: max(1, ceil(source_pages * 0.1))
+  region_font_delta_pt: max(1, source_font_size * 0.1)
+  region_position_tolerance_pt: 6
+  visual_review_required: true
+never_waive: [missing_questions, missing_text, missing_images, out_of_page_content, unknown_bindings, private_answer_isolation]

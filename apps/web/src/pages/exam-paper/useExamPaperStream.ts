@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { GeneratedCandidate } from '../../types/candidate';
 import { GenerationJob, JobEventLog } from '../../types/job';
 import { api } from '../../lib/api';
+import { normalizePublicErrorEventData } from '../../lib/publicError';
 
 import { TERMINAL_STATUSES, type ConnState } from '../job-progress/jobProgressHelpers';
 import { applySnapshotSummary } from './jobSnapshotSummary';
@@ -14,7 +15,7 @@ interface Args {
   onCandidatesUpdated?: (candidates: GeneratedCandidate[]) => void;
 }
 
-export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUpdated }: Args) {
+export function useExamPaperStream({ isGenerating, setCandidates, setIsGenerating, onCandidatesUpdated }: Args) {
   const [jobId, setJobId] = useState('');
   const [jobSlots, setJobSlots] = useState<any[]>([]);
   const [activeSlotId, setActiveSlotId] = useState<string | null>(null);
@@ -36,15 +37,15 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
   const jobStatusRef = useRef<GenerationJob['status']>('QUEUED');
 
   useEffect(() => {
-    if (!isGenerating) return;
-
     let es: EventSource | null = null;
     let isCancelled = false;
-    let disposeRequested = false;
 
     const applySnapshot = (data: GenerationJob) => {
       applySnapshotSummary(data, { setJobId, setActiveSlotId, setCurrentThinking, setGenerationProgress });
-      if (TERMINAL_STATUSES.includes(data.status)) setConnState('disconnected');
+      if (TERMINAL_STATUSES.includes(data.status)) {
+        setConnState('disconnected');
+        setIsGenerating(false);
+      }
       jobStatusRef.current = data.status;
       setJobStatus(data.status);
       setJobSlots(data.slots || []);
@@ -59,33 +60,33 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
           es = null;
         }
       }
-      if (data.status === 'COMPLETED') {
+      if (TERMINAL_STATUSES.includes(data.status)) {
         api.getCandidates().then(fresh => {
-          if (disposeRequested) return;
+          if (isCancelled) return;
           setCandidates(fresh);
           onCandidatesUpdated?.(fresh);
-          if (!fresh.length) setStreamError('任务已完成，但题目尚未可读取');
-        }).catch(error => { if (!disposeRequested) setStreamError(String(error)); });
+          if (!fresh.length && data.status === 'COMPLETED') setStreamError('任务已完成，但题目尚未可读取');
+        }).catch(error => { if (!isCancelled) setStreamError(String(error)); });
       }
     };
 
     const getSnapshotAndConnect = () => {
-      if (isCancelled || disposeRequested) return;
+      if (isCancelled) return;
       setConnState('reading');
       api.getJobActivity().then(data => {
-        if (isCancelled || disposeRequested) return;
+        if (isCancelled) return;
         if (data) applySnapshot(data);
-        if (!data) setStreamError('当前没有命题任务');
+        if (!data) { setStreamError('当前没有命题任务'); setConnState('disconnected'); }
         if (data && !TERMINAL_STATUSES.includes(data.status)) openStream();
       }).catch(error => {
-        if (isCancelled || disposeRequested) return;
+        if (isCancelled) return;
         setStreamError(String(error));
         scheduleReconnect();
       });
     };
 
     const openStream = () => {
-      if (isCancelled || disposeRequested) return;
+      if (isCancelled) return;
       setConnState('streaming');
       es = new EventSource(api.getJobActivityStreamUrl());
       es.addEventListener('init', (e: MessageEvent) => {
@@ -160,10 +161,11 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
         if (isCancelled) return;
         const msgData = (e as MessageEvent).data;
         if (typeof msgData === 'string' && msgData.length > 0) {
+          const publicError = normalizePublicErrorEventData(msgData);
           if (es) es.close();
           es = null;
           setConnState('disconnected');
-          setStreamError('服务端未返回可订阅的任务流，请刷新页面读取任务状态');
+          setStreamError(publicError.message);
           return;
         }
         scheduleReconnect();
@@ -171,7 +173,7 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
     };
 
     const scheduleReconnect = () => {
-      if (isCancelled || disposeRequested) return;
+      if (isCancelled) return;
       if (TERMINAL_STATUSES.includes(jobStatusRef.current)) {
         setConnState('disconnected');
         setStreamError('任务已结束，实时订阅已停止。可按“查看已生成题目”或“重新读取任务状态”操作。');
@@ -180,7 +182,7 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
       setConnState('reconnecting');
       setStreamError('进度连接中断，正在重新读取任务状态…（不会重复启动出题）');
       window.setTimeout(() => {
-        if (isCancelled || disposeRequested) return;
+        if (isCancelled) return;
         getSnapshotAndConnect();
       }, 2000);
     };
@@ -189,7 +191,6 @@ export function useExamPaperStream({ isGenerating, setCandidates, onCandidatesUp
 
     return () => {
       isCancelled = true;
-      disposeRequested = true;
       if (es) { es.close(); es = null; }
     };
   }, [isGenerating]);

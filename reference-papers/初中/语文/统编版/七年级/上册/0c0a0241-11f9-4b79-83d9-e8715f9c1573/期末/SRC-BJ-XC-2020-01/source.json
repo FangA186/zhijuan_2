@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-XC-2020-01",
+  "source_title": "北京市西城区2019-2020学年度第一学期期末试卷 七年级语文",
+  "publisher": "北京市西城区教育研修学院",
+  "source_platform": "北京中考在线 (zgkao.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京西城",
+  "academic_year": "2019-2020",
+  "purpose": "期末",
+  "material_id": "0c0a0241-11f9-4b79-83d9-e8715f9c1573",
+  "material_name": "初中语文统编版七年级上册",
+  "curriculum_dimensions": {
+    "stage": "初中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "七年级",
+    "term": "上册",
+    "is_new_edition": false
+  },
+  "chapter_scope": "全册",
+  "local_path": "reference-papers/初中/语文/统编版/七年级/上册/0c0a0241-11f9-4b79-83d9-e8715f9c1573/期末/SRC-BJ-XC-2020-01/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 9,
+  "sha256": "546b6a5df1365359b6409461a370f064b37543598cfeac5d6a6db8430f5bc1ad",
+  "verification_result": "PASS",
+  "has_answer": false
+}

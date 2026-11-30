@@ -1,5 +1,6 @@
 """Runtime readiness checks."""
 from tests.runtime_readiness_shared import *
+from urllib.request import ProxyHandler, build_opener
 
 class IsolationGatewayReadinessTests(unittest.TestCase):
     """Narrow /internal/readiness route on the solver gateway (real server on
@@ -29,7 +30,7 @@ class IsolationGatewayReadinessTests(unittest.TestCase):
     def _get(self, path, token=None):
         headers = {'Authorization': f'Bearer {token}'} if token else {}
         request = Request(self.base + path, headers=headers)
-        return urlopen(request, timeout=2)
+        return build_opener(ProxyHandler({})).open(request, timeout=2)
 
     def test_readiness_requires_auth(self):
         with self.assertRaises(HTTPError) as exc:
@@ -70,4 +71,3 @@ class IsolationGatewayReadinessTests(unittest.TestCase):
             self._get('/v1/runs/run_abc', token=None)
         self.assertEqual(exc.exception.code, 401)
         exc.exception.close()
-

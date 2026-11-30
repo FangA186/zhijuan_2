@@ -1,0 +1,162 @@
+@import '../../styles/tokens.scss';
+
+.zj-acc-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zj-acc-guest-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-acc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.zj-acc-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zj-acc-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: $ink;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.zj-acc-avatar-img {
+  width: 44px;
+  height: 44px;
+}
+
+.zj-acc-avatar-txt {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.zj-acc-edit {
+  font-size: 12px;
+  color: $muted;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: $raised;
+}
+
+.zj-acc-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zj-acc-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zj-acc-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid $line-soft;
+}
+
+.zj-acc-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.zj-acc-num {
+  font-size: 18px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-acc-work {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zj-acc-tabs {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid $line-soft;
+}
+
+.zj-acc-tab {
+  padding: 6px 2px 8px;
+  font-size: 13px;
+  color: $muted;
+  border-bottom: 2px solid transparent;
+}
+
+.zj-acc-tab-on {
+  color: $ink;
+  font-weight: 600;
+  border-bottom-color: $ink;
+}
+
+.zj-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zj-acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.zj-acc-row-title {
+  display: block;
+  font-size: 13px;
+  color: $ink;
+}
+
+.zj-acc-delta {
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-acc-dev {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zj-acc-dev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-acc-dev-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.zj-acc-dev-btn {
+  flex: 1;
+}

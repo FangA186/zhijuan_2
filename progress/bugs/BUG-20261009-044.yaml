@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261009-044
+title: DEV-08服务随会话退出且托管启动缺少DOCX转换器路径
+status: FIXED
+module: local-runtime/dev08
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- 服务暂不可用
+- launchd
+- session lifetime
+- DOCX preview
+- PATH
+symptom: 此前重启返回READY，结束会话后3002/8018及worker消失；页面上传与恢复失败。首次托管后DOCX预览503。
+reproduction:
+- 截图上传/恢复提示服务暂不可用；curl3002/8018返回000，进程无监听。
+- launchd运行PATH不含已有soffice，preview-file经正常UI返回503；同文件项目shell转换成功。
+root_cause: 服务使用当前工具会话的临时子进程，随会话终止；launchd缺少Codex已安装转换工具PATH。
+resolution: 采用独立com.zhijuan.dev08的launchd标签托管前端/API/worker/scheduler；原DEV-08数据库/vhost与parser配置不变。启动器包含现有转换器PATH，前端走/v1同源代理。原进程退出后再注册，避免remove和submit竞态。
+affected_files:
+- acceptance-runs/dev-08/optional-scope-preview-20261009/runtime-launcher.zsh
+regression:
+- GET3002/v1/readyz与当前模板选择200
+- 桌面及375px原生Chrome选择DOCX并预览PDF已加载
+verified_at: '2026-10-09'
+verification: READY和HTTP200；实际桌面375px预览成功；未启动AI任务。
+evidence_refs:
+- acceptance-runs/dev-08/optional-scope-preview-20261009/report.md
+- acceptance-runs/dev-08/optional-scope-preview-20261009/runtime.json
+- acceptance-runs/dev-08/optional-scope-preview-20261009/bug-search.json
+events:
+- 2026-10-09 用户报告服务不可用；只修本轮运行托管和转换器路径。
+source_hashes: {}

@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261018-011
+title: 原生模板普通作答行数未冻结导致学生题生成后才被渲染器拒绝
+status: FIXED
+module: generation
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [native, answer_space_lines, blank, material_group, student_only]
+symptom: 原卷没有普通空白段的拼音或思维导图题套用通用作答行数，材料父题套用子题最大值；生成后渲染器拒绝NATIVE_ANSWER_SPACE_UNMAPPED。
+reproduction:
+  - 隔离动态Word夹具经真实compile_native_manifest确认父题和拼音子题普通blank为0，另子题为2。
+  - 未附原生约束时build_template_slots生成short_answer默认6行并给父题取6；public_leaf_skeleton原样拷贝，真实render_native_public拒绝。
+root_cause: attach_native_requirements只冻结内容形状；template_slots叶题使用题型默认作答行数，材料父题取子题最大值，均未使用manifest按owner确认的普通blank段数量。
+resolution: native_admission后仅从manifest有效blank及answer_space_for派生整数计数，所有owner零值显式保留；冻结到现有answer_space_lines并经过template、blueprint和作者白名单传递，材料父题独立计数。学生结构检查要求原生题与冻结值相等；图形内部格不计为普通行。旧非native路径维持默认，渲染器guard未改变。
+affected_files:
+  - services/workbench/native_requirements.py
+  - services/blueprint/template_slots.py
+  - services/exam/student_generation_input.py
+  - tests/test_native_answer_space.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_native_answer_space tests.test_student_generation tests.test_student_generation_privacy tests.test_student_generation_worker tests.test_student_native_diagrams tests.test_student_native_flow tests.test_native_public_renderer tests.test_template_container_runtime tests.test_planner_parent_contract -v
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-native-answer-space-20261018/unittest.txt
+  - acceptance-runs/dev11-native-answer-space-20261018/report.md
+events:
+  - '2026-10-18 FIXED：46项离线测试通过含真实DOCX/PDF转换链；未调用模型、写数据库或重启服务；当前真实网页运行待主线程复测，Notion待同步。'
+source_hashes: {}

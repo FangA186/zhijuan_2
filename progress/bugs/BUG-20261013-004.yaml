@@ -1,0 +1,38 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+verified_at: '2026-10-13'
+verification: 配置限定：清空继承环境、仅标准PATH时command -v命中且soffice --version退出0；用户要求不做多余操作，未运行转换回归或重发原任务。
+resolution: 仅新增/opt/homebrew/bin/soffice软链接到本机已有LibreOffice原生可执行文件，复用现有shutil.which与隔离转换逻辑；未改源码或重启服务。
+evidence_refs:
+- acceptance-runs/browser-operation-20261013-bc1153eb/report.md
+- acceptance-runs/browser-operation-20261013-bc1153eb/terminal-response.json
+- acceptance-runs/browser-operation-20261013-bc1153eb/backend-error.json
+- acceptance-runs/browser-operation-20261013-bc1153eb/03-failure-context.jpg
+- acceptance-runs/libreoffice-path-20261013/report.md
+- acceptance-runs/libreoffice-path-20261013/configuration.json
+events:
+- 2026-10-13 按用户授权在当前页面发送一次三图与原要求；记录终态并停止，无自动重试。
+- 2026-10-13 用户仅授权修复此Bug；新增一个系统命令链接完成转换器发现修复，未处理BUG-20261013-005及其他问题。
+- affected_files登记受影响调用入口，该源码本轮未修改；实际修改仅为报告列出的系统软链接。
+source_hashes: {}
+id: BUG-20261013-004
+title: 参考卷解析在生成空白模板时因LibreOffice转换器配置失败
+module: workbench/rendering
+keywords:
+- LibreOffice
+- DOCX预览
+- 空白模板
+- 解析失败
+symptom: 三图上传200，任务经过解析和结构校验后在rendering阶段FAILED，无空白卷；页面未显示具体转换器错误。
+reproduction:
+- 当前新会话准备三图及命题要求，点击发送一次。
+- 等待至v3失败，读取该任务error为DOCX预览需要配置LibreOffice转换器。
+root_cause: 后台转换入口依赖ZHIJUAN_SOFFICE_PATH或PATH里的soffice；本机未配置前者，已有转换器位于Codex依赖目录而服务标准PATH无命令入口。
+affected_files:
+- services/template_documents/source_conversion.py
+regression:
+- 运行环境发现与启动检查：env -i PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+  sh -c "command -v soffice && soffice --version"；退出0。

@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261105-001
+title: 小附件固定显示MB导致非空文件显示0.0MB
+status: FIXED
+module: frontend
+updated_at: '2026-11-05'
+task_ids: [DEV-11]
+keywords: [ConversationComposer, KB, MB, 附件大小]
+symptom: 42867字节附件显示0.0MB
+reproduction: ['选择约42KB的附件，原表达式显示0.0 MB']
+root_cause: 所有文件统一换算MB并保留一位小数
+resolution: 根据原始字节大小选择B、KB或MB
+affected_files: [apps/web/src/lib/fileSize.ts, apps/web/src/pages/conversation/ConversationComposer.tsx]
+regression: ['7个B/KB/MB边界断言通过', 'npm run build通过']
+verified_at: '2026-11-05'
+verification: OFFLINE_PASS
+evidence_refs: [acceptance-runs/attachment-size-units-20261105/report.md]
+events: ['2026-11-05：修复小文件单位；用户截图确认41.9KB，独立浏览器与Notion同步待完成。']
+source_hashes: {}

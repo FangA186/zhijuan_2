@@ -1,0 +1,41 @@
+{
+  "schema": "dev08-independent-checkpoint-v1",
+  "task_id": "DEV-08",
+  "executor": "GPT-6-Astra",
+  "date": "2026-10-01",
+  "status": "FAIL",
+  "application_verified": false,
+  "final_acceptance": false,
+  "scope": "Independent synthetic generation and parser boundary review",
+  "model_calls": 0,
+  "api_mutations": 0,
+  "database_mutations": 0,
+  "browser_verified": false,
+  "failing_checks": [
+    "ASTRA-GEN-01", "ASTRA-GEN-02", "ASTRA-GEN-03",
+    "ASTRA-GEN-04", "ASTRA-GEN-05", "ASTRA-PARSE-01"
+  ],
+  "evidence_refs": [
+    "acceptance-runs/dev-08/astra/generation-boundaries-initial.json",
+    "acceptance-runs/dev-08/astra/parsing-initial.json",
+    "acceptance-runs/dev-08/astra/independent_generation_checks.py",
+    "acceptance-runs/dev-08/astra/create_pdf_fixtures.py"
+  ],
+  "pending": [
+    "Independent repair recheck",
+    "Embedded-font synthetic PDF fixture rendering",
+    "Live Hermes search and generation",
+    "PostgreSQL and queue state transitions",
+    "Current selection and obsolete-plan admission",
+    "Upload, preview, correction, confirmation, reload",
+    "Teacher and student projections",
+    "Desktop and 390px browser behavior",
+    "Final source snapshot"
+  ],
+  "safety": {
+    "prior_blocked_blob_retried": false,
+    "common_runtime_modified": false,
+    "product_files_modified": false,
+    "progress_ledger_modified": false
+  }
+}

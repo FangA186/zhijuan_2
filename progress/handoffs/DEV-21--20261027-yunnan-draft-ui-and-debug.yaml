@@ -1,0 +1,94 @@
+schema_version: 1
+task_id: DEV-21
+session_id: yunnan-draft-ui-and-debug
+slug: yunnan-draft-ui-flow-and-debug-view
+created_at: '2026-10-27T15:40:00+08:00'
+status: PARTIAL
+summary: >-
+  云南九年级道德与法治卷已产出 8 页 REVIEW 草稿；上传外链 DOCX 自动修复、试卷说明范围/要求接入、
+  右侧图标导轨与任务时间线、完成对账无限循环修复均已落地并有测试。剩余为主区 UI 收敛、
+  “一键重试补齐”入口、云南卷单选 kind + q28 计划语义的升版重生成、以及七年级道法扫描件原版式链路。
+
+next_action: 按优先级继续：主区收敛与补齐重试入口，再做云南单选+q28 升版，最后是七年级道法扫描件链路。
+completed:
+  - id: yunnan-draft
+    detail: >-
+      deliverables/dev21-yunnan-draft-20261027/ 下 docx+pdf（8 页，渲染 issues []，机械 PDF 校验 PASS）。
+      q25 三卡按行框重排（yunnan-card-fit-revisions.json）；打印第 28 题（内部 q31）按模板任务形状重写
+      （yunnan-q31-rewrite-revisions.json，修订 4cb3226c…）。
+  - id: docx-linked-upload-repair
+    detail: >-
+      services/template_documents/docx_package.repair_external_links + workbench/uploads.normalize_docx_packages：
+      同一元素已有嵌入图时自动去掉 r:href/r:link 与 External 关系（实测 70499→64619 字节），
+      其余外链/链接 OLE 仍在后台上传前拒收并给出位置。测试 tests/test_workbench_upload_docx_check.py（4）。
+  - id: preprocess-error-visibility
+    detail: >-
+      structure_worker.preprocess_error 把 bundle 首个真实原因带进 task.error；测试
+      tests/test_structure_worker_preprocess_error.py（3）。
+  - id: requirements-document
+    detail: >-
+      services/workbench/requirements_hint.py 离线抽取补充资料 DOCX/PDF 的“范围”行与编号要求，
+      挂到 guidance.requirements_hint；ConversationGuidanceCard 预填“本次考查范围”并展示要求；
+      template_completion.teacher_requirements 把要求并入 spec.additional_prompt（≤4000 字）。
+      测试 tests/test_workbench_requirements_hint.py（4）、tests/test_workbench_teacher_requirements.py（2）。
+  - id: ui-rail-and-timeline
+    detail: >-
+      右侧图标导轨 pages/conversation/WorkbenchRail.tsx（任务状态 / 可用操作 / 模型原始事件），
+      浮层不占布局；messageSteps 增加事件时间线（阶段+用时）且默认展开；重复的 RECONCILING 卡合并；
+      任务运行中隐藏“参考卷排版”卡；会话滚动区底部留白。
+  - id: reconcile-timeout
+    detail: >-
+      completion_worker._reconcile_expired：deadline+120s 或 20 次尝试后 FAILED/
+      TEMPLATE_COMPLETION_RECONCILE_TIMEOUT；实测会话 78848f02 于 15:33:23 结束，此前会无限对账。
+  - id: term-normalization
+    detail: >-
+      guidance_submission._term_key 忽略空格与“选择性必修/必修/选修”前缀（上册 == 选择性必修 上册）；
+      前端提交改用所选教材 zxxcc.name。修复 422“指定教材与学科、年级或册次不一致”。
+  - id: debug-raw-view
+    detail: >-
+      临时调试（默认关）：run_stream.debug_raw_event（脱敏、120 条、单条 2000 字）+
+      structure_feedback 累积 debug_text 全文（上限 2,000,000 字）+ debug_events._flag 直接读 .env
+      + WorkbenchRail 面板显示“流式拼接输出（全文）”与可读文字提取。
+
+pending:
+  - id: main-column-convergence
+    detail: >-
+      把“要求确认表 / 参考卷排版 / 文件重建 / 原版式绑定 / 各类重试”移入右侧导轨面板，主区仅保留
+      对话流 + 一张任务状态卡；完成对账/失败原因与可执行动作统一到该卡。
+  - id: completion-retry-entry
+    detail: 状态卡内提供“重新补齐题型与分值”入口（当前需回到表单重提）；失败码 TEMPLATE_COMPLETION_RECONCILE_TIMEOUT 需可一键重试。
+  - id: yunnan-kind-and-plan
+    detail: >-
+      BUG-20261027-002：24 题结构仍 multiple_choice，需版本化改单选；q28 计划 brief 与模板卡片语义不一致，
+      需同一次升版重生成。干跑：acceptance-runs/dev21-repair-20261026/prepare_yunnan_single_choice_revision.py
+      + yunnan-revision-dryrun.json。阻塞点：pdf_component_admission 在“已有出题任务”时拒绝、generation_jobs 一 exam 一行，
+      须先实现归档旧任务→升版→重冻结→存计划→派发的迁移能力。
+  - id: civics-pdf-paper
+    detail: 七年级道法（4 页横版双栏，civics-original.pdf）仅有源清单/字形测量，未绑定、未生成。
+  - id: records
+    detail: >-
+      未写正式 handoff/finish、未同步 Notion、未提交 Git（工作区 1242 个路径未提交，最后提交 2026-09-29）。
+
+environment:
+  services: >-
+    API 127.0.0.1:8000（launchctl submit com.zhijuan.local.api 或 nohup uvicorn）；
+    worker/scheduler 用 tools/local_runtime.py start-generation，被 guard 挡住时用
+    .venv/bin/python .runtime/run-generation-service.py worker|scheduler 手工起；
+    tools/local_runtime.py doctor 全绿为准。launchd 的 com.zhijuan.dev08.* 是另一套 vhost，勿混。
+  debug_flags: >-
+    .env 中 ZHIJUAN_DEBUG_RAW_EVENTS=1 / ZHIJUAN_DEBUG_RAW_TEXT=1 为临时调试开关，验收前删除并重启 API+worker。
+  ui_entry: http://localhost:3002/ （Vite dev，API base 默认 http://localhost:8000/v1）
+
+known_pitfalls:
+  - 扫描 PDF 的“原版式”链路没有 API/UI 入口（仅本地脚本），页面点不通；Word 原件的 native 链路是通的。
+  - stop/start-generation 会被历史 RECONCILING 记录挡住，需要手工 wrapper 起进程。
+  - pkill 掉 launchd 的 dev08 scheduler 会被自动重生，勿误判为重复进程。
+  - 教材册次是“选择性必修 上册”这类全名，下拉选项曾是短名（上册），已做规范化但仍建议改为动态选项。
+
+evidence_refs:
+  - acceptance-runs/dev21-repair-20261026/WORKING.md
+  - acceptance-runs/dev21-repair-20261026/yunnan-current-render.json
+  - acceptance-runs/dev21-repair-20261026/yunnan-revision-dryrun.json
+  - deliverables/dev21-yunnan-draft-20261027/README.md
+  - progress/bugs/BUG-20261027-002.yaml
+  - progress/bugs/BUG-20261027-003.yaml

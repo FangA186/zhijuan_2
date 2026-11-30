@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261118-003
+title: 评分的独立下一步绕过待应用方案和未保存改分
+status: FIXED
+module: workbench/draft-scoring
+updated_at: '2026-11-18'
+task_ids:
+- DEV-35
+keywords:
+- 评分方案
+- 应用并继续
+- 下一步
+- 定稿下载
+- 待应用
+symptom: 评分卡内保存后停留在分值页。卡外的下一步可在待应用方案或手改未保存时直接进入定稿下载。
+reproduction:
+- 教师打开已有初稿的分值设置，查看待应用评分方案或改动一项已应用分值。
+- 应用按钮只提交评分写入。独立下一步只切换步骤，缺少待应用或未保存状态的判断。
+root_cause: 保存与步骤导航由两个按钮分别触发。下一步仅检查页面忙状态，未共享评分卡的待应用状态与当前编辑草稿，也未等待保存结果。
+resolution: 评分卡内共用一个主按钮，待应用或有本地改动时只在评分保存成功后切换到定稿下载。校验失败或写入冲突时保留评分页及输入，提交期间阻止重复写入。
+affected_files:
+- apps/web/src/pages/conversation/DraftScoringStage.tsx
+- apps/web/src/pages/conversation/ScoringPlanEditor.tsx
+- apps/web/src/pages/conversation/scoringGrid.css
+- apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+regression:
+- Chrome 149.0.7827.55，1440×1000，本机教师打开专用合成会话。验证唯一主按钮、章和整卷失衡禁用、409 留在第五步及保留输入。
+- 两次评分保存 200 后进入第六步。提交期间二次点击无额外写请求，已应用未改时零写请求，刷新后回读最新分值。
+verified_at: '2026-11-18'
+verification: 桌面操作子链路通过。数据库新增两条评分修订，原教师会话和模型账本无变化。其他角色、构建和离线套件、移动端、实际定稿或下载未测。
+evidence_refs:
+- acceptance-runs/scoring-continue-20261118/report.md
+- acceptance-runs/scoring-continue-20261118/live.md
+- acceptance-runs/scoring-continue-20261118/live-observations.json
+- acceptance-runs/scoring-continue-20261118/save-conflict.png
+- acceptance-runs/scoring-continue-20261118/saved-advanced.png
+events:
+- 修前按 DEV-35 检索。BUG-20261103-006 是初稿侧栏缺少步骤入口的历史缺陷，本次根因为评分内保存和步骤推进互不关联。
+source_hashes: {}

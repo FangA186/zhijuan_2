@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch, Mock
 
@@ -16,7 +17,23 @@ from tools.deepseek_json_contract import prepare_strict_request
 def fixture():
     spec = json.loads(Path('acceptance/fixtures/minimum-primary.json').read_text())
     spec['taught_scope']['scope_confirmed'] = True
-    skeleton = BlueprintGenerator.generate(spec, spec_revision=2, revision=3)
+    region = {'province_code':'110000','city_code':'110100','data_version':'cn-mainland-2023-06-30-v1'}
+    ref = {'template_id':'planner-fixture','template_version':1,'structure_version':1,
+           'confirmation_id':'planner-confirm','target_region':region}
+    spec.update(region=region, confirmed_template=ref, material_id='planner-book')
+    sections = []
+    for order, section in enumerate(spec['sections'], 1):
+        scores = [section['score_each_x100']] * section['count']
+        sections.append({'section_id':section['id'],'order':order,'title':section['title'],
+            'question_type':section['question_type'],'count':section['count'],'count_source':'teacher',
+            'total_score_x100':sum(scores),'item_scores_x100':scores,'scores_source':'teacher',
+            'slots':[],'material_groups':[]})
+    template = {'confirmed_template':ref,'structure':{'schema_version':1,'title':'Planner fixture',
+        'total_score_x100':spec['total_score_x100'],'total_score_source':'teacher',
+        'duration_minutes':spec['duration_minutes'],'sections':sections},
+        'template_policy':{'use':'order_type_score_difficulty_only','answer_visibility':'teacher_only',
+                           'copy_source_content':False}}
+    skeleton = BlueprintGenerator.generate(spec, spec_revision=2, revision=3, template_context=template)
     design = {'summary': '离线合成规划，用于验证结构与流程，不代表真实模型输出。', 'conflicts': [], 'slots': []}
     for slot in skeleton['slots']:
         design['slots'].append({'slot_id': slot['slot_id'], 'knowledge_ids': slot['knowledge_ids'],
@@ -69,9 +86,9 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'难度'):bind_design(self.skeleton,design,{})
 
     def test_strict_proxy_routes_planner_to_planner_schema(self):
-        body=prepare_strict_request({'messages':[{'role':'user','content':'Role: planner. Return blueprint-design.'}]})
+        body=prepare_strict_request({'messages':[{'role':'system','content':'Role: planner. Return blueprint-design.'}]})
         props=body['tools'][0]['function']['parameters']['properties']
-        self.assertEqual(set(props), {'summary','conflicts','slots'})
+        self.assertEqual(set(props), {'summary','conflicts','slots','template_completion'})
         self.assertIn('design_brief',props['slots']['items']['properties'])
 
     def job(self):
@@ -83,11 +100,17 @@ class PlannerTests(unittest.TestCase):
         repo=MemoryRepo(self.job());adapter=Mock()
         def run(req,emit,cancelled):
             self.assertEqual(req.role,'planner');self.assertEqual(req.max_iterations,1)
+            remaining = (datetime.fromisoformat(req.deadline_utc) - datetime.now(timezone.utc)).total_seconds()
+            self.assertTrue(1790 < remaining <= 1800)
             self.assertFalse(cancelled());emit({'event':'hermes_run_admitted','run_id':'run_plan'})
+            emit({'event':'hermes_run_completed','task_ref':req.task_ref,'run_id':'run_plan',
+                  'usage':{'total_tokens':30},'native_status':'completed','native_completed':True,
+                  'partial':False,'output_valid':True})
             emit({'event':'activity','data':{'event':'message.delta','delta':'真实来源字段的离线合成片段'}})
             return RunResult('SUCCEEDED',self.design,(),{'total_tokens':30},None)
         adapter.run_stage.side_effect=run
-        with patch('services.worker.planning.store.get_spec_revision',return_value=2):
+        with patch('services.worker.planning.store.get_spec_revision',return_value=2), \
+             patch('services.worker.planning.generation_template',return_value=self.skeleton['template_snapshot']):
             run_planning('j1',repo,adapter);run_planning('j1',repo,adapter)
         self.assertEqual(adapter.run_stage.call_count,1)
         self.assertEqual(repo.job['status'],'COMPLETED');self.assertEqual(repo.commits,1)
@@ -98,19 +121,25 @@ class PlannerTests(unittest.TestCase):
         for result,status in [(RunResult('UNKNOWN',None,(),{},'HERMES_ADMISSION_UNKNOWN'),'RECONCILING'),
                               (RunResult('SUCCEEDED',{},(),{},None),'FAILED')]:
             repo=MemoryRepo(self.job());adapter=Mock();adapter.run_stage.return_value=result
-            with patch('services.worker.planning.store.get_spec_revision',return_value=2):
+            with patch('services.worker.planning.store.get_spec_revision',return_value=2), \
+                 patch('services.worker.planning.generation_template',return_value=self.skeleton['template_snapshot']):
                 run_planning('j1',repo,adapter);run_planning('j1',repo,adapter)
             self.assertEqual(repo.commits,0);self.assertEqual(repo.job['status'],status)
             self.assertEqual(adapter.run_stage.call_count,1)
 
     def test_revision_change_before_call_stops_without_billing(self):
         repo=MemoryRepo(self.job());adapter=Mock()
-        with patch('services.worker.planning.store.get_spec_revision',return_value=3):run_planning('j1',repo,adapter)
+        with patch('services.worker.planning.store.get_spec_revision',return_value=3), \
+             patch('services.worker.planning.generation_template',return_value=self.skeleton['template_snapshot']):
+            run_planning('j1',repo,adapter)
         adapter.run_stage.assert_not_called();self.assertEqual(repo.commits,0)
 
     def test_admission_idempotence_and_public_projection(self):
         old={**self.job(),'status':'RECONCILING'};repo=Mock();repo.get.return_value=old
-        with patch('services.exam.planning_service.GenerationJobService.runtime_readiness') as ready:
+        with patch('services.exam.planning_service.store.get_spec_revision',return_value=2), \
+             patch('services.exam.planning_service.store.get_canonical_spec',return_value=self.spec), \
+             patch('services.exam.planning_service.generation_template',return_value=self.skeleton['template_snapshot']), \
+             patch('services.exam.planning_service.GenerationJobService.runtime_readiness') as ready:
             self.assertEqual(PlanningService.start('another-key',2,repo),old)
             ready.assert_not_called();repo.admit.assert_not_called()
         visible=PlanningService.public(old)
@@ -156,5 +185,7 @@ class PlannerRoutesTests(unittest.TestCase):
             repo.replace(current,current['version'])
             return RunResult('CANCELLED',None,(),{},None)
         adapter.run_stage.side_effect=stop
-        with patch('services.worker.planning.store.get_spec_revision',return_value=2):run_planning('j',repo,adapter)
+        with patch('services.worker.planning.store.get_spec_revision',return_value=2), \
+             patch('services.worker.planning.generation_template',return_value=skeleton['template_snapshot']):
+            run_planning('j',repo,adapter)
         self.assertEqual(repo.job['status'],'CANCELLED');self.assertEqual(repo.commits,0)

@@ -37,12 +37,13 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ exportType, setExp
               {
                 id: 'docx',
                 title: '可编辑试卷 (Word)',
-                desc: '支持公式转换与教师再次排版',
-                badge: '可编辑',
+                desc: 'DOCX管线尚未验收，暂不可用',
+                badge: '未开放',
               },
             ].map((f) => (
               <button
                 key={f.id}
+                disabled={f.id === 'docx'}
                 onClick={() => setExportType(f.id as any)}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   exportType === f.id
@@ -66,8 +67,8 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ exportType, setExp
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3 text-xs text-emerald-800">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">安全保证：</span>
-                学生端试卷在数据层彻底过滤了私有答案（private.answers）、评分细则与解析文本，杜绝任何审查元素或抓包泄题风险。
+                <span className="font-bold">学生预览：</span>
+                当前教师页面仅显示公开题面。正式学生产物仍须由服务端从审核后的公开快照生成。
               </div>
             </div>
           )}
@@ -77,7 +78,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ exportType, setExp
               <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">排版提示：</span>
-                Word 导出基于 python-docx 管线生成，公式将尽可能转为 OMML 或清晰矢量图。不承诺与浏览器分页绝对逐像素一致。
+                可编辑 DOCX 管线尚未完成验收；旧 HTML .doc 不能充当 DOCX，当前入口已禁用。
               </div>
             </div>
           )}
@@ -98,7 +99,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ exportType, setExp
                 className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
               >
                 <option value="A4">A4 (标准题单)</option>
-                <option value="A3">A3 (大考双栏对折卷)</option>
+                <option value="A3">A3 (大纸张)</option>
               </select>
             </div>
             <div className="flex items-center gap-2">

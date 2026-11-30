@@ -1,0 +1,13 @@
+# 共享材料的共同复合标题顺序守卫
+
+修复前before.log保留失败：四leaf冻结树的共同q17标题在p1、材料p2/p3、真实依赖p4起，旧guard把parent标题当dependent误拒；晚共同标题只有泛化错误。没有修改生产候选、源或采用记录。
+
+新增native_material_order.validate_material_order，compile_profile与bounded diagnostics共用，避免两套规则漂移。仅满足下列全部条件的source component可作为共同标题：group distinct leafs至少2个；owner在冻结树确有children且其descendants覆盖该group全部leafs；role恰question_heading；label_owner_id为该parent或None（source无打印编号时）。若printedlabel其实属于leaf，则不能用parentowner隐藏早期leaf。共同标题必须严格早于min(material)，否则NATIVE_SEMANTIC_GROUP_HEADING_ORDER_INVALID。
+
+actual dependent源question_stem/question_heading按冻结descendant交集识别，包含subset-parent（例如q17.2），并保留原material全部早于dependent的硬约束。leaf、ordinary question heading、parent stem均不享有共同标题例外；材料缺失、真实dependent缺失或过早仍MATERIAL_ORDER_INVALID。没有泛泛排除所有parent/allheading，source/roles/atom覆盖和其它角色规则不变。
+
+单leaf parent不属于“共同复合祖先”例外：仍按原普通dependent排序，原tests.test_native_semantics_v2单leaf material-before-parent-heading positive原样保留。这一定义由root明确批准，未改旧fixture换绿。
+
+测试：新8项覆盖实际四leaf+subset-parent冻结树shape、共同标题→材料→依赖positive、leaf先行、late共同标题专门错误、subset-parent先行、ordinary leaf heading先行、parent-stem先行、parent+leaf printedlabel冒充，以及diagnostics/compiler同规则一致。最终46项直链PASS，含原semantic/group/circled/prefix/student privacy，200行门禁PASS；tests.log。
+
+未调用模型、修改数据库、重放原run或手工采用变造提案。原已知SUCCEEDED/费用reported记录保留，剩余空part原子错误须由受信受限修复或新显式尝试另行解决；本报告不声称实际成卷或视觉验收通过。

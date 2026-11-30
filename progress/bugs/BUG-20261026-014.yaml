@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261026-014
+title: 空白学生栏和字间空格卷名被分配到题面
+status: OPEN
+module: workbench/prelude-context
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- workbench/prelude-context
+- native binding
+symptom: 卷名前插空格以及纯学生字段栏不在原有限词法内，被当作题目内容。
+reproduction:
+- 当前冻结一年级语文/八数候选的本地编译重现，见remaining-bindings.log和后续诊断。
+root_cause: 卷名前插空格以及纯学生字段栏不在原有限词法内，被当作题目内容。
+resolution: 新增v3有限元数据识别，学生字段与冻结结构逐项相等且只能空白，成绩时长必须匹配；生成采用公开规格。v1/v2冻结凭据不改写。
+affected_files:
+- services/workbench/native_form_prelude.py
+- services/workbench/native_prelude_facts.py
+- services/workbench/native_prelude_context.py
+- services/workbench/native_prelude_public.py
+- tests/test_native_form_prelude.py
+regression:
+- 局部回归通过；尚待实际学生成卷及网页验收。
+verified_at: ''
+verification: IN_PROGRESS
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/remaining-native-tests.log
+events:
+- 2026-10-26 基于当前原件/候选持续修复，保留旧运行和成功结构。
+source_hashes: {}

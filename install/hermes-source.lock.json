@@ -1,26 +1,39 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/NousResearch/hermes-agent.git",
-  "commit": "f97608f178d1ffeca59860195ab7da295f7c8e5f",
+  "commit": "f925b01791fe052e7d55dc975750c0bd985aff91",
   "branch": null,
   "target_directory": "vendor/hermes-agent",
-  "locked_at": "2026-09-24T15:00:36.348195+00:00",
+  "locked_at": "2026-10-10T14:08:58+00:00",
   "license": {
     "type": "MIT",
     "sha256": "821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6",
     "copyright": "Copyright (c) 2025 Nous Research"
   },
   "hashes": {
-    "pyproject_toml_sha256": "6f969b9fdff95e7269ec808361e3ae8be5357036e6257e53a3306878cf8c41dd",
-    "uv_lock_sha256": "5b3798f326209475abca8ef7cbf7c9406f12e687c28c0b540dfe597466f48590"
+    "pyproject_toml_sha256": "865992a77dd7be18ce8b2e63c87d2c6bd66a76cb0babaa84ad3de061f5bb5af8",
+    "uv_lock_sha256": "95a3082629ffecdabb1bad0880ccf5a237d47cd8fb67d86094f6d3d331f4eeac"
   },
   "verification": {
     "git_clean": true,
     "detached_head": true,
-    "reviewed_by": "Codex upgrade verification; not product acceptance",
-    "runtime_version_verified": true
+    "reviewed_by": "Pinned official source plus explicit project no-replay overlay; runtime verified, not full product acceptance",
+    "runtime_version_verified": true,
+    "runtime_commit_verified": true,
+    "runtime_evidence": "acceptance-runs/workbench-stream-feedback-20261011/runtime.json"
   },
-  "ref": "v2026.9.24",
-  "version": "0.21.5",
-  "container_image_id": "sha256:25f3374666b543fa94810427215c04b1fd7d570d5216dc61d7574fe39a495bc6"
+  "ref": "main",
+  "version": "0.0.0 (unreleased main)",
+  "cli_version_output": "Hermes Agent vunknown (2026.9.24)",
+  "container_image_id": "sha256:43654d26d7270c94812946e94ffc97256171fd55ae84b1ce1a3513327e564b37",
+  "container_image_tag": "zhijuan-hermes:20261011-gpt-terminal-required",
+  "runtime_patches": [
+    {
+      "path": "infra/hermes-solver/apply_gpt_responses_no_replay.py",
+      "sha256": "650d04e54a00dee14d73be2b788d410e6d45a4bcd881e2363d0f57afa2b1af65",
+      "base_image_id": "sha256:e9493e15ab4440a4dd0b985a48b9f06ca12dd48183040d9a1f14ea4af8740817",
+      "reason": "Require actual Responses terminal frame and disable unknown-result replay in project runtime",
+      "evidence": "acceptance-runs/workbench-stream-feedback-20261011/runtime.json"
+    }
+  ]
 }

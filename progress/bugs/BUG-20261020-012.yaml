@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261020-012
+title: 原生学生卷blank回填抹掉纯下划线作答行
+status: FIXED
+module: reference_layout/native_structural_layout
+updated_at: '2026-10-20'
+task_ids: [DEV-11]
+keywords: [native, blank, answer_space_for, underscore, underline]
+symptom: 学生卷第11题及含源标签的q14作答行在生产native渲染后丢失下划线，影响书写空间可见提示；首次纯段修复后，p53/p54的74条下划线因混有3个源标签字符仍被整段擦除。
+reproduction:
+- 可信manifest将纯下划线或带underline格式的纯空白段绑定为blank并指定answer_space_for。
+- 通过真实render_native_public渲染，旧实现输出空文本；before.log保留相应失败断言。
+root_cause: native_render对所有blank绑定统一fill空串，未区分源段中的安全结构性写作线和必须清除的旧题目或答案文字，导致下划线及其run underline被一并擦除。
+resolution: 仅action=blank且有answer_space_for、仅安全text-only runs时处理源规则。纯空白/半角或全角下划线段保留快路径；混源标签且原有下划线时逐text节点仅保留原下划线和原空白，去掉全部文字、数字、圈号及其它符号，保留对应run原格式和pPr，不以被删文字长度补空格。混文字且无原下划线的答案段仍全清空，复杂非文本节点不进入此保留分支。不增加或删除公开atom，不新造作答线，不调整字体或纸张。
+affected_files:
+- services/reference_layout/native_structural_layout.py
+- services/reference_layout/native_render.py
+- tests/test_native_structural_layout.py
+- tests/test_native_leaf_pagination.py
+regression:
+- before.log保留首次纯段失败复现，首轮36项PASS；mixed-rule-before.log进一步保留混3字符标签加74条下划线被清空的遗漏复现，窄修后38项定向PASS、无跳过，200行门禁PASS。
+- 覆盖74条原下划线与underline保留且源标签完全消失、混文字/数字/圈号过滤、无下划线答案仍全清空、对应run格式/pPr不变、缺answer_space_for和非文本符号不保留；既有公开内容与图片/作答行数守卫保持。
+- root用同一已完成生成job的生产renderer离线重渲染并对照render-structural/student.pdf，第11题可见下划线已恢复；仅开发QA，不代表正式视觉签收。
+verified_at: '2026-10-20'
+verification: OFFLINE_PASS + 真实本地生产renderer产物开发QA
+
+evidence_refs:
+- acceptance-runs/dev11-structural-layout-20261020/report.md
+- acceptance-runs/dev11-structural-layout-20261020/before.log
+- acceptance-runs/dev11-structural-layout-20261020/after.log
+- acceptance-runs/dev11-structural-layout-20261020/mixed-rule-before.log
+- acceptance-runs/dev11-structural-layout-20261020/mixed-rule-after.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/student.docx
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/student.pdf
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/page-1.png
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-structural/page-2.png
+events:
+- 2026-10-20 生产原生学生卷发现作答线丢失；先执行Bug检索并保留真实renderer失败复现。
+- 2026-10-20 安全源marks保留修复及36项回归通过；root本地实际产物对照确认第11题作答下划线恢复。
+- 2026-10-20 产物仍2页，3页目标及正式视觉验收不属于本缺陷闭环；Notion由root统一同步。
+- 2026-10-20 首轮遗漏复核：q14的p53/p54虽为授权blank且含74条下划线，但混3个源标签字符，纯段谓词拒绝导致整行丢失；沿原012追加根因，不另立新Bug。
+- 2026-10-20 仅提取混源text中的原下划线/原空白，全部源文字数字圈号去除且run样式/pPr保留；38项定向PASS。q19无下划线答案仍清空，混源实际重渲染待root核对，Notion由root重新同步。
+source_hashes: {}

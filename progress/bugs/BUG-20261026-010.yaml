@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261026-010
+title: 一年级语文同一行圈号选项不能绑定到独立选项
+status: FIXED
+module: reference-layout/inline-choices
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- reference-layout/inline-choices
+- native binding
+symptom: 混合题干和①②选项被当成普通prompt复合，选择题缺失独立选项。
+reproduction:
+- 当前冻结一年级语文/八数候选的本地编译重现，见remaining-bindings.log和后续诊断。
+root_cause: 混合题干和①②选项被当成普通prompt复合，选择题缺失独立选项。
+resolution: 新增有限且来源确证的题干+圈号选项映射，保留原序号/间距，拒绝重复错序及跨题owner；保存的原候选不改写。
+affected_files:
+- services/reference_layout/native_inline_choices.py
+- services/workbench/native_inline_choice_binding.py
+- services/reference_layout/native_selectors.py
+- tests/test_native_inline_choices.py
+regression:
+- 局部回归通过；尚待实际学生成卷及网页验收。
+verified_at: '2026-10-26'
+verification: PASS：仅当前缺陷适用范围，不代表全部六组或正式学科审批。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/inline-choice-tests.log
+- acceptance-runs/dev21-repair-20261026/chinese-acceptance.md
+events:
+- 2026-10-26 基于当前原件/候选持续修复，保留旧运行和成功结构。
+- 2026-10-26 语文源同一行圈号及共用字库：允许仅经源结构证明的共享选项重复投影，学生卷只打印一次共享字库；38/38组已生成，当前v86完成3页及网页预览下载复核。
+source_hashes: {}

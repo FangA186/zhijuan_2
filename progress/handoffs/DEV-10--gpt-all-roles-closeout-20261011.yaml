@@ -1,0 +1,182 @@
+schema_version: 1
+task_id: DEV-10
+session_id: gpt-all-roles-closeout-20261011
+created_at: '2026-10-11T05:03:34+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - acceptance-runs/gpt-relay-trial-20261011/report.md
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/workbench-command-v1.schema.json
+  - docs/decisions/DEV-030-gpt-responses-relay.md
+  - infra/hermes-solver/apply_gpt_responses_no_replay.py
+  - reference_code/adapter_contract.py
+  - reference_code/runtime_policy.py
+  - services/api/health.py
+  - services/worker/heartbeat.py
+  - tests/test_gpt_business_run_contract.py
+  - tests/test_hermes_model_replay_overlay.py
+  - tests/test_live_budget_responses_contract.py
+  - tests/test_solver_gateway_proxy_prepare.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_receipts.py
+  - tools/live_budget_responses.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_upstream.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 1206
+summary: 全活动角色GPT迁移已通过Astra限定复核；保存最终公共源码现场快照，不代表全部产品或历史契约变更通过验收
+next_action: 使用现有工作台发起新的GPT任务；完整试卷业务正确性仍需单独验证
+completed:
+- 全活动角色使用 custom:totokens、gpt-5.6-sol、Responses、xhigh 与 store=false；provider/model由受信配置与代理控制。
+- 本地代理透传Responses SSE，屏蔽reasoning数据，绑定模板解析Run-Ref并记入真实usage；非completed、缺终态和未知结果不盲重试。
+- solver公开题投影、私密字段拒绝和隔离profile保留；旧试卷快照、ledger与历史receipt不重写。
+- 离线fake、runtime policy、Hermes profile parser、行数与diff检查通过。
+- 父代理部署后执行一次无业务副作用的原生Hermes探针：completed=true、partial=false、严格JSON有效，真实usage 708+48=756；账本id 885为SUCCEEDED且model为gpt-5.6-sol，部署前884条保留。
+- 部署读回3个角色profile为GPT Responses/xhigh/store=false，solver gateway model=gpt-5.6-sol，/readyz七项通过，/v1/models只列GPT。
+- 修复solver gateway对受信model_options.reasoning_effort=xhigh的窄接收并重建；新增build_run_body到validate_solver_run的fake回归通过。
+- 新增HermesHttpAdapter到http_runner的fake admission回归，确认实际业务adapter使用可信provider/model/xhigh请求体。
+- 父代理确认outbox与job队列均为0，已重启solver-entry、API、worker和scheduler并加载最终代码；start-generation返回ok=true、ready。
+- 增加Hermes镜像构建期strict-hash overlay，锁定commit f925b01791fe052e7d55dc975750c0bd985aff91；Responses物理重试设0、primary transport recovery拒绝，只有项目镜像开关和Responses api_mode同时成立时生效。
+- solver隔离网关重建instructions时加入Role: solver.；fake链路贯通gateway重建到预算代理prepare。
+- 父代理构建并部署严格hash no-replay overlay：base e9493e15，patch 11f11e0d，新镜像a89cdbbe；三个角色均读回retry flag=1、stream retry=0、primary recovery=false且uid 10001可读，未额外调用模型。
+- Astra最终限定复核PASS，两项P1阻断均CLOSED；复核新镜像三角色禁重放和solver角色标记加载证据。
+pending:
+- 未执行整卷生成、历史模板重新解析、学科正确性或完整UI验收；整体FEAT-ADAPTER不据此签收。
+- 工具全局监测路径包含共享工作区原有contracts修改：files仅保存真实现场哈希，不将其归为本次改动或已验收范围。
+decisions:
+- docs/decisions/DEV-030-gpt-responses-relay.md
+- 在线模板搜索保持SEARCH_ENABLED=False；历史Anthropic搜索代码不进入本次活动请求路径。
+- 不新建或重置预算账本；保留无请求/金额上限的既有运行行为与旧账历史。
+failed_approaches:
+- 真实Responses与Hermes在线调用不在本代理实现回合运行；一开始fake SSE frame重建缺少事件分隔，已修复为双换行并加入分帧测试。
+- profile检查发现solver/search样例存在重复YAML agent键，已合并为单一配置映射。
+- workbench_command原生Runs探针不会覆盖solver narrow gateway；fake联调发现model_options导致四字段白名单拒绝，已改为仅额外允许严格xhigh选项并保留全字段拒绝。
+- Hermes stream层和primary recovery层存在隐藏POST重放；以精确源码hash overlay关闭，不直接改写锁定vendor checkout。
+evidence_refs:
+- acceptance-runs/gpt-all-roles-20261011/report.md
+- acceptance-runs/gpt-all-roles-20261011/change-impact.md
+- acceptance-runs/gpt-all-roles-20261011/runtime.json
+- acceptance-runs/gpt-all-roles-20261011/integrated-probe.json
+- acceptance-runs/gpt-all-roles-20261011/runtime-patch.json
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_solver_gateway_proxy_prepare.py
+- acceptance-runs/gpt-all-roles-20261011/astra-review.md
+scope_patterns:
+- AGENTS.md
+- configs/
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/workbench-command-v1.schema.json
+- docs/decisions/DEV-030-gpt-responses-relay.md
+- infra/hermes-solver/
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- infra/workflow-acceptance/
+- reference_code/adapter_contract.py
+- reference_code/runtime_policy.py
+- services/api/health.py
+- services/hermes_adapter/
+- services/worker/heartbeat.py
+- tests/test_gpt_business_run_contract.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_live_budget_responses_contract.py
+- tests/test_solver_gateway_proxy_prepare.py
+- tools/live_budget_proxy.py
+- tools/live_budget_receipts.py
+- tools/live_budget_responses.py
+- tools/live_budget_stream.py
+- tools/live_budget_upstream.py
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  configs/business-policy.example.yaml: a9b74f4f439b3ecba63720fd88445f119953d660326f8a4a9fa6662cb9129257
+  configs/deepseek.env.example: 41f4aee518d758f4a831fb39d56f21364b5f39970343af230fd407adb689722e
+  configs/hermes-reviewed-fragment.yaml: 6d82cab953970265d58b9621703d279df4b70510e50cc07441c47b6a49cb36de
+  configs/hermes-template-parser.profile.yaml.example: 584b7a5162650fbbd851757b79059c0a02bd0a5a3a7473c1a9bad261e5de7f6a
+  configs/hermes-template-search.profile.yaml.example: 19f77fe617194678e654baca38d6fd089900f280212466110d86c28a195c1867
+  configs/local-runtime.env.example: 92b41a97def579f3deb184df44ff9999dc80fe6f5d0761ec24f508e37e3caed4
+  configs/skill-bundle.example.yaml: a0118efd49cdcb37d1baeeaac945dcffaec1a6930a92e1c37c360dab32c836f8
+  configs/template-topic-labels.json: bf3e3825a81e07b634f92d46c5a2349f1902f00c488257710c614f1e62202ba4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/candidate.schema.json: 80ed622e5d9da98ba86c455f184b2769fc81baab56c9ba80710322f339d7c312
+  contracts/exam-spec.schema.json: 44812ab7eb16fa74dc0e6f376e2b0b1e1291e1ab9b9bf9cb66a8b55990975b27
+  contracts/public-question.schema.json: a24e8ccaf29caac4b9cb184297a56f25ac0c80f462b14266c2851e911339d148
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 0c1fff12b682c8939d6bbe794b475163ab712d36b0eaea25f883ce48805604b7
+  contracts/workbench-command-v1.schema.json: b989e9ef02d37b49b7e180105c70a06236377dceb338e84cfd7bdfd3321a5a39
+  docs/decisions/DEV-030-gpt-responses-relay.md: 17e9f8e54aebb8cf08f92b9c5f64cf8387d22f8ea7f346db99fabe547e71e01a
+  infra/hermes-solver/Dockerfile: 52d871e41625998cef5e663eaba971aeadfcc17c1416a2191184040a535530e8
+  infra/hermes-solver/README.md: 3f85f57137521c83457d58248053f75c65c6ce7089ae0557f41da9c58c11117a
+  infra/hermes-solver/apply_gpt_responses_no_replay.py: 11f11e0d70a44a440a4d533eedbfad64c58c39eab3577d5684dcc604f3171e7b
+  infra/hermes-solver/compose.yaml: 115a3e5ade3012503392415705831526ee4cafa25812249cc401b7b9a5c81147
+  infra/hermes-solver/config.yaml: c42de036ced525f20eee45a105d88a2d31e2b1cf700f3e7d1104e50b0d5f1eb4
+  infra/hermes-solver/start.sh: 4063a2da7a61638a9638c424d88352ba152d982015c621cf14f5221de5abfd5b
+  infra/workflow-acceptance/compose.local-override.yaml: 61db1d422b5a106e44a1eecdcec0591eac106b716b381b191ae489fed6318606
+  infra/workflow-acceptance/compose.yaml: 5b3f6c41c4512fb00c91c7f1f29af9f5703dfe1e7a2934885085ee11737527d5
+  infra/workflow-acceptance/profile.yaml: da2da7885906fda95ba70cecfaa8fa702bd4d3eae3819d6e5b7c7683f371a978
+  reference_code/adapter_contract.py: b866e372caa32553ed4e7ff0b31a2316e4025653e1adf8e75eea4dc3497c725b
+  reference_code/runtime_policy.py: 44c75d70f6ead037c2f3cbfcf6120af9168131f13db50bb186ad8520881c135f
+  services/api/health.py: df02ac7af9463a9cac81efbb1ece6c14fe05626b3eb6d11f7a96330866a586b8
+  services/hermes_adapter/__init__.py: d8ad0d8d41e626aa21007e1410c1dd51978f358134dfac84ad81fe62feed50cd
+  services/hermes_adapter/adapter.py: 0325ff3e6da0b434d51a2522b493f2a265a27bb0883ff24581d6719954e30166
+  services/hermes_adapter/blind_runtime.py: f732a492861eedff9d4f5afb5b43b28a1b76eda3d5a1ea478ef836de4adb22e8
+  services/hermes_adapter/comparator.py: 06255d164f7b994708aaa304c0987a9a5476afe7cf10e49e1da8adeb48c1d0b8
+  services/hermes_adapter/final_payload.py: e846e9a42e192191c33e7e920096feaa3dcd9850669fb6b5b96df9b759a21f99
+  services/hermes_adapter/http_adapter.py: 086e5290ed7d2fffea74267429cb2d71852ecca04541c21a0b336e363b420d0e
+  services/hermes_adapter/http_runner.py: e84ce442b10620233a9513096b6cf5992781090e37e020923a8d897da46b5f2f
+  services/hermes_adapter/isolation_gateway.py: bc4e70ab2159fe4912903218b3a48ad944649928877c0af06d97ea795f1a77c1
+  services/hermes_adapter/run_request.py: b4494cf5a1182f8df88c0b89757dcaa555a7f4ff385e8eb55de18217a6644438
+  services/hermes_adapter/run_stream.py: faf4d3635829f5bb939ae441851dd04bd06c0d05030b4c2f23a6de6d7751afd0
+  services/hermes_adapter/runtime_factory.py: d0ce2e5c26cbf82eca737c89c983df86d11a541abfbe755df0ac1dc9d11e8c0a
+  services/hermes_adapter/schema_validator.py: ab243eb010b3bf680fdb34b7f72e8cf31047487bb747336118157c01b05281d7
+  services/hermes_adapter/skills_loader.py: fe041df217cde0fd3c0752f09944119a3fdd8f79c0f9421efaef455f93dc7429
+  services/hermes_adapter/solver_output.py: 25ad69e39e7632fb4abf45b17c8fd1843c8860784065097d6f85ae377120c36a
+  services/hermes_adapter/status_map.py: a212b5b1ae3bbd01447755b06e28e7d7565d3cf2e7874d126afcc194828b3bec
+  services/worker/heartbeat.py: ea7df3c7a9aaef2df5ba35ece1b3f5325bdbbe15f9b0341f3561b6fba0de4653
+  tests/test_gpt_business_run_contract.py: e3f73e9241f23de81fa747078e3c0ebff784a3162205f2cf92b0d91185155cfb
+  tests/test_hermes_model_replay_overlay.py: 47fcf1fd49dae3a72612113151fb89384de1abc9df9146bae3fadf5aafad11c8
+  tests/test_live_budget_responses_contract.py: 9c0414ea3f4198bca23dec084795d5b2a4a4f20853cd749fdb4fb3365daf6fa7
+  tests/test_solver_gateway_proxy_prepare.py: 68ecc22c9a27647cac2eb21cb8d27f113a3134b8932db4530c4c680e028b7f96
+  tools/live_budget_proxy.py: ad263fd40010f901171fbcc4c7e3b91df35ca9bed523c9fccc05280700e9fcf4
+  tools/live_budget_receipts.py: b15e5c6d6e96138c26e5e66bb1f4594340bbdd53a2b78a4b7d18dbb22e01fcb4
+  tools/live_budget_responses.py: 273b385f8ec0e019c9194ea96ee0f43964b9ecb801ef02015dfd5aeaa17a8613
+  tools/live_budget_stream.py: 029c0ca439845495e8b9da85f5bbf36101b1b33d313d337411e682b545f68777
+  tools/live_budget_upstream.py: d24d2f86b8379c48cf7f4a5c9e3e5f6608a28eb246baf3e5969efba7a7d830dc
+note: 正式交接补齐现场files快照；快照仅用于变更追踪，迁移PASS以Astra限定报告为准，整体产品仍未签收。

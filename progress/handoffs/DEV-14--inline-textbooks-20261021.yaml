@@ -1,0 +1,137 @@
+schema_version: 1
+task_id: DEV-14
+session_id: inline-textbooks-20261021
+created_at: '2026-10-21T13:26:36+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+  - apps/web/src/pages/conversation/GuidanceFields.tsx
+  - apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+  - apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+  - apps/web/src/pages/conversation/textbookMatches.ts
+  - apps/web/src/pages/conversation/useTextbookSelection.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+  - tests/frontend_conversation_ui_steps.test.mjs
+  - tests/frontend_textbook_selection.test.mjs
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 2000
+summary: 用户纠正后删除教材手填，改对话内自动封面列表点选，真实页面验证
+next_action: 用户在对话内选择教材后确认生成；最终整卷独立验收
+completed:
+- 移除教材名称手填框；按学科年级和可选册次自动加载，直接在对话要求卡显示封面/完整名称/出版社/册次，版本下拉筛选。
+- 点击封面绑定ID并自动填名称/真实册次，已选封面与更换入口；其他要求保持，更换坐标失效、无明确选择不能提交；不默认第一本。
+- 异步查询序号/坐标/卸载守卫和重试，加载中版本筛选不无故清空，真实全一册等册次可显示。
+- 实际IAB未填教材/册次自动19本，筛选人教上册显示2本封面；点击新教材、空册次选后自动上册、要求保持/继续按钮可用、更换重开，console无error；未生成。
+- 前端10项、最终构建与200行PASS；BUG005同ID追加用户纠正与当前证据，Notion原页更新回读并同步指纹。
+pending:
+- 最终产品/整卷90%与化学配图语义/原生保真未验收；用户安排另会话最终验收。
+- 按用户要求未重复390px；未提交教材表单刷新需重新选择，不冒称草稿持久化。
+decisions:
+- 用户最新纠正覆盖旧文本+弹窗方案，旧report保留历史且不作为当前行为验收。
+- 复用既有教材/封面只读GET及后端material_id校验，无模型/新任务、架构/权限/预算/数据库变更，不手动更改用户原Chrome草稿。
+failed_approaches:
+- 上次额外弹窗仍依赖手填并未达到用户真实要求，现改内联自动加载。
+- 首轮3个旧UI harness未注册InlineTextbookSelector报模块缺失；保留tests-before并补新依赖，实际自动选择gate独立覆盖，未弱化原断言。
+evidence_refs:
+- acceptance-runs/dev14-inline-textbooks-20261021/report.md
+- acceptance-runs/dev14-inline-textbooks-20261021/browser-check.json
+- acceptance-runs/dev14-inline-textbooks-20261021/tests.log
+scope_patterns:
+- AGENTS.md
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/TextbookCoverDialog.tsx
+- apps/web/src/pages/conversation/textbookMatches.ts
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/student-candidate.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- docs/plans/2026-10-10-conversational-workbench-and-structured-template.md
+- tests/frontend_conversation_ui_steps.test.mjs
+- tests/frontend_textbook_selection.test.mjs
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 0a3fa3ba0c653d0570323da0fb74451ebb861ef266d6280812cb23f2edcb9fbb
+  apps/web/src/pages/conversation/GuidanceFields.tsx: e4d9bf6c689e6bd4f2d7541b898294cfbeaf5cf1d274c36ca123bf40534cd00d
+  apps/web/src/pages/conversation/InlineTextbookSelector.tsx: 48a04c287e690501312083657e8136622e5c5a6065159e261660eb308b18eab3
+  apps/web/src/pages/conversation/TextbookCoverDialog.tsx: 304d8b5e7641fd409b756b5fdfa9676693a94965a58045b86ef0e9ea353dc90f
+  apps/web/src/pages/conversation/textbookMatches.ts: 6a468bbae4434f37623469fe65c95c81c9e845e829743462edda25b03d01965a
+  apps/web/src/pages/conversation/useTextbookSelection.ts: 2744a7c58736c7975f80112a9ae0f004a2d0b67658575b4f28727d13962b432d
+  configs/business-policy.example.yaml: a9b74f4f439b3ecba63720fd88445f119953d660326f8a4a9fa6662cb9129257
+  configs/deepseek.env.example: 41f4aee518d758f4a831fb39d56f21364b5f39970343af230fd407adb689722e
+  configs/hermes-reviewed-fragment.yaml: 6d82cab953970265d58b9621703d279df4b70510e50cc07441c47b6a49cb36de
+  configs/hermes-template-parser.profile.yaml.example: 99298fecff5bb0e47e1411ffcd01702a6985f58b8f97ce3f7a7ad77ddc434c29
+  configs/hermes-template-search.profile.yaml.example: 19f77fe617194678e654baca38d6fd089900f280212466110d86c28a195c1867
+  configs/local-runtime.env.example: 92b41a97def579f3deb184df44ff9999dc80fe6f5d0761ec24f508e37e3caed4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 9d2cd2912e9b93c0632651f7d2e9ed55602dbcd4a74455f5c6dc502a2a331b7c
+  contracts/candidate.schema.json: 3a26acb68e46aaefabb8c50fc70c644a9ba44232a2eca02516aba4385c073f19
+  contracts/exam-spec.schema.json: b57140d3079c4920f8c194b201dafcb1c3886df61fa8a9ad436a6c21e7862a9f
+  contracts/native-semantic-rebind-v1.schema.json: 02f0e58505f9a4743dad814a60913f4afad2b2a9c6e04d40d1a0e5f4322e9e51
+  contracts/native-template-bindings-v1.schema.json: 2dc48c5d20e1b9de2e0aea893807be40350a7090cb6d8f47c0365650136c86dc
+  contracts/public-question.schema.json: 26713585d3ebdfda05426d93360b88cf8df25a35c230e6e4d1aae7055dc900d5
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/student-candidate.schema.json: 00ecbdfb71f2c22bcbad49ddb4f2bb32313cb24305d1bceb4a0da52dd105ecfc
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 18de00ac32a388def0be82d6f8458e082e8a3189f6b487b3177d3bd155736562
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 06f704902ffaf9ad81157263fe3a45a01a9b7778db8cd868cc2cf4a851ec48a9
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  docs/plans/2026-10-10-conversational-workbench-and-structured-template.md: 3153ae0de399d0057b455a964a2036025ac7e2801cf457ec3622b2bc12c123fb
+  tests/frontend_conversation_ui_steps.test.mjs: ab977db6a7078103ac8e5b5f1e7b4444de7587ede2927521f6af9c968b6b8491
+  tests/frontend_textbook_selection.test.mjs: 2ec7bad68dedba3952b96ef560990246329858a85a06049c0faa73296dc140f5
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+bug_ids:
+- BUG-20261021-005

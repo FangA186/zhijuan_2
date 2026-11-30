@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261009-036
+title: 删除题目或大题后来源账本仍指向已删节点且未显式排除原文
+status: FIXED
+module: web/template-document-editor/source-handling
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- deleteQuestion
+- deleteSection
+- source_handling
+- excluded
+- strict-coverage
+symptom: 严格来源覆盖下删除题目会使原文source无内容保留或source_handling.node_id继续指向已删题目，导致草稿保存被422拒绝；删除大题也未将仅属于该题的来源显式排除。
+reproduction:
+- Astra真实合成卷删除q3后保存返回422，提示来源s8未保留实际内容或显式处理；原件与source门禁未被修改。失败截图和请求回执见astra/strict-delete-synthetic-delete-source.png及.json。
+- 修前node --test tests/frontend_template_source_deletion.test.mjs，最后公共引用未标excluded、仍存共享引用节点未更新、私有答案节点未脱离删除题且unresolved未清理等断言失败；记录在BUG-20261009-036-before.log。
+root_cause: deleteQuestion/deleteSection只更新结构树和题号，不对source_handling、来源节点或已失效unresolved做同步；单独删除最后公共引用时覆盖账本没有教师明确排除记录。
+resolution: 删除后重新扫描保留文档实际含内容的公共blocks；仅当之前移除内容中的来源已无其他公共引用且handling为document时，才设置excluded/teacher_acknowledged并清空node_id。剩余引用将node_id指向仍存内容节点；material/option/child均计入引用。answer来源不排除，question被删时转为无目标私有答案附录；相应已失效题目unresolved清除。原件与私有答案内容不被删除或改写。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- apps/web/src/lib/templateDocumentSourceHandling.ts
+- tests/frontend_template_source_deletion.test.mjs
+- tests/frontend_template_document.test.mjs
+regression:
+- node --test tests/frontend_template_source_deletion.test.mjs tests/frontend_template_document.test.mjs
+- node --test tests/frontend_template_numbering.test.mjs tests/frontend_template_source_deletion.test.mjs tests/frontend_template_document.test.mjs tests/frontend_template_block_wrapping.test.mjs tests/frontend_template_editor_layout.test.mjs tests/frontend_template_reconcile.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 本地13项source deletion/document测试及27项相关frontend结构/布局/API action测试PASS；Web构建、行数与diff检查PASS。Astra首seed v30真实删除题目/大题、保存、撤销后保存全部HTTP 200；仅无剩余public引用的s3/s5/s8置excluded，共享材料s2保留document，s6答案保持private，undo恢复树和source ledger。真实解析主卷后续再复验。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/strict-delete-synthetic-delete-source.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/strict-delete-synthetic-delete-source-failure.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-036-before.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/reports/BUG-20261009-036.json
+- tests/frontend_template_source_deletion.test.mjs
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r036-delete-evidence.json
+events:
+- '2026-10-09：按source coverage失败检索既有记录并保留原Astra422失败证据；不改后端严格门禁。'
+- '2026-10-09：添加前端删除后来源账本重算helper，覆盖最后source引用显式排除、共享引用节点迁移、answer保持私有；真实draft save/undo浏览器验收待Astra。'
+- '2026-10-09：Astra首seed v30严格真实UI删除/保存/撤销再保存通过，4次HTTP均200；source ledger与private answer恢复/保留符合操作语义。'
+source_hashes: {}

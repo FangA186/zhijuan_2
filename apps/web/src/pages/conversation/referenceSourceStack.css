@@ -1,0 +1,16 @@
+.wb-reference-deck { flex:1;min-height:0;display:grid;place-items:center;padding:0 }
+.wb-source-deck-stage { height:calc(100% - 20px);aspect-ratio:3/4;position:relative;margin-top:16px;margin-right:14px;max-width:132px }
+.wb-source-playing-card { position:absolute;inset:0;transform:translate(calc(var(--source-depth) * 10px),calc(var(--source-depth) * -8px));border:1px solid #cbd2ce;border-radius:6px;background:#fff;box-shadow:0 3px 8px #202c3012 }
+.wb-source-playing-card[data-active=false] { background:#eef1ef;pointer-events:none }
+.wb-reference-source-card .wb-source-card-action {
+  width:100%;height:100%;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;padding:10px;border:0;border-radius:5px;background:transparent;color:#44594e;text-align:center;cursor:pointer
+}
+.wb-reference-source-card button.wb-source-card-action:hover:enabled { background:#f3f6f4;color:#233e2f }
+.wb-source-card-action strong { font-size:12px;font-weight:550 }
+.wb-source-card-action small { font-size:10px;color:var(--muted);white-space:nowrap }
+.wb-source-card-action>svg { flex-shrink:0 }
+.wb-source-upload input { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer }
+.wb-source-upload:has(input:disabled) { opacity:.4;cursor:not-allowed }
+.wb-source-playing-card:focus-within { outline:2px solid #587a6a;outline-offset:3px }
+.wb-source-swap:active { background:var(--raised) }

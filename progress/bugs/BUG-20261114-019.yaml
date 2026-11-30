@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261114-019
+title: 保留区考试说明允许规则过宽可夹带旧答案
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- 原Word
+- 保留区
+- 考试说明
+- 旧答案
+- word_inplace_v1
+symptom: 向合成原卷大题标题后插入“请将答案1.A 2.B 3.C填涂在答题卡上”，build_inplace_word 生成成功且 quality 为 REVIEW、issues=[]，新学生 Word 原样保留该行答案。
+reproduction:
+- ZHIJUAN_SKIP_DOTENV=1 脚本见 acceptance-runs/word-header-footer-safety-20261114/followup/repro-before.txt（修前输出 P1 BUILT REVIEW [] 与 P1 INSTRUCTION_KEPT True）
+- tests/test_word_inplace_safety.py::test_instruction_with_embedded_answers_is_blocked
+root_cause: safety.py 的 instruction 正则允许“请将答案”与“答题卡”之间最多 30 个任意字符，导致答案/额外文字可落在合法前缀与目标之间；未知内容因此被误分类为允许保留的公开说明。
+resolution: 改为显式白名单正则：前缀（请将答案/请把答案/答案请）+ 允许动词（填涂在/填写在/写在/填在/涂在）+ 目标（答题卡/答题纸）+ 可选“上” + 可选句末标点，中间不得插入任何文字；保留区未知摘录缩短为 12 字符加省略号，公开错误不抄完整答案。
+affected_files:
+- services/draft_first/word_inplace/safety.py
+- tests/test_word_inplace_safety.py
+regression:
+- .venv/bin/python -m unittest tests.test_word_inplace_safety tests.test_word_inplace_header_footer -v
+- .venv/bin/python -m unittest tests.test_word_inplace_safety tests.test_word_inplace_format tests.test_word_inplace_author tests.test_word_inplace tests.test_layout_word_only tests.test_word_inplace_header_footer tests.test_draft_exact_fonts -v
+verified_at: '2026-11-14'
+verification: PASS：夹带答案与夹带额外文字说明均阻断；合法“请将答案填涂在答题卡上。”“请把答案写在答题纸上。”仍保留；6 套件 59 项 58 通过（1 项既有基线失败未改），定向 89 项 88 通过（1 项既有隔离失败）。
+evidence_refs:
+- acceptance-runs/word-header-footer-safety-20261114/followup/repro-before.txt
+- acceptance-runs/word-header-footer-safety-20261114/followup/repro-after.txt
+- acceptance-runs/word-header-footer-safety-20261114/followup/regression-before-fix.log
+- acceptance-runs/word-header-footer-safety-20261114/followup/regression-after-fix.log
+events:
+- "2026-11-14 REOPENED 来源：外部独立复核指出上一版 instruction 规则可夹带答案；修前复现见 followup/repro-before.txt。"
+- "2026-11-14 RE-FIXED：改为显式白名单并补 3 项回归；报告第 7 节记录；未删原修复证据。"

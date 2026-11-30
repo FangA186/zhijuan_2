@@ -12,6 +12,9 @@ def record_failure(repo, exam_id, job_id, slot_id, exc):
     # Only adapter-owned codes; never persist arbitrary exception text/model output.
     code = raw if re.fullmatch(r'HERMES_[A-Z_]+(?::[A-Za-z0-9_./-]+)*', raw) else 'GENERATION_ERROR'
     known = {
+        'DSH_ADMISSION_EVENT_REJECTED_BEFORE_PROMPT': ('DSH_ADMISSION_EVENT_REJECTED_BEFORE_PROMPT', '模型派发前的运行事件接入失败，尚未提交模型请求'),
+        'STUDENT_LISTENING_SOURCE_UNSUPPORTED': ('STUDENT_LISTENING_SOURCE_UNSUPPORTED', '听力题缺少独立教师朗读材料'),
+        'LOCAL_SLOT_NOT_DISPATCHED': ('LOCAL_SLOT_NOT_DISPATCHED', '此题尚未调用模型'),
         'PLAN_TOPIC_UNRESOLVED': ('PLAN_TOPIC_UNRESOLVED', '旧计划未绑定具体考点，请重新预览并确认题槽计划'),
         'Blind output must contain only short verifiable steps': ('BLIND_STEPS_INVALID', '盲解步骤字段不合法或摘要长度超限'),
         'Candidate local_id differs from its frozen slot': ('CANDIDATE_ID_MISMATCH', '题目编号与冻结题槽不一致'),

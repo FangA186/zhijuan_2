@@ -1,0 +1,266 @@
+schema_version: 1
+task_id: DEV-40
+session_id: ppt-file-paste-20261123
+created_at: '2026-11-23T11:00:20+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/lib/apiPresentations.ts
+  - apps/web/src/types/presentation.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-difficulty-review-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-response-checks-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/preview-slot-mapping-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/word-layout-edit-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-23-ppt-master-backend.md
+  - docs/plans/2026-11-23-ppt-frontend-handoff.md
+  - requirements-test.txt
+  - services/api/main.py
+  - services/api/routes/presentation_material_routes.py
+  - services/api/routes/presentation_routes.py
+  - services/template_documents/source_conversion.py
+  - tests/frontend_presentations.test.mjs
+  - tests/integration/test_presentation_backend.py
+  - tests/presentation_template_fixture.py
+  - tests/test_presentation_materials.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 4432
+summary: PPT 附件支持在页面直接粘贴，已验证多文件与普通文字分流。
+next_action: 按需在实际 Windows 系统剪贴板上进一步核对。
+completed:
+- 复用共享粘贴识别并接入原上传；已测桌面浏览器事件、两次真实上传、恢复和回归构建。
+pending:
+- Windows 原生剪贴板未专项实测。
+decisions:
+- 只拦截文件类粘贴，沿用当前六种附件格式。
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/ppt-file-paste-20261123/report.md
+scope_patterns:
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/lib/apiPresentations.ts
+- apps/web/src/pages/presentations/
+- apps/web/src/types/presentation.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/answer-template-visual-v1.schema.json
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-difficulty-review-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/error-explanation-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/layout-review-state-v1.schema.json
+- contracts/layout-visual-review-v1.schema.json
+- contracts/listening-material-v1.schema.json
+- contracts/listening-script-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/material-understanding-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-response-checks-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/paper-setup-options-v1.yaml
+- contracts/planner-repair-v1.schema.json
+- contracts/preview-slot-mapping-v1.schema.json
+- contracts/public-error-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/six-step-authoring-v1.yaml
+- contracts/student-candidate.schema.json
+- contracts/style-advice-v1.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/word-inplace-v1.schema.json
+- contracts/word-layout-edit-v1.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-23-ppt-master-backend.md
+- docs/plans/2026-11-23-ppt-frontend-handoff.md
+- requirements-test.txt
+- services/api/main.py
+- services/api/routes/presentation_material_routes.py
+- services/api/routes/presentation_routes.py
+- services/presentations/
+- services/template_documents/source_conversion.py
+- tests/frontend_presentations.test.mjs
+- tests/integration/test_presentation_backend.py
+- tests/presentation_template_fixture.py
+- tests/test_presentation_materials.py
+files:
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  apps/web/src/lib/apiPresentations.ts: 191bdfcbc7734ef0bcdaf7a6bfcc34ebcbe268676900e76d2194c0647c35a9fb
+  apps/web/src/pages/presentations/PresentationEntry.tsx: 2524fa8b1e94e4e4f5ce3c5f29dafeb194bffe3669d683f43c898ed0daf1818e
+  apps/web/src/pages/presentations/PresentationForm.tsx: 8f310558bc333e3adfe78893e31f0ccb41999b3baeb9285a521e27cffd4cfbd6
+  apps/web/src/pages/presentations/PresentationJobPanel.tsx: 5c6888c8d4a894bc607a4ed9e86087eeb55cfbe28ed043c610504134b1a451fd
+  apps/web/src/pages/presentations/PresentationMaterials.tsx: 8360424106afeb7d309a5254045e9ddcecc173b3b896da1a3e9f8d8129173289
+  apps/web/src/pages/presentations/SlideExamples.tsx: b0877ae50b5f95b9c5028e4bd3127db095c172f08b0c9da8463fc8af4d61f1e9
+  apps/web/src/pages/presentations/presentationEntry.css: 64c47826d319426acf9b70dfde62a10e06861d47dd2ace27fd1fe88ba1e3d644
+  apps/web/src/pages/presentations/presentationSessionStorage.ts: 9ec166a680ca2cc7260770c737386be1d9b57c8e3a6ad1a4d4b80f696789c5f8
+  apps/web/src/pages/presentations/presentationState.ts: 38d2e4fbd41a3a1ad27172b13e202d8b1c7f266bda327827789b909f8da5eb6a
+  apps/web/src/pages/presentations/slideExamples.css: c815dc3061efad35ff5a68eb693bb036b24297972999192da614df468422ee74
+  apps/web/src/pages/presentations/usePresentationCapabilities.ts: 4d20cb5a1f5674ddb8c6e30d3eedc054b6f6ef97582b48360be712bd7ce43331
+  apps/web/src/pages/presentations/usePresentationDownload.ts: eca7d7c67ce0c13df424e691340150b2e8fc99c848b23a94eb548b95a26bbb71
+  apps/web/src/pages/presentations/usePresentationJob.ts: ea76bf0e56fa6ee7c37132c43b3052237586f424a37ee3b598815ead0dd4487e
+  apps/web/src/pages/presentations/usePresentationPolling.ts: 4492624b5175f1c247de86d7bc6c36a9f43643dea3bf1e9f065b03815e91eb52
+  apps/web/src/types/presentation.ts: 7ac0ca2488929668ae22cb685114b9c8f385250a0181c6d00c4de6b257639531
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-difficulty-review-v1.schema.json: 1e3560ee254778e794a72c7ac800c4900870ebe0a39b6d1ba9e950e0f70734f5
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: b90eca32a1448a9a233f230914ada6e8e56b2f6abe3bf90533c9db8af6e68e8b
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 3d7af0097e4734fe8ee0a3cddf488764aae7721c523d012d1b6c74a444cde96b
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-response-checks-v1.schema.json: 8cf8ff40438a6126506a95a9bb13e95b35da4315c088e1f664c768f1ad907475
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 1387a2f1f885ac1ce8d39a8a6dbe7da140846daccf686b2a4f1b6a26897a7baf
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/preview-slot-mapping-v1.schema.json: ea9a3c257d2251ac4346e621f9ad133243dc5cfc449d50cc23b2d2629a3e30aa
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/word-layout-edit-v1.schema.json: 8cc6b85f8832ac0977463975af5e89bf476ae6ceaf0982eca2aaec6c8186714f
+  contracts/workbench-api.yaml: 1aec74d992bbee1121eecaf165d57b936fe7f757f8cac77c43db6b183f234a5a
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-23-ppt-master-backend.md: 8258847e1b0919dfd7d26354f7566dc549453e0d1d1c6a8e94900ee68cd55464
+  docs/plans/2026-11-23-ppt-frontend-handoff.md: c02e877a10325a194d226cc7b5e1f5fd69865114f425b33d8b9c5320b2468a63
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/api/main.py: e232375a9c44fbe10a6b2e302fa0dda167b9683497751bab8660a1ce732661ed
+  services/api/routes/presentation_material_routes.py: 791576be894a54eb9addb08eba06ef341b3f8a003f320c467bb3b109c26eb8ab
+  services/api/routes/presentation_routes.py: fab6add81f981d00b94192eb9c006aa8f2ab738c42b73bcac03c3faca816be0f
+  services/presentations/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  services/presentations/artifact.py: 45a1c134977910ee874398d84a5370eb5a5c56a15e6bd59be67afd81c531bee8
+  services/presentations/engine.py: ea118d828b30628cc7775d74ebb181f612fc04ec60ffd05ddc38cf7fa126f018
+  services/presentations/jobs.py: bf380c16fdf42d7bc3bbe8d18b99436948e1d44b0f47c23f8694e563e8f678a3
+  services/presentations/material_input.py: e194cd0cb9a4c4fd8c1dc782f3b88cc079921bd30725980d23227bd059074ba4
+  services/presentations/material_pdf.py: 0679943cf1b5c77dd41a4ef256b1784f868c23e4cabc7d0484f2ed632d70cc97
+  services/presentations/materials.py: 1aecca4f5b16d21ccf6c3452100316032b710412cd9dce51f5f9a28efd11c7bc
+  services/presentations/package.py: 62df635dcb4103fcb80a663e4f8576c2822e38927e2ac16cbb69149fe81f8200
+  services/template_documents/source_conversion.py: cce8fc6bbf397c8912d81b6f8b4cc999a6e670437eed2ea8f61a47e088344bd5
+  tests/frontend_presentations.test.mjs: 6a1c0d2e40a35831d917c22662cfdd6563977d1c49948b2786a6f28375936aad
+  tests/integration/test_presentation_backend.py: 56d1375669f1005cc55041cf8cfb591f27c16584a9328b876859f2cbe0e8c9e0
+  tests/presentation_template_fixture.py: 0e152a3a5bd940ddf1b084bb97a2481c3ae3dc5ebad42bed08f6c439162ba8d4
+  tests/test_presentation_materials.py: 28b172ed5f140c5ec6cce8da4cb132f7b566b02a109b30e2eb51464a8ff75418
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

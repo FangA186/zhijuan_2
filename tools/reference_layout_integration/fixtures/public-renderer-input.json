@@ -1,0 +1,14 @@
+{
+  "questions": [
+    {
+      "id": "probe-public-question",
+      "text": "1.（1分）\n请选择你认为合适的词语，并说明理由。",
+      "answer_space_lines": 2
+    }
+  ],
+  "fields": {
+    "title": "公开内容对象渲染兼容验证"
+  },
+  "materials": {},
+  "require_complete_fields": true
+}

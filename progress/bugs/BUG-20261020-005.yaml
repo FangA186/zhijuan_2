@@ -1,0 +1,49 @@
+schema_version: 1
+id: BUG-20261020-005
+title: Responses流遇异常帧提前停止并丢失后续用量且公开事件过滤不足
+status: FIXED
+module: budget_proxy/sse
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- Responses
+- invalid_provider_event
+- SSE
+- protocol_error
+- UNKNOWN
+- public_projection
+symptom: 实际新语义请求在约41秒后无终态、预算日志只有ValueError；代码遇坏帧立即停止，可能丢失后续terminal与usage，错误/未知事件和早期response嵌套内容缺显式公开投影。
+reproduction:
+- 确定性离线坏JSON帧后接合法terminal/usage，旧代码立即抛错无法读到后续用量。
+- 独立review用私有哨兵复现error.message、未知事件以及created.response中的reasoning可能进入下游。
+- 实际job f35c77ff/run_ddb0628c2f764f15bd001db6faa7efd6预算1025 UNKNOWN保留；原始坏帧没有保存，不能确定其内容或推断费用。
+root_cause: encode_public_sse_frame将解析异常直接上抛，serve_stream提前结束；公开投影主要过滤terminal与reasoning事件，未覆盖所有嵌套response和未知错误事件。
+resolution: 使用有界SSE解码和安全诊断，第一坏帧向下游固定协议错误，之后仅drain会计终态，真实usage/ID保留；有后续terminal记INVALID_OUTPUT而非SUCCEEDED，无terminal继续UNKNOWN。所有响应、item/part/delta按显式白名单公开投影，error/未知事件不透传原文；超8MiB帧累计丢弃至分隔符。保留无重试和原1025未知记录。
+  后续补齐HTTP阶段/status/MIME/trace和白名单错误code/param；未知非error与所有reasoning事件不透传且不作为全流失败，只有合法terminal及原schema通过才成功。
+affected_files:
+- tools/live_budget_sse.py
+- tools/live_budget_public_response.py
+- tools/live_budget_stream.py
+- tools/live_budget_responses.py
+- tests/test_live_budget_sse_diagnostics.py
+- tests/test_live_budget_sse_projection.py
+regression:
+- 59项现行预算/SSE/receipt/准入离线检查PASS，无跳过。
+- 独立review重跑SSE18项PASS，先前3个私有内容P1关闭。
+- 生产容器仅只读挂载新增helper并保留model6.1/旧账本；没有重发旧run。
+- 76项最新离线回归通过；SDK2.24.0合法扩展事件兼容测试及安全过滤保持。
+- 实际同通道六图合成诊断248356B，HTTP200 SSE/完整completed/有效schema，2792+172=2964tokens。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-sse-diagnostics-20261020/report.md
+- acceptance-runs/dev11-sse-diagnostics-20261020/tests.log
+- acceptance-runs/dev11-development-continuation-20261020/report.md
+- acceptance-runs/dev11-http-diagnostics-20261020/report.md
+- acceptance-runs/dev11-sse-extensions-20261020/report.md
+- acceptance-runs/dev11-upstream-diagnosis-20261020/report.md
+events:
+- 2026-10-20 新6.1大请求失败后定位协议诊断缺口；本轮修复及独立交叉审查通过。原f35费用未知未解决，未称真实大请求恢复或90%验收通过。
+- 2026-10-20用户提供上游usage仅744tokens证据后补充安全HTTP诊断。新schema-only探针1027上游真实completed/1485tokens，但排查期间新增白名单把合法扩展事件误判非法；已修为未知非error与reasoning整帧丢弃，76项离线通过。新六张合成图+248356B独立探针1028完整completed/2964tokens。原f35/1025响应已丢失仍UNKNOWN，不能以新兼容缺陷冒充旧故障确定根因。
+source_hashes: {}

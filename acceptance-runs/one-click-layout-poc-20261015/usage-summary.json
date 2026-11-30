@@ -1,0 +1,9 @@
+{
+  "scope": "PaddleOCR and docx4j local feasibility POC",
+  "authorization": "2026-10-15 user authorized ongoing paid tests for this POC",
+  "external_billable_calls": 0,
+  "local_inference": "PaddleOCR on local CPU; not a hosted API",
+  "known_model_api_charge": 0,
+  "currency": "CNY",
+  "note": "Local compute/download costs are not priced; this is not a zero-total-cost claim. No historical reconciliation records changed."
+}

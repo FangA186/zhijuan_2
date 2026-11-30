@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261001-035
+title: 材料组统一原创指令与教师指定古诗文真实原文冲突
+status: FIXED
+module: exam/author-input
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 材料组统一原创指令与教师指定古诗文真实原文冲突
+symptom: 真实生成q01为仿古文字，q03在原文与仿写间修订，未满足教师指定真实《赤壁赋》。
+reproduction:
+- 真实生成q01为仿古文字，q03在原文与仿写间修订，未满足教师指定真实《赤壁赋》。
+root_cause: 作者Skill和输出骨架要求所有材料组原创，把现代文政策错误套到古诗文，修订反馈也无法消除冲突。
+resolution: 诗文槽位骨架与Skill明确真实允许篇目原文引用及原创设问；现代文继续全新材料；作文保留约/不少于等硬限定。
+affected_files:
+- services/exam/generation_context.py
+- skills/question-author/SKILL.md
+- tests/test_dev08_generation.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_dev08_generation tests.test_review_workflow
+  tests.test_planner_allowed_knowledge tests.test_planner_agent tests.test_dev08_generation_boundaries
+  -q
+verified_at: '2026-10-01'
+verification: Astra第五轮真实规划10项及第二轮真实生成内容绑定9项功能检查通过：原文篇目、约600字、3/3/10分及语言子题目标正确；没有合同误用/100倍分值。整卷COMPLETED且均待教师复核，教学准确性/设问/评分仍REVIEW，不表示正式审批或出版通过。
+evidence_refs:
+- acceptance-runs/dev-08/generation/author-review-contract-receipt.json
+- acceptance-runs/dev-08/generation/chinese-slot2-review-diagnostic.json
+- acceptance-runs/dev-08/astra/chinese-generation-01-partial-content-review.json
+- acceptance-runs/dev-08/generation/author-review-contract-tests.log
+- acceptance-runs/dev-08/astra/generation-input-contract-astra-r2.json
+- acceptance-runs/dev-08/astra/chinese-generation-02-content-and-binding.json
+- acceptance-runs/dev-08/astra/chinese-planning-round5-verified.json
+events:
+- 2026-10-01 实际验收失败后先检索Bug并核对生产调用链；保留旧失败输出和费用状态，不改为通过。
+source_hashes:
+  services/exam/generation_context.py: 02846a992a43e0a113d9e36bbfa33a6302a21f004e8d7f3508bf95a2c8db6e51
+  tests/test_dev08_generation.py: 3eacb325c82ca1a377fdae739bdabae8878e7161eb3b5d6de0a8e0fc1894e181

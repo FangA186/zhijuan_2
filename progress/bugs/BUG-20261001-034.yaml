@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261001-034
+title: Hermes原生完成但最终输出校验失败时用量未进入持久任务记录
+status: FIXED
+module: hermes-adapter/generation-usage
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [Hermes, native completed, usage, HERMES_OUTPUT_INVALID, run_refs, GenerationFailure]
+symptom: Hermes原生run已completed且usage已知，但最终严格JSON/schema验证失败时，adapter提前返回FAILED而不发送完成事件；GenerationContext随后抛GenerationFailure，author修订run的已知token数没有进入持久run_refs。
+reproduction:
+  - Astra只读run元数据核验：job 5e68b7e3-79d7-40b8-8fe7-cf03598e6ef2、slot_002、run_47dc9ad99e1344d58ff4f7ef1375f6fa的native status=completed、completed=true、partial=false、usage input=13829/output=2432/total=16261/cache_read=3456/cache_write=0；未读output或推理。
+  - 对比同slot的安全诊断报告，author:repair:2 run_ref此前没有usage；任务最终PARTIAL_FAILED，不能把provider run完成误作题目或整卷成功。
+  - 离线合成无效author payload回归验证：RunResult仍为FAILED并保留原错误码，同时既有native completion事件持久化usage、native flags及output_valid=false，业务job/slot状态不由该事件变成成功。
+root_cause: http_runner在decode_final_payload失败时于emit hermes_run_completed之前直接返回FAILED。Usage只保存在RunResult与GenerationContext内存ctx；GenerationContext抛出GenerationFailure后worker记录失败但没有拿到ctx.usage，持久run_refs因而缺少该run的token回执。
+resolution: 当原生run状态已是completed、completed=true且非partial，final payload被拒绝时，http_runner先发送现有hermes_run_completed事件，带真实usage、native flags、output_valid=false及安全decode错误码，随后仍返回FAILED原错误码。该事件语义是Hermes native run已结束，不代表题目、slot或job业务成功；job_run_events将usage保存到对应run_refs并保持tokens_used=None/PARTIAL_UNKNOWN，后续record_failure仍决定业务失败。Planning及template-search终态usage仍由RunResult写入单值字段，不累计事件usage两次；没有usage时不造零值。
+affected_files:
+  - services/hermes_adapter/http_runner.py
+  - services/api/job_run_events.py
+  - tests/test_hermes_runs_transport.py
+  - tests/test_hermes_native_usage_persistence.py
+  - tests/test_planner_agent.py
+  - tests/test_template_search_worker.py
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_hermes_adapter tests.test_hermes_runs_transport tests.test_hermes_native_usage_persistence tests.test_generation_pipeline tests.test_planner_agent tests.test_template_search_worker tests.test_review_workflow tests.test_dev08_generation tests.test_dev08_generation_boundaries tests.test_hermes_runtime_profile tests.test_template_search_hermes_runtime tests.test_activity_stream -q
+  - .venv/bin/python -m py_compile services/hermes_adapter/http_runner.py services/api/job_run_events.py tests/test_hermes_runs_transport.py tests/test_hermes_native_usage_persistence.py tests/test_planner_agent.py tests/test_template_search_worker.py
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-01'
+verification: 90项离线旧回归及新增联动用例通过，覆盖native terminal FAILED usage事件、run_refs持久化、保持FAILED/slot未成功，以及planning/template-search终态从RunResult取usage且不累计两次。真实run用量与无output读取事实来自Astra/root提供的只读metadata报告；未重新发provider请求，未修改旧job或ledger/reservation。真实下一轮runtime复验仍由root协调。
+evidence_refs:
+  - acceptance-runs/dev-08/generation/bug-search-BUG-20261001-034.json
+  - acceptance-runs/dev-08/generation/chinese-slot2-schema-diagnostic.json
+  - acceptance-runs/dev-08/generation/chinese-slot2-native-usage.json
+  - acceptance-runs/dev-08/generation/native-usage-format-failure-20261001.json
+events:
+  - 2026-10-01：先按DEV-08搜索GenerationFailure丢用量症状；BUG019涉及模板检索worker已拿到RunResult后的用量丢失，非本次Hermes完成但最终schema校验失败的根因。
+  - 2026-10-01：复用hermes_run_completed事件保存native terminal usage并携带output_valid=false；RunResult仍FAILED，不把native完成当作业务通过。
+  - 2026-10-01：90项离线回归PASS；旧真实run只读诊断支持根因，历史job/ledger保留不改，待root统一reload后由Astra复验。
+source_hashes:
+  services/hermes_adapter/http_runner.py: 91047011e6d989d2e6cf9545e780803bdf22a80352996da65f9487e4e73f61a7
+  services/api/job_run_events.py: 827766463b8f26870f280df7ce9023c6a851c720f0d87f5b3fee7890c169cacc
+  tests/test_hermes_runs_transport.py: 656e5d203d64762ec5ef3c30794f8e2a8bf4530be1ab7b25395af1a86dccee87
+  tests/test_hermes_native_usage_persistence.py: 0c616eb4c79684b64b2ee1cf04449db80a7b73cd23099b8973f45faf50269f8b
+  tests/test_planner_agent.py: 757a4169cf03f7a23f3202781af53a98732d55986589eaa22fb7648cafe2b091
+  tests/test_template_search_worker.py: e01418202011ffeeaee6d475e28a98ab5b85756d6d254824ffca4194925d5d55

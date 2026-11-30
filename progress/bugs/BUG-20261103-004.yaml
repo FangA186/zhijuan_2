@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261103-004
+title: Word通用渲染重复展开组合题并使试卷膨胀为19页
+status: FIXED
+module: draft-render
+updated_at: '2026-11-03'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- 完形
+- 语法
+- 19页
+- 书信答题区
+symptom: 短文之后重复逐题排句子，选择项逐段，题干粗体与主题字体混乱，书信留白位置不正确。
+reproduction:
+- 短文之后重复逐题排句子，选择项逐段，题干粗体与主题字体混乱，书信留白位置不正确。
+root_cause: 渲染器缺少组合题形式感知和明确标准字体；通用答案区追加不能处理书信称呼与落款。
+resolution: 新增紧凑组合题和选项渲染、阅读标签、明确字体声明、节点书签覆盖和保守书信答题区定位；原profile继续继承。
+affected_files:
+- services/draft_first/composite_render.py
+- services/draft_first/choice_layout.py
+- services/draft_first/reading_layout.py
+- services/draft_first/standard_typography.py
+- services/draft_first/node_bookmarks.py
+- services/draft_first/letter_layout.py
+- services/draft_first/render_student.py
+- services/draft_first/docx_helpers.py
+- services/draft_first/text_tables.py
+- services/draft_first/layout_versions.py
+- services/draft_first/repository_artifacts.py
+regression:
+- tests/test_pdf_composite_repair.py
+- tests/test_draft_render.py
+- tests/test_draft_text_tables.py
+verified_at: '2026-11-03'
+verification: 真实页面下载与服务端字节一致，WPS最终学生Word7页，332书签完整；PDF仍因缺宋体阻断，不宣称原生PDF版式绑定。
+evidence_refs:
+- acceptance-runs/pdf-composite-repair-20261103/REPORT.md
+- acceptance-runs/pdf-composite-repair-20261103/final-verification.json
+- acceptance-runs/pdf-composite-repair-20261103/regression.log
+events:
+- 检索旧记录BUG-20261001-006、022后确认根因不同；保留旧记录。
+source_hashes: {}

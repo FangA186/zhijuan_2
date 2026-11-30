@@ -20,11 +20,18 @@ export function sectionItemScores(section: ExamSection): number[] {
   return scores;
 }
 
-/** Encode variable item scores as consecutive uniform sections in the existing API contract. */
-export function canonicalSections(sections: ExamSection[]): ExamSection[] {
+/** Preserve confirmed template identities; only legacy unbound specifications use uniform groups. */
+export function canonicalSections(sections: ExamSection[], preserveStructure = false): ExamSection[] {
   const result: ExamSection[] = [];
   for (const section of sections) {
     const scores = sectionItemScores(section);
+    if (preserveStructure) {
+      if (section.topics.length > 30) throw new Error('单个大题最多配置30个考点，请核对本大题范围');
+      result.push({ id: section.id, title: section.title, question_type: section.question_type,
+        count: scores.length, score_each_x100: scores[0], item_scores_x100: scores,
+        total_score_x100: scores.reduce((sum, score) => sum + score, 0), topics: [...section.topics] });
+      continue;
+    }
     const chunks = Array.from({ length: Math.max(1, Math.ceil(section.topics.length / 30)) }, (_, i) => section.topics.slice(i * 30, (i + 1) * 30));
     if (chunks.length > scores.length) throw new Error('当前题数无法覆盖该题型的考点范围，请缩小范围或增加题数');
     const groups: ExamSection[] = [];

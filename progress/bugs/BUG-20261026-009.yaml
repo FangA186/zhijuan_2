@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261026-009
+title: 原版式页脚标题和双栏逻辑页码被通用页码替代
+status: OPEN
+module: reference-layout/native-footer
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- footer
+- logical-pages
+- PAGE
+- public-metadata
+symptom: 地理页脚丢失卷名，九数后两张物理页显示通用页码而非原双栏逻辑页码。
+reproduction:
+- 对比冻结原件footer XML和实际学生PDF；原件数学页脚含3/4、5/6，学生文件仅有物理页2/3。
+root_cause: 安全打包统一清空页脚重建通用PAGE/NUMPAGES，现有恢复器只覆盖特殊双框页脚，遗漏普通文本和PAGE域。
+resolution: 只恢复有限语法证明的公开学科/逻辑页码，或以当前公开卷名替换动态页脚旧标题；保留原段落、run和PAGE域。按实际可见字形坐标核验完整逻辑页序，拒绝缺页或未授权源文案。
+affected_files:
+- services/reference_layout/native_plain_footer.py
+- services/workbench/native_generated.py
+- tests/test_native_plain_footer.py
+regression:
+- footer-tests.log：18项通过，含私有标题替换、任意源文拒绝、缺页拒绝、实际字形顺序验证。
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: ''
+verification: IN_PROGRESS
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/footer-tests.log
+- acceptance-runs/dev21-repair-20261026/math9-footer-check.json
+- acceptance-runs/dev21-repair-20261026/math9-pages/footer-check-2.png
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+- acceptance-runs/dev21-repair-20261026/table-footer-regression.log
+events:
+- 2026-10-26 逐页复验确认原页脚格式未完全恢复；补充普通页脚处理，旧结果和原件均保留。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+- 2026-10-26 八数发现页脚为四列表格，原安全打包改成普通页码使7页变6页。新增有限学科/连续逻辑页码语法的表格页脚重建，保留原尺寸、字体及位置；恢复7物理页和8逻辑页标签。
+source_hashes: {}

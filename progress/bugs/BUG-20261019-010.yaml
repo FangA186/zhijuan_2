@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261019-010
+title: 原生判断题只有题干容器但公开合同强制两个选项无法全部排版
+status: FIXED
+module: reference_layout/native_render
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [true_false, native_boolean_presentation, PUBLIC_CONTENT_UNMAPPED, visible_options]
+symptom: 源判断题只绑定prompt，合法公开true_false节点必须有两个options，原生全atom守卫因此拒绝14个额外选项atom。
+reproduction:
+- 真实末组slot012只读骨架含7个true_false节点，每题两个合法选项，在源manifest中没有独立选项容器。
+- 完整排版探针缺失atom为零但多出14个option atom；不能忽略内容或清空选项放宽schema。
+root_cause: 原生文本容器与布尔题公开选项的呈现方式不同，原渲染只支持一atom对应一个源绑定，缺少有限的可见布尔选项合成规则。
+resolution: 仅当公开节点kind为true_false且恰有两个单文字块选项、同节点完全没有显式映射选项容器时，将两个原样选项文字连同确定A/B标签追加到同源owner最后一个已映射纯文字prompt容器；只在文字已合入可见目标后消费独立选项atom。返回版本、原selector、目标、消费键、文本hash与长度记录，写入成功和机械溢出报告。原候选不变，asset/多块选项、歧义容器拒绝，其他额外内容仍经原完整双射守卫拒绝。
+affected_files:
+- services/reference_layout/native_boolean_presentation.py
+- services/reference_layout/native_render.py
+- services/workbench/native_generated.py
+- tests/test_native_boolean_presentation.py
+regression:
+- 定向原生/共享组/打印标签/恢复/worker回归通过，结果见tests.log；未跳过测试。
+- 合成真实OOXML可见包含两个精确选项文字，候选对象不变，版本化消费记录准确；显式选项映射不合成、非布尔与多余prompt继续拒绝。
+- 当前真实11条结果加末组只读骨架，经7次可见合成后134源atom与134唯一目标完整双射；未存储骨架或输出试卷。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-boolean-presentation-20261019/report.md
+- acceptance-runs/dev11-native-boolean-presentation-20261019/tests.log
+events:
+- 2026-10-19 用户主任务授权有限可见布尔选项适配；实现与只读探针完成，最终真实题目及PDF容纳/可见检查由主任务执行。
+source_hashes: {}

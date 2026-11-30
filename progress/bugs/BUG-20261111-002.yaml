@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-002
+title: 处理中卡片浅色底与深色主题文字冲突
+status: FIXED
+module: conversation/task-feedback
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [处理中, 深色, 配色, 对比度, 版式栏目]
+symptom: 浅靛底卡片中的标题和元信息继承浅色文字，难以阅读。
+reproduction: [深色工作台显示 RUNNING 预处理反馈。]
+root_cause: 卡片固定浅色背景，标题和辅助文字被工作台深色主题规则覆盖。
+resolution: 反馈卡使用工作台语义颜色变量和明确的局部类，模板提示说明已识别栏目但题型题量仍待确认。
+affected_files: [apps/web/src/pages/conversation/ConversationTaskFeedback.tsx, apps/web/src/pages/conversation/taskFeedback.css, apps/web/src/pages/conversation/DraftRequirementsBrief.tsx, apps/web/src/index.css]
+regression: [node --test tests/frontend_conversation_feedback.test.mjs, node acceptance-runs/task-feedback-theme-20261111/browser.cjs]
+verified_at: '2026-11-11'
+verification: 8项测试及构建通过，1280和390浏览器检查，对比度最低6.31；处理状态为本地响应回放，完成状态真实回读。
+evidence_refs: [acceptance-runs/task-feedback-theme-20261111/report.md, acceptance-runs/task-feedback-theme-20261111/browser.log, acceptance-runs/task-feedback-theme-20261111/tests.log]
+events: [2026-11-11 用户截图复现，配色和说明修正并浏览器核对。]
+source_hashes: {}

@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261102-003
+title: 继承固定行距使新题图在PDF中不可见
+status: FIXED
+module: template-render
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- reference-layout
+- template-render
+symptom: 三分节真实DOCX测试中图片关系存在但可见题图被裁掉。
+reproduction:
+- 三分节真实DOCX测试中图片关系存在但可见题图被裁掉。
+root_cause: 正文样式应用把固定文字行距施加给了包含inline drawing的段落。
+resolution: 图片段落自动撑高，按实际栏宽及页高保留比例；质量门禁拒绝固定行距图片段落。 实现与离线/隔离证据已完成，页面/WPS验证待电脑解锁。；补验完成，证据见生产报告、ui-copy及wps-multisection截图。
+affected_files:
+- services/draft_first/template_typography.py
+- services/draft_first/docx_helpers.py
+- services/draft_first/template_quality.py
+- tests/test_draft_template_image_flow.py
+regression:
+- acceptance-runs/draft-reference-layout-production-20261102/image-flow-tests.log
+verified_at: '2026-11-02'
+verification: 实际副本新增题/作答区/恢复验证完成；Word公开书签检查与WPS题图复核完成，见当前报告。
+evidence_refs:
+- acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+- acceptance-runs/draft-reference-layout-production-20261102/image-flow-tests.log
+- acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+events:
+- 本轮真实文件或隔离数据库复现后修复；不改写历史试卷与失败产物。
+- 2026-11-02：实际页面或WPS相关证据已补齐，不再因锁屏待验。
+source_hashes: {}

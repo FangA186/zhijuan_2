@@ -53,7 +53,14 @@ export function ExamSetupAlerts({
               <div>当前没有带来源标记的旧范围项，仅保留手动补充项。</div>
             )}
           </div>
-          <div className="flex gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => onConfirmScopeSwitch('reset')}
+              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+            >
+              清空旧范围并切换
+            </button>
             <button
               type="button"
               onClick={() => onConfirmScopeSwitch('clear')}
@@ -69,7 +76,7 @@ export function ExamSetupAlerts({
               保留旧范围全部项
             </button>
           </div>
-          <div className="text-[11px] text-amber-700">两种选择都不会静默删除手动补充项，也都会强制重新勾选「我已确认本次考查范围」后再出卷。</div>
+          <div className="text-[11px] text-amber-700">清空将全新起步；保留或仅清除失效项均会强制重新勾选「我已确认本次考查范围」后再出卷。</div>
         </div>
       )}
     </>

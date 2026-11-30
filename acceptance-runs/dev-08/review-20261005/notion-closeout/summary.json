@@ -1,0 +1,11 @@
+{
+  "task_id": "DEV-08",
+  "synced": 17,
+  "updated_existing": 5,
+  "created_after_deduplication": 12,
+  "properties_and_body_readback_verified": 17,
+  "remaining_dev08_ids": [],
+  "remaining_all_tasks_count": 2,
+  "content_normalization": "Only Notion escape/autolink/blank-line serialization differences ignored; expected visible content preserved.",
+  "boundary": "Notion mirror is not current product acceptance; no private paper or model reasoning uploaded. BUG007 was refreshed after generic final YAML freeze."
+}

@@ -1,0 +1,21 @@
+# DEV-11 规划期限与未知调用诊断
+
+范围：新的整卷规划请求的执行期限调整；已有未知结果不改终态、不重发。状态 OFFLINE_PASS，显式恢复入口已实现，实际恢复和新请求由主任务执行。
+
+实际只读证据：作业38e19e59-edc3-4b1b-8f01-f3fd74f1af29开始于2026-10-19T15:01:23.022605+00:00，状态RECONCILING，error=HERMES_DEADLINE_RECONCILE，usage={}，result缺失。run_528e52a0228d4b4faedd46c808851d25的实际GET为cancelled/completed=false/partial=false/usage=null。当前试卷blueprint.plan_hash仍等于任务base_plan_hash，planning_source为空，因此该任务未应用蓝图。
+
+根因：services/worker/planning.py把整卷规划固定为300秒；http_runner到期调用cancel再返回UNKNOWN/HERMES_DEADLINE_RECONCILE。规划没有既有GET恢复路径。native取消仅证明Agent停止，不证明上游费用结算。主代理报告预算reservation1007仍RESERVED且缺少task_ref/role关联，本代理不据此作独立费用判定。
+
+修复范围仅把新规划RunRequest期限改为显式1800秒，仍一次模型调用、原任务幂等、原取消逻辑、原UNKNOWN/RECONCILING阻断。未改变费用未知语义，未改当前任务、预算账本或历史run。新期限不会恢复旧run或追溯延长旧调用。
+
+验证：11项planner测试PASS，现有真实适配合同测试断言请求期限在1790至1800秒、max_iterations=1、重投不再调用；原未知阻断和取消测试保持通过。200行门禁另由主任务执行。
+
+未完成：当前未知费用的可信结算/关联凭据；当前规划只读恢复、页面重试与最终成卷均未验收。不能仅凭native cancelled宣称零费用、FAILED或允许自动重新生成。需先有可信上游终态凭据，或由主任务在明确针对这次未知的新尝试授权及独立幂等/历史保留策略下另行决定。
+
+## 后续明确授权下的取消恢复
+
+主代理新证据：reservation1007在15:10:17为SUCCEEDED、total_tokens26409，但缺少task绑定，仍不能把费用或用量归给本job。用户继续完成试卷及不限费用授权下，主代理明确授权在空取消验证后开始一次新网页请求，保留原run历史，非同run重投。
+
+新增services/worker/planning_reconciliation.py显式入口reconcile_planning_cancelled：只GET原run；只处理planning/RECONCILING且无业务result；只接受run_id一致、native cancelled、completed=false、partial=false、无output；要求spec revision/snapshot与base plan hash未变。CAS写入CANCELLED，保留原run_id/usage，记录旧错误与native对账时间，cost_reconciliation=unattributed。failed/unknown/running、异run、部分或非空输出、配置变化全部拒绝。此入口没有自动轮询或模型重发，既有admit仅在下一明确新请求时归档旧job。
+
+14项定向离线测试PASS，200行门禁PASS。本代理未调用实际恢复入口；主任务另记真实调用及网页新尝试。费用归属仍未核实，不声称0费用或把1007用量猜配给本job。

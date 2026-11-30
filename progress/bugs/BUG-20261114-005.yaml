@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261114-005
+title: 打印复核状态未接入且API转义字符导致前端构建失败
+status: FIXED
+module: frontend/print-review
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- visual_review
+- 打印
+- dsh
+symptom: 构建TS1127，打印轮询遇PAUSED不停，刷新无复核状态与续修入口。
+reproduction:
+- node --test tests/frontend_reference_print.test.mjs tests/frontend_finalize_workflow.test.mjs
+root_cause: apiDraftPaper误写字面\n；paper公开投影和打印组件未接入visual_review。
+resolution: 修复语法、公开复核状态和类型，暂停不重建，显式绑定候选续修；已通过双击/刷新/只读/390px浏览器验证。
+affected_files:
+- apps/web/src/lib/apiDraftPaper.ts
+- apps/web/src/lib/referencePrintPreview.ts
+- apps/web/src/pages/conversation/PrintLayoutReview.tsx
+- apps/web/src/pages/conversation/DraftPrintPreview.tsx
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- services/draft_first/layout_state.py
+regression:
+- node --test tests/frontend_reference_print.test.mjs tests/frontend_finalize_workflow.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14 接续交接时复现并修复；真实整体视觉验收另见报告，不据此签收。
+source_hashes: {}

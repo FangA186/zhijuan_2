@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261009-039
+title: DOCX浮动图按文字锚点分配题目却没有强制归属核对
+status: OPEN
+module: template-documents/source-image-placement
+updated_at: '2026-10-09'
+task_ids: [DEV-08]
+keywords: [DOCX, 浮动图, anchor, 配图, REVIEW, 归属]
+symptom: 主卷真实AI草稿完整保留图像像素，但浮动图被分配到前一题的子题，编辑器没有该图位置不确定的显式核对项。
+reproduction:
+- Astra以RGB像素和尺寸匹配原图，确认f1-8168a43208-xml-p89-i1挂在q10_3，而视觉原卷第5页对应下一图题；不把本题号或图语义注入生产提示词。
+root_cause: OOXML浮动drawing锚定段落不等于其可视位置或题目语义归属；源提取抹去了inline/anchor差别，AI只能按文字顺序推断而未被受信服务标为待核对。
+resolution: 物理提取保留每张图anchor_mode；受信review helper对进入公共文档的浮动或定位未知图添加manual_review，关联原件来源和当前节点，不能仅凭AI分配就确认。图片实际移动由独立BUG040画布操作完成，不按本卷内容写语义规则。
+affected_files:
+- services/template_documents/source_docx.py
+- services/template_documents/source_review.py
+- tests/test_template_source_image_placement.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_source_image_placement tests.test_template_source_docx tests.test_template_source_tables tests.test_template_source_visual_review -q
+verified_at: ''
+verification: 10项源与保真定向回归通过；原件XML只读确认有6个wp:anchor，主AI初稿旧归属失败保留。新受信REVIEW与真实画布纠正整链待验，暂OPEN。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/floating-image-bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/main-pro-image-ownership.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/main-pro-misassigned-illustration.png
+events:
+- 2026-10-09 Astra发现真实图归属错误，root补物理定位模式与服务端核对门，保留错误AI初稿。
+source_hashes: {}

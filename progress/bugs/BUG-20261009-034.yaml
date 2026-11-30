@@ -1,0 +1,47 @@
+schema_version: 1
+id: BUG-20261009-034
+title: 嵌套子题编号推进顶层题号并污染后续大题编号
+status: FIXED
+module: web/template-document-editor/numbering
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- renumberDocument
+- number_label
+- material_group
+- nested-question
+symptom: 顶层第10题有(1)(2)(3)子题后，下一顶层题不应变成16或20；子题应按各自父题显示(1)(2)(3)，不能共享顶层计数器。
+reproduction:
+- 运行修前合成回归node --test tests/frontend_template_numbering.test.mjs，顶层q11实际成为16.，组子题实际获得顶层数字；修前输出保存在BUG-20261009-034-before.log。
+- Astra先前合成卷移动大题后显示父题1./2.、下一大题题目5.；旧证据acceptance-runs/dev-08/ai-template-editor-20261009/astra/r024-synthetic-section-order.json仅覆盖无嵌套子题序列，不能证明组题语义正确。
+root_cause: renumberDocument使用一个递归共享的number计数器，遍历children时推进顶层号码；此前测试只断言无子题卷面的连续序号，未覆盖真实嵌套编号。
+resolution: 顶层题目在所有section之间只使用独立连续计数；每个父题的children独立从(1)开始，嵌套标签保留父级编号路径，例如(1)(1)。只更新结构number_label，不改题目正文blocks、来源锚点或稳定ID。题号渲染器直接显示number_label，不额外追加标点。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- tests/frontend_template_numbering.test.mjs
+- tests/frontend_template_document.test.mjs
+regression:
+- node --test tests/frontend_template_numbering.test.mjs tests/frontend_template_document.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-09'
+verification: 27项BUG034/035/036及相邻前端合成/DOM回归PASS，Web构建、行数检查与diff-check PASS；Astra已在真实合成group UI移动section验证顶层编号连续、children为(1)(2)、ID稳定，证据见r034-synthetic-section-order.json。实际DOCX中含子题完整结构的主卷后续再复核。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-034-before.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-034-after.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-035-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-035-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/reports/BUG-20261009-034.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r024-synthetic-section-order.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r034-synthetic-section-order.json
+- tests/frontend_template_numbering.test.mjs
+events:
+- '2026-10-09：按父层级重新定义结构编号；递归子题不再消耗顶层计数器，源题面印刷文本不运行正则替换。'
+- '2026-10-09：12项本地结构测试PASS；已请Astra用当前合成group真实UI移动/删除验证，尚未宣称浏览器通过。'
+- '2026-10-09：扩展跨section移动、题目移动、删除、拆分、合并的层级编号回归；23项前端测试与构建通过，等待Astra真实浏览器确认。'
+- '2026-10-09：Astra真实合成group UI移动大题PASS：top1、group2、children(1)(2)、next top3且stable IDs不变；真实主DOCX含children的完整编号序列待后续解析样本复核。'
+source_hashes: {}

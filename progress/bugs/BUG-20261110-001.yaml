@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261110-001
+title: 教材模板只列中高考语文，其余学科及小升初没有入口
+status: FIXED
+module: frontend/curriculum-selection
+updated_at: '2026-11-10'
+task_ids: [DEV-14]
+keywords: [教材模板, 学科, 小升初, 中考, 高考]
+symptom: 教师打开教材与范围，只能在中考语文与高考语文两种预设中选择。
+reproduction: [进入工作台点击选择教材，读取考试教材模板组的全部按钮。]
+root_cause: 原预设固定两组语文书目，且只支持整册选入。
+resolution: 将本地目录绑定到三个阶段的九科预设，支持小学衔接方向按相关单元选入；使用真实保存范围识别模板。
+affected_files: [apps/web/src/pages/conversation/examTextbookPresets.ts, apps/web/src/pages/conversation/ExamPresetPicker.tsx, apps/web/src/pages/conversation/useTextbookBatch.ts]
+regression: [node acceptance-runs/exam-presets-20261110/check.cjs]
+verified_at: '2026-11-10'
+verification: 桌面 27 个模板及窄屏 3 个代表模板逐册逐章回读一致。
+evidence_refs: [acceptance-runs/exam-presets-20261110/before.log, acceptance-runs/exam-presets-20261110/report.md, acceptance-runs/exam-presets-20261110/results.json]
+events: [2026-11-10 依据用户指定的三阶段九科范围扩充教材模板并复测。]
+source_hashes: {}

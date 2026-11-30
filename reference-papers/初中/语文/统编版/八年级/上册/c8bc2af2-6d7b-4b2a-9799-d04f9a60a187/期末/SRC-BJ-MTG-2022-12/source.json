@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-MTG-2022-12",
+  "source_title": "门头沟区2022-2023年度第一学期期末调研样卷 八年级语文 (2022.12)",
+  "publisher": "北京市门头沟区教师进修学校",
+  "source_platform": "北京中考在线 (zgkao.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京门头沟",
+  "academic_year": "2022-2023",
+  "purpose": "期末",
+  "material_id": "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187",
+  "material_name": "初中语文统编版八年级上册",
+  "curriculum_dimensions": {
+    "stage": "初中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "八年级",
+    "term": "上册",
+    "is_new_edition": false
+  },
+  "chapter_scope": "全册",
+  "local_path": "reference-papers/初中/语文/统编版/八年级/上册/c8bc2af2-6d7b-4b2a-9799-d04f9a60a187/期末/SRC-BJ-MTG-2022-12/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 8,
+  "sha256": "f149ec2f61e6aa3d13b82ab727510ee7ddc0df68a1e8d0779c2cde4601b37e28",
+  "verification_result": "PASS",
+  "has_answer": false
+}

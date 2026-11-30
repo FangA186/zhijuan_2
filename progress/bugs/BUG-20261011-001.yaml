@@ -1,0 +1,47 @@
+schema_version: 1
+id: BUG-20261011-001
+title: TemplateStructureV1合法动态题型在业务二次验证时被拒
+status: FIXED
+module: workbench/template-structure-validation
+updated_at: '2026-10-11'
+task_ids:
+- DEV-09
+keywords:
+- TemplateStructureV1
+- dynamic_kind
+- picture_choice
+- validate_structure
+- workbench
+symptom: 上传多图片参考卷的模型响应通过JSON Schema，但业务层固定题型白名单以“题型不在支持范围”拒绝，页面仅显示TemplateStructureV1泛化错误。
+reproduction:
+- 既有用户 job 与 Hermes run 的状态和输出有效性仅引用父代理安全诊断；本记录不保存试题正文、原始模型响应或答案。
+- .venv/bin/python -m unittest tests.test_workbench_dynamic_structure_kind 使用合成结构复现业务校验拒绝，并验证修复后下游未知题型保持阻断。
+root_cause: contracts/template-structure-v1.schema.json允许kind为string或null，但services/workbench/structures.py又限制为一组固定题型，形成不一致的第二验证层。另有模板投影将null kind隐式改为short_answer。
+resolution: 结构验证保留合法描述型kind及null值，不扩展schema或表单。模板绑定保留原kind；不属于当前生成能力的leaf kind写入既有blocking review_items，从而禁止确认/生成直到经现有工作台显式映射。Schema错误路径以安全code传递，worker仅保留白名单Hermes错误码，不输出模型正文/答案/推理。
+affected_files:
+- services/workbench/structures.py
+- services/workbench/template_binding.py
+- services/workbench/structure_worker.py
+- services/hermes_adapter/schema_validator.py
+- tests/test_workbench_dynamic_structure_kind.py
+regression:
+- .venv/bin/python -m unittest tests.test_workbench_dynamic_structure_kind
+verified_at: '2026-10-11'
+verification: 4项合成回归通过；父代理仅GET既有completed Hermes结果，经修复后完整校验通过，精确恢复原任务与会话至v6 COMPLETED、6大题120分并生成空白DOCX/PDF。未改写模型输出题型、未重发模型；未知生成类型保持blocking。浏览器工具两次连接失败，浏览器未验证。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-kind-fix-20261011/diagnostic.json
+- acceptance-runs/workbench-kind-fix-20261011/report.md
+- tests/test_workbench_dynamic_structure_kind.py
+- acceptance-runs/workbench-kind-fix-20261011/recovery.json
+- acceptance-runs/workbench-kind-fix-20261011/readback.json
+events:
+- 2026-10-11：fresh DEV-09症状检索命中BUG-20261009-025；旧Bug根因是projection对mixed slots/material ids处理不同，本次根因为TemplateStructureV1合法动态kind被二次固定枚举拒绝，未复用或重开旧ID。
+- 2026-10-11：不读取私密输出，基于父代理schema/业务校验结果定位二次枚举；4项离线fake检查通过。
+- 2026-10-11：父代理完成精确现场恢复/资产GET回读，证据仅记状态、ID和用量，不记录原题或模型私有推理。
+source_hashes:
+  services/workbench/structures.py: 9056045242be5dd17758923cddede5467cb9e91a05750446910c3531dda2d7be
+  services/workbench/template_binding.py: 2c9da4d6d9dfca96e0ae59e343bd6e1cf971900ea1d36e49670360c765a2aaaf
+  services/workbench/structure_worker.py: 84eab729f6490822bdab3ab358cc6beb519f23682877b1e66a7a3ceefb3f465d
+  services/hermes_adapter/schema_validator.py: 5c73a5cd3610e9d5c8d4703703093b8ebd15021915de5728ca68e6f8b7349c6d
+  tests/test_workbench_dynamic_structure_kind.py: a32c1986f7f94371ec975c751dd8b3e368e158a1be38a78974e1feaed3eec246

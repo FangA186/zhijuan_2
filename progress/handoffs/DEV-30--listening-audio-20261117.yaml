@@ -1,0 +1,266 @@
+schema_version: 1
+task_id: DEV-30
+session_id: listening-audio-20261117
+created_at: '2026-11-17T12:05:00+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/lib/apiBase.ts
+  - apps/web/src/lib/apiDraftPaper.ts
+  - apps/web/src/pages/conversation/DraftArtifactPanel.tsx
+  - apps/web/src/pages/conversation/FinalizeDownloads.tsx
+  - apps/web/src/pages/conversation/ListeningAudioPanel.tsx
+  - apps/web/src/pages/conversation/PaperSetupOptions.tsx
+  - apps/web/src/pages/conversation/finalizeState.ts
+  - apps/web/src/pages/conversation/usePaperSetup.ts
+  - apps/web/src/types/draftPaper.ts
+  - apps/web/src/types/spec.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-17-listening-script-and-audio.md
+  - progress/current.md
+  - requirements-runtime.lock
+  - requirements-test.txt
+  - services/api/routes/workbench_listening_audio_routes.py
+  - services/api/routes/workbench_routes.py
+  - services/draft_first/artifact_worker.py
+  - services/draft_first/input.py
+  - services/draft_first/listening_script.py
+  - services/draft_first/render_teacher.py
+  - services/draft_first/worker.py
+  - services/exam/generation_context.py
+  - services/exam/listening_material.py
+  - services/exam/listening_policy.py
+  - services/exam/question_generation.py
+  - services/exam/question_review.py
+  - services/exam/spec_validation.py
+  - services/exam/student_generation.py
+  - services/exam/student_generation_input.py
+  - services/listening_tts/__init__.py
+  - services/listening_tts/admission.py
+  - services/listening_tts/assembly.py
+  - services/listening_tts/audio.py
+  - services/listening_tts/compose.py
+  - services/listening_tts/events.py
+  - services/listening_tts/identity.py
+  - services/listening_tts/jobs.py
+  - services/listening_tts/narration.py
+  - services/listening_tts/options.py
+  - services/listening_tts/projection.py
+  - services/listening_tts/storage.py
+  - services/listening_tts/synth.py
+  - services/listening_tts/worker.py
+  - services/material_understanding/draft_input.py
+  - services/workbench/snapshot.py
+  - services/worker/workbench_dispatch.py
+  - skills/draft-author/SKILL.md
+  - skills/listening-material-author/SKILL.md
+  - tests/frontend_finalize_listening.test.mjs
+  - tests/test_draft_listening_script.py
+  - tests/test_listening_structured_script.py
+  - tests/test_listening_tts_admission.py
+  - tests/test_listening_tts_audio.py
+  - tests/test_listening_tts_compose.py
+  hidden_path_count: 0
+  notice: 工作区含大量既有未提交改动；files 为本次检查时这些路径的 SHA256 快照，其中部分路径来自前序会话的未提交修改，不表示本轮重写。
+summary: 结构化英语听力稿（男声/女声/读几遍/提示旁白）与 Edge-TTS 教师听力 MP3 已实现；真实模型出题后的听力质量与页面端到端未验收
+next_action: 用户主动真实出英语听力卷后核验结构化稿、读几遍/提示旁白/语速生效及 MP3 可播放；再补桌面浏览器操作验收
+completed:
+- listening-script-v1 契约与四类承载（candidate/teacher material/paper content/draft generation）接通，candidate 内联定义有同步测试。
+- 初稿生成要求结构化 listening（draft-author 技能与 dsh 提示词），读几遍来自冻结 listening_config（缺省句子1/对话2/短文2），检漏与盲解改扁平文本。
+- 新增 services/listening_tts：事件展开、Edge-TTS 分段缓存、loudnorm、试音音乐、拼接；listening_audio 异步任务、单飞、失败不发布半成品；MP3 仅 teacher_listening。
+- 教师听力稿 DOCX/PDF 结构化渲染并加入定稿文件组；前端听力设置（读几遍）、提示旁白/语速编辑、生成/试听/下载。
+- 新增/相关离线单测（契约、策略、合成事件、音频工具、草稿渲染、准入、前端定稿分组）与真实 Edge-TTS 1分23秒样例；前端构建与 200 行门禁通过；API/worker/scheduler 已按无活动任务前提重载。
+pending:
+- 真实 dsh 生成结构化听力稿的成功率与内容质量、图/文一致性、整卷音频可用性未验收。
+- 页面端到端（设置→出题→听力稿→生成音频→试听下载）未在桌面浏览器实测；未触发真实出题（目前 author/solver 网关不可用）。
+- 全量离线套件存在既有失败（52 failures/189 errors，含模板检索、教师要求等与本次无关的用例），需基线核对，未作为本次通过证据。
+decisions:
+- 读几遍属内容性参数进入冻结规格；语速/音色/提示旁白属渲染期，不 bump spec_revision、不重跑模型。
+- Edge-TTS 联网仅在教师显式点击时调用；新增 edge-tts==7.3.1、imageio-ffmpeg==0.8.1，系统 ffmpeg 兜底。
+- 旧纯文本听力稿只读兼容，合成明确拒绝并要求重新生成结构化稿。
+failed_approaches:
+- 首轮把 listening 写成 None 使 paper-content 校验失败，改为缺省不写字段。
+- listening-material schema 内嵌 $defs 导致 $ref 指向文档根失败，改为根级 $defs。
+- 初稿 author 骨架固定给所有题写 listening_script 空字符串，结构化 schema 生效后使中文材料题被判输出无效；改为非听力槽不写该字段，并在听力槽附结构样例。
+evidence_refs:
+- acceptance-runs/listening-audio-20261117/report.md
+- acceptance-runs/listening-audio-20261117/synthetic-listening.mp3
+- acceptance-runs/listening-audio-20261117/gen_audio.py
+- progress/handoffs/DEV-30--listening-audio-20261117.yaml
+scope_patterns:
+- contracts/
+- services/listening_tts/
+- services/draft_first/listening_script.py
+- services/draft_first/artifact_worker.py
+- services/exam/listening_policy.py
+- apps/web/src/pages/conversation/
+- tests/
+files:
+  AGENTS.md: 57043f0674769bdebfca852b2ef9b12de74172a7249957c51ff90441ffd3c0cf
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  apps/web/src/lib/apiBase.ts: 37bf2f59e461767cb069b328b37634fb0723e7b1dc94d6e773b5e595bae530ea
+  apps/web/src/lib/apiDraftPaper.ts: 56626bfbf15f916f01e580e6bba374ae023856870b1adc18b86f7ff6b73aa28e
+  apps/web/src/pages/conversation/DraftArtifactPanel.tsx: d1b65481ffdd94906923ac51aa5512c1a8bcb5a6ba001821b29ab470fcb7350e
+  apps/web/src/pages/conversation/FinalizeDownloads.tsx: 578e4edb203cbf541de40a5ebad533f97d54da54e471618e644f2879e7566dd1
+  apps/web/src/pages/conversation/ListeningAudioPanel.tsx: b5b5c05f8279c0e94724fd6292c15341c61fe8751ce38498880cc3880a977bfa
+  apps/web/src/pages/conversation/PaperSetupOptions.tsx: f3c12b5a6f58e10596d38f7a9d0143ad15d11e0f494a6ed90be68389dc17cedb
+  apps/web/src/pages/conversation/finalizeState.ts: cb48fcbb1ebb2a836ba6926a392f6fd28ad56276ee593569261721c1eed69524
+  apps/web/src/pages/conversation/usePaperSetup.ts: 62dae888141798f670049ef5abd4aec7b92e359a03d358cbf8374f01fa8e073b
+  apps/web/src/types/draftPaper.ts: 63260a77d12ff1b425271b43c3f85bf7ab423b68cfe2e5f1051b7953983eaef6
+  apps/web/src/types/spec.ts: cd15d65304e49c35d2db09afcc228f505f8d98476761a9850c879a551a4524f2
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: a6b61004afe81943b3a1bc53b1f290614fb5b39f9c596e051f5d1339190a1d4f
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 6412bf6521272fe17f9dac24363615c32c8706b68d70c3f2049734c74853b84a
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 4ab196e955f47e6c04fcce07ab0d198ec8211117142264ace97d28a836937882
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/workbench-api.yaml: 071cca9dabe0bb845f8c18b0ad9d05d5a7c350a3bc62ee52a6b05e40c2447442
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-17-listening-script-and-audio.md: a055e49901fab03220a4abdb37fa1732898587e0dd7f73691bbcc490061c4fab
+  progress/current.md: d40528f74a40cd6d4c340711203fe67d6dc2bb7ba411c09484c120ee3963b7c3
+  requirements-runtime.lock: 3cef33ded87aaa6ec218980ae531ae25f4a9dc3a669638be23d2d3c95bea687e
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/api/routes/workbench_listening_audio_routes.py: df983b0a28e14b92434e362d1288fb3b7019398d98f2340d226ae6eaf25350a7
+  services/api/routes/workbench_routes.py: 5c5f25df48b9908cd121e8d7ce9a86c4bb4329cd057eadf84f92df6817538755
+  services/draft_first/artifact_worker.py: 67193108836c2f2ccdfa544cf73d5fef1caec0d14528f93f049d98d2b41fa394
+  services/draft_first/input.py: 6c9b8afeec2954376a7a2039a6c28dc0c6ec1a876b94bfb359c35259d1d3cd9c
+  services/draft_first/listening_script.py: 3ecddb69267a0e11fe9d30c6f3aee139e708eac4b14f057fb2e256973a53116a
+  services/draft_first/render_teacher.py: 5fcf9475b244cd54db797b8037f5bc5fb32104fc864c4c052d79a9d0eb388cec
+  services/draft_first/worker.py: 7b6bf248d87a9297eb82ca260c164fb1aa6fe5a992eb27c4fd881136311b6af4
+  services/exam/generation_context.py: 59d506d989d2a7685bda73d01fa5e7971a778653f9509ca410b7c4e3bec932ac
+  services/exam/listening_material.py: 3eb932ca98955f9443a536d057b7ddf67375df530d0ea4d8029e121cbccf839e
+  services/exam/listening_policy.py: 94b650e02a445d8fff1fe06a58de151160437509efcead5983dcbf6196aeeb87
+  services/exam/question_generation.py: 7978c518f11b3501912d30aedfcfe96fb9179a8e089391b62d24631cef337a72
+  services/exam/question_review.py: ba476621bd3e20853b1c012fd0eba31e9ef2a0896f001a684fe87ab16b3245cb
+  services/exam/spec_validation.py: 796d1c4967c601be7ec2bb7a38edfcfdfebbedd3e2b3e2d9859e8553b54af8c4
+  services/exam/student_generation.py: 598ec4362e73386f548a26fd4ce379d2d81af953657f5502454b12af81bfbf09
+  services/exam/student_generation_input.py: 7ee6f1b1f3b200896c4d931e68899ebb891aa05acec231789c640a574e56486b
+  services/listening_tts/__init__.py: 8fb21f43761d63ce54458148810ffbab4beba717364c27905a472ffb97cb3c7d
+  services/listening_tts/admission.py: e9bfcff622f536e1b18a70de2d4cc0619af2e3830f185a7e860a292622340697
+  services/listening_tts/assembly.py: 12c4755c2e7393b42e49cbc38e94bbb312d9e0f97f293f312248f06e7d746be0
+  services/listening_tts/audio.py: c34f6371711563937c7dd6f0d658cff29d92f7913d544148e98bc47a00fd25be
+  services/listening_tts/compose.py: c9bc465b9222793ef58746547dddb35e11584fe6606d5b0f9b3950cd1bac651c
+  services/listening_tts/events.py: 94d36b624065932caf76009b80b75fa7a687d8500607ca0799869fe645ad43e8
+  services/listening_tts/identity.py: 987b636033a6fadd446fc1ad3e0114cbb7408d02dbb39f19a1861b8680bbeb87
+  services/listening_tts/jobs.py: c05b56e7c23d73fa53035a1dc506a605fa32f7b8cdbfbf0f42b635c4a670e88b
+  services/listening_tts/narration.py: 85c8c1034eff7012464f0c7321b39ed7bdead2d125fd174e66d1237079af8ca0
+  services/listening_tts/options.py: 294c5b5df6024c6281ec8c1174053f9f5add80ccd1805bdbd7ee8eeaa0991251
+  services/listening_tts/projection.py: 31ffa98f2feae772f748451e3004043c24534c2ef52adca314759d1590e136a4
+  services/listening_tts/storage.py: 393e18e533dc24811373a09d63e5f529c97e8528c35925edb6387519496765b4
+  services/listening_tts/synth.py: b2167ccc2561b972f1bc6d85490a2c59813d31221a5c059841962f4f6b3f191c
+  services/listening_tts/worker.py: a834449bd752191ff6aa097b5b522cf68a42ff3eb2dbbdfe963aad98302a79e4
+  services/material_understanding/draft_input.py: 4236c029332eba3956e8d2151c3dc1263b12eb40b0da88e9c6738a599fa63f6c
+  services/workbench/snapshot.py: 1577728e546af8764ab7f4452a8b35e65440b2e6c0c4e7ad0ffd63c177992449
+  services/worker/workbench_dispatch.py: e3fd28cb3d55a47eea5f55413a3daf92336474c1d7015678b60def253ec63917
+  skills/draft-author/SKILL.md: 29f612bb2b7186453a3515744d9fef8386e6bb9ed956f9197e8601bd468e9ae4
+  skills/listening-material-author/SKILL.md: 99cdcbe8d19f395c6a78f7b2f88155f221cc004514b760b04255137663bdb352
+  tests/frontend_finalize_listening.test.mjs: b257c407c26fb3c771b6bc29bcd8583b1ebfadfd9d2b04c7d29e310744d727ad
+  tests/test_draft_listening_script.py: 766487dfef2e6d38852d25ee31910dfd27f4a8e262e269c76bc262c90ae1a1ea
+  tests/test_listening_structured_script.py: 2fdde7f70eecad3e2474ea289ecd8fc8aada3df5e8bcfae28dcd9fc1e3b0e1b0
+  tests/test_listening_tts_admission.py: 44653fa7040d87fc46dfbd1b1a1e7eafa81e14aefcf863520119afb7884a68ad
+  tests/test_listening_tts_audio.py: 23f48f18655f25d833bb82e6342d85cd95e749ec7f02026fa6d08e34435225b1
+  tests/test_listening_tts_compose.py: b4869a65b1912dc325b2b3c4262b536780a341332b77af8d9fb6d075f020b48c

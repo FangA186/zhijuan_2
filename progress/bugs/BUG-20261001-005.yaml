@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261001-005
+title: 多材料组小题序号重复跳号
+status: FIXED
+module: blueprint/template-slots
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 材料组
+- 小题序号
+- 全卷顺序
+- offset
+symptom: 同一大题两个材料组各两道小题会生成[1,2,5,6]，后续作文题序号也为5。
+reproduction:
+- 使用DEV-08两材料组×2小题结构展开蓝图，收集child_slots.order和后续作文order。
+- 初次独立复现见acceptance-runs/dev-08/astra/generation-boundaries-initial.json的ASTRA-GEN-05。
+root_cause: leaf已把global_order与index相加，材料组调用又传入跨组累计offset作为index，造成第二组序号被重复加偏移。
+resolution: 每组内改用从1开始的局部小题索引，global_order只在每个材料组展开后按叶子数递增。
+affected_files:
+- services/blueprint/template_slots.py
+- tests/test_dev08_generation.py
+regression:
+- .venv/bin/python -m unittest tests.test_dev08_generation -v
+- 两组小题全卷order为[1,2,3,4]，后续作文order为5。
+verified_at: '2026-10-01'
+verification: GPT-6-Luna-Max本地合成自检5项PASS；Astra第二轮独立合成复测5项PASS；直接调用方离线回归42项PASS；未执行真实命题或浏览器验收。
+evidence_refs:
+- acceptance-runs/dev-08/astra/generation-boundaries-initial.json
+- acceptance-runs/dev-08/generation/generation-boundaries-fixed.json
+- acceptance-runs/dev-08/astra/generation-boundaries-astra-r2.json
+- acceptance-runs/dev-08/generation/report.md
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：Astra合成用例复现两组offset重复叠加。
+- 2026-10-01：局部索引修复并复测，小题序号连续且作文从5开始。
+- 2026-10-01：证据中分别标明GPT-6-Luna-Max本地自检和Astra独立第二轮复测，避免执行者归属混淆。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/blueprint/template_slots.py: 8625a478d81474253ea4d55c961be8cc556907e99b2e6e38919dd4c3ebe3af24
+  tests/test_dev08_generation.py: 3eacb325c82ca1a377fdae739bdabae8878e7161eb3b5d6de0a8e0fc1894e181

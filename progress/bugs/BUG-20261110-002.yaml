@@ -1,0 +1,48 @@
+schema_version: 1
+id: BUG-20261110-002
+title: Word 文本框与线条的空 VML 占位被误判缺图，用户仅见原因未知
+status: FIXED
+module: workbench/structure-parser
+updated_at: '2026-11-11'
+task_ids:
+- DEV-12
+- DEV-27
+keywords:
+- VML
+- imagedata
+- 兼容分支
+- 仅结构
+- 缺图
+- 错误恢复
+symptom: 保存原件后在模型调用前因绘图引用校验失败，用户无法判断重试或更换文件。
+reproduction:
+- 对同一已存 Word 的来源包构造生产解析请求，遇到 NATIVE_CAPABILITY_UNTRUSTED_RELATION。
+root_cause: 所有旧式图片标记都被强制当做资源索引。兼容模式的输出示例另漏列表结构必需的空绑定字段，与接收校验不一致。
+resolution: 结合新旧形状语义识别无资源的空标记，仅结构模式保留所有来源段并标注待核对。修正该模式的空绑定返回与示例。错误分类提供重试、替换与诊断路径。
+affected_files:
+- services/workbench/native_parser_capability.py
+- services/workbench/vml_fallback.py
+- services/workbench/structure_failure.py
+- services/workbench/structure_error_codes.py
+- services/workbench/structure_worker.py
+- services/workbench/structure_runtime.py
+- services/agent_runtime/validation/final_payload.py
+- apps/web/src/pages/conversation/DraftRequirementsBrief.tsx
+- services/draft_first/template_inventory.py
+- services/draft_first/template_fields.py
+- services/draft_first/template_identity.py
+- services/draft_first/layout_state.py
+regression:
+- pytest tests/test_shape_fallback_recovery.py
+- node acceptance-runs/vml-fallback-20261110/browser-result.cjs
+verified_at: '2026-11-10'
+verification: 原会话授权一次真实解析，复用终态回包校验并保存，3 个部分及 15 项待核对，桌面与窄屏实测。 2026-11-11版式入口复发后已修复；Word可预览，PDF另受原字体缺失阻塞。
+evidence_refs:
+- acceptance-runs/vml-fallback-20261110/report.md
+- acceptance-runs/vml-fallback-20261110/tests.log
+- acceptance-runs/vml-fallback-20261110/final-state.json
+- acceptance-runs/outline-layout-preview-20261111/report.md
+events:
+- 2026-11-10 对应早期 WMF 防漏图校验的兼容分支误判，实测完成结构解析恢复。
+- 2026-11-11 同类空VML误判在版式inventory复发；复用empty_shape_marker后旧模型候选本地编译和Word渲染成功。
+source_hashes: {}

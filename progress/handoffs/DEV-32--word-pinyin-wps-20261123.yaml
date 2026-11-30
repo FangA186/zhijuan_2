@@ -1,0 +1,257 @@
+schema_version: 1
+task_id: DEV-32
+session_id: word-pinyin-wps-20261123
+created_at: '2026-11-23T08:18:24+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-difficulty-review-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-response-checks-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/preview-slot-mapping-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/word-layout-edit-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-18-word-template-inplace-preview.md
+  - docs/plans/2026-11-18-word-template-inplace-handoff.md
+  - requirements-test.txt
+  - services/draft_first/draft_word_preview.py
+  - services/draft_first/layout_word_only.py
+  - services/draft_first/word_inplace/__init__.py
+  - services/draft_first/word_inplace/styles.py
+  - tests/test_draft_pinyin.py
+  - tests/test_word_preview_v2.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 4385
+summary: 修正原模板预览的拼音字体与角色样式顺序，提供独立 WPS 核对副本。
+next_action: 教师核对修正版；未实打或代为定稿。
+completed:
+- Word 真实下载、包部件比较、24 项回归、WPS 首页面核对。
+pending:
+- 未实打或代为定稿。
+decisions:
+- 拼音单独指定比例字体，沿用原模板中文和字号。
+failed_approaches:
+- 先在空段上应用样式不能覆盖随后插入的内容；已在段落含正文时统一处理。
+evidence_refs:
+- acceptance-runs/word-pinyin-wps-20261123/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/answer-template-visual-v1.schema.json
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-difficulty-review-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/error-explanation-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/layout-review-state-v1.schema.json
+- contracts/layout-visual-review-v1.schema.json
+- contracts/listening-material-v1.schema.json
+- contracts/listening-script-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/material-understanding-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-response-checks-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/paper-setup-options-v1.yaml
+- contracts/planner-repair-v1.schema.json
+- contracts/preview-slot-mapping-v1.schema.json
+- contracts/public-error-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/six-step-authoring-v1.yaml
+- contracts/student-candidate.schema.json
+- contracts/style-advice-v1.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/word-inplace-v1.schema.json
+- contracts/word-layout-edit-v1.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-18-word-template-inplace-preview.md
+- docs/plans/2026-11-18-word-template-inplace-handoff.md
+- requirements-test.txt
+- services/draft_first/draft_word_preview.py
+- services/draft_first/layout_word_only.py
+- services/draft_first/word_inplace/__init__.py
+- services/draft_first/word_inplace/preview_v2/
+- services/draft_first/word_inplace/styles.py
+- tests/test_draft_pinyin.py
+- tests/test_word_preview_v2.py
+files:
+  AGENTS.md: 93bb36b34ae698c4e018f9481ab15ba57666e18e56841bef80b77ba33a4f479c
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-difficulty-review-v1.schema.json: 1e3560ee254778e794a72c7ac800c4900870ebe0a39b6d1ba9e950e0f70734f5
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: b90eca32a1448a9a233f230914ada6e8e56b2f6abe3bf90533c9db8af6e68e8b
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 3d7af0097e4734fe8ee0a3cddf488764aae7721c523d012d1b6c74a444cde96b
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-response-checks-v1.schema.json: 8cf8ff40438a6126506a95a9bb13e95b35da4315c088e1f664c768f1ad907475
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 1387a2f1f885ac1ce8d39a8a6dbe7da140846daccf686b2a4f1b6a26897a7baf
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/preview-slot-mapping-v1.schema.json: ea9a3c257d2251ac4346e621f9ad133243dc5cfc449d50cc23b2d2629a3e30aa
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/word-layout-edit-v1.schema.json: 8cc6b85f8832ac0977463975af5e89bf476ae6ceaf0982eca2aaec6c8186714f
+  contracts/workbench-api.yaml: 1aec74d992bbee1121eecaf165d57b936fe7f757f8cac77c43db6b183f234a5a
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-18-word-template-inplace-preview.md: 0ececc466f6988ccc93f5dfc62430eee53c6eb6ce148d8ba442b544d3edd905f
+  docs/plans/2026-11-18-word-template-inplace-handoff.md: 713be30e4e2021079a23454a7bf0e5c9982cdf098c6fe89076d62fbb21c4a0aa
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/draft_first/draft_word_preview.py: bea43184de540c952df3481970fe3da329b322993b7ae72b8613096a29a0263d
+  services/draft_first/layout_word_only.py: f0b6d5130a87904fb906df58b69d8dc8b01bf06d2f52aa71706713ec85568e47
+  services/draft_first/word_inplace/__init__.py: eb91ce7194efe68d0c89a0f3478e101e0e987151b54e2626e96874ad8f12cb48
+  services/draft_first/word_inplace/preview_v2/__init__.py: aac10edce50a46b8d7ef9a7972508a1a9a14c4390d0e9220b2949d0cfb0f1417
+  services/draft_first/word_inplace/preview_v2/ai_slot_fallback.py: b9d91db3b1add549d9f1410715aac22e744fbbea6c7c12531e408a9f7b20026d
+  services/draft_first/word_inplace/preview_v2/blocks.py: af4d98c6460be2f913aeb99c122adb0c5638fb28ce3d5d8791da4150d34b50fc
+  services/draft_first/word_inplace/preview_v2/layout.py: a7621e13b2cad594a4e48dfd938d92fc972689b66f74f30c9d8eb98bd764c6de
+  services/draft_first/word_inplace/preview_v2/markers.py: fa3100665129bfac1bdd8fb572076c1532a71933118b7110d802911d3a202e15
+  services/draft_first/word_inplace/preview_v2/metadata.py: 171d802e86c22928d1448ed460062cf33a49647c0f785c15de694d8e24cdc1e5
+  services/draft_first/word_inplace/preview_v2/options.py: d5a1a479682d1803690112eb5bbbb371681220be56bb735f9feff4be8fd9dca2
+  services/draft_first/word_inplace/preview_v2/package.py: f81f7ae01fb14e0f5fea19233e83ceb8a2ce5642ccdc319d1f9fdbd6c076300f
+  services/draft_first/word_inplace/preview_v2/partial_sections.py: 46c12055bb04789b8abd6a8adcd00bc54a22e806f1f69f11947d41cce101fadc
+  services/draft_first/word_inplace/preview_v2/pinyin_runs.py: 993a2ae55eb7815ad9486effeee240a904bf9533c1b6e924d9e3ffe28d95e68a
+  services/draft_first/word_inplace/preview_v2/plan.py: 5908f922476283f882e126eab089986375f4d7881ed44ebbda7b271886642479
+  services/draft_first/word_inplace/preview_v2/quality.py: b641e2cf83a9848c25af37e66fad0f04d467837747f70045989e25d3b6eca779
+  services/draft_first/word_inplace/preview_v2/regions.py: bac26d5afd9fbd6026ecb604498f58e0ed54dfb638877fae3949d1002769840d
+  services/draft_first/word_inplace/preview_v2/render.py: ed31a779f2f605a6801299678b7513d3b363365b8af71aa79fc7ce3228b2e06d
+  services/draft_first/word_inplace/preview_v2/roles.py: 8d3dab442266e29d840aa5ab746b75e72f7924e2933a1dc91db1097332923d95
+  services/draft_first/word_inplace/preview_v2/safety.py: 75b06c0fcc7b7d6e10aea345ec7e8cdb02365d837e1b94b5e6dd5993a34001f1
+  services/draft_first/word_inplace/preview_v2/slot_cache.py: c7db104ba36b5ea4e5a74546333b751ee20b8d687bbd12d9880090b637acee9e
+  services/draft_first/word_inplace/preview_v2/styles.py: 78f3637ad48b77a790aaed9bf4e9114a0b8b7761069555c13b682c948505813a
+  services/draft_first/word_inplace/preview_v2/writing_grid.py: 02fb6dc4a9f94855a2246d0d8f82a941826b0b096ca31eaf38c46f2ea1487bd4
+  services/draft_first/word_inplace/styles.py: 5ca621251db5107273161f272159e98af76083351d0f5052f4586d15d7d40327
+  tests/test_draft_pinyin.py: d51d9a6f3215dea78366f9310f49f8cc4d039c2c9c1506e23a8331644cbf2ed4
+  tests/test_word_preview_v2.py: a5ca86e47b36cfe6abd9c238f02e970b33fe81d30d8671a572168e6eabd40544
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+bug_ids:
+- BUG-20261123-002

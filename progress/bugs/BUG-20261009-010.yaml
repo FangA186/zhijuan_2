@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261009-010
+title: 拆分材料题组会丢父级题干和共享材料关联
+status: FIXED
+module: apps/web/template-document-operations
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- splitQuestion
+- material-group
+- source-traceability
+symptom: 拆分材料题组会直接移除父题，导致父级共享题干内容、来源锚点和父级共享材料关联都消失，子题也无法继续引用父级材料。
+reproduction:
+- 运行 acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs，修前split_parent_instruction_present为false，split_child_material_ids为空。
+- 修后运行同一probe，父级说明仍存在且子题带有父材料关联；定向测试核对source_handling.node_id指向提升后的材料。
+root_cause: splitQuestion只把children替换到父题位置，没有处理父题blocks与material_ids。
+resolution: 父blocks提升为当前大题的新共享材料并保持block ID、source_ids、source_anchor，父材料ID和新材料ID绑定给子题，source_handling节点定位到新材料。非空父组分值不等于全部已知叶题分值之和、或父组存在选项时，阻止静默丢数据的拆分。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplateQuestionNode.tsx
+- tests/frontend_template_document.test.mjs
+regression:
+- node acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs
+- node --test tests/frontend_template_document.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 独立探针显示父题干保留且子题共享材料ID；结构回归、构建通过。歧义分值和父选项用例阻止拆分并保留原对象。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/frontend-structure-probe.mjs
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-010.json
+events:
+- 2026-10-09：Astra独立探针复现父blocks及material_ids丢失；提升为节共享材料、补子题引用和来源追踪，并保守阻断无法安全拆分的组分值/选项。
+source_hashes: {}

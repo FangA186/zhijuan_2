@@ -1,0 +1,158 @@
+{
+  "batch_id": "B001",
+  "created_at": "2026-09-29",
+  "status": "COMPLETED",
+  "target_count": 10,
+  "collected_count": 10,
+  "valid_papers_count": 10,
+  "covered_combinations_count": 8,
+  "covered_materials_count": 9,
+  "papers": [
+    {
+      "seq": 1,
+      "material_combination": "初中-语文-统编版-七年级-上册",
+      "material_id": "0c0a0241-11f9-4b79-83d9-e8715f9c1573",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "北京市西城区2019-2020学年度第一学期期末试卷 七年级语文",
+      "local_path": "reference-papers/初中/语文/统编版/七年级/上册/0c0a0241-11f9-4b79-83d9-e8715f9c1573/期末/SRC-BJ-XC-2020-01/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_7s_xc2020",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 2,
+      "material_combination": "初中-语文-统编版-七年级-上册",
+      "material_id": "0c0a0241-11f9-4b79-83d9-e8715f9c1573",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "2024北京东城初一（上）期末语文试卷 (2024.1)",
+      "local_path": "reference-papers/初中/语文/统编版/七年级/上册/0c0a0241-11f9-4b79-83d9-e8715f9c1573/期末/SRC-BJ-DC-2024-01/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_7s_dc2024",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 3,
+      "material_combination": "初中-语文-统编版-七年级-上册",
+      "material_id": "b24847a7-753a-4e6a-9014-05ee4b854f11",
+      "is_new_edition": true,
+      "purpose": "期中",
+      "paper_title": "延庆区2024-2025学年第一学期期中试卷 七年级语文 (2024.10新教材)",
+      "local_path": "reference-papers/初中/语文/统编版/七年级/上册/b24847a7-753a-4e6a-9014-05ee4b854f11/期中/SRC-BJ-YQ-2024-10/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_7s_new_yq2024",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 4,
+      "material_combination": "初中-语文-统编版-七年级-下册",
+      "material_id": "94046fb8-7c74-428c-b23b-c8641a1f3331",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "2023北京海淀初一（下）期末语文试卷 (2023.7)",
+      "local_path": "reference-papers/初中/语文/统编版/七年级/下册/94046fb8-7c74-428c-b23b-c8641a1f3331/期末/SRC-BJ-HD-2023-07/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_7x_hd2023",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 5,
+      "material_combination": "初中-语文-统编版-八年级-上册",
+      "material_id": "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "门头沟区2022-2023年度第一学期期末调研样卷 八年级语文 (2022.12)",
+      "local_path": "reference-papers/初中/语文/统编版/八年级/上册/c8bc2af2-6d7b-4b2a-9799-d04f9a60a187/期末/SRC-BJ-MTG-2022-12/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_8s_mtg2022",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 6,
+      "material_combination": "初中-语文-统编版-八年级-上册",
+      "material_id": "c8bc2af2-6d7b-4b2a-9799-d04f9a60a187",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "北京市朝阳区2021-2022学年度八年级第一学期期末检测 语文试卷 (2022.1)",
+      "local_path": "reference-papers/初中/语文/统编版/八年级/上册/c8bc2af2-6d7b-4b2a-9799-d04f9a60a187/期末/SRC-BJ-CY-2022-01/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_8s_cy2022",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 7,
+      "material_combination": "初中-语文-统编版-八年级-下册",
+      "material_id": "14239ecc-23ee-474a-8cca-34dfb1d456d5",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "2020北京西城初二（下）期末语文试卷 (2020.7)",
+      "local_path": "reference-papers/初中/语文/统编版/八年级/下册/14239ecc-23ee-474a-8cca-34dfb1d456d5/期末/SRC-BJ-XC-2020-07/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_8x_xc2020",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 8,
+      "material_combination": "初中-语文-统编版-九年级-上册",
+      "material_id": "4a4aa279-8dc6-4098-b45f-dd3f7d5a61b2",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "2023北京燕山初三（上）期末语文试卷 (2022.12)",
+      "local_path": "reference-papers/初中/语文/统编版/九年级/上册/4a4aa279-8dc6-4098-b45f-dd3f7d5a61b2/期末/SRC-BJ-YS-2022-12/paper.pdf",
+      "source_platform": "北京中考在线 (zgkao.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_cz_yw_tb_9s_ys2023",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 9,
+      "material_combination": "高中-语文-统编版-高一-必修 上册",
+      "material_id": "5f325e4e-50ac-4bf0-948d-00e1adf9b69d",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "2021北京顺义高一（上）期末语文试卷 (2021.1)",
+      "local_path": "reference-papers/高中/语文/统编版/高一/必修 上册/5f325e4e-50ac-4bf0-948d-00e1adf9b69d/期末/SRC-BJ-SY-2021-01/paper.pdf",
+      "source_platform": "北京高考在线 (gaokzx.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_gz_yw_tb_bx1_sy2021",
+      "template_status": "STRUCTURE_EXTRACTED"
+    },
+    {
+      "seq": 10,
+      "material_combination": "高中-语文-统编版-高一-必修 下册",
+      "material_id": "5ab21a30-f60a-42ce-a813-90b2f73966cf",
+      "is_new_edition": false,
+      "purpose": "期末",
+      "paper_title": "北京市西城区2023—2024学年度第二学期期末试卷 高一语文 (2024.7)",
+      "local_path": "reference-papers/高中/语文/统编版/高一/必修 下册/5ab21a30-f60a-42ce-a813-90b2f73966cf/期末/SRC-BJ-XC-2024-07/paper.pdf",
+      "source_platform": "北京高考在线 (gaokzx.com)",
+      "verification_result": "PASS",
+      "template_id": "tpl_gz_yw_tb_bx2_xc2024",
+      "template_status": "STRUCTURE_EXTRACTED"
+    }
+  ],
+  "pending_gaps": [
+    {
+      "target": "新教材-初中（五•四学制）语文统编版七年级上册",
+      "material_id": "30cb27c0-6c4d-456b-8b29-6762fe7ce671",
+      "search_attempts": 3,
+      "sites_checked": [
+        "zgkao.com",
+        "jyeoo.com",
+        "dzskb.com",
+        "scribd.com"
+      ],
+      "obstacle": "五四学制统编版2024新教材试卷在公开教育站点受登录权限/VIP与微信提取码限制，未获取到完整原卷",
+      "resolution": "转入后续批次重点跟进，本次由同队列初中统编语文七年级代表卷覆盖基础结构"
+    }
+  ],
+  "next_batch_targets": "B002: 初中数学（人教版、北师大版七/八/九年级上册及下册代表期末试卷）"
+}

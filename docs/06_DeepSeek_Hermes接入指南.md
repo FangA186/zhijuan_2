@@ -1,3 +1,5 @@
+> 2026-10-28 框架迁移：生产 Agent 执行框架已由 Hermes 切换为 **DeepSeek Harness（dsh）**，本文的 Hermes 配置/路由为历史接入说明，不再作为新任务默认路径；现行规则见 [迁移决策](decisions/2026-10-28-DSH-migration.md)。版本锁定为 dsh `0.2.1-rc.3`、SDK 线上协议 `deepseek-harness-sdk-runtime` v0.0.1。
+>
 > v1.3 执行入口补充：先按 execution/M0_实施手册.md 完成真实能力核查，再按 execution/runbooks/commands-and-api.md 接入。本文配置片段不是可启动工程，也不是保证所有候选版本兼容。
 
 # DeepSeek + Hermes 接入指南 · v1.3

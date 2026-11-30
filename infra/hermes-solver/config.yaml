@@ -1,13 +1,22 @@
 model:
-  provider: deepseek
-  default: deepseek-chat
+  provider: custom:totokens
+  default: deepseek-flash
+  streaming: true
+providers:
+  totokens:
+    api: http://budget-proxy:8650/v1
+    key_env: ZHIJUAN_BUDGET_PROXY_TOKEN
+    transport: responses
+    extra_body:
+      store: false
 toolsets: []
 platform_toolsets:
   api_server: []
 agent:
   max_iterations: 1
-  api_max_retries: 0
+  api_max_retries: 1
   auto_recovery_cycles: 0
+  reasoning_effort: xhigh
 memory:
   memory_enabled: false
   user_profile_enabled: false

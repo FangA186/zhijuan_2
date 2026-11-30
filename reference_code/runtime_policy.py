@@ -1,4 +1,4 @@
-"""Local configuration checks for Zhijuan v1.2, NOT live Hermes integration.
+"""Local configuration checks for trusted GPT relay profiles, NOT live Hermes integration.
 
 This module makes no network calls and enforces no OS isolation. The application
 must call it on trusted server configuration, then separately verify the model,
@@ -38,10 +38,10 @@ def validate_runtime_policy(policy: Mapping[str, Any]) -> dict[str, str]:
     runtime = _object(policy, "ai_runtime")
     if runtime.get("agent_framework") != "hermes":
         raise ValueError("Hermes must be the sole agent framework")
-    if runtime.get("model_provider") != "deepseek":
-        raise ValueError("DeepSeek is the approved v1.2 provider")
-    if runtime.get("connection_mode") != "direct_official_api":
-        raise ValueError("v1.2 requires direct official API routing")
+    if runtime.get("model_provider") != "custom:totokens":
+        raise ValueError("custom:totokens is the approved provider")
+    if runtime.get("connection_mode") != "local_budget_proxy_responses":
+        raise ValueError("GPT requests must pass through the local Responses budget proxy")
     if runtime.get("additional_agent_frameworks") != []:
         raise ValueError("Additional agent frameworks are not allowed in v1.2")
     if runtime.get("automatic_provider_fallback") is not False:
@@ -56,8 +56,8 @@ def validate_runtime_policy(policy: Mapping[str, Any]) -> dict[str, str]:
     ids: set[str] = set()
     for role in ROLES:
         route = _object(models, role)
-        if route.get("provider") != "deepseek":
-            raise ValueError(f"{role}: provider must be deepseek")
+        if route.get("provider") != "custom:totokens":
+            raise ValueError(f"{role}: provider must be custom:totokens")
         model_id = route.get("model_id")
         if not isinstance(model_id, str) or not model_id.strip():
             raise ValueError(f"{role}: model_id is required")
@@ -72,4 +72,4 @@ def validate_runtime_policy(policy: Mapping[str, Any]) -> dict[str, str]:
     for field, expected in EXPECTED_OWNERS.items():
         if owners.get(field) != expected:
             raise ValueError(f"{field}: expected owner {expected}")
-    return {"provider": "deepseek", "model_id": next(iter(ids)), "verification_label": "SAME_MODEL"}
+    return {"provider": "custom:totokens", "model_id": next(iter(ids)), "verification_label": "SAME_MODEL"}

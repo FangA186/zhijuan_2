@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261028-018
+title: 教材筛选缺少学科导致同年级混列多学科
+status: FIXED
+module: frontend/textbook-selection
+affected_files:
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/textbookFilters.ts
+- tests/frontend_textbook_filters.test.mjs
+task_ids: [DEV-14]
+updated_at: '2026-10-28'
+keywords: [教材, 学科筛选, 年级筛选, 组合]
+symptom: 教材选择提供年级、版本筛选但缺少学科，选择高二后语文与其他学科混列。
+reproduction:
+- 用户截图显示高中高二下混列语文、英语、生物等教材，没有学科选择入口。
+root_cause: 目录筛选组件仅接入年级与版本，未将现有学科字段作为筛选条件。
+resolution: 增加基于教材实际学科字段的筛选，与关键词、年级和版本取交集；清除筛选保留已选教材，未标学科不推断。
+regression:
+- node --test tests/frontend_textbook_filters.test.mjs tests/frontend_textbook_catalogue.test.mjs tests/frontend_textbook_selection.test.mjs tests/frontend_conversation_regions.test.mjs
+- npm --prefix apps/web run build
+verified_at: '2026-10-28'
+verification: PARTIAL；教师桌面组合筛选与窄屏布局通过，未实测完整出卷和管理员。
+evidence_refs: [acceptance-runs/dev14-subject-filter-20261028/report.md]
+events:
+- 2026-10-28 用户指出缺少学科筛选后实现；本轮缺陷记忆检索误在修改后执行，不视为修前检索。
+source_hashes: {}

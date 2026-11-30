@@ -5,9 +5,10 @@ import { reasonLabel } from '../../lib/runtimeReasons';
 import { sectionIssues } from '../../lib/sectionScope';
 import { formatScoreX100 } from '../../lib/scoring';
 import { PRESET_DEFINITIONS } from './foolproofSetupPresets';
+import { hasConfirmedTemplateContext } from './wizard/regionalTemplateHelpers';
 import type { LoadedFoolproofSetupState } from './useFoolproofSetupBase';
 
-export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, isChinese: boolean, onStartGeneration: (spec: LoadedFoolproofSetupState['spec']) => void) {
+export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, _isChinese: boolean, onStartGeneration: (spec: LoadedFoolproofSetupState['spec']) => void) {
   const { spec, setSpec, isSubmitting, setIsSubmitting, preview, setPreview, previewSpec,
     setScopeNotice, readiness, readinessChecking, hasActiveJob,
     pendingScopeSwitch, startInFlight } = state;
@@ -22,6 +23,11 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
       setScopeNotice('已移除模板通用标签，并将题型对齐到已选具体考点。请核对范围、重新勾选确认，再预览计划。');
       return;
     }
+    if (!hasConfirmedTemplateContext(spec)) {
+      setScopeNotice('请先在第二步选择省市、上传并主动确认完整参考卷。');
+      return;
+    }
+    if ((spec.additional_prompt?.length || 0) > 4000) { setScopeNotice('附加命题提示词最多4000字，请缩短后再规划。'); return; }
     if (!spec.taught_scope.scope_confirmed) {
       alert('请先确认本次考查范围');
       return;
@@ -35,24 +41,8 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
     setIsSubmitting(true);
     try {
       const finalSpec = { ...spec };
-      if (isChinese && spec.chinese_config?.poetry_list?.length) {
-        const poetryTopics = spec.chinese_config.poetry_list.map((p) => `古诗文考查: ${p}`);
-        if (poetryTopics.some(topic => !finalSpec.taught_scope.topics.includes(topic))) {
-          setSpec({ ...finalSpec, taught_scope: {
-            ...finalSpec.taught_scope,
-            topics: Array.from(new Set([...finalSpec.taught_scope.topics, ...poetryTopics])),
-            scope_confirmed: false,
-          } });
-          alert('古诗文篇目已加入考查范围，请核对并重新确认范围');
-          return;
-        }
-        finalSpec.taught_scope = {
-          ...finalSpec.taught_scope,
-          topics: Array.from(new Set([...finalSpec.taught_scope.topics, ...poetryTopics])),
-        };
-      }
       const saved = await api.saveExamSpec(finalSpec);
-      setSpec(saved);
+      state.markSpecSaved(saved);
       setPreview(null);
       await planner.beginPlanning(saved);
       setScopeNotice('');
@@ -67,7 +57,7 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
   };
 
   const handleConfirmAndStart = async () => {
-    if (!preview || planner.planningBusy || JSON.stringify(spec) !== previewSpec || startInFlight.current) return;
+    if (!hasConfirmedTemplateContext(spec) || (spec.additional_prompt?.length || 0) > 4000 || !preview || planner.planningBusy || JSON.stringify(spec) !== previewSpec || startInFlight.current) return;
     startInFlight.current = true;
     setIsSubmitting(true);
     let confirmed = false;
@@ -100,6 +90,8 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
 
   const confirmBlockers: { label: string; hint: string }[] = [];
   const freshReady = readiness?.versionConfirmed === true;
+  if (!hasConfirmedTemplateContext(spec)) confirmBlockers.push({ label: '上传参考卷未确认', hint: '返回第二步选择省市、上传完整参考卷并主动确认。' });
+  if ((spec.additional_prompt?.length || 0) > 4000) confirmBlockers.push({ label: '附加提示词超长', hint: '附加命题提示词最多4000字。' });
   if (planner.planningBusy) confirmBlockers.push({ label: '规划尚未结束', hint: '等待规划完成或对账后再确认命题。' });
   if (hasActiveJob) {
     confirmBlockers.push({ label: '已有活动生成任务', hint: '当前已有任务在运行，请先到进度页查看结果，不要重复发起命题。' });
@@ -127,11 +119,13 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
     }
   }
 
-  const canStart =
-    !planner.planningBusy && !hasActiveJob && !pendingScopeSwitch && spec.taught_scope.scope_confirmed &&
-    !!preview && JSON.stringify(spec) === previewSpec &&
+  const canPlan =
+    !planner.planningBusy && !hasActiveJob && !pendingScopeSwitch && hasConfirmedTemplateContext(spec) && (spec.additional_prompt?.length || 0) <= 4000 &&
+    spec.taught_scope.scope_confirmed &&
     !readinessChecking && readiness !== null && readiness.ready === true &&
     !isSubmitting && !startInFlight.current;
+
+  const canStart = canPlan && !!preview && JSON.stringify(spec) === previewSpec;
 
   const computePresetSummary = (preset: typeof PRESET_DEFINITIONS[number], topicCount: number) => {
     const sections = preset.buildSections(Array.from({ length: topicCount }, (_, i) => `考点${i}`));
@@ -144,6 +138,6 @@ export function useFoolproofSetupGeneration(state: LoadedFoolproofSetupState, is
   const totalQuestions = spec.sections.reduce((acc, section) => acc + section.count, 0);
   const totalScore = (spec.total_score_x100 / 100).toFixed(0);
   const issuesList = sectionIssues(spec.sections, spec.total_score_x100, spec.multiple_choice_partial_score_x100);
-  return { ...planner, handleOneClickGenerate, handleConfirmAndStart, confirmBlockers, canStart,
+  return { ...planner, handleOneClickGenerate, handleConfirmAndStart, confirmBlockers, canPlan, canStart,
     computePresetSummary, totalQuestions, totalScore, issuesList };
 }

@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261018-009
+title: 原生空白或排除段全null选择器被误当作带内容绑定拒绝
+status: FIXED
+module: native_manifest
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [NATIVE_EXCLUSION_HAS_CONTENT, blank, selectors, 'null']
+symptom: 模型用blank动作和全null selectors明确表示清空文字时，原生manifest编译误拒绝。
+reproduction:
+  - blank或exclude段selectors为null数组且images为空，编译报NATIVE_EXCLUSION_HAS_CONTENT。
+root_cause: 非replace分支直接检查selectors数组是否非空，没有区分全null空绑定与真实公开内容绑定。
+resolution: 仅blank或exclude动作且images为空时在编译派生副本中将全null selectors等价归一为空数组，保留原提案、action和answer_space_for。任何非null元素（包括空字符串或对象）仍拒绝；带图的blank仍不允许绕过图映射。
+affected_files:
+  - services/reference_layout/native_manifest.py
+  - tests/test_native_public_renderer.py
+regression:
+  - .venv/bin/python -m unittest tests.test_native_public_renderer -q
+  - 合成OOXML验证原提案不变、派生manifest空绑定、公开渲染空白；非法非null元素继续拒绝，全null exclude不保留源内容。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev11-structure-repair-20261018/report.md
+events:
+  - '2026-10-18 FIXED：当前真实原response仍有带原图段被标blank且缺图绑定，受限修复预检拒绝，未调用模型。'
+source_hashes: {}

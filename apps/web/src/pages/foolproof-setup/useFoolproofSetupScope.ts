@@ -1,10 +1,10 @@
-import { concreteTopics, alignConcreteSections } from '../../lib/topicPlanning';
-import type { ExamSection, ExamSpec, Stage, TextbookSummary } from '../../types/spec';
-import type { ScopeSwitchMode } from '../../lib/sectionScope';
-import { applyScopeSwitch, markTopicSources, scopeSourcesOf, scopeSwitchPartition, topicSourceContext } from '../../lib/sectionScope';
+import type { ExamSpec, Stage, TextbookSummary } from '../../types/spec';
+import { applyScopeSwitch, markTopicSources, scopeSourcesOf, scopeSwitchPartition, topicSourceContext, type ScopeSwitchMode } from '../../lib/sectionScope';
 import { gradeLabelForStage, stageYearFromGrade, subjectCodeFromLabel } from '../../lib/stageYear';
 import { PRESET_DEFINITIONS } from './foolproofSetupPresets';
 import type { LoadedFoolproofSetupState } from './useFoolproofSetupBase';
+import { applyFoolproofTemplate } from './applyFoolproofTemplate';
+import type { FoolproofTemplate } from './FoolproofSetupModel';
 
 export function useFoolproofSetupScope(state: LoadedFoolproofSetupState) {
   const { spec, setSpec } = state;
@@ -45,28 +45,26 @@ export function useFoolproofSetupScope(state: LoadedFoolproofSetupState) {
     const grade_label = gradeLabelForStage(stage, 1);
     const subject_label = spec.subject_label.replace(/^(小学|初中|高中)/, '') || '数学';
     const nextSpec: ExamSpec = {
-      ...spec,
-      stage,
-      stage_year: 1,
-      grade_label,
+      ...spec, stage, stage_year: 1, grade_label,
       subject_code: subjectCodeFromLabel(subject_label) || spec.subject_code,
-      subject_label,
-      material_id: undefined,
-      textbook_cover: undefined,
-      textbook: null,
-      module: null,
+      subject_label, material_id: undefined, textbook_cover: undefined,
+      textbook: null, module: null, confirmed_template: null,
       title: `2026年秋季学期${grade_label}${subject_label}阶段诊断测试卷`,
     };
+    setTemplateApplied(null);
     beginScopeSwitch(nextSpec);
   };
 
   // 切换学段/教材：列出旧范围失效项，让教师选择清除/保留适用项，并强制重新确认
   const beginScopeSwitch = (nextSpec: ExamSpec) => {
+    if ((nextSpec.taught_scope?.topics || []).length === 0) {
+      setSpec(nextSpec);
+      return;
+    }
     const partition = scopeSwitchPartition(nextSpec.taught_scope, scopeContext);
-    const staleTextbook = [...partition.staleTextbook, ...partition.staleTemplate];
     setPendingScopeSwitch({
       nextSpec,
-      staleTextbook,
+      staleTextbook: [...partition.staleTextbook, ...partition.staleTemplate],
       staleTemplate: [],
       manual: partition.manual,
     });
@@ -81,11 +79,12 @@ export function useFoolproofSetupScope(state: LoadedFoolproofSetupState) {
     setPreview(null);
     setPreviewSpec('');
     setPendingScopeSwitch(null);
-    if (mode === 'clear') {
-      setScopeNotice('已清除随旧教材/模板带入的失效范围项，仅保留手动补充项；请重新勾选新教材范围并确认。');
-    } else {
-      setScopeNotice('保留了全部旧范围项，但旧教材章节可能不属于新学段；请逐项核对勾选并重新确认考查范围。');
-    }
+    const notices: Record<ScopeSwitchMode, string> = {
+      reset: '已清空全部旧考查范围，请从新教材目录树中重新勾选所需章节。',
+      clear: '已清除随旧教材/模板带入的失效范围项，仅保留手动补充项；请重新勾选新教材范围并确认。',
+      keep: '保留了全部旧范围项，但旧教材章节可能不属于新学段；请逐项核对勾选并重新确认考查范围。',
+    };
+    setScopeNotice(notices[mode]);
   };
 
   // 添加考点（手动补充来源）
@@ -153,6 +152,7 @@ export function useFoolproofSetupScope(state: LoadedFoolproofSetupState) {
       ...spec,
       stage,
       stage_year: stageYear,
+      confirmed_template: null,
       material_id: m.id,
       textbook,
       module: ccName || null,
@@ -163,33 +163,16 @@ export function useFoolproofSetupScope(state: LoadedFoolproofSetupState) {
       title: `2026年秋季学期${grade_label}${subject_label}单元质量检测卷`,
     };
     setIsTextbookModalOpen(false);
+    setTemplateApplied(null);
     // 更换教材（即使学段相同）都走范围失效确认：新教材章节 ≠ 旧教材章节
     beginScopeSwitch(nextSpec);
   };
 
   // 套用试卷模板：记录模板来源，显示"自定义模板"而非高亮预设
-  const handleApplyTemplate = (template: {
-    source: 'uploaded' | 'preset';
-    name: string;
-    title?: string;
-    total_score_x100: number;
-    duration_minutes: number;
-    sections: ExamSection[];
-  }) => {
-    const newTopics = concreteTopics(Array.from(new Set(template.sections.flatMap((s) => s.topics || []))));
-    // 模板建议的考点登记为 template 来源，切换教材时随失效项一起提示处理
-    markTopicSources(scopeContext, newTopics, 'template');
-    const merged = Array.from(new Set([...concreteTopics(spec.taught_scope?.topics || []), ...newTopics]));
+  const handleApplyTemplate = (template: FoolproofTemplate) => {
     setTemplateApplied({ source: template.source, name: template.name });
     setPresetType('monthly'); // 避免预设高亮误导（卡片渲染会优先判断 templateApplied）
-    setSpec({
-      ...spec,
-      title: template.title || spec.title,
-      total_score_x100: template.total_score_x100,
-      duration_minutes: template.duration_minutes,
-      sections: alignConcreteSections(template.sections, merged),
-      taught_scope: { ...spec.taught_scope, topics: merged, scope_confirmed: false },
-    });
+    setSpec(applyFoolproofTemplate(spec, template, scopeContext));
   };
 
   const isChinese = (spec.subject_label || '').includes('语文') || (spec.textbook || '').includes('语文');

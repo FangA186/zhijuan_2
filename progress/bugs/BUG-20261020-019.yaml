@@ -1,0 +1,36 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-12
+verified_at: '2026-10-20'
+verification: PASS
+source_hashes: {}
+id: BUG-20261020-019
+title: 文件引用搜索遇相邻文本节点或中文前缀关闭菜单
+module: frontend/conversation
+keywords:
+- '@'
+- TextNode
+- 中文搜索
+symptom: 已有文字后点@再输入中文，真实IAB显示@范围但无菜单；中文冒号前缀也无法打开。
+reproduction:
+- 已有文字后点@再输入中文，真实IAB显示@范围但无菜单；中文冒号前缀也无法打开。
+- 修前真实交互/真实execute的mock失败证据保留于本轮独立目录。
+root_cause: atQuery仅查当前TextNode且要求空白前缀，无法覆盖按钮及中文输入形成的相邻节点和无空格习惯。
+resolution: 向前跨相邻纯TextNode重建精确Range，遇chip/换行停止；中文标点允许，英文邮箱排除。
+affected_files:
+- apps/web/src/pages/conversation/fileMentionDOM.ts
+- apps/web/src/pages/conversation/useFileMentions.ts
+regression:
+- 前端29项回归和构建PASS；split/prefix两轮修前失败均保留。
+- root真实IAB：点击@后中文搜索、中文冒号后无空格@范围均正常；Enter精确替换query生成带图标chip且未发送；菜单分组/删除附件/刷新及真实发送成功。
+evidence_refs:
+- acceptance-runs/dev12-file-mentions-20261020/split-query-before.log
+- acceptance-runs/dev12-file-mentions-20261020/bug-search-split-query.json
+- acceptance-runs/dev12-file-mentions-20261020/prefix-query-before.log
+- acceptance-runs/dev12-file-mentions-20261020/prefix-query-after.log
+- acceptance-runs/dev12-file-mentions-20261020/browser-final.png
+events:
+- 2026-10-20 本轮发现，保留修前失败后窄修。
+- 2026-10-20 两轮修前失败、离线通过、root IAB原路径重测通过。

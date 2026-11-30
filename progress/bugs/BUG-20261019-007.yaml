@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261019-007
+title: 已完成学生题目输出缺少受信重新验证与原子恢复入口
+status: FIXED
+module: exam/student-recovery
+updated_at: '2026-10-19'
+task_ids:
+- DEV-11
+keywords:
+- student_only
+- completed
+- RECONCILING
+- recovery
+- material_group_id
+symptom: 原author已完成输出仅因兼容字段被拒绝，后续修复调用未知，业务无法恢复已有有效结果。
+reproduction:
+- 真实a25e7f32任务slot_001原author持久completed且output_valid=false，未知repair保留；当前合同重新解码原run通过。
+root_cause: 缺少从持久completed run重建冻结student输入并重新验证、在RECONCILING下原子保存的受限入口。
+resolution: 新增纯GET恢复服务，重新解码/物化/可信学生检查无FAIL后调用complete_slot显式恢复分支；事务校验原run完成记录、版本、模式、spec/plan/native快照、结果不存在。保留所有旧run
+  refs与未知费用，不重发。
+affected_files:
+- services/exam/student_result_recovery.py
+- services/api/student_recovery_guard.py
+- services/api/job_repository_execution.py
+- tests/test_student_result_recovery.py
+regression:
+- 17项定向学生恢复/生成/worker测试PASS，200行门禁PASS
+- 真实原run只读服务演算得到public-only REVIEW/noFAIL；事务guard读锁校验通过并rollback，未写结果。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS + 实际只读演算；主任务负责真实恢复保存/续跑/最终卷。
+evidence_refs:
+- acceptance-runs/dev11-student-result-recovery-20261019/report.md
+- acceptance-runs/dev11-student-result-recovery-20261019/tests.log
+events:
+- 2026-10-19 不调用模型的已完成结果恢复入口；未知repair保留；未伪造旧output_valid或费用。
+source_hashes:
+  services/exam/student_result_recovery.py: 3bc60e60acc236015f8bfc54a02d3c283b563ce8d14516914d565e6b43d9171a
+  services/api/student_recovery_guard.py: 0d964632133d156acffa65c76932035b6f7a4a6ec487de1ba8841a1286c237c6
+  services/api/job_repository_execution.py: 4409f2b485252d3d3a0b0e6bfefd74f2a3bed5c9aa0e6df8d94d13aa716a64a9
+  tests/test_student_result_recovery.py: b76aba45f1e6933163fe7824b0d26bebf706a88605cd3b031d82a07f57bdcefa

@@ -1,0 +1,65 @@
+"""Record current defects and evidence without declaring whole-paper acceptance."""
+from pathlib import Path
+import yaml
+root=Path.cwd();base='acceptance-runs/dev21-repair-20261026/'
+items=[
+('原生探针改变排字并漏计混合字体行，导致九数成卷失败','reference-layout/source-flow',
+ ['NATIVE_LINEBOX_PROBE_TEXT_CHANGED','QUESTION_REGION_CAPACITY','SOURCE_IMAGE_REGION_PROOF_MISSING'],
+ '九数保存题目后，本地渲染先后在探针、空分栏段和题区度量处失败。',
+ '逐run超链接拆开同格式排字；区域遍历假定所有空段均有绑定；变高但相接的注记行被计为一行，非裁图区域又缺少PDF出现位置证明。',
+ '只合并同格式相邻探针链接，保留全部run；严格识别空结构段和相接行带，按实测空白及折叠段距恢复题区起点；为唯一匹配的非裁图保存出现位置证明。原有文字/墨迹/页数/图片校验保留，新增位置偏差拒绝。',
+ ['services/reference_layout/native_probe_runs.py','services/reference_layout/native_source_flow.py','services/reference_layout/native_source_flow_probe.py','services/reference_layout/native_source_regions.py','services/reference_layout/native_flow_spacing.py','services/reference_layout/native_flow_alignment.py','services/reference_layout/native_source_flow_frames.py','services/reference_layout/native_source_flow_images.py'],
+ ['math9-probe-diff.json','math9-render-report.json','alignment-tests.log']),
+('原版式学生卷丢失卷首指标和印刷分值','workbench/native-public-metadata',
+ ['full_exam_metrics','printed_score','两','prelude-v2'],
+ '地理学生卷卷首被材料提示替代；地理和九数的题组或小题分值未输出。',
+ '源指标词法未包含“两”等有效形式；渲染用简短章节标题替代计分说明，题面公开字段没有恢复原件中独立的分值标记。',
+ '恢复经有限语法证明且与冻结指标一致的元数据；用公开叶题分值汇总原题组分值并核对印刷标记。新增v2来源识别，v1冻结凭据仍按v1重建，不改写旧结构。',
+ ['services/reference_layout/native_public_metadata.py','services/reference_layout/native_score_labels.py','services/reference_layout/native_render.py','services/workbench/native_exam_prelude.py','services/workbench/native_prelude_facts.py','services/workbench/native_prelude_context.py'],
+ ['metadata-tests.log','prelude-tests.log','geo-browser-page6.png']),
+('圆符号字体回退导致相邻中文重叠及缺字','reference-layout/native-text',
+ ['NATIVE_PUBLIC_TEXT_MISSING_IN_PDF','U2299','PingFang'],
+ '九数最终PDF的一个题组开头出现中文重叠，正文字符守恒校验拒绝文件。',
+ '同一PingFang排字跨度内的U+2299触发字体回退问题；仅拆run无效，单独为该符号指定Arial后文字和排布恢复。',
+ '只对圆符号建立独立字体跨度，保留相邻中文的原字体、字号、字符间距和完整文本；继续执行完整PDF字符与版式门禁。',
+ ['services/reference_layout/native_symbol_runs.py','services/reference_layout/native_text.py','tests/test_native_symbol_runs.py'],
+ ['math9-missing-glyphs.json','math9-render-report.json','latest-unit-tests.log']),
+('已有学生题面无法按版本修订且旧文件未及时失效','exam/student-revision',
+ ['student_only','EDIT_REVISION','STALE'],
+ '原版式已有题目需局部修复，但通用编辑校验要求教师答案结构，无法提交纯公开学生候选。',
+ '已实现的版本化编辑路径只调用完整候选校验，缺少student_only分支与关联工作台文件失效。',
+ '按冻结作业模式选择公开候选完整校验，保留旧结果修订表、CAS和发布不可变约束；修订后清除旧有效检查并将旧学生文件置STALE，只允许本地重建。',
+ ['services/exam/student_revision.py','services/api/job_repository_revisions.py','tests/test_student_revision.py'],
+ ['revision-tests.log','geo-edit-receipts.json','math9-text-edits.json','geo-live-files.json']),
+('同一作业重新出文件会覆盖旧学生产物','workbench/generated-file-identity',
+ ['generated_file_identity','content_sha256','immutable'],
+ '原文件ID仅绑定job和格式，文件重建使用replace_existing覆盖同一路径，不满足保留旧产物要求。',
+ '文件身份没有包括输出内容版本。',
+ '新文件ID绑定作业、受众、格式和内容SHA；存储不再覆盖。当前文件投影严格匹配最新渲染报告摘要，旧格式ID只保留兼容读取。',
+ ['services/workbench/generated_file_identity.py','services/workbench/generation_reconcile.py','services/workbench/generated_file_projection.py','tests/test_generated_file_identity.py'],
+ ['geo-live-files.json','artifact-tests.log']),
+('窄屏学生文件名与预览按钮互相挤压','frontend/conversation-files',
+ ['390','preview','download','responsive'],
+ '390像素页面中文件名仅剩极少字符，辅助修复操作长驻占据大部分视口。',
+ '文件图标、标题、状态和两按钮被强制放在同一行；可选修复面板没有折叠状态。',
+ '窄屏文件信息与按钮分行，标题可换行；文件重建和原卷重绑保留可访问的折叠入口，失败时仍直接展开重建。',
+ ['apps/web/src/pages/conversation/ConversationFileCapsule.tsx','apps/web/src/pages/conversation/NativeFileRetryAction.tsx','apps/web/src/pages/conversation/ProcessingStages.tsx','apps/web/src/pages/ConversationalWorkbench.tsx'],
+ ['geo-390-explicit.png','geo-390-layout-fixed.png','frontend-stage-tests.log']),
+('完成的生成任务显示模型未开始或文件失败仍显示运行','workbench/stage-projection',
+ ['run_refs','rendering','COMPLETED','NOT_STARTED'],
+ '六组只读验收发现题目已完成却显示模型未开始；九数文件失败时session task仍显示RUNNING。',
+ '模型阶段只读取单次run字段，遗漏逐槽run_refs；文件失败保存workflow时未同步独立文件阶段task。',
+ '投影读取受信逐槽run标识；仅在仓库确认题目任务COMPLETED时投影本地rendering失败，不更改未知或运行中的作业；移除不必要的来源摘要投影。',
+ ['services/workbench/processing_stages.py','services/workbench/render_failure_projection.py','services/workbench/generation_reconcile.py','services/workbench/native_projection.py'],
+ ['projection-tests.log','stage-tests.log']),
+]
+for i,(title,module,keywords,symptom,cause,resolution,files,evidence) in enumerate(items,1):
+ bid=f'BUG-20261026-{i:03d}';path=root/'progress/bugs'/f'{bid}.yaml'
+ if path.exists():continue
+ record={'schema_version':1,'id':bid,'title':title,'status':'OPEN','module':module,'updated_at':'2026-10-26',
+ 'task_ids':['DEV-21'],'keywords':keywords,'symptom':symptom,'reproduction':['按本轮冻结会话、现有题目与实际文件复现；详见关联验收证据。'],
+ 'root_cause':cause,'resolution':resolution,'affected_files':files,'regression':['已执行所列局部回归；最终六组页面与产物验收完成后再关闭。'],
+ 'verified_at':'','verification':'IN_PROGRESS；离线与局部实际证据见evidence_refs，非六组通过声明。',
+ 'evidence_refs':[base+e for e in evidence],'events':['2026-10-26 独立验收后按用户授权持续修复，保留冻结结构、蓝图、已保存题目和旧UNKNOWN。'], 'source_hashes':{}}
+ path.write_text(yaml.safe_dump(record,allow_unicode=True,sort_keys=False))
+ print(bid)

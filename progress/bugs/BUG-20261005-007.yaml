@@ -1,0 +1,55 @@
+schema_version: 1
+id: BUG-20261005-007
+title: 英语正确选项单词越出冻结词表仍被统一标为REVIEW
+status: FIXED
+module: validators/english-vocabulary
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- english
+- allowed_vocabulary
+- ENGLISH_VOCAB_SCOPE
+- correct_option_ids
+- inflections
+symptom: 真实英语词汇选择题的正确目标词未登记于冻结词表，候选检查却统一标为REVIEW，漏掉可确定的考查范围违背。实际试卷样本仅保留本地证据，不写入云端Bug正文。
+reproduction:
+- 独立真实验收的词表成员检查发现确定越界；具体试卷内容与答案关联仅见本地授权证据路径。
+- 修前直接行为回归中单词选项与嵌套/多选得到REVIEW而预期FAIL，保留failure-before.txt。
+- 独立通用形态probe发现go/went与do/did误判FAIL，原失败保存independent-failure-before.json，未包含实际试卷内容。
+root_cause: english_scope_check只检查OCR词表snapshot绑定与hash，然后恒REVIEW，没有接收候选public选项及教师正确选项引用，漏掉可确定的单词考查越界。
+resolution: 冻结snapshot核验后，仅全部纯文本单词选项的single/multiple choice检查正确词casefold成员，递归材料组叶子。确定未登记的词且无可疑语法或词形解释时FAIL且不可人工豁免；允许词、句子、功能词、缩写、可能注册原型的保守形态继续REVIEW。派生词不能作为词形变化默认放行。新增小helper，结构有效时传候选，CHECKER_VERSION升15，保留其他检查及人工教学复核。
+affected_files:
+- services/exam/english_vocabulary.py
+- services/exam/english_constraints.py
+- services/validators/candidate.py
+- tests/test_english_vocab_membership.py
+- tests/test_english_generation_integration.py
+- tests/fixtures/dev08-english-vocab-original.json
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_english_vocab_membership
+  tests.test_english_constraints tests.test_english_generation_integration tests.test_validators
+  tests.test_question_revisions tests.test_dev08_generation tests.test_review_workflow
+  -v
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-05'
+verification: 51项直接离线回归PASS。实际原生成样本仅从授权隔离库归档版本只读提取并存于本地证据，不使用教师修订样本代替原生成。未读私有推理或答案解析、未调用新模型、未改写历史检查、不代签新真实生成或整体教学验收。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/astra/english-examined-vocabulary-membership.json
+- acceptance-runs/dev-08/review-20261005/backend/english-vocab/bug-search.json
+- acceptance-runs/dev-08/review-20261005/backend/english-vocab/failure-before.txt
+- acceptance-runs/dev-08/review-20261005/backend/english-vocab/tests-after.txt
+- acceptance-runs/dev-08/review-20261005/backend/english-vocab/report.md
+- acceptance-runs/dev-08/review-20261005/backend/english-vocab/independent-failure-before.json
+events:
+- 2026-10-05：root授权确定词汇成员守卫，先按症状搜索；既有024为快照接入根因，新增007记录缺少候选目标词成员检查。
+- 2026-10-05：root批准谨慎形态边界，可能注册原型仅REVIEW，派生词不能误作词形变化；不引入lemma依赖或大规模规则库。
+- 2026-10-05：Astra通用独立probe发现go/went及do/did误判，保留失败后补少量不规则原型映射，新增回归后最终51项PASS。实际试卷内容仅本地保留，不写云端镜像。
+source_hashes:
+  services/exam/english_vocabulary.py: 47f6ff04d0d9e033025cb4cf2afed65741bdf3405ec2a294b856eb0eb4c60854
+  services/exam/english_constraints.py: 90eda52e35a9c0ac00a2368ae78f9696c2381c8cab56434b2c2acb4218ebf0f6
+  services/validators/candidate.py: d8de93c8f9f29e480e3e04d73ef67984318b0fed4dbe1602300b0bf1fc878f8b
+  tests/test_english_vocab_membership.py: 7d1b7f0202e5d50eb185a8b4b4e9ae648023984c79186fa1cbb18a52122e95a4
+  tests/test_english_generation_integration.py: 174263760ef598e89cf8f10874276a20f16b08988d1ebd1d28616a06b050db32
+  tests/fixtures/dev08-english-vocab-original.json: 58fa7c7f0255a585ecc874c5fffcb05bb333696f71f46aaee58a211f01b8cd27

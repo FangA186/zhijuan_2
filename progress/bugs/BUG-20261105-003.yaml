@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261105-003
+title: 恢复Worker后工具路径不完整导致DOCX解析前转换失败
+status: FIXED
+module: local-runtime/converter
+updated_at: '2026-11-05'
+task_ids:
+- DEV-10
+keywords:
+- soffice
+- LibreOffice
+- PATH
+- worker
+symptom: 上传DOCX在预处理立即失败，页面仅显示未知原因。
+reproduction:
+- 启动未含转换器目录PATH的worker；上传DOCX。
+root_cause: launchctl启动环境缺少转换器目录，未显式配置ZHIJUAN_SOFFICE_PATH。
+resolution: 本地.env显式配置现有转换器绝对路径；无活动任务时重启worker。
+affected_files:
+- services/template_documents/source_conversion.py
+- tools/local_generation_service.py
+regression:
+- 最小PATH下隔离转换同名DOCX成功，42867字节输入生成403307字节PDF
+- readyz READY；新账本调用0
+verified_at: '2026-11-05'
+verification: LOCAL_CONVERSION_PASS；浏览器与模型解析未验证。
+evidence_refs:
+- acceptance-runs/worker-converter-path-20261105/report.md
+events:
+- 2026-11-05：配置修复，不改业务代码或重发任务。
+source_hashes: {}

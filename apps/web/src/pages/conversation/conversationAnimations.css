@@ -1,0 +1,116 @@
+/* Conversational Workbench Fluid Animations */
+
+@keyframes circleToPill {
+  0% {
+    width: 32px;
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  65% {
+    width: 220px;
+    transform: scale(1.02);
+  }
+  100% {
+    width: auto;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  }
+}
+
+.anim-circle-to-pill {
+  animation: circleToPill 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-fade-in-up {
+  animation: slideFadeInUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pulse-glow {
+  animation: pulseGlow 2.4s infinite ease-in-out;
+}
+
+/* Size Morph with modern CSS grid */
+.size-morph-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+  opacity: 0;
+}
+
+.size-morph-grid.expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.size-morph-content {
+  overflow: hidden;
+}
+
+/* Reduced motion preference */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes breathing {
+  0%, 100% { opacity: 0.45; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scanning {
+  0% { top: 0%; opacity: 0.8; }
+  50% { opacity: 1; }
+  100% { top: 100%; opacity: 0.2; }
+}
+
+.anim-shimmer {
+  background: linear-gradient(90deg, rgba(228, 228, 231, 0.2) 0%, rgba(228, 228, 231, 0.8) 50%, rgba(228, 228, 231, 0.2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite ease-in-out;
+}
+
+.anim-breath {
+  animation: breathing 2s infinite ease-in-out;
+}
+
+.anim-scan-line {
+  position: absolute;
+  left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #18181b 50%, transparent 100%);
+  animation: scanning 2.4s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-circle-to-pill,
+  .anim-fade-in-up,
+  .anim-pulse-glow,
+  .anim-shimmer,
+  .anim-breath,
+  .anim-scan-line,
+  .size-morph-grid {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    grid-template-rows: 1fr !important;
+  }
+}

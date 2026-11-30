@@ -35,8 +35,7 @@ export class ApiExamFiles extends ApiCurriculum {
         localStorage.setItem('zhijuan_history_exams', JSON.stringify(updated));
         return pub;
       }
-      const err = await res.json().catch(() => ({ detail: '发布门禁检查失败' }));
-      throw new Error(err.detail || '发布门禁检查失败');
+      await this.responseJson(res);
     } catch (e: any) {
       if (this.isMockMode) {
         // Fallback for mock mode
@@ -104,34 +103,33 @@ export class ApiExamFiles extends ApiCurriculum {
   }
 
   /**
-   * 上传试卷模板文件并由后端提取大题结构（需教师核对）。
+   * 上传试卷模板文件或多页试卷图片并由后端提取大题结构（需教师核对）。
    */
-  public async parseExamTemplate(file: File): Promise<ParsedTemplateResult> {
-    const base64Content = await new Promise<string>((resolve, reject) => {
+  public async parseExamTemplate(filesInput: File | File[]): Promise<ParsedTemplateResult> {
+    const files = Array.isArray(filesInput) ? filesInput : [filesInput];
+    if (files.length === 0) {
+      throw new Error('未提供任何试卷文件或图片');
+    }
+
+    const readFileBase64 = (file: File) => new Promise<{ filename: string; content_base64: string }>((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result as string;
-        resolve(result);
-      };
+      reader.onload = () => resolve({ filename: file.name, content_base64: reader.result as string });
       reader.onerror = (err) => reject(err);
       reader.readAsDataURL(file);
     });
 
+    const filePayloads = await Promise.all(files.map(readFileBase64));
+    const body = files.length === 1
+      ? { filename: filePayloads[0].filename, content_base64: filePayloads[0].content_base64, files: filePayloads }
+      : { files: filePayloads };
+
     const res = await fetch(`${this.baseUrl}/exams/templates/parse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        filename: file.name,
-        content_base64: base64Content,
-      }),
+      body: JSON.stringify(body),
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: '模板解析失败' }));
-      throw new Error(err.detail || `模板解析服务返回错误 (${res.status})`);
-    }
-
-    return res.json();
+    return this.responseJson(res);
   }
 
   

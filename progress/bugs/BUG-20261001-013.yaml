@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261001-013
+title: 原卷预览失败时模板确认按钮未跟随阻塞
+status: FIXED
+module: frontend/template-preview
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- PDF
+- PNG
+- 预览失败
+- 确认门禁
+symptom: 预览503未阻塞确认；进一步独立验收发现字体缺失可返回exit0纯白PNG，onLoad仍被当作可用。
+reproduction:
+- 非嵌入Adobe-GB1合成PDF在本机Poppler预览超时，前端原img没有onError处理；结构complete不能证明实际预览已加载。
+root_cause: UI只检查URL；渲染器仅检查exitcode和PNG头，未处理Poppler明确字体/绘制错误，纯白图片仍返回200。
+resolution: UI按每个已访问页加载状态阻塞确认；渲染器识别Syntax Error、Missing language pack、Unknown font
+  tag、No font in show等明确失败并返回503，不把exit0当成功。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateDetails.tsx
+- services/template_search/preview.py
+- tests/test_template_pdf_preview.py
+regression:
+- 实际浏览器验证预览成功才可确认；预览503显示失败原因且禁用确认。
+- .venv/bin/python -m unittest tests.test_template_pdf_preview
+verified_at: '2026-10-01'
+verification: Astra独立实际API与Chrome复测通过：CID字体失败返回503；地区/教材匹配且勾选完整性后，确认仍因预览失败禁用。
+evidence_refs:
+- acceptance-runs/dev-08/pdf-preview-bug-receipt.json
+- acceptance-runs/dev-08/frontend/report.md
+- acceptance-runs/dev-08/astra/preview-blank-evidence.json
+- acceptance-runs/dev-08/astra/preview-blank-response.png
+- acceptance-runs/dev-08/astra/preview-rendering-astra-r3.json
+- acceptance-runs/dev-08/astra/chrome-preview-failure-gate-r3.json
+- acceptance-runs/dev-08/astra/chrome-preview-failure-gate-r3.png
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 根代理对已记录的503失败进行调用链复核；先检索Bug，再补充图像状态门禁。
+- 2026-10-01 Astra新CID夹具复现HTTP200纯白PNG；根代理修renderer已知诊断门禁并保留初始失败证据。
+- 2026-10-01 Astra独立实际浏览器复验通过；原始失败证据保留。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/wizard/TemplateDetails.tsx: c0adf5738f29b4a24882904e5d81a74f32ec9e1eae77f549ea05622e3727d1e7
+  services/template_search/preview.py: aa7a1d91b529692787c39d1bc71998373d03252c8999e25a19a3d43f8b0e0773
+  tests/test_template_pdf_preview.py: b8f56ad9203957f1dbd1a4423952f1c13896b0e001c18ab130dab2640eb2c388

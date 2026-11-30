@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261001-026
+title: 明确限制剩余题面的预览卷被标为完整模板
+status: FIXED
+module: template-search/completeness
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 付费预览
+- 部分展示
+- source_complete
+- 完整性
+symptom: 合成PDF明确声明仅展示前1页且剩余试题付费，仍被API标complete=true，内存确认路径可通过。
+reproduction:
+- Astra通过实际API上传明确部分预览PDF，并在隔离内存repository调用确认；没有修改当前选择。
+root_cause: 完整性只判断页码、题号和题干覆盖，没有处理原件明确说明缺失剩余试题的限制。
+resolution: 对答案区之前的公共题面识别明确部分展示或完整试卷需解锁提示，将source_complete置false并生成阻塞项；普通预览水印、明确免费全卷或仅解析收费不因此拒绝。
+affected_files:
+- services/template_search/question_evidence.py
+- services/template_search/structure.py
+- tests/test_template_preview_restriction.py
+regression:
+- .venv/bin/python -m unittest tests.test_template_preview_restriction
+- Astra同一合成PDF重新上传后不可确认，普通完整预览对照仍可用。
+verified_at: '2026-10-01'
+verification: 两项正负回归PASS，明确部分/解锁限制拒绝，完整预览与仅解析收费通过；真实API待Astra复验。
+evidence_refs:
+- acceptance-runs/dev-08/preview-restriction-search-receipt.json
+- acceptance-runs/dev-08/astra/explicit-preview-restriction-initial.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 Astra独立明确限制负例复现；根代理先检索再补共享完整性判断，保留正常全卷预览对照。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/template_search/question_evidence.py: 221d342f3be5c9ecae0024de4575bf98809b72192a6dcaec467a4d1a67437c24
+  services/template_search/structure.py: a4d7d758a7fa5dc2508c828f2c568ea0997755d112b3ab61273179397c72ec07
+  tests/test_template_preview_restriction.py: c3282973de4a8aa678959fefe6408a49b9ace35d7f337fdcdbbdb101a99b0a0f

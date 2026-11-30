@@ -1,0 +1,163 @@
+schema_version: 1
+task_id: DEV-08
+session_id: ai-template-editor-20261009-backend-pg
+created_at: '2026-10-09T02:37:11+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - services/template_documents/jobs.py
+  - services/template_documents/worker.py
+  - services/template_documents/parse_service.py
+  - services/template_documents/parse_mapping.py
+  - services/template_documents/parse_mapping_issues.py
+  - services/template_documents/validation.py
+  - services/template_documents/repository.py
+  - services/template_documents/proposals.py
+  - services/template_documents/parse_mapping_validation.py
+  - services/template_documents/parse_mapping_issues.py
+  - services/template_documents/draft_private.py
+  - services/template_documents/source_anchors.py
+  - services/template_documents/source_tables.py
+  - services/template_documents/runtime.py
+  - services/template_documents/reconciliation.py
+  - services/worker/jobs.py
+  - services/worker/entrypoint.py
+  - services/hermes_adapter/schema_validator.py
+  - services/hermes_adapter/http_runner.py
+  - services/hermes_adapter/final_payload.py
+  - services/api/routes/template_document_routes.py
+  - contracts/template-document-api.yaml
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - tools/template_parse_schema.py
+  - tools/template_parse_mapping_schema.py
+  - tools/deepseek_json_contract.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_proxy_cli.py
+  - tools/live_budget_proxy_http.py
+  - tools/live_budget_ledger.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_stream_receipts.py
+  - tools/live_budget_status.py
+  - tools/live_budget_receipts.py
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/local-runtime.env.example
+  - tests/test_template_parse_input_limits.py
+  - tests/test_template_parse_map_safety.py
+  - tests/integration/test_template_private_migration_postgres.py
+  - tests/integration/test_template_document_postgres.py
+  - tests/test_template_stream_client_disconnect.py
+  - tests/live_budget_receipt_proxy_cases.py
+  - tests/test_hermes_parser_run_ref.py
+  - tools/raw_api_capture.py
+  - skills/template-parser/SKILL.md
+  - tests/test_template_documents.py
+  - tests/test_template_document_boundaries.py
+  - tests/test_template_document_source_content.py
+  - tests/test_template_private_migration.py
+  - tests/test_template_parse_map_safety.py
+  - tests/integration/test_template_document_postgres.py
+  - tests/integration/test_template_private_migration_postgres.py
+  - tests/integration/test_template_document_postgres.py
+  - tests/integration/test_template_reconciliation_postgres.py
+  - tests/template_document_pg_support.py
+  - tests/live_budget_proxy_shared.py
+  - tests/live_budget_stream_error_cases.py
+  - tests/test_activity_stream.py
+  - tests/test_strict_json_output.py
+  - tests/test_hermes_output_truncation.py
+  - tests/test_live_budget_parser_output_cap.py
+  - tests/test_template_parse_reconciliation.py
+  - tests/test_template_parser_skill_structure.py
+  - tests/test_raw_api_capture.py
+  - apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+  - tests/frontend_template_editor_layout.test.mjs
+  - progress/bugs/BUG-20261009-013.yaml
+  - progress/bugs/BUG-20261009-014.yaml
+  - progress/bugs/BUG-20261009-018.yaml
+  - progress/bugs/BUG-20261009-021.yaml
+  - progress/bugs/BUG-20261009-022.yaml
+  - progress/bugs/BUG-20261009-027.yaml
+  - progress/bugs/BUG-20261009-028.yaml
+  - progress/bugs/BUG-20261009-029.yaml
+  - progress/bugs/BUG-20261009-030.yaml
+  - progress/bugs/BUG-20261009-032.yaml
+  - progress/bugs/BUG-20261009-037.yaml
+  - progress/bugs/BUG-20261009-038.yaml
+  - progress/bugs/BUG-20261009-041.yaml
+  - progress/bugs/BUG-20261009-043.yaml
+  - acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-038-041-initial-snapshot-checkpoint.md
+  - acceptance-runs/dev-08/ai-template-editor-20261009/backend/initial-parse-backfill-readback.json
+bug_ids:
+- BUG-20261009-005
+- BUG-20261009-006
+- BUG-20261009-007
+- BUG-20261009-013
+- BUG-20261009-014
+- BUG-20261009-018
+- BUG-20261009-021
+- BUG-20261009-022
+- BUG-20261009-027
+- BUG-20261009-028
+- BUG-20261009-029
+- BUG-20261009-030
+- BUG-20261009-032
+- BUG-20261009-037
+- BUG-20261009-038
+- BUG-20261009-041
+- BUG-20261009-043
+summary: 后端单次compact全卷map/受信原文hydrate、私有迁移、source failclosed、stream边界、parser-only受信配置、persistent GET-only reconciliation、Run-Ref usage receipt、取消后provider完整终态记账、净化后label hydration、section score review/确认门禁及private initial parse snapshot已实现。两条历史成功parse的v3/v2初稿已在专用DEV-08 acceptance库条件匹配后私有回填。新增80,000 UTF-8-byte总输入限制及完整provider body 200,000-byte pre-reservation拒绝测试；候选模型pro/65536/360秒。第八次真实run使用旧32768帽仍输出截断，usage未落job；BUG022仍OPEN，真实语义正确性未通过。当前100项本地定向回归通过，receipt端到端仅合成验证，待root部署后再做真实运行。
+next_action: root部署本轮BUG-038/041/API修复，Astra部署后复验BUG043实际源定位后desktop/mobile可见性，并对已有主v3与长卷原生结果进行教师UI核对/确认；root同步Bug记录/Notion并决定后续验收。本agent未调用模型。Astra浏览器检查、root/Luna的BUG-025投影链和Notion/DEV-08 finish仍由对应owner负责。
+completed:
+- 健康OOXML来源为144语义段；加入短table_cell locator后compact source输入经root复算约13,749字符/22KB UTF-8。应用接收边界已改为compact JSON总量80,000 UTF-8 bytes，超限拒绝完整参考卷且不截断/拆分；代理严格schema注入后完整provider body上限200,000 bytes、reservation前拒绝。
+- 固定最多32次parser调用；当前批准的parser-only候选为deepseek-v4-pro、每次360秒、受信65536输出token和thinking high；预处理300秒+收尾60秒，source完成后按300+planned_calls*360+60收紧。其他role仍4096/默认thinking不变。
+- root首次真实run在第1/22段因provider parse schema过窄FAILED，3061 tokens已reported；保留旧失败run，不重试或改写记录。
+- 修前第二真实run因final JSON多一个顶层闭合符失败，2213 chars/948 output tokens；source-格式证据见BUG-018，账本旧运行未写finish_reason/content_json_valid；没有证据认定截断。
+- 第三次新cap真实run在4096 output token处finish_reason=length；reservation 869经Astra独立凭据追加对账为TRUNCATED_OUTPUT，原UNKNOWN/native usage缺失历史保留，job保持FAILED且记录13145 token accounting_receipt。
+- 第四次真实map被两个`question_kind=mixed`enum值拒绝；第五次结构质量不足（仅只读结构计数，未采用），BUG-022保持OPEN，root暂停新调用评估系统thinking/high。
+- 第六次thinking-high run严格schema通过且覆盖144/144 source aliases，无重复；strict validator因7个section parent类型不合法拒绝，结果未采用。Skill只修generic parent矩阵，schema/validator不放宽。
+- BUG-014修复后再按BUG-022把模型输出缩为全卷节点/source map；受信层hydrate原文/私有答案/anchors/assets并逐源校验，不再靠跨chunk模型IDmerge。
+- 修复并记录BUG-20261009-013：缺失草稿GET返回404；修前专库API NameError失败证据保留。
+- 新增teacher-only latest parse job metadata读取，支持刷新恢复已有job但不公开原件、proposal或answers。
+- 专库zhijuan_template_editor_20261009_test的9/9 API/Worker FakeParser/FakeReconciler集成通过：202/outbox、answers隔离、CAS/proposal/cancel、资产路由、16k输入拒绝、private来源document→undo→answer迁移、persisted RECONCILING restart GET-only恢复/unknown/failure/late proposal、legacy source_revision和changed revision拒绝。
+- 每个测试psycopg连接经current_database断言；来源连接先断言host=127.0.0.1、dbname=zhijuan_local再替换目标db；无模型key，结束pg-test遗留job=0且恢复current selection/job基线。
+- BUG038/041：43项parser/document boundary回归通过；独立PG/API FakeParser 3项通过，含section score null的HTTP confirm 422、教师显式补分后HTTP200、AI初稿快照在draft编辑和late proposal adopt后保留且不经public job API泄露。
+- DEV-08 acceptance DB两条历史成功任务在current draft/output version与source_revision严格相等时补留initial_parse_result：主卷v3 job04aa795d、长卷v2 job27b846e；事务仅更新generation_jobs私有JSON，读回与版本化draft/private answers完全一致。摘要证据见initial-parse-backfill-readback.json。
+- 对运行API50216的GET parse-job只读检查返回502，因此没有宣称当前部署公开接口已readback；root提醒该端口不是当前API8018。BUG043布局Harness/build PASS，实际Astra点击复验待部署后执行。
+- 本次100项compact-map/receipt组合定向测试曾PASS；新增BUG-037后另有client disconnect/stream invalid/truncation/proxy回归通过。覆盖provider DONE+有效JSON之后BrokenPipe仍保存真实usage，缺DONE仍保持UNKNOWN。专库9项PG/API/Worker FakeParser/FakeReconciler此前PASS；本次未改数据库逻辑。
+pending:
+- BUG-037使用Astra真实取消日志和本地合成BrokenPipe回归；reservation 877保持UNKNOWN旧记录，job保持CANCELLED。本地回归不代替部署后新取消job验收。
+- 真实浏览器角色/桌面/窄屏验收由Astra执行；长卷结构归并仍待真实模型验证。
+- 主卷真实run尚未达到结构覆盖验收；下一次调用策略/归档由root决定。本backend未触发模型调用。
+- Notion同步和DEV-08 finish由root完成；不改全局work/feature状态。
+decisions:
+- 32是hard cap；超限失败不截断、不进行第一次模型调用；未知结果仍对账不重发。
+- provider usage reservation与Hermes业务job状态分离：客户端取消/写失败不重放解析或复活job；仅当proxy已读到`[DONE]`、严格JSON已验证、finish reason为正常终态时，BrokenPipe后可记录provider SUCCEEDED和usage。缺`[DONE]`、无效JSON或截断仍走原UNKNOWN/INVALID/TRUNCATED分类。
+- 初始AI稿只存内部template parse job snapshot，由安全公共字段allowlist排除；teacher edit只改变版本化draft/private answers，不能覆盖initial_parse_result。历史回填仅在输出版本仍为current、source_revision匹配时进行。
+- section score null既生成field unresolved又是服务端确认硬门，教师明确输入分值并通过section subtotal校验后可确认；不从leaf猜测或均摊。
+- parser的候选模型/预算由可信配置固定为pro/65536/360s，仅限唯一system parser role；所有其他role仍flash/4096。Hermes仅在parser system instructions附加服务端task_ref；proxy只在唯一合法Run-Ref下bind精确reservation，提供只读GET receipt，runtime匹配task_ref/role/model后才补usage。parser invalid output不重试；缺marker在reservation前拒绝，known bind failure记NOT_DISPATCHED。未知native结果仍只GET持久run_id，绝不使用outbox/POST重发。
+- 整卷compact JSON超过80,000 UTF-8 bytes或prepared provider request超过200,000 bytes均拒绝完整解析，不拆卷、不截断、不分段merge，也不按oracle注入预期题数或结构规则。
+- 文本source要求逐段全量保留；内嵌图像以匹配asset_ref确实保留为准，OCR提示不强制进入画面文本；unclassified仍保留在私有review区。
+- cancel请求运行中先RECONCILING；完整AI结果在cancel迟到或draft CAS冲突时保留为私有proposal，只有当前ETag人工采用。
+- 集成测试只写专用测试库，结束时清理自身模板/job/outbox并恢复current selection/current job原值。
+failed_approaches:
+- 第一轮真实专库/API/worker测试复现`get_draft`调用未定义`_required` NameError；修复后完整集成通过，失败日志见api-draft-get-failure-before.txt。
+- 33-chunk合成来源证明超过32次会在FakeParser第一次调用前失败；没有尝试静默截断。
+- 首次全卷输出使用模型文本标题与源段不符，触发title confirmation阻断；合成FakeParser改为源内title，生产mapping的非来源标题会清空并生成field unresolved。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/api-draft-get-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-undefined-required.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-018-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-028-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-reconciliation-030.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/live-primary-16384-schema-diagnostic.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/live-primary-thinking-diagnostic.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r021-classification-summary.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r021-classification-summary.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import os
 import re
 import tempfile
@@ -42,10 +43,16 @@ def render_counting_rods(spec: dict) -> tuple[bytes, str]:
 
 
 def save_diagram(spec: dict) -> dict[str, str]:
-    svg, alt = render_counting_rods(spec)
+    if isinstance(spec, dict) and spec.get('kind') == 'counting_rods':
+        svg, alt = render_counting_rods(spec)
+        extension = 'svg'
+    else:
+        from .diagram_public_render import render_public_diagram
+        svg, alt = render_public_diagram(spec)
+        extension = 'png'
     asset_id = hashlib.sha256(svg).hexdigest()
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
-    path = ASSET_DIR / f"{asset_id}.svg"
+    path = ASSET_DIR / f"{asset_id}.{extension}"
     # Write once and atomically; a crash cannot leave a partial published SVG.
     if not path.exists():
         temporary: Path | None = None
@@ -62,18 +69,37 @@ def save_diagram(spec: dict) -> dict[str, str]:
                 temporary.unlink(missing_ok=True)
     if path.read_bytes() != svg:
         raise ValueError("Diagram asset hash collision or corruption")
+    if extension == 'png':
+        metadata = {"renderer": "zhijuan.public_diagram.v1", "spec": spec,
+            "alt": alt, "sha256": asset_id}
+        metadata_path = ASSET_DIR / f"{asset_id}.json"
+        encoded = json.dumps(metadata, ensure_ascii=False, sort_keys=True).encode()
+        if not metadata_path.exists():
+            with tempfile.NamedTemporaryFile(dir=ASSET_DIR, suffix=".tmp", delete=False) as file:
+                metadata_tmp = Path(file.name)
+                file.write(encoded)
+            try:
+                os.link(metadata_tmp, metadata_path)
+            except FileExistsError:
+                pass
+            finally:
+                metadata_tmp.unlink(missing_ok=True)
+        if metadata_path.read_bytes() != encoded:
+            raise ValueError("Diagram metadata collision or corruption")
     return {"type": "asset", "asset_id": asset_id, "alt": alt}
 
 
 def load_diagram(asset_id: str) -> bytes | None:
     if not isinstance(asset_id, str) or not ASSET_ID.fullmatch(asset_id):
         return None
-    path = ASSET_DIR / f"{asset_id}.svg"
-    try:
-        data = path.read_bytes()
-    except OSError:
-        return None
-    return data if hashlib.sha256(data).hexdigest() == asset_id else None
+    for extension in ("svg", "png"):
+        try:
+            data = (ASSET_DIR / f"{asset_id}.{extension}").read_bytes()
+        except OSError:
+            continue
+        if hashlib.sha256(data).hexdigest() == asset_id:
+            return data
+    return None
 
 
 def diagram_asset_matches(asset_id: str, alt: str) -> bool:
@@ -83,6 +109,17 @@ def diagram_asset_matches(asset_id: str, alt: str) -> bool:
     data = load_diagram(asset_id)
     if data is None:
         return False
+    from .diagram_public_render import PREFIX, render_public_diagram
+    if alt.startswith(PREFIX):
+        try:
+            metadata = json.loads((ASSET_DIR / f"{asset_id}.json").read_text())
+            if (metadata.get('renderer') != 'zhijuan.public_diagram.v1'
+                    or metadata.get('sha256') != asset_id or metadata.get('alt') != alt):
+                return False
+            expected, expected_alt = render_public_diagram(metadata['spec'])
+        except (OSError, ValueError, TypeError, KeyError):
+            return False
+        return data == expected and alt == expected_alt
     prefix = "算筹纵式记数："
     if not alt.startswith(prefix):
         return False
@@ -100,31 +137,44 @@ def diagram_asset_matches(asset_id: str, alt: str) -> bool:
     return data == expected_svg and alt == expected_alt
 
 
-def materialize_candidate(candidate: dict) -> dict:
-    """Replace author diagram specs with server-issued asset references."""
+def materialize_public_candidate(candidate: dict) -> dict:
+    """Materialize the public subtree only; never require or create answers."""
     result = copy.deepcopy(candidate)
 
-    def blocks(items: list) -> list:
+    def blocks(items):
         rendered = []
         for block in items:
             if block["type"] == "diagram":
                 rendered.append(save_diagram(block["spec"]))
             elif block["type"] == "asset":
-                # The author has no asset minting tool and may not invent IDs.
                 raise ValueError("Author supplied an unresolved asset reference")
             else:
                 rendered.append(block)
         return rendered
 
-    def question(node: dict) -> None:
+    def question(node):
         node["prompt"] = blocks(node["prompt"])
         for option in node["options"]:
             option["content"] = blocks(option["content"])
         for child in node["children"]:
             question(child)
-
     question(result["public"])
+    return result
+
+
+def materialize_candidate(candidate: dict) -> dict:
+    result = materialize_public_candidate(candidate)
     for answer in result["private"]["answers"]:
         if any(block["type"] in {"asset", "diagram"} for block in answer["solution"]):
             raise ValueError("Private solution diagrams are not supported")
     return result
+
+
+def load_native_diagram_png(asset_id, alt):
+    """Trusted PNG resolver; legacy rods remain SVG and explicitly unsupported here."""
+    if not diagram_asset_matches(asset_id, alt):
+        raise ValueError("Public diagram integrity failed")
+    data = load_diagram(asset_id)
+    if not data or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Native PNG conversion unsupported for this diagram")
+    return data

@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261028-016
+title: 教材目录只显示前60本且没有继续加载入口
+status: FIXED
+module: frontend/textbook-selection
+affected_files:
+- apps/web/src/pages/conversation/InlineTextbookSelector.tsx
+- apps/web/src/pages/conversation/useFullTextbookCatalogue.ts
+- tests/frontend_textbook_catalogue.test.mjs
+task_ids: [DEV-14]
+updated_at: '2026-10-28'
+keywords: [教材, 截断, 滚动, 可见目录, 分页]
+symptom: 教材封面列表只加载前60本，无法通过继续滚动浏览其余可见教材，版本筛选也仅覆盖已加载部分。
+reproduction:
+- 本地只读 API 的 visible 总数为1727，但选择器请求 limit=60；用户页面滚动到底没有下一批。
+root_cause: useTextbookSelection 固定限制60条，接口只支持 limit 不支持 offset，界面没有增量展示和结束提示。
+resolution: 选择器只读获取完整匹配的可见目录，客户端每次渲染30条，滚动到底自动追加，并保留加载更多按钮、搜索与全结果版本筛选；请求失败可重试，过期响应不能覆盖新搜索。原教材选择状态与表单逻辑不改。
+regression:
+- node --test tests/frontend_textbook_catalogue.test.mjs tests/frontend_textbook_selection.test.mjs tests/frontend_conversation_regions.test.mjs tests/frontend_guidance_hot_refresh.test.mjs
+- npm --prefix apps/web run build
+verified_at: '2026-10-28'
+verification: PARTIAL；真实桌面滚动30到60到90、搜索筛选和选教材通过，窄屏选择可见；未逐条浏览完整目录或提交真实生成。
+evidence_refs: [acceptance-runs/dev14-textbook-scroll-20261028/report.md]
+events:
+- 2026-10-28 用户发现滚动到底无后续教材；与 BUG-20261027-011 的手动选教材根因不同。
+source_hashes: {}

@@ -47,10 +47,24 @@ class RunsTransportTests(unittest.TestCase):
         self.assertEqual(result.error_code, "HERMES_PARTIAL")
 
     def test_author_output_needs_candidate_schema(self):
-        adapter, _ = self.adapter({"run_id": "run_test", "status": "completed", "completed": True, "output": "{}"})
-        result = adapter.run_stage(request("author"))
+        usage = {"input_tokens": 23, "output_tokens": 7, "total_tokens": 30, "cache_read_tokens": 5}
+        adapter, _ = self.adapter({"run_id": "run_test", "status": "completed", "completed": True,
+                                   "output": "{}", "usage": usage})
+        events = []
+        result = adapter.run_stage(request("author"), emit_event=events.append)
         self.assertEqual(result.status, "FAILED")
         self.assertTrue(result.error_code.startswith("HERMES_OUTPUT_INVALID"))
+        self.assertEqual(result.usage, usage)
+        completions = [event for event in events if event["event"] == "hermes_run_completed"]
+        self.assertEqual(len(completions), 1)
+        self.assertEqual(completions[0]["usage"], usage)
+        self.assertEqual(completions[0]["run_id"], "run_test")
+        self.assertEqual(completions[0]["native_status"], "completed")
+        self.assertTrue(completions[0]["native_completed"])
+        self.assertFalse(completions[0]["partial"])
+        self.assertFalse(completions[0]["output_valid"])
+        self.assertEqual(completions[0]["decode_error_code"], result.error_code)
+        self.assertNotIn("output", completions[0])
 
     def test_missing_completion_flag_stays_unknown(self):
         adapter, _ = self.adapter({"run_id": "run_test", "status": "completed", "output": "{}"})

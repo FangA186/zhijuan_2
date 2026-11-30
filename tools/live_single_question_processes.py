@@ -45,7 +45,7 @@ def child_env(*, broker: str | None = None) -> dict[str, str]:
         "ZHIJUAN_BUDGET_PROXY_TOKEN": os.getenv("ZHIJUAN_BUDGET_PROXY_TOKEN", ""),
         "ZHIJUAN_RUNTIME_ID": ACCEPT_RUNTIME_ID,
         "ZHIJUAN_SKIP_DOTENV": "1",
-        "ZHIJUAN_DEEPSEEK_MODEL_ID": os.getenv("ZHIJUAN_DEEPSEEK_MODEL_ID", "deepseek-flash"),
+        "ZHIJUAN_GPT_MODEL_ID": os.getenv("ZHIJUAN_GPT_MODEL_ID", "deepseek-flash"),
         "ZHIJUAN_HEARTBEAT_TTL_SECONDS": os.getenv("ZHIJUAN_HEARTBEAT_TTL_SECONDS", "20"),
     }
     if broker:

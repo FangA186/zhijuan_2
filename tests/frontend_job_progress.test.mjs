@@ -10,7 +10,8 @@ const jobProgressHelpersSrc = readFileSync(join(srcDir, 'pages', 'job-progress',
 const jobProgressStreamSrc = readFileSync(join(srcDir, 'pages', 'job-progress', 'useJobProgressStream.ts'), 'utf8');
 const jobProgressHeaderSrc = readFileSync(join(srcDir, 'pages', 'job-progress', 'JobProgressHeader.tsx'), 'utf8');
 const workbenchSrc = ['ExamPaperWorkbench.tsx', 'ExamPaperSingleChoice.tsx',
-  'ExamPaperMultipleChoice.tsx', 'ExamPaperFillBlank.tsx', 'ExamPaperSolution.tsx']
+  'ExamPaperMultipleChoice.tsx', 'ExamPaperFillBlank.tsx', 'ExamPaperSolution.tsx',
+  'WorkbenchProgressSlots.tsx', 'WorkbenchGenerationActivity.tsx']
   .map((name) => readFileSync(join(srcDir, 'pages', name === 'ExamPaperWorkbench.tsx' ? name : join('exam-paper', name)), 'utf8')).join('\n');
 const statusBadgeSrc = readFileSync(join(srcDir, 'components', 'StatusBadge.tsx'), 'utf8');
 
@@ -30,9 +31,10 @@ test('task status enum covers all backend statuses and never collapse them into 
 });
 
 test('ssE reconnect sequence is GET-first; never a POST start as reconnect', () => {
-  // 重连路径只调用 getCurrentJob（GET 对账），不出现 startGenerationJob
+  // 现行教师活动快照走 getJobActivity（GET 对账），不能调用付费启动入口。
   const reconnectBlock = jobProgressStreamSrc.slice(jobProgressStreamSrc.indexOf('reconcileAndSubscribe'), jobProgressStreamSrc.indexOf('handleManualReconnect'));
-  assert.match(reconnectBlock, /getCurrentJob/);
+  assert.match(reconnectBlock, /await api\.getJobActivity\(\)/);
+  assert.ok(reconnectBlock.indexOf('getJobActivity()') < reconnectBlock.indexOf('openStream()'));
   assert.doesNotMatch(reconnectBlock, /startGenerationJob|generation-jobs['\"]/);
   // 整个页面仅在用户显式操作区（本页没有开始按钮）之外不得调用 startGenerationJob
   assert.doesNotMatch(jobProgressStreamSrc, /startGenerationJob/);

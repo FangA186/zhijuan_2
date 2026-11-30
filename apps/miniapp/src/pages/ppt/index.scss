@@ -1,0 +1,90 @@
+@import '../../styles/tokens.scss';
+
+.zj-ppt-hero {
+  margin-bottom: 10px;
+}
+
+.zj-ppt-sub {
+  font-size: 13px;
+  color: $muted;
+}
+
+.zj-ppt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.zj-ppt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zj-ppt-counts {
+  display: flex;
+  gap: 8px;
+}
+
+.zj-ppt-count {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid $line;
+  font-size: 13px;
+  color: $ink-soft;
+}
+
+.zj-ppt-count-on {
+  background: $ink;
+  border-color: $ink;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.zj-ppt-refs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zj-ppt-attach-row {
+  display: flex;
+  gap: 8px;
+}
+
+.zj-ppt-attach-btn {
+  flex: 1;
+  height: 38px;
+  font-size: 12px;
+}
+
+.zj-ppt-job {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zj-ppt-job-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zj-ppt-job-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zj-ppt-job-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,39 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+source_hashes: {}
+id: BUG-20261020-007
+title: 语义校正输入漏传冻结学生分界及逐组件完整覆盖要求
+module: workbench/semantic_rebind_input
+keywords:
+- student_section_id
+- frozen_manifest
+- ROLES_INCOMPLETE
+- component_roles
+symptom: 真实模型completed但student_section_id=null触发SOURCE_CHANGED，尾三个table role缺失。
+reproduction:
+- c1d10855模型返回47988tokens；原section xml-p141，提案null；bindings134非context原子仅131roles。
+root_cause: Skill要求原样保留分界但runtime输入未给冻结值；长表尾段完整覆盖缺明确受信part roster，unmapped空段还产生误导提示。
+resolution: 加入仅source_sha256/student_section_id的frozen_manifest、受信134总数与128逐part/图片覆盖清单；移除manifest外空段正文与提示；Skill明确照传、自检，不改真实提案或source
+  guard。
+affected_files:
+- services/workbench/native_semantic_compiler.py
+- services/workbench/semantic_private_input.py
+- services/workbench/semantic_selector_contract.py
+- skills/template-semantic-rebind/SKILL.md
+- tests/test_semantic_frozen_manifest.py
+regression:
+- 22项冻结元数据/运行时/隐私/流程定向通过；实际下一请求明确包含xml-p141与134count。
+- 真实第三次语义校正cd57dde8经原流程采纳：structure4/profile2，冻结xml-p141、134组件、29编号和6图；不是成卷视觉验收。
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-semantic-frozen-manifest-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/attempt1-proposal.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/attempt2-task.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/v2-adopted.json
+events:
+- 2026-10-20 实际下一call398e已发出；是否真实采纳仍待单独记录，离线修复不代表试卷完成。
+- 2026-10-20 后续真实采纳已确认，前条等待描述是历史快照；学生卷视觉验收另行进行。

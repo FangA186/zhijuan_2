@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261001-010
+title: 搜索任务刷新恢复后补充提示输入为空
+status: FIXED
+module: frontend/template-search
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 搜索提示
+- 刷新恢复
+- 草稿
+- prompt
+symptom: 真实搜索刷新后同一job恢复但补充提示textarea为空，教师无法接着原提示调整新一轮搜索。
+reproduction:
+- 第二步填写补充提示并发起搜索，刷新页面后回到第二步，输入为空而服务端request.prompt仍存在。
+root_cause: 补充提示仅在RegionalTemplatePanel的useState中保存，任务恢复没有恢复输入。
+resolution: 每次输入保存本地草稿；无本地草稿时从恢复任务的已冻结request.prompt补回，保留教师后续编辑。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- apps/web/src/types/regionalTemplate.ts
+regression:
+- 真实页面输入提示、刷新后回第二步，核对同job和输入均保留，刷新期间没有POST。
+verified_at: '2026-10-01'
+verification: GPT-6-Astra Max独立Chrome真实复测通过；补充提示刷新完整恢复且0 POST，用量仅显示数值token，未出现元数据字符串拼接。
+evidence_refs:
+- acceptance-runs/dev-08/search-usage-bug-receipt.json
+- acceptance-runs/dev-08/astra/chrome-search-02-reload-network.json
+- acceptance-runs/dev-08/astra/chrome-prompt-restoration-r2.json
+- acceptance-runs/dev-08/astra/chrome-prompt-refresh-network.json
+- acceptance-runs/dev-08/astra/chrome-narrow-usage-and-prompt-fixed.png
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 Astra真实浏览器发现；根代理先Bug检索，再增加本地草稿和服务端快照恢复。
+- 2026-10-01 Astra独立真实复测通过并保存桌面/窄屏与网络证据。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx: 36135d9ba1e62351924069b00c0c47b8df8683859a8e442e6caec386be9f7674
+  apps/web/src/types/regionalTemplate.ts: 74faa246a45cb64b7111d045e85a47db61d6ab9cfb619b583e99c00b9b224db2

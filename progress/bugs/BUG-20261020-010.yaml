@@ -1,0 +1,43 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+source_hashes: {}
+id: BUG-20261020-010
+title: 结构与语义profile更新后仍展示旧v1生成排版检查证据
+module: workbench/structure_evidence
+keywords:
+- stale_evidence
+- structure_version
+- semantic_profile_digest
+- render_fit_report
+- invalidation
+symptom: 结构v4/profile v2已采纳，但workflow仍残留旧v1 render_fit_report及教师复核状态/计数，当前页面投影可能将历史生成检查误作为新结构证据。
+reproduction:
+- 读取真实语义v2采纳快照v2-adopted.json：structure_version=4而workflow中仍带旧render_fit_report，其manifest绑定属于旧v1。
+- 比较当前native source/manifest/structure/profile绑定与旧报告；缺绑定或任一不匹配的报告均不得显示为当前检查。
+root_cause: save_structure只失效确认、授权和规划字段，未同步清除旧生成检查及复核状态；snapshot投影也未按source_sha256、manifest_digest、structure_version和semantic_profile_digest验证报告属于当前结构。
+resolution: 保存结构时清除旧render_fit_report、教师复核状态/计数、file_job_id、失败信息、结构确认与旧授权规格版本，保留draft配置和历史文件。snapshot按源/manifest/结构/profile绑定只读隐藏旧或缺绑定报告，不SQL改写既存session、不伪造新PASS；后续native成功或溢出报告写入相同版本绑定。
+affected_files:
+- services/workbench/structure_evidence.py
+- services/workbench/upload_repository.py
+- services/workbench/snapshot.py
+- services/workbench/native_generated.py
+- tests/test_structure_evidence_invalidation.py
+- tests/test_native_generated.py
+regression:
+- 23项离线PASS，无跳过，200行门禁PASS；覆盖保存时失效、只读隐藏且输入不变、四项绑定逐字段不匹配、新报告保留、历史文件保留和非native兼容。
+- 本轮只读实际GET HTTP200：session46、structure4，render_fit_report及旧教师复核状态/计数均未投影；仅验证旧证据失效，不是新成卷检查。
+- 未执行浏览器点击或APP-E2E，不以假机械结果或liveGET推导真实PDF、教学质量或视觉验收通过。
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-structure-evidence-invalidation-20261020/report.md
+- acceptance-runs/dev11-structure-evidence-invalidation-20261020/tests.log
+- acceptance-runs/dev11-structure-evidence-invalidation-20261020/live-get-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/v2-adopted.json
+events:
+- 2026-10-20 真实v2采纳后发现历史v1 render_fit_report仍附在workflow，登记独立版本证据缺陷。
+- 2026-10-20 保存失效、snapshot版本绑定过滤及新native报告绑定实现完成，23项离线PASS；浏览器未验证。
+- 2026-10-20 只读GET确认实际structure4会话不再展示旧报告和教师复核字段；保留OFFLINE_PASS，不声明APP-E2E或新生成报告PASS。

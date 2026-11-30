@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261001-002
+title: 模板规划接受越出教师已确认范围的考点
+status: FIXED
+module: blueprint/generation
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 模板
+- taught_scope
+- 考点越界
+- 规划
+symptom: 数学规格选择代数范围但将section标为概率时，模板路径仍生成越界题槽。
+reproduction:
+- 修改DEV-08数学合成规格为taught_scope.topics=[已选代数考点]、section.topics=[未选择的概率考点]，带确认模板调用BlueprintGenerator.generate。
+- 初次独立复现见acceptance-runs/dev-08/astra/generation-boundaries-initial.json的ASTRA-GEN-01。
+root_cause: 模板路径直接进入_template_slots._topic_choices，未检查section.topics是否为taught_scope子集；非模板生成器已有校验，信任检查分叉。
+resolution: 新增共享scoped_section_topics并让模板与普通规划调用；复用TopicAllocator的清理规则，同时拒绝越界和通用占位考点。
+affected_files:
+- services/blueprint/generator.py
+- services/blueprint/template_slots.py
+- services/blueprint/topic_scope.py
+regression:
+- .venv/bin/python -m unittest tests.test_dev08_generation_boundaries tests.test_blueprint_engine
+  -v
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python acceptance-runs/dev-08/astra/independent_generation_checks.py
+  ../generation/generation-boundaries-fixed.json
+verified_at: '2026-10-01'
+verification: GPT-6-Luna-Max本地合成自检5项PASS；Astra第二轮独立合成复测5项PASS；直接调用方离线回归42项PASS；未执行真实命题或浏览器验收。
+evidence_refs:
+- acceptance-runs/dev-08/astra/generation-boundaries-initial.json
+- acceptance-runs/dev-08/generation/generation-boundaries-fixed.json
+- acceptance-runs/dev-08/astra/generation-boundaries-astra-r2.json
+- acceptance-runs/dev-08/generation/report.md
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：搜索回执未匹配BUG-20260928-001；对照其“通用标签污染教材范围”根因后判断为不同缺陷。本次是模板规划分支缺少范围校验，故新建ID。
+- 2026-10-01：按合成失败修复；模板与普通规划均拒绝越界，独立复测PASS。
+- 2026-10-01：将实现代理GPT-6-Luna-Max自检与Astra独立第二轮复测分开归档，避免执行者归属混淆。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  services/blueprint/generator.py: b549b8fdb977cb60939c39466b65742c5fab79b798945aaa30b644a1d2b0e10b
+  services/blueprint/template_slots.py: 8625a478d81474253ea4d55c961be8cc556907e99b2e6e38919dd4c3ebe3af24
+  services/blueprint/topic_scope.py: 192ae3c313e405279ce8b2f2da3abc76d80c75b5c02a6dd26d06fb0adef3456a

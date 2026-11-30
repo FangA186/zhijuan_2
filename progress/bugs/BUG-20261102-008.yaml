@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261102-008
+title: 新增题目模型提案的插入节点格式约束缺失
+status: FIXED
+module: draft-first/editor
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- 新建流程
+- draft-first
+- draft-first/editor
+symptom: 页面修改副本时模型将insert_node字段摊平，三次候选均被服务端拒绝。
+reproduction:
+- 页面修改副本时模型将insert_node字段摊平，三次候选均被服务端拒绝。
+root_cause: 模型操作schema只约束为object，Skill没有node嵌套示例，无法给出正确插入结构。
+resolution: paper-operation schema明确四种操作和完整节点字段；Skill提供父子插入与授权范围示例；真实副本df1a3e2d一次生成并在页面应用成功。
+affected_files:
+- contracts/paper-operation-v1.schema.json
+- skills/paper-editor/SKILL.md
+- tests/test_draft_editor_operation_contract.py
+regression:
+- acceptance-runs/draft-reference-layout-production-20261102/editor-contract-tests.log
+- tests/test_draft_editor_operation_contract.py
+verified_at: '2026-11-02'
+verification: 见新入口报告，逐层记录，未完成真实正向验证不标整体通过。
+evidence_refs:
+- acceptance-runs/new-session-entry-20261102/REPORT.md
+- acceptance-runs/new-session-entry-20261102/change-impact.md
+- acceptance-runs/draft-reference-layout-production-20261102/ui-copy/fixture.json
+- acceptance-runs/draft-reference-layout-production-20261102/editor-contract-tests.log
+events:
+- 2026-11-02：按用户真实页面反馈复现并修复，保留原任务与历史内容。
+source_hashes: {}

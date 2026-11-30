@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261028-002
+title: 原生绑定因页眉旧关系被本地拒绝，有效模型候选被丢弃
+status: FIXED
+module: reference_layout/native_headers
+affected_files:
+- services/reference_layout/native_headers.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 原生绑定
+- 页眉
+- 关系
+- NATIVE_HEADER_RELATION_UNSUPPORTED
+- revalidate
+symptom: 长郡语文卷原生绑定返回 completed，但本地编译报 NATIVE_HEADER_RELATION_UNSUPPORTED，整个候选被判 HERMES_NATIVE_BINDING_REJECTED；会话没有
+  native_template，无法进入生成。
+reproduction:
+- POST /v1/workbench/sessions/{id}/native-binding authorize_model=true
+- 读取 job native_rejection_diagnostic
+root_cause: 'rebuild_header 为安全起见拒绝任何带 r: 命名空间属性的页眉。但重建函数本来就生成一棵全新的极简页眉树，旧关系（超链接、旧图片
+  id）不可能保留；拒绝把可用候选误判为不可用。'
+resolution: 删除对该类旧关系的拒绝，保留 drawing/object/instrText 的硬失败与样式白名单；新增 4 项单测覆盖“旧关系被丢弃、字段仍失败、危险样式仍失败”。并用已存候选做本地重校验（authorize_model=False
+  + revalidate_job_id），不重调模型。
+regression:
+- .venv/bin/python -m pytest tests/test_native_header_relations.py -q
+verification: 已存候选从不可编译变为 compile_initial_binding 成功；本地重校验 job e8f92982 COMPLETED，native_template
+  保存，native_layout=DRAFT_ONLY_READY；未新增模型费用。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- tests/test_native_header_relations.py
+events:
+- 2026-10-28 长郡第三次绑定发现；放宽后本地重校验成功并进入规划。
+source_hashes:
+  services/reference_layout/native_headers.py: 8496d202b5d72496d7688b62e3744225ab15b2342f9d1f2d8f1b0d53d9e2954c

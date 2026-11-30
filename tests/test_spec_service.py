@@ -53,13 +53,20 @@ class SpecValidationTests(unittest.TestCase):
                     SpecService.update_spec(spec)
                 update.assert_not_called()
 
-    def test_projects_ui_sidecar_outside_canonical(self):
+    def test_persists_template_and_chinese_constraints_as_canonical_fields(self):
         self.spec["material_id"] = "textbook-1"
+        self.spec["subject_code"] = "zh"
+        self.spec["subject_label"] = "语文"
+        self.spec["taught_scope"]["topics"] = []
+        self.spec["sections"][0]["topics"] = []
+        self.spec["chinese_config"] = {"poetry_list": ["《赤壁赋》"], "writing_prompt": "写成长经历"}
+        self.spec["textbook_cover"] = "cover.png"
         with patch("services.exam.spec_service.store.update_spec", return_value={}) as update:
             SpecService.update_spec(self.spec)
         canonical = update.call_args.args[0]
-        self.assertNotIn("material_id", canonical)
-        self.assertEqual(update.call_args.kwargs["sidecar"], {"material_id": "textbook-1"})
+        self.assertEqual(canonical["material_id"], "textbook-1")
+        self.assertEqual(canonical["chinese_config"], self.spec["chinese_config"])
+        self.assertEqual(update.call_args.kwargs["sidecar"], {"textbook_cover": "cover.png"})
 
     def test_rejects_unlisted_capability(self):
         with self.assertRaisesRegex(ValueError, "unsupported capability"):

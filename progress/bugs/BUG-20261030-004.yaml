@@ -1,0 +1,58 @@
+schema_version: 1
+id: BUG-20261030-004
+title: 需求理解只有静态等待文字且头部误报试卷生成中
+status: FIXED
+module: workbench/requirements-progress
+updated_at: '2026-10-30'
+task_ids:
+- DEV-22
+keywords:
+- 需求理解
+- 进度
+- loading
+- 错误
+- 暂停
+symptom: 需求理解运行很久，界面只有静态文字；头部显示试卷生成中，用户无法区分进展、停滞和报错。
+reproduction:
+- 用户会话95d6截图与初始API：requirements RUNNING但guidance.status_label为试卷生成中。
+root_cause: 工作流通用RUNNING分支覆盖需求阶段；需求投影缺少分块进度和更新时间，界面未呈现运行活性与连接新鲜度。
+resolution: 需求状态分支独立，新增安全只读进度字段；转圈和阶段时间提示，终态/断连/长时间无进展停止盲目动画并说明状态。
+affected_files:
+- services/requirements/progress.py
+- services/requirements/projection.py
+- services/workbench/guidance.py
+- apps/web/src/types/requirements.ts
+- apps/web/src/pages/conversation/requirementsActivityState.ts
+- apps/web/src/pages/conversation/RequirementsProgressIndicator.tsx
+- apps/web/src/pages/conversation/RequirementsReview.tsx
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/WorkbenchRail.tsx
+- apps/web/src/pages/conversation/WorkbenchProgress.tsx
+- apps/web/src/pages/conversation/workbenchStatus.ts
+regression:
+- .venv/bin/python -m pytest tests/test_requirements_progress.py tests/test_requirements_worker.py
+  tests/test_requirements_validation.py -q
+- node --test tests/frontend_requirements_activity.test.mjs tests/frontend_workbench_status.test.mjs
+verified_at: '2026-10-30'
+verification: 14后端11前端及构建/200行通过；真实任务从RUNNING观察到PAUSED，页面错误可见且停止动画；合成状态与582窄屏验证。未重发原模型，不声称总分冲突修复。
+evidence_refs:
+- acceptance-runs/requirements-activity-20261030/report.md
+- acceptance-runs/requirements-activity-20261030/final-live.json
+- acceptance-runs/requirements-activity-20261030/backend.log
+- acceptance-runs/requirements-activity-20261030/frontend.log
+events:
+- 用户要求loading和真实运行/失败反馈；核对原任务后修复展示，原任务最终因分值修正无改善暂停。
+source_hashes:
+  services/requirements/progress.py: 9ef796855529f6e8287926c7e314a3c0670fd7971569cd0889ac73ac125c6bcc
+  services/requirements/projection.py: 34b453eb16ec2ba1fa92384b79b4b8005f3b8076de5c273a2aca38f72e6d60e9
+  services/workbench/guidance.py: 522f3e0d371ccb5e062f11ac50de47b66d081ef1f10eb26578529ff82cda8430
+  apps/web/src/types/requirements.ts: 4caf096d50781b4ba2b19d22fc567d8bd50629580c64387b064b7660eb82e4d2
+  apps/web/src/pages/conversation/requirementsActivityState.ts: 5f01b076e376e563a0bd9612d5de290de0aa021fe9a44edd7d20ddbbc3bd5313
+  apps/web/src/pages/conversation/RequirementsProgressIndicator.tsx: 40e51a621fe0a055592b12faa22e1e614cce5bc596c0f947185dfddf252f4236
+  apps/web/src/pages/conversation/RequirementsReview.tsx: 7f49264d264c4bae6687fbb92eb88caf9e34b7f9a8a82b274d4c380236fe9e38
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 9737745b8277049fe75a42aa99873adefc6c1c6696e34cd3296f8145e66d7950
+  apps/web/src/pages/conversation/WorkbenchFlow.tsx: b9a091301b11449b530b54b54eb2989dbf603c7737d07448b3065f0f42096fde
+  apps/web/src/pages/conversation/WorkbenchRail.tsx: 512c5e1b484ee08d79b3b69355246a7d037ac08032c08ce6bd297d2f3050adb5
+  apps/web/src/pages/conversation/WorkbenchProgress.tsx: 5d2a9758b4ba6cee1e473b71d41f87188c54d5b258cbd3a020814b0c1f05c4e2
+  apps/web/src/pages/conversation/workbenchStatus.ts: 72c9314b956799b0daaae37e2e419f9288aa62631568ce210e9cb5cd43fff1d9

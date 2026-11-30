@@ -1,0 +1,60 @@
+schema_version: 1
+task_id: DEV-21
+session_id: shijuan-batch-baseline
+slug: shijuan-batch-baseline
+created_at: '2026-10-27T23:20:00+08:00'
+status: PARTIAL
+bug_ids: [BUG-20261027-005, BUG-20261027-006, BUG-20261027-007, BUG-20261027-008, BUG-20261027-009, BUG-20261027-010, BUG-20261027-011]
+summary: >-
+  新目标（用 shijuan/ 下 6 份不同试卷压测全流程、兼容任意试卷并兜底）本轮只完成目录盘点：
+  4 份 docx + 2 份旧版 .doc。既有流程已修主区收敛、补齐重试、上传用途、手动选教材、页数自动核对、
+  册次 term_key；但 .doc 无兜底、PDF 组件渲染仍被拒（BUG-20261027-005）、扫描件无入口，尚未批量跑卷。
+next_action: >-
+  新会话按 docs/plans/2026-10-27-shijuan-batch-robustness.md 执行：先做 .doc 转换兜底，
+  再写只读 harness 逐份解析并分类失败码，单份走通解析→要求→生成→渲染后才批量；BUG-005 单独修。
+completed:
+  - id: shijuan-inventory
+    detail: >-
+      shijuan/ 共 6 份：湖南省中考 docx、三年级英语 docx、三数（上）期中 .doc、
+      云南道法解析版 docx、长郡高二语文解析版 docx、高新一小五年级语文 .doc。
+      覆盖小学/初中/高中、语文/英语/数学/道法；两份 .doc 为格式缺口。
+  - id: prior-flow-fixes
+    detail: >-
+      本会话已完成：主区+状态卡/按步骤导轨、补齐失败一键重试、上传用途文件名语义与 EMPTY_SECTIONS、
+      要求表单手动选教材（学科/年级/册次由教材决定）、页数自动核对、term_key 册次匹配、
+      上游流中断文案。相关 Bug：BUG-20261027-004~011。
+pending:
+  - id: legacy-doc-support
+    detail: >-
+      旧版 .doc 未支持。需格式嗅探 + LibreOffice 转换兜底；失败时明确拒收并提示另存为 DOCX。
+      必测：三数（上）期中 .doc、高新一小五年级语文(1).doc。
+  - id: pdf-component-render
+    detail: >-
+      BUG-20261027-005 OPEN：云南卷 28 题 REVIEW，但材料组卡片组件错位 + CJK 宽度超框，
+      整卷渲染 14 项被拒、文件未登记。修复方向：材料组按 component_path/role 逐组件生成、
+      容量改显示宽度；修好后只需重渲染，不必再调模型。
+  - id: batch-harness
+    detail: >-
+      缺批量 harness：逐份上传→解析→记录结构/失败码→分类；先不触发生成，避免 6 份同时计费。
+  - id: heterogeneous-papers
+    detail: >-
+      未实测：湖南中考、三年级英语、云南道法解析版、两份 .doc；答案/解析页、答题卡、多栏、
+      图片题、表格题、扫描件的兜底策略未建。
+  - id: scanned-pdf
+    detail: 扫描 PDF/横版双栏仍无 API/UI 入口；七年级道法链路未绑定未生成。
+  - id: records
+    detail: 未 finish、未同步 Notion、未提交 Git；finish 仍被工作区历史未提交路径挡住。
+evidence_refs:
+  - docs/plans/2026-10-27-shijuan-batch-robustness.md
+  - acceptance-runs/dev21-upload-purpose-20261027/README.md
+  - acceptance-runs/dev21-revision-20261027/execution-20261027.json
+  - progress/bugs/BUG-20261027-005.yaml
+environment:
+  services: >-
+    API 127.0.0.1:8000；Web http://localhost:3002/；worker/scheduler 用
+    .runtime/run-generation-service.py 手工起；doctor 全绿。debug 开关已关闭。
+  sessions: >-
+    54d2fb1a v10 结构就绪待手动选教材；4b2e0aa7 云南升版渲染失败现场，勿误重跑。
+notes:
+  - 计费已获授权，但批量 6 份消耗大；建议先跑解析/要求，生成按单份确认。
+  - 回滚脚本 acceptance-runs/dev21-revision-20261027/restore_pre_*.py 仅在对应会话状态匹配时可用。

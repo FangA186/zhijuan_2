@@ -1,0 +1,31 @@
+schema_version: 1
+status: FIXED
+module: draft-first/template-render
+updated_at: '2026-11-12'
+task_ids:
+- DEV-25
+verified_at: '2026-11-12'
+verification: 本地回归及实际文件验证；详见报告边界
+source_hashes: {}
+id: BUG-20261112-002
+title: 模板固定字段与英文排版未保留
+keywords:
+- 密封线
+- 等级
+- 页码
+- 完形填空
+symptom: 密封提示合并、等级消失、页脚不居中、题号和选项排法与模板不符。
+reproduction:
+- 沿当前南安英语会话生成版式预览并与WPS打印分页对照。
+root_cause: 固定框架投影与生成正文未完整保留字段和英文布局。
+resolution: 保留密封提示结构及等级；启用普通题号和横排选项，居中页脚。
+affected_files:
+- services/draft_first/template_fixed_fields.py
+- services/draft_first/pdf_frame_spacing.py
+- services/draft_first/render_template.py
+regression:
+- 73项后端回归、21 subtests、构建、1280/390浏览器与当前样卷Word/PDF检查
+evidence_refs:
+- acceptance-runs/final-layout-resume-20261112/report.md
+events:
+- 2026-11-12 续接中断聊天，保留前轮实现并完成当前范围验证。

@@ -1,0 +1,105 @@
+{
+  "id": "tpl_cz_yw_tb_9s_ys2023",
+  "template_id": "tpl_cz_yw_tb_9s_ys2023",
+  "name": "统编版九年级语文上册期末结构（燕山模式）",
+  "stage": "初中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "九年级",
+  "term": "上册",
+  "purpose": "期末",
+  "material_ids": [
+    "4a4aa279-8dc6-4098-b45f-dd3f7d5a61b2"
+  ],
+  "is_new_edition": false,
+  "total_score": 100,
+  "total_score_x100": 10000,
+  "duration_minutes": 150,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、基础·运用（共 16 分）",
+      "question_type": "solution",
+      "count": 5,
+      "score_each_x100": 300,
+      "total_score_x100": 1600,
+      "item_scores_x100": [
+        300,
+        300,
+        300,
+        300,
+        400
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、古诗文阅读（共 17 分）",
+      "question_type": "material_group",
+      "count": 7,
+      "score_each_x100": 200,
+      "total_score_x100": 1700,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        300,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、名著阅读（5 分）",
+      "question_type": "material_group",
+      "count": 2,
+      "score_each_x100": 1000,
+      "total_score_x100": 2000,
+      "item_scores_x100": [
+        1000,
+        1000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、现代文阅读（共 23 分）",
+      "question_type": "material_group",
+      "count": 9,
+      "score_each_x100": 200,
+      "total_score_x100": 2300,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "五、作文（40 分）",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-YS-2022-12",
+    "source_title": "2023北京燕山初三（上）期末语文试卷 (2022.12)",
+    "local_path": "reference-papers/初中/语文/统编版/九年级/上册/4a4aa279-8dc6-4098-b45f-dd3f7d5a61b2/期末/SRC-BJ-YS-2022-12/paper.pdf",
+    "verified_pages": "1-20"
+  }
+}

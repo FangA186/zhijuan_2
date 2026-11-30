@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261027-003
+title: 参考卷 Word 含外链水印图片时解析失败且页面只显示笼统原因
+status: FIXED
+module: workbench/uploads
+affected_files:
+- services/template_documents/source_conversion.py
+- services/workbench/uploads.py
+- services/workbench/structure_worker.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [参考卷, docx, 外部链接, 预处理, SOURCE_PREPROCESS_FAILED, 上传]
+symptom: 新建会话上传长郡中学高二语文参考卷后，页面显示“参考卷结构解析失败·待修复”，任务错误仅为“原件隔离预处理未能确认完整性；未调用模型”，看不出要改什么；模型未调用。
+reproduction:
+- 上传模板 0a81a373 的参考卷 docx（页眉/页脚含 file:///D:\qq文件\...\Image2.png 的学科网水印外链）。
+- 解析任务 2e1c4f51 立即失败，source bundle errors 为 SOURCE_PREPROCESS_FAILED / file_index 1。
+root_cause: >-
+  DOCX 的 header1/footer1 通过 r:href 引用外部文件（TargetMode=External），
+  隔离转换按设计拒绝外部链接；但该拒绝只写进 source bundle，上传接口未预检，
+  structure_worker 又把具体原因替换成固定文案，导致用户在页面上拿不到可执行提示。
+resolution: >-
+  上传准入新增本地 DOCX 外链分诊：同一元素已有嵌入图副本的冗余外链（r:href/r:link）自动去除并保留嵌入图，
+  不要求用户重传；只有“外链且无嵌入副本”、链接 OLE、INCLUDEPICTURE 域、宏仍当场拒收并给出文件名与位置。
+  structure_worker 的预处理失败文案改为携带 bundle 的首条真实原因。
+regression:
+- tests/test_workbench_upload_docx_check.py（4 例：冗余外链自动去除并上报、仅外链仍拒收、干净文档不变、非 DOCX 不检查）
+- tests/test_structure_worker_preprocess_error.py（3 例：无原因、首条原因、空/畸形条目）
+verified_at: '2026-10-27'
+verification: 7 项单测通过；行数门禁 0 文件超 200 行；真实上传件自动去除页眉/页脚 2 处冗余外链（70499→64619 字节）后通过 check_docx。
+evidence_refs:
+- uploads/fixed/长郡中学2026-2027学年高二上学期开学语文试题_解析版_嵌入版.docx
+- acceptance-runs/dev21-repair-20261026/WORKING.md
+events:
+- 2026-10-27 页面实点后定位；已生成去外链的修复版参考卷供重新上传。
+source_hashes:
+  services/template_documents/docx_package.py: f0314f0a36e54bc4024591670c7f751dca2ff94e03c0eccea51d320d7b42e3eb
+  services/workbench/uploads.py: d0ce89e497224f8aa8d18dadcca70971cd30db33cb266fdb5c20fe81931e18c3
+  services/workbench/structure_worker.py: 62f6bdf5302dcfadd744a872dce48a1d7f013d1c71113c80494eff290d0d9abe

@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261009-041
+title: section大题分值为空时未写review issue且服务端仍可确认
+status: FIXED
+module: template_documents/section-score-review-and-confirmation
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- section-score
+- score_x100
+- unresolved
+- confirm-gate
+symptom: 全卷解析允许section.score_x100为null，却未向document.unresolved添加对应field issue；若leaf分值合计正确，validate_confirmation会跳过section-level比较并接受确认，和前端score audit对未知section分值的阻断行为不一致。
+reproduction:
+- 安全真实长卷audit：template 5ab9651c-a256-4552-acfc-868e13f796cb draft v2有2个section且score_x100均为null，unresolved_count=0；Astra前端拒绝确认，修前服务端未对null section score拒绝。证据：acceptance-runs/dev-08/ai-template-editor-20261009/astra/long-pro-independent-audit.json及本地安全摘要BUG-20261009-041-failure-before-safe.json。
+- Synthetic confirmation fixture保持leaf score和document total有效，只将section.score_x100置null；修前server应复现未抛DocumentUnconfirmable。
+root_cause: add_mapping_issues仅检查section title而未检查section score_x100；validate_confirmation仅在section分值非空时校验与leaf subtotal相等，没有将null视为缺失分值。
+resolution: 对每个section缺失score_x100新增可定位field unresolved；确认门禁拒绝null或非正section score，且要求教师填写明确分值与leaf sum一致。后端不从leaf自动猜分、不均摊；教师明确输入原卷分值后可正常确认。
+affected_files:
+- services/template_documents/parse_mapping_issues.py
+- services/template_documents/validation.py
+- tests/test_template_parse_map_safety.py
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-041-failure-before-safe.json
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_parse_map_safety tests.test_template_documents.TemplateDocumentTests.test_unknown_score_blocks_confirmation -q
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.integration.test_template_private_migration_postgres.TemplatePrivateMigrationPostgresTests.test_initial_ai_parse_snapshot_survives_teacher_draft_replacement -q
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: Section缺分值产生field unresolved；服务端null分值拒绝确认、教师输入与leaf合计相符时允许确认。43项局部回归与专用PostgreSQL initial snapshot回归通过；没有自动猜分/均摊。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-section-score-041.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-041-failure-before-safe.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/long-pro-independent-audit.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-038-041-initial-snapshot-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/initial-parse-backfill-readback.json
+events:
+- '2026-10-09：root分配BUG-20261009-041；读取Astra独立长卷summary，复现前端阻断、server漏判null section score。'
+source_hashes: {}

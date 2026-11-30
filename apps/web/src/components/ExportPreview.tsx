@@ -5,10 +5,15 @@ import { ExamSpec } from '../types/spec';
 import { MathRenderer } from '../lib/math';
 import { formatScoreX100 } from '../lib/scoring';
 import { getSafeAnswerText } from './exportSupport';
+import { ExamPaperTemplateSections } from '../pages/exam-paper/ExamPaperTemplateSections';
+import { hasSectionBindings } from '../pages/exam-paper/paperSections';
+import { makeStudentPrintCandidates } from '../lib/printIsolation';
 
 type ExportType = 'student_pdf' | 'teacher_pdf' | 'json' | 'docx';
-export const ExportPreview: React.FC<{ exportType: ExportType; spec: ExamSpec; candidates: GeneratedCandidate[] }> = ({ exportType, spec, candidates }) => (
-  <>
+export const ExportPreview: React.FC<{ exportType: ExportType; spec: ExamSpec; candidates: GeneratedCandidate[] }> = ({ exportType, spec, candidates }) => {
+  const previewCandidates = exportType === 'student_pdf' ? makeStudentPrintCandidates(candidates) : candidates;
+  const structured = hasSectionBindings(previewCandidates);
+  return <>
           {/* Paper Preview Area */}
           <div className="border border-slate-300 rounded-xl bg-slate-100 p-4 shadow-inner max-h-72 overflow-y-auto">
             {exportType === 'json' ? (
@@ -29,7 +34,7 @@ export const ExportPreview: React.FC<{ exportType: ExportType; spec: ExamSpec; c
                 </pre>
               </div>
             ) : (
-              <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-4">
+              <div data-exam-print-root="export" className="bg-white p-6 rounded-lg shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-4">
                 {/* Paper Title Header */}
                 <div className="text-center border-b border-slate-200 pb-4">
                   <h1 className="text-lg font-bold text-slate-900 tracking-wide">{spec.title}</h1>
@@ -40,8 +45,9 @@ export const ExportPreview: React.FC<{ exportType: ExportType; spec: ExamSpec; c
                 </div>
 
                 {/* Questions preview */}
-                <div className="space-y-4 text-xs">
-                  {candidates.map((cand, idx) => (
+                {structured ? <ExamPaperTemplateSections spec={spec} candidates={previewCandidates}
+                  viewMode={exportType === 'student_pdf' ? 'student' : 'teacher'} checkLabel={() => ''} /> : <div className="space-y-4 text-xs">
+                  {previewCandidates.map((cand, idx) => (
                     <div key={cand.public.local_id} className="pb-3 border-b border-slate-100 last:border-0">
                       <div className="flex items-start gap-2 font-medium text-slate-900 mb-1.5">
                         <span className="font-bold shrink-0">{idx + 1}.</span>
@@ -87,9 +93,9 @@ export const ExportPreview: React.FC<{ exportType: ExportType; spec: ExamSpec; c
                       })()}
                     </div>
                   ))}
-                </div>
+                </div>}
               </div>
             )}
           </div>
-  </>
-);
+  </>;
+};

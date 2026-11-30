@@ -86,6 +86,8 @@ class GenerationAcceptTests(unittest.TestCase):
         self.assertEqual(second.json()["job_id"], job_id)
         self.assertEqual(config.repo.created, 1)
         self.assertEqual(config.repo.outbox_rows, 1)
+        self.assertEqual(config.repo.job["plan_snapshot"]["template_snapshot"]["confirmed_template"],
+                         config.spec["confirmed_template"])
 
     def test_success_returns_202_with_job_id_and_status(self):
         bp = _ready_blueprint(slots=2)

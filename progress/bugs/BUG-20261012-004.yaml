@@ -1,0 +1,39 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+verified_at: '2026-10-12'
+verification: Luna完成5项无数据库与模型的fake回归，覆盖独立会话不得读写全局服务、capabilities与current路径；部署后精确会话v10
+  GET200且can_generate/can_export=false，generation_reason明确。完整独立会话出卷仍未实现。
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_workbench_session_generation_boundary
+source_hashes:
+  services/api/routes/workbench_routes.py: f9eab6e1362882b0c7b302cf406ed71c2db54d04cf07c5a59e87b8b294984dce
+  services/workbench/commands.py: 3981dbf04fade00d6e66fc72e1e3dff2d16f2225f4b29af1a277616bb5364e81
+  tests/test_workbench_session_generation_boundary.py: 9028488e49d1d8c41e2e421c098dfbedf08e9dda6abcb9d83087d9c1100f34d6
+events:
+- 2026-10-12：根据用户截图及当前调用链定位；保留历史未提交修改，无额外模型调用。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-preview-20261012/change-impact.md
+- acceptance-runs/workbench-preview-20261012/report.md
+- acceptance-runs/workbench-preview-20261012/runtime.json
+id: BUG-20261012-004
+title: 独立会话误报可出卷且命令调用全局草稿
+module: workbench/session-generation
+keywords:
+- 独立会话
+- current
+- can_generate
+- 规划
+symptom: 独立会话spec为null仍宣称可生成，规划和生成命令指向全局current。
+reproduction:
+- 现有会话e20db5f3-f312-5238-8e12-7565759cca9d，v10，仅只读查看空白模板与能力。
+root_cause: snapshot能力硬编码，命令执行未验证会话是否绑定兼容current草稿。
+resolution: 限定修复能力提示与跨会话调用保护；独立会话完整出卷链路继续登记未完成。 对独立会话拦截全局命令与非结构撤销；成卷导出只识别current已完成generation
+  slots。移除export分支冗余局部import，避免current generate出现UnboundLocalError。
+affected_files:
+- services/api/routes/workbench_routes.py
+- services/workbench/commands.py
+- tests/test_workbench_session_generation_boundary.py

@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261009-026
+title: 普通DOCX表格在真实解析来源中只有段落没有可编辑单元格
+status: FIXED
+module: template-documents/source-table
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- DOCX
+- OOXML
+- table
+- rows
+- 单元格
+- 原件
+symptom: 合成草稿能编辑table块，但原件OOXML单元格被扁平化为段落，真实解析无法产生可编辑普通表格。
+reproduction:
+- Astra检查真实来源与hydrate发现只输出text/math/image，不会输出table；合成渲染通过不能证明原件表格完整链路。
+root_cause: 来源层未保留物理单元格坐标，模型或受信hydration都无法可靠恢复表格边界。
+resolution: OOXML无合并且不含嵌套表格、图片、复杂公式的矩形文字表格保留table_cell位置；AI分配语义容器后，受信helper仅将同一完整表格、同一容器内的相邻来源重组为rows，保持原文顺序及每段source_id。跨不同题目的布局表格不强行合并；复杂表继续保留原图待核对。
+affected_files:
+- services/template_documents/source_docx.py
+- services/template_documents/source_tables.py
+- tests/test_template_source_tables.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_source_tables
+  tests.test_template_source_visual_review tests.test_template_source_docx -q
+verified_at: '2026-10-09'
+verification: 真实无答案DOCX经Hermes/DeepSeek自动生成2x2可编辑表格；Astra实际UI将12改13并保存200/刷新保持，核对原件及明确处理视觉保底后确认200。复杂合并格/公式表仍原图待核，不声称可编辑还原。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/table-bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/matrix-current.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/source/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/real-table-edit-evidence.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/real-table-confirmation.json
+events:
+- 2026-10-09 Astra独立发现普通表格真实结构缺口，root保留物理单元格信息并实现受信重组，后端接compact输入和调用点。
+source_hashes:
+  services/template_documents/source_docx.py: b2dc4706bb41df6d41bdd145a56594892925f643f6f0bc1e7b2275235cb66cda
+  services/template_documents/source_tables.py: 5c87ab060908a8832157ea6027ed793fee22b7216aa15273f333cc0ebe23f533
+  tests/test_template_source_tables.py: c234b976e52b76bc74c0b489e449f27dadfca2634b2ce7ad3c8b374a2a40499b

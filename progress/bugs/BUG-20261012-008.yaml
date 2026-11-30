@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261012-008
+title: 参考卷结构校验器将复合题嵌套子题材料组继承误判为绑定不一致
+status: FIXED
+module: workbench/template-structure-validation
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+keywords:
+- TemplateStructureV1
+- material_groups
+- material_group_id
+- 共享材料组
+- 嵌套小题
+- 复合题
+- 绑定不一致
+symptom: 包含复合大题（如阅读短文、阅读材料含(1)(2)小问）的参考卷，模型成功返回8752字符结构后，在服务端校验阶段抛出 HERMES_OUTPUT_INVALID:TemplateStructureV1:ValueError（共享材料组小题引用与题目绑定不一致），解析任务被置为 FAILED。
+reproduction:
+- 上传《四年级上册语文第一单元质量检测卷2.docx》，模型运行run_29967cee7467414e8d90c780150700a9在material_groups中列出父题s6q3与s7q1，子题s6q3a/s6q3b/s7q1a/s7q1b标记同名材料组，validate_structure断言set(group_questions) != set(question_groups)抛出异常。
+root_cause: services/workbench/structures.py中，对material_groups声明的题目列表与整棵树上带有material_group_id的题目集合进行严格双向等值比对；未考虑复合大题下子题继承父题材料组归属的合法层级结构，导致包含嵌套小题的阅读材料组被误判。
+resolution: 升级structures.py验证逻辑，当父题归属于共享材料组时，其所有后代小题继承该材料组覆盖范围；验证题目与材料组的无冲突归属与至少一次有效绑定，允许嵌套子题合法继承父题材料组。
+affected_files:
+- services/workbench/structures.py
+- tests/test_workbench_dynamic_structure_kind.py
+regression:
+- .venv/bin/python -m unittest tests.test_workbench_dynamic_structure_kind
+- 使用真实已生成的output对原run原地重验并入库，0额外模型token开销完成会话恢复。
+verified_at: '2026-10-12'
+verification: 新增嵌套子题继承与冲突拦截单测全部通过；真实失败任务2f3c1f28原地成功入库，生成空白DOCX/PDF，会话顺利推进至ready_for_input。
+evidence_refs:
+- acceptance-runs/workbench-animations-and-steps-20261012/desktop-session-restored.png
+events:
+- 2026-10-12 用户排查会话7a675c2c解析失败原因时定位；完成局部修复与0开销会话抢救。
+source_hashes:
+  services/workbench/structures.py: d85aa080beace8a309e127611d09579a1db016090b744f27f62a8fc10ae118b5
+  tests/test_workbench_dynamic_structure_kind.py: 6f71b5ef3af2a1621f0c6faddc38259d424ce1cb85f52e75ead6695b9712e72e

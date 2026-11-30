@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScoringPlanRevision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "revision", "content_revision", "status", "target_total_score_x100", "source_declared_total_score_x100", "items"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "content_revision": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["UNSPECIFIED", "PROPOSED", "CUSTOMER_CONFIRMED", "NOT_APPLICABLE", "STALE"]},
+    "target_total_score_x100": {"type": ["integer", "null"], "minimum": 1},
+    "source_declared_total_score_x100": {"type": ["integer", "null"], "minimum": 1},
+    "items": {"type": "array", "maxItems": 2000, "items": {"$ref": "#/$defs/item"}}
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "quote"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 1000}
+      }
+    },
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["item_id", "kind", "owner_node_ids", "points_x100", "contributes_to_maximum", "included_in_item_id", "source_evidence", "status"],
+      "properties": {
+        "item_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"},
+        "kind": {"enum": ["question", "independent", "subtotal", "bonus"]},
+        "owner_node_ids": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "maxLength": 120}},
+        "points_x100": {"type": ["integer", "null"], "minimum": 0},
+        "contributes_to_maximum": {"type": "boolean"},
+        "included_in_item_id": {"type": ["string", "null"], "maxLength": 120},
+        "source_evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "status": {"enum": ["KNOWN", "UNRESOLVED"]}
+      }
+    }
+  }
+}

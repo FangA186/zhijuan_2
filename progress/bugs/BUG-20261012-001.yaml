@@ -1,0 +1,67 @@
+schema_version: 1
+id: BUG-20261012-001
+title: Responses EOF partial文本被标成completed且未知用量被误作零
+status: FIXED
+module: hermes-responses/template-structure-runtime
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+keywords:
+- Responses
+- terminal-event
+- EOF
+- UNKNOWN
+- budget-receipt
+symptom: Hermes对缺少provider终态帧但已有部分文本的Responses流返回completed/partial=false；结构JSON解码失败且native usage全0，预算receipt仍为UNKNOWN且无usage。
+reproduction:
+- 父代理只读现场摘要见 acceptance-runs/workbench-stream-feedback-20261011/diagnostic.json；本记录不包含试题、模型响应或原始推理。
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_hermes_model_terminal_overlay tests.test_live_budget_responses_eof tests.test_workbench_structure_unknown 使用fake模拟缺终态partial EOF、真实typed terminal、UNKNOWN/RESERVED/known usage receipts与worker发事件。
+root_cause: Hermes vendor `_CodexResponseAssembler.result`仅在既无terminal又无可用output时拒绝；有partial text的EOF会返回默认terminal_status=completed。结构parser把Hermes completed事件中的native usage直接保存为reported，未以task_ref/role/model绑定的proxy receipt裁决结果和用量。
+resolution: 在项目固定Responses no-replay overlay中，仅当ZHIJUAN_DISABLE_MODEL_REPLAY=1时，缺失provider terminal frame的partial EOF抛上游未知；保留真实completed/failed/incomplete终态，锁定官方源commit及文件hash/anchor，不修改vendor源码。Responses relay转发EOF残帧时补标准SSE事件分隔符、[DONE]后正常收尾，未见completed仍记录UNKNOWN。结构parser复用trusted read-only receipt；UNKNOWN优先于native parse/JSON失败，RESERVED最多做两次有界只读复查，只有验证绑定的usage可记账，UNKNOWN可保留其已报告的真实usage，不信任Hermes原生0。auto_poll=false/未到next poll时的结构对账为只读no-op，继续沿用既有grace终止。
+affected_files:
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- tools/live_budget_responses.py
+- tools/live_budget_stream.py
+- services/hermes_adapter/budget_receipt.py
+- services/template_documents/runtime.py
+- services/template_documents/reconciliation.py
+- services/workbench/structure_runtime.py
+- services/workbench/structure_worker.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_hermes_model_terminal_overlay.py
+- tests/test_live_budget_responses_eof.py
+- tests/test_workbench_structure_unknown.py
+- services/template_documents/usage_receipts.py
+- tests/test_template_usage_receipt_dedupe.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_hermes_model_replay_overlay tests.test_hermes_model_terminal_overlay tests.test_live_budget_responses_eof tests.test_live_budget_responses_contract tests.test_workbench_structure_unknown tests.test_template_parse_reconciliation.TemplateReconciliationTests.test_native_failure_without_usage_reads_exact_budget_receipt tests.test_template_parse_reconciliation.TemplateReconciliationTests.test_receipt_for_different_model_or_task_is_not_used
+verified_at: '2026-10-12'
+verification: 针对性离线终态/回执检查通过，Astra发现的可信usage重复累计已按task_ref去重并通过直接fake。父代理已部署terminal-required镜像、重启服务；用户明确授权的唯一5图真实解析COMPLETED/output_valid=true，账本仅1条SUCCEEDED，9530+9836=19366tokens且usage_runs仅1条可信记录。旧v8失败和UNKNOWN用量如实保留；未重发该旧调用，未生成整卷。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-stream-feedback-20261011/diagnostic.json
+- acceptance-runs/workbench-stream-feedback-20261011/report.md
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- acceptance-runs/workbench-stream-feedback-20261011/runtime.json
+- acceptance-runs/workbench-stream-feedback-20261011/historical-correction.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-admission.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-observations.json
+- acceptance-runs/workbench-stream-feedback-20261011/live-result.json
+events:
+- 2026-10-12：fresh DEV-09检索命中BUG-20261009-018及BUG-20261009-028。018修复的是最终JSON在转发前核验和未知账务；本次新证据确认Hermes EOF assembler把有partial文本且没有任何终态帧的Responses流默认标completed，位置与根因不同，作为新ID。028处理finish_reason=length与输出上限；本次是Responses EOF缺终态/回执未知，非输出帽复发。
+- 2026-10-12：离线回归完成；父代理负责项目镜像overlay构建、服务重启和Astra限定验收。历史v8维持既有FAILED/原结果，不重发模型；只由父代理更新精确job的安全反馈及用量未知状态。
+- 2026-10-12：按UI→后端→Astra顺序修复；本地验收后用户明确授权1次5图真实解析，已完成且只产生1个模型回执，PDF/DOCX均HTTP200。整卷生成及内容正确性不在本次范围。
+source_hashes:
+  tools/live_budget_stream.py: 769a5ef7fb1d6eeb962b45854a5430d739265073eb52b103fb844caedb9f4575
+  tools/live_budget_responses.py: 90d1fa529017eb724421526d4dfa63452cbd030093b9267e14cecdd69313d5e7
+  services/hermes_adapter/budget_receipt.py: d1327214cc08e68dcac567e59c34bc79c2ec7b333d75c5027df91d897cfe5fac
+  services/template_documents/runtime.py: 8937c6aea4c2fe027f09463c3585547650b1ada80a77e1fdb2199a76288c4d24
+  services/template_documents/reconciliation.py: 2ca798e52b0bb61785dd762b8d0b0794ab4a673b086a626a0b0987739b7a7286
+  services/workbench/structure_runtime.py: 4cc56689af4805b673f47720c6ea2b17dc2b90370b779f8cac0385cb2254d144
+  services/workbench/structure_worker.py: a936d2a5b02e4c0c9c4b81a611202496dd3e30184a5138857d7d40d3a8f702f9
+  tests/test_hermes_model_terminal_overlay.py: 4780df520c801d3549084368de5372f00f167cf0f77622cd7133d22c652191d1
+  tests/test_live_budget_responses_eof.py: 35b2e9bd3f1852867553a3f6848e6592236dde6a17f0b6fab572b9f1a95f2202
+  tests/test_workbench_structure_unknown.py: dcd087f20f12c8c3a83c2c799a908fd03cb6651bb4261c467cd76435dff158a5
+  tests/test_hermes_model_replay_overlay.py: fcee6194b191c6e7a8fd08d7aeeab9f65356814157095af5369e5abae1adeb13
+  services/template_documents/usage_receipts.py: 24798683b3c3ec03771795381e0d8fed6be2bdf5c60411862df9bdd89abc0f7f
+  tests/test_template_usage_receipt_dedupe.py: 14a509c8bbad92251120ac0ca7cedc9847a85a49ea854a85de00d06992e91040

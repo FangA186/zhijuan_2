@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261023-002
+title: 拼版参考PDF印刷页码被误作物理页码导致结构解析失败
+status: FIXED
+module: workbench/structure-parser
+updated_at: '2026-10-23'
+task_ids:
+- DEV-12
+keywords:
+- source_pages
+- 双页拼版
+- 页码校验
+- 模型解析
+symptom: 当前四页参考PDF返回1至8页引用，服务端拒绝；前端只显示笼统失败。
+reproduction:
+- 会话fe52f5af-1b22-5f33-8e9b-6ad65e17af0e，job b0907001-5732-49b8-9895-c47dd8c7dcc9，模型已完成但校验失败。
+- 只读核对原run确认q20起引用物理范围外5至8页；原件四个物理页各含两个印刷页。
+root_cause: 解析输入未给物理页码白名单，Skill未区分印刷页码与source_segments.page坐标；校验正确拒绝但安全错误投影未覆盖此类异常。
+resolution: 增加可信物理页坐标契约和拼版规则；保持越界拒绝。安全错误映射及页面终态原因提示已部署，六组真实回归正在进行。 同时校验材料组页码；已知页码/schema等不支持的失败不再展示局部绑定修复入口。
+affected_files:
+- services/workbench/structure_runtime.py
+- skills/template-structure-parser/SKILL.md
+- services/workbench/structure_feedback.py
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- tests/test_structure_physical_pages.py
+- services/workbench/structure_worker.py
+- services/workbench/structure_repair.py
+regression:
+- .venv/bin/python -m unittest tests.test_structure_physical_pages tests.test_workbench_structure_unknown
+  tests.test_mixed_upload_consumers -q
+verified_at: '2026-10-23'
+verification: 新道法PDF+两图独立上传COMPLETED，物理页引用1..4；两组PDF及地理新上传结构通过。桌面/390px安全失败提示已实测；非整体成卷通过。
+evidence_refs:
+- acceptance-runs/dev12-multi-paper-20261023/change-impact.md
+- acceptance-runs/dev12-multi-paper-20261023/regression.log
+- acceptance-runs/dev12-multi-paper-20261023/observations.json
+- acceptance-runs/dev12-multi-paper-20261023/normalization-trials-observations.json
+events:
+- 2026-10-23 用户要求四份根目录卷及两组PDF材料独立测试，95%为目标；不重放旧UNKNOWN。
+source_hashes: {}

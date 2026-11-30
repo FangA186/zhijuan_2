@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261019-002
+title: 排队补齐任务调用前已过期却永久进入待对账
+status: FIXED
+module: workbench/completion
+updated_at: '2026-10-19'
+task_ids:
+- DEV-11
+keywords:
+- template_completion
+- deadline
+- RECONCILING
+- DEADLINE_EXPIRED_BEFORE_ADMISSION
+symptom: worker在任务期限后启动，本地调用前过期被误记为结果未知，且无run ID可供对账。
+reproduction:
+- 目标作业d8e65654-c772-44c4-bc43-2e0c02d0db3f期限14:50:20 UTC，开始14:53:08 UTC，无run ID、usage为空，旧状态RECONCILING。
+root_cause: worker将所有TIMED_OUT归入未知；runtime缺少从持久开始时间证明本地调用前过期的恢复分支。
+resolution: 仅有带时区started_at不早于deadline且无run ID和usage时判定本地调用前过期；普通运行和只读对账返回FAILED，worker识别明确调用前过期错误。其余未知保留原分类。
+affected_files:
+- services/workbench/completion_runtime.py
+- services/workbench/completion_worker.py
+- tests/test_template_completion_deadline.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=empty .venv/bin/python -m unittest tests.test_template_completion_deadline
+  tests.test_template_completion_unknown tests.test_template_completion -v：15 PASS
+- .venv/bin/python tools/check_code_lines.py：PASS
+- 主代理常规服务reconcile后本代理只读确认目标FAILED；未直接改DB；不推断零费用。
+verified_at: '2026-10-19'
+verification: 15项离线测试PASS；目标服务路径恢复FAILED后只读确认；最终学生卷未验收。
+evidence_refs:
+- acceptance-runs/dev11-completion-deadline-20261019/report.md
+- acceptance-runs/dev11-completion-deadline-20261019/tests.log
+events:
+- 2026-10-19 本地调用前超期分类修复；真实未知仍待对账；Notion展示副本同步。
+source_hashes:
+  services/workbench/completion_runtime.py: ba229fac3baa4cc35634f123ed4b3ef2386f8955ae10c797fbeb0633766a7d48
+  services/workbench/completion_worker.py: 86c196c3eaaeac5c8d7db332dbe7307245569cf71318281cbf3fd2a6ceb64390
+  tests/test_template_completion_deadline.py: 2270b07a4ddca0d90e6cdc65f500572b3831d0d01b6930dec07c6eff66966dc3

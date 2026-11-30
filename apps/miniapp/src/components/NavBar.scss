@@ -1,0 +1,55 @@
+.zj-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: rgba(250, 250, 250, 0.94);
+  border-bottom: 1px solid #eceef0;
+}
+
+.zj-nav-clear {
+  background: rgba(250, 250, 250, 0.78);
+  border-bottom-color: transparent;
+}
+
+.zj-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 14px;
+  gap: 8px;
+}
+
+.zj-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.zj-nav-back {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.zj-nav-hover {
+  background: #f1f2f3;
+}
+
+.zj-nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1d1e20;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zj-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -1,0 +1,31 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+source_hashes: {}
+id: BUG-20261020-008
+title: 语义材料重绑可将公开原子转入context而漏过闭包守卫
+module: workbench/native_semantic_guard
+keywords:
+- public_atom
+- context_partition
+- closure
+- semantic_v2
+symptom: 合成group内公开rating改到unusedcontext/title并删其role后完整compile仍PASS，公开6组件变5。
+reproduction:
+- 完整compiler合成失败复现保留before.log，原断言ValueError not raised。
+root_cause: 只比较源part总atom数；新proposal过滤context后再计算public闭包，无法阻止同数公开原子转成context。
+resolution: 逐源part冻结已有contextselector列表，结合原总数约束同时固定noncontext数量；合法材料owner重绑和多选项映射保持。
+affected_files:
+- services/workbench/native_semantic_guard.py
+- tests/test_native_semantic_context_guard.py
+regression:
+- 31项定向PASS，独立6项新安全回归PASS；合法v1→v2、复合选项仍通过。
+- 实际c1提案未触发此漏洞，未修改或采用该提案。
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-semantic-context-guard-20261020/report.md
+events:
+- 2026-10-20 受影响v1→v2重绑范围内发现并窄修，严格校验收紧而未放宽。

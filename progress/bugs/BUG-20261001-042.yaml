@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261001-042
+title: 数学PDF中的小数公式行和年份被误当题号
+status: FIXED
+module: exam/template-parser
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- QUESTION_NUM_REGEX
+- PDF
+- 小数
+- 页脚
+- 题号
+symptom: 真实公开数学PDF将1000、2024及公式行2/3记为题号，12道填空识别成16题，7道解答识别成17题。
+reproduction:
+- 生产secure_fetch获取公开Github转载PDF并parse_structure，question_coverage出现1000、2024和重复公式行数字；原件自身还有声明4页/实际5页矛盾，不把它标完整。
+root_cause: 题号正则允许任意数字后单个空白，也把小数点作为编号分隔符。
+resolution: 要求明确编号标点，英文/全角句点后不能直接接数字；编号限制三位。无标点的数字行保留正文但不推断题号；显式重复题号仍保留交给完整性拒绝，未放宽页数或来源门禁。
+affected_files:
+- services/exam/template_parser.py
+- tests/test_template_question_numbers.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_template_question_numbers
+  tests.test_template_parser tests.test_template_parser_boundaries tests.test_template_search_structure
+  tests.test_multi_image_template_parser -q
+verified_at: '2026-10-01'
+verification: 编号正负与旧解析回归通过；真实公开源自身4页声明/5页附件仍保持不可用，不用于伪造合格候选。
+evidence_refs:
+- acceptance-runs/dev-08/search/math-number-search-receipt.json
+- acceptance-runs/dev-08/github-source-availability-probe.json
+- acceptance-runs/dev-08/search/math-number-tests.log
+events:
+- 2026-10-01 只读网络预检发现通用编号误识别，先检索Bug后修共享正则；没有保存候选或改旧模板。
+source_hashes:
+  services/exam/template_parser.py: c904b97ea8c64b97df7961d9b5630e2337b9b42672815cb5d35e1119bd8e8482
+  tests/test_template_question_numbers.py: 7a76538aad91fdc0e7356517e2606f6168afe50ec89d92f717309764936c8527

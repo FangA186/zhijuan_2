@@ -1,0 +1,25 @@
+schema_version: 1
+task_id: DEV-25
+session_id: word-svg-retry-20261113
+created_at: '2026-11-13T10:35:09.714790+08:00'
+work_type: VERIFICATION
+completed:
+- 原Chrome教师会话显式重试并确认COMPLETED与考试设置页面。
+- 核对27题结构、11张PNG像素匹配、49资产和6页视觉；记录至少4处公式符号错误。
+- 新增BUG-20261113-003，Notion Bug明细/DEV-25检查点/总览已更新并回读。
+pending:
+- 旧式公式字体编码修复；113处公式逐项映射及WPS原件核对。
+- 完整公式质量仍FAIL，未生成新卷或签收产品。
+decisions:
+- 本轮仅重试与内容审计，不扩展为实现改造。
+- BUG-20261113-002的崩溃修复仍有效；符号质量问题单列新Bug。
+failed_approaches:
+- Notion insert_content首次误用new_str返回400，按content参数更正成功。
+bug_ids:
+- BUG-20261113-003
+evidence_refs:
+- acceptance-runs/word-svg-retry-20261113/report.md
+- acceptance-runs/word-svg-retry-20261113/audit-summary.json
+note: 未改功能/任务账本；本轮不声明Bug已修复，不运行开发完成门禁。私有截图在.runtime/word-svg-retry-20261113。
+summary: 原失败Word重试及公式/图片完整性审计
+next_action: 处理BUG-20261113-003公式符号质量问题；不得把预处理通过当成完整公式识别。

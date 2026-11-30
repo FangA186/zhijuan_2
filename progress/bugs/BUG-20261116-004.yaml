@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261116-004
+title: 新材料理解初稿无法进入原Word预览
+status: FIXED
+module: draft-first/word-preview
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- 预览
+- '422'
+- subquestion
+- title_suffix
+symptom: 新材料理解初稿无法进入原Word预览
+reproduction:
+- 原会话e5b9cb5e首次layout-jobs422；修复后真实链路依次发现子题和分行标题拒绝，失败任务保留。
+root_cause: 新流程没有旧解析结构，layout_structure只支持structure/mineru_outline，导致422。
+resolution: 识别明确deferred标记并校验当前选择及冻结来源身份，再按原校验读取原件。
+affected_files:
+- services/draft_first/layout_source.py
+- tests/test_deferred_layout_source.py
+regression:
+- 64项测试、8子测试、构建/200行通过；真实PC教师Word下载及刷新复用通过。
+verified_at: '2026-11-16'
+verification: 预览下载子链PASS；WPS逐页、PDF、其他角色、教学未测，质量仍REVIEW。
+evidence_refs:
+- acceptance-runs/deferred-word-preview-20261116/report.md
+- acceptance-runs/deferred-word-preview-20261116/tests-final.log
+- acceptance-runs/deferred-word-preview-20261116/browser.json
+events:
+- 2026-11-16 用户反馈打印预览错误；无模型修复后真实下载成功，未发布。
+source_hashes:
+  services/draft_first/layout_source.py: 66c989a2726fac6f2e1f45267bd1c70fa241bd54d35081f516f3f37b3d860695
+  tests/test_deferred_layout_source.py: 7d2d1f18b7e9f842158a33e659cf2d869345835185a9e4e87a60f635d27762dd

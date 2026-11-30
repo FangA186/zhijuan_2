@@ -1,0 +1,60 @@
+schema_version: 1
+task_id: DEV-08
+session_id: ai-template-editor-20261009-backend
+created_at: '2026-10-09T02:09:40+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - services/template_documents/contracts.py
+  - services/template_documents/proposals.py
+  - services/template_documents/repository.py
+  - services/template_documents/service.py
+  - services/template_documents/source_anchors.py
+  - services/template_documents/source_content.py
+  - services/template_documents/validation.py
+  - services/template_documents/worker.py
+  - services/api/routes/template_document_routes.py
+  - tests/test_template_documents.py
+  - tests/test_template_document_boundaries.py
+  - progress/bugs/BUG-20261009-005.yaml
+  - progress/bugs/BUG-20261009-006.yaml
+  - progress/bugs/BUG-20261009-007.yaml
+  - acceptance-runs/dev-08/ai-template-editor-20261009/backend/
+bug_ids:
+- BUG-20261009-005
+- BUG-20261009-006
+- BUG-20261009-007
+summary: 后端v2来源/答案边界、资产投影及付费晚到解析proposal已补齐，32项定向回归通过；PostgreSQL/真实模型/产品验收待执行。
+next_action: root提供专用DEV-08验收库并确认DOCX source健康后，执行上传/outbox、worker、CAS、取消和proposal采用集成验证，再由Astra续验。
+completed:
+- 修复answer来源只在私有unclassified保存仍可过覆盖校验；解析角色不能自声明教师内容、确认或排除来源。
+- worker/adopt共用来源ID与原文全文校验，未分类必须保存整段；未知来源引用阻断。
+- source/answer/unclassified锚点必须匹配source segment的asset/page/paragraph；教师新块仍可使用空锚点。
+- DOCX原件asset详情可映射到派生PDF页预览URLs，供source anchor页未知时从原件入口核对完整转换卷面。
+- TemplateDocument v2资产统一由source asset_id映射为document id，不公开storage_key；派生资源继续走教师资产路由。
+- 成功解析CAS冲突时私有proposal持久化；任务状态只暴露proposal_available；新增教师POST adopt并要求当前If-Match，写草稿/答案与旧规划失效在一事务完成。
+- 正常解析结果提交、答案保存和job COMPLETED在同一事务；取消请求先RECONCILING，未知外部结果不重发。
+- 新后端合同已发frontend agent；BUG-005/006/007 YAML与search receipt及报告已落盘。
+- 32项后端定向回归、200行门禁、bug_memory check、project_memory check通过。
+pending:
+- 等root提供并核验zhijuan_dev08专用PG库后，验证202上传/outbox、worker预处理、ETag冲突、取消竞态、proposal隐藏/采用事务与旧planning失效。
+- 等root健康DOCX source bundle；真实DeepSeek结构、跨chunk归并、source文本 fidelity、视觉与实际浏览器验收未测。
+- 未调用模型或写库；root统一Notion同步及DEV-08 finish门禁。
+decisions:
+- 采用proposal由明确教师动作覆盖当前草稿，If-Match CAS防止写到已变化版本；不自动恢复旧确认或规划。
+- proposal全文与私有answers仅留在受信DB任务快照，job状态接口严格白名单，不返回proposal/answers。
+- source disposition与真实保存位置必须一致；AI不能决定excluded或teacher_acknowledged。
+- worker完整成功结果的draft/job状态同一事务提交；取消在结果完整后迟到时保留proposal，未完成多chunk取消仍不可采用。
+failed_approaches:
+- BUG-005修复前断言失败，保留于acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-005-failure-before.txt。
+- BUG-007修复前JSON Schema拒绝asset_id额外字段，保留同目录BUG-20261009-007-failure-before.txt。
+- BUG-006修前worker仅设置result_discarded并丢弃局部document/private内容；保存修前代码证据，未重放真实模型。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-005-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-006-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-007-failure-before.txt

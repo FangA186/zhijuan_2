@@ -1,0 +1,9 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["asset_id", "status", "content"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["read", "unreadable"]},
+    "content": {"type": "string", "minLength": 1, "maxLength": 32000}
+  }
+}

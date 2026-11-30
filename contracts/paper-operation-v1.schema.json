@@ -1,0 +1,696 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "base_content_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "base_scoring_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target_node_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node_id",
+              "text"
+            ],
+            "properties": {
+              "op": {
+                "const": "replace_text"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "old_text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node"
+            ],
+            "properties": {
+              "op": {
+                "const": "insert_node"
+              },
+              "node": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node_id"
+            ],
+            "properties": {
+              "op": {
+                "const": "delete_node"
+              },
+              "node_id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node_id",
+              "asset"
+            ],
+            "properties": {
+              "op": {
+                "const": "replace_asset"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "asset": {
+                "$ref": "#/$defs/asset"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node_id",
+              "format"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_format"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "format": {
+                "$ref": "#/$defs/node_format"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "format"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_document_format"
+              },
+              "format": {
+                "$ref": "#/$defs/document_format"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "text"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_title"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node_id",
+              "parent_id",
+              "order"
+            ],
+            "properties": {
+              "op": {
+                "const": "move_node"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "parent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "node"
+            ],
+            "properties": {
+              "op": {
+                "const": "insert_section"
+              },
+              "node": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "impacted_node_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "plan": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "sha256",
+        "media_type",
+        "alt_text"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^image/"
+        },
+        "alt_text": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "kind",
+        "parent_id",
+        "order",
+        "number_label",
+        "text",
+        "asset",
+        "source_refs"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"
+        },
+        "kind": {
+          "enum": [
+            "section",
+            "question",
+            "subquestion",
+            "shared_material",
+            "paragraph",
+            "option",
+            "image",
+            "answer_space"
+          ]
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "number_label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 30
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "asset": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "format": {
+          "$ref": "#/$defs/node_format"
+        }
+      }
+    },
+    "node_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font_family": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "font_size_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 6,
+              "maximum": 48
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alignment": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "justify"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line_spacing": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "space_before_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 72
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "space_after_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 72
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page_break_before": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keep_with_next": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "option_layout": {
+          "anyOf": [
+            {
+              "enum": [
+                "auto",
+                "horizontal",
+                "vertical"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question_number_style": {
+          "anyOf": [
+            {
+              "enum": [
+                "plain",
+                "chinese",
+                "parenthesized"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "document_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font_family": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "font_size_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 6,
+              "maximum": 48
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alignment": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "justify"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line_spacing": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "space_before_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 72
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "space_after_pt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 72
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page_break_before": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keep_with_next": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "option_layout": {
+          "anyOf": [
+            {
+              "enum": [
+                "auto",
+                "horizontal",
+                "vertical"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question_number_style": {
+          "anyOf": [
+            {
+              "enum": [
+                "plain",
+                "chinese",
+                "parenthesized"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "footer_alignment": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "show_grade": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grade_label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "header_text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "footer_text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

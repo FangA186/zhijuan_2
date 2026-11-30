@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261001-001
+title: 模板流程中刷新页面会丢失尚未写入服务端的教材草稿
+status: FIXED
+module: frontend/foolproof-setup
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 刷新
+- 教材草稿
+- localStorage
+- current-selection
+symptom: 选择教材并进入地区模板步骤后刷新，页面恢复服务端旧教材配置，当前选择的教材和本地模板身份丢失。
+reproduction:
+- 在独立 DEV-08 浏览器环境选择人教版九年级上册，在范围切换对话框清理旧范围，进入第二步并设置上海市/上海市、上传合成模板后刷新；修复前第一步教材选择为空并回到服务端旧稿。
+- 因规格校验要求先有已确认的考查范围，模板确认前不可通过保存完整 ExamSpec 持久化中间状态。
+root_cause: 教材及向导中间状态只保存在 React 内存中；刷新重读服务端 ExamSpec 时，中间态尚未满足 scope confirmation 校验，未被服务端保存，页面没有带服务端基线的本地草稿恢复机制。
+resolution: 在 useFoolproofSetupBase 中同步保存向导规格到本地草稿，并记录稳定序列化的服务端规格基线；刷新时仅当服务端基线仍匹配才恢复本地草稿，避免覆盖已被其他操作修改的服务端规格。
+affected_files:
+- apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+- apps/web/src/pages/foolproof-setup/useFoolproofSetupScope.ts
+regression:
+- node --test tests/frontend_scope_switch.test.mjs
+- 3002 页面刷新后第一步恢复人教版九年级上册，第二步恢复上海市/上海市和已上传模板 ID。
+- npm run build --prefix apps/web
+verified_at: '2026-10-01T02:06:43+08:00'
+verification: 独立 3002/8018 浏览器刷新复测通过：第一步恢复人教版九年级上册，第二步恢复上海市/上海市及已确认模板只读状态；前端构建和回归测试通过。
+evidence_refs:
+- acceptance-runs/dev-08/frontend/report.md
+- progress/generated/bug-search/DEV-08.json
+events:
+- 2026-10-01 按 DEV-08 症状检索既有 Bug；未发现相同根因记录，保留检索回执。
+- 2026-10-01 在独立浏览器环境复现教材草稿刷新丢失；随后加入服务端基线校验的 localStorage 恢复并复测刷新恢复。
+- 2026-10-01 上传完整双页测试原件、主动确认后再次刷新；服务端 current-selection 与教材草稿均恢复，确认记录保持只读。
+- 2026-10-01 关联 BUG-20260929-004 仅作为就绪/读取错误处理背景；其 API reload 根因与本 Bug 不同。
+source_hashes: {}

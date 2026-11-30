@@ -1,0 +1,82 @@
+@import '../../../styles/tokens.scss';
+
+.zj-set-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.zj-set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zj-set-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: $muted;
+}
+
+.zj-set-pair {
+  display: flex;
+  gap: 10px;
+}
+
+.zj-set-chip-box {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: $raised;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zj-set-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}
+
+.zj-set-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zj-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: $panel;
+  border: 1px solid $line;
+  font-size: 13px;
+  color: $ink-soft;
+}
+
+.zj-chip-active {
+  background: $ink;
+  border-color: $ink;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.zj-ratio-bar {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: $raised;
+  margin-top: 4px;
+}
+
+.zj-ratio-easy { background: #b4bec6; }
+.zj-ratio-mid { background: #5a636d; }
+.zj-ratio-hard { background: $ink; }

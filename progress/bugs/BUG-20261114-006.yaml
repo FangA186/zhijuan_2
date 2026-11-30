@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261114-006
+title: 视觉复核角色未收到授权Word材料路径
+status: FIXED
+module: agent-runtime/layout-review
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- visual_review
+- 打印
+- dsh
+symptom: 视觉角色传入material_paths后请求中仍为空，文件工具无法读取原卷与候选。
+reproduction:
+- tests/test_layout_completion_edges.py
+root_cause: 嵌套条件表达式最外层只判draft_author，导致layout_visual_reviewer被排除。
+resolution: 收窄条件正确传递两份只读材料；其他角色路径保持；真实dsh已执行读取工具。
+affected_files:
+- services/draft_first/runtime.py
+regression:
+- tests/test_layout_completion_edges.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14 接续交接时复现并修复；真实整体视觉验收另见报告，不据此签收。
+source_hashes: {}

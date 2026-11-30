@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261106-005
+title: 定稿PDF未恢复原卷印刷栏、分栏页码与宋楷排版
+status: FIXED
+module: draft-first/finalize-pdf-layout
+updated_at: '2026-11-06'
+task_ids:
+- DEV-25
+keywords:
+- PDF参考卷
+- 分栏
+- 卷头
+- 原生Word
+- 定稿预览
+symptom: 教师选沿用参考PDF，点击生成预览收到原生Word不支持提示。
+reproduction:
+- 已有初稿和扫描双栏PDF，定稿第1步选择沿用参考卷版式。
+root_cause: 定稿前端把所有参考源都当成Word，后台只接受原生Word来源；缺少按PDF纸张与分栏重排当前初稿的路径。 第一轮只测量纸张和双栏，沿用默认字体、通用答题横线和物理页码，不能还原试题卷与答题卷分离的排版。
+resolution: 按主参考文件类型分流，测量已校验PDF页面几何，在学生预览任务内冻结版本，按该版式排入当前内容，双格式预览就绪后才可定稿。 对核对过的扫描卷绑定静态页边与题目角色样式；先排逻辑页再组成双栏，新卷 Word 与 PDF 同源，按实际渲染校验左右页脚。
+affected_files:
+- services/draft_first/pdf_major_layout.py
+- services/draft_first/pdf_layout_header.py
+- services/draft_first/pdf_layout_binding.py
+- services/draft_first/repository_artifacts.py
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+- apps/web/src/pages/conversation/FinalizePreview.tsx
+- apps/web/src/pages/conversation/finalizeState.ts
+- services/draft_first/pdf_exam_stationery.py
+- services/draft_first/pdf_exam_body.py
+- services/draft_first/pdf_exam_fonts.py
+- services/draft_first/pdf_exam_spreads.py
+regression:
+- PDF 纸张、分栏、混合页拒绝和原Word权限回归。
+- 用户会话教师真实生成新版Word/PDF，桌面与窄屏打开并刷新，审核员禁用。
+- 内容逐行检查、118个书签、答题卡39作答节点、每张精确两条逻辑页码及实际嵌入字体。
+verified_at: '2026-11-06'
+verification: 本版学生卷三张六栏页，桌面和窄屏下载、WPS 字体与同尺度页图已核对；未代签教师定稿。
+evidence_refs:
+- acceptance-runs/draft-pdf-major-layout-20261106/report.md
+- acceptance-runs/draft-pdf-style-review-20261106/report.md
+events:
+- 2026-11-06 教师明确选择沿用 PDF 主要版式；原件四张扫描横页，真实新版学生卷七张可核对。
+- 2026-11-06 用户以 WPS 实卷对照否决上次仅恢复几何的七张预览；本次按已核对来源重排并生成新的三张预览。
+source_hashes: {}

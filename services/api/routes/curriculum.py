@@ -63,15 +63,13 @@ def get_material(material_id: str):
 def get_material_chapter_tree(material_id: str):
     """Get complete chapter catalog tree for a textbook."""
     chapters = curriculum_service.get_chapter_tree(material_id)
-    if chapters is None:
+    if not chapters:
         raise HTTPException(
             status_code=404,
             detail=f"Chapter tree for textbook {material_id} not found",
         )
-    return {
-        "material_id": material_id,
-        "chapters": chapters,
-    }
+    from services.requirements.catalogue import catalogue, digest
+    return {"material_id": material_id, "chapters": chapters, "catalogue_hash": digest(catalogue(chapters))}
 
 
 @router.get("/covers/{material_id}.jpg")

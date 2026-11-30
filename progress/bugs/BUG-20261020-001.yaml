@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261020-001
+title: 原生公开渲染继承exact表格行高导致正文裁切风险
+status: FIXED
+module: reference_layout/native_render
+updated_at: '2026-10-20'
+task_ids: [DEV-11]
+keywords: [NATIVE_EXACT_TABLE_ROW_UNSUPPORTED, exact, atLeast, table_clipping]
+symptom: 12生成槽全部完成后，真实原生渲染被exact表格行高与PDF正文缺失门禁拒绝。
+reproduction:
+- 真实源Word含11个exact行高，值均为283twips。
+- 旧native_fill在历史v6已改为atLeast，但正式native_public路径未复用，继承了源固定行高缺陷。
+root_cause: 正式公开渲染与历史源填充路径不一致，未允许包含新正文的已有表格行自然撑高。
+resolution: 小型通用helper仅将现有trPr/trHeight的hRule从exact改atLeast，保留原val作为最小高度及所有width/grid/merge/字体/文字属性；公开renderer包装前应用并输出版本化行号与原最小高度报告，成功和机械溢出均记录。原完整文字、PDF页数/边界/图片/缺字检查不变。
+affected_files:
+- services/reference_layout/native_table_layout.py
+- services/reference_layout/native_render.py
+- services/workbench/native_generated.py
+- tests/test_native_table_layout.py
+regression:
+- 26项定向测试通过，无跳过；200行门禁通过。
+- 实际隔离LibreOffice转换合成40twips长正文表格，未改PDF门禁判PASS，1页且无缺字/边界错误。
+- XML除exact到atLeast属性外逐字节结构相等，40twips最小值、grid/merge及长正文保留，重复执行幂等。
+- 当前真实源只读证实11行283twips，内存派生后exact为0；最终学生PDF实际容纳与缺字检查由主任务验收。
+verified_at: '2026-10-20'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-table-height-20261020/report.md
+- acceptance-runs/dev11-native-table-height-20261020/tests.log
+events:
+- 2026-10-20 修复实现与只读源验证完成，未重启或修改运行时、未请求模型；最终渲染由主任务继续。
+source_hashes: {}

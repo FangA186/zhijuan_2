@@ -1,0 +1,966 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudentCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "public": {
+      "title": "PublicQuestion",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "local_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "single_choice",
+            "multiple_choice",
+            "true_false",
+            "fill_blank",
+            "solution",
+            "short_answer",
+            "essay",
+            "material_group"
+          ]
+        },
+        "prompt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Block"
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            },
+            "required": [
+              "id",
+              "content"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "score_x100": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "material_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "answer_space_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "section_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "section_order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "template_slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "material_group_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "local_id",
+        "kind",
+        "prompt",
+        "options",
+        "score_x100",
+        "material_ids",
+        "children",
+        "answer_space_lines"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "material_group"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "score_x100": {
+                "const": 0
+              },
+              "children": {
+                "minItems": 1
+              },
+              "options": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "score_x100": {
+                "minimum": 1
+              },
+              "children": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "single_choice",
+                  "multiple_choice"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "true_false"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "fill_blank",
+                  "solution",
+                  "short_answer",
+                  "essay"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "public"
+  ],
+  "$defs": {
+    "Block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30000
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "math"
+            },
+            "latex": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            }
+          },
+          "required": [
+            "type",
+            "latex"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "asset"
+            },
+            "asset_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "type",
+            "asset_id",
+            "alt"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "table"
+            },
+            "headers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "minItems": 1,
+              "maxItems": 20
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 1000
+                },
+                "minItems": 1,
+                "maxItems": 20
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "type",
+            "headers",
+            "rows"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "diagram"
+            },
+            "spec": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "counting_rods"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "minItems": 1,
+                      "maxItems": 9
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "values"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "pinyin"
+                    },
+                    "syllables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜêńňǹḿ]{1,10}$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    },
+                    "blank_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "syllables",
+                    "blank_count"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "mind_map"
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "text": {
+                            "type": "string",
+                            "maxLength": 14
+                          },
+                          "blank": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "text",
+                          "blank"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "to": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 20
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "nodes",
+                    "edges"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "dialogue"
+                    },
+                    "left": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "right": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "left",
+                    "right"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "family",
+                    "width",
+                    "height",
+                    "panel_count",
+                    "elements"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "scientific"
+                    },
+                    "family": {
+                      "enum": [
+                        "apparatus",
+                        "particle_model",
+                        "graph",
+                        "chemical_expression",
+                        "illustration"
+                      ]
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 128,
+                      "maximum": 2560
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 128,
+                      "maximum": 2560
+                    },
+                    "panel_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
+                    "elements": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 160,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "line"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "polyline"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 40
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "arrow"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "box"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "rect"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "box": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 2552
+                                },
+                                "minItems": 4,
+                                "maxItems": 4
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "box"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "ellipse"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "box": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 2552
+                                },
+                                "minItems": 4,
+                                "maxItems": 4
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "x",
+                              "y",
+                              "text",
+                              "size"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "text"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "x": {
+                                "type": "number",
+                                "minimum": 8,
+                                "maximum": 2552
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 8,
+                                "maximum": 2552
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 12,
+                                "maximum": 40
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "spec"
+          ]
+        }
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "local_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "single_choice",
+            "multiple_choice",
+            "true_false",
+            "fill_blank",
+            "solution",
+            "short_answer",
+            "essay",
+            "material_group"
+          ]
+        },
+        "prompt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Block"
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            },
+            "required": [
+              "id",
+              "content"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "score_x100": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "material_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "answer_space_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "section_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "section_order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "template_slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "material_group_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "local_id",
+        "kind",
+        "prompt",
+        "options",
+        "score_x100",
+        "material_ids",
+        "children",
+        "answer_space_lines"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "material_group"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "score_x100": {
+                "const": 0
+              },
+              "children": {
+                "minItems": 1
+              },
+              "options": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "score_x100": {
+                "minimum": 1
+              },
+              "children": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "single_choice",
+                  "multiple_choice"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "true_false"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "fill_blank",
+                  "solution",
+                  "short_answer",
+                  "essay"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+schema_version: 1
+status: OPEN
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+verified_at: ''
+verification: NOT_RUN：实际浏览器观察到失败，记录问题，未修复。
+resolution: ''
+evidence_refs:
+- acceptance-runs/browser-operation-20261013-bc1153eb/report.md
+- acceptance-runs/browser-operation-20261013-bc1153eb/terminal-response.json
+- acceptance-runs/browser-operation-20261013-bc1153eb/backend-error.json
+- acceptance-runs/browser-operation-20261013-bc1153eb/03-failure-context.jpg
+events:
+- 2026-10-13 按用户授权在当前页面发送一次三图与原要求；记录终态并停止，无自动重试。
+source_hashes: {}
+id: BUG-20261013-005
+title: 参考卷解析失败仍展示已解析成功和默认题数时长
+module: frontend/conversation
+keywords:
+- pending_upload
+- template_summary null
+- 27小问
+- 90分钟
+- 已完成分析
+symptom: 解析失败且structure为空，页面仍展示已完成分析、模板结构已解析、默认8大题/27问/100分/90分钟及已核对教材文案。
+reproduction:
+- 在空白模板生成失败后观察会话v3消息与要求卡片。
+- 比较浏览器已收到的structure=null、template_summary=null、pending_upload和页面文案。
+root_cause: 成功文案和默认展示未与真实解析结果/终态保持一致；精确代码修复本轮未开展。
+affected_files:
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+regression:
+- 未执行；保留实际页面与响应对照。

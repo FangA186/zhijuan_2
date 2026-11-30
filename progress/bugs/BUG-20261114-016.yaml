@@ -1,0 +1,89 @@
+schema_version: 1
+id: BUG-20261114-016
+title: 参考Word生成整卷清空重建丢失卷头综合说明与命题人字段
+status: REOPENED
+module: draft-first/word-inplace
+updated_at: '2026-11-19'
+task_ids:
+- DEV-25
+keywords:
+- 原Word
+- 卷头
+- 命题人
+- 综合说明
+- 原位替换
+- word_inplace_v1
+- word_pdf
+- 学生信息栏
+- 评分表
+symptom: 以原Word为底稿生成学生卷时，卷头只剩“考试时间：120分钟（无分值初稿）”，综合说明句式和“命题人”行消失；整卷正文被清空后按框架重建，题图/分节符以外的原有结构不再由原件承载。
+reproduction:
+- .venv/bin/python tools/word_inplace_offline.py --source <九数原卷 sha256=52300c6f84d36cc751bb8619a34a5ce33a61ec7a8b23927daeb17381caf5c856> --content acceptance-runs/word-inplace-20261114/fixtures/content.json --spec acceptance-runs/word-inplace-20261114/fixtures/spec.json --out acceptance-runs/word-inplace-20261114/offline（旧路径修前复现见 offline/before-header.txt 与 offline/structure-compare.md）
+- tests/test_word_inplace.py
+root_cause: draft_layout_mapper 把卷头第二行“数学试题卷”和“命题人：来源署名”行都归为 blank、把综合说明归为 duration；render_template_docx 先清空 body，只按枚举字段 clone_frame 重建框架，字段表没有综合说明/署名语义，也未保留原段落文本，因此整行信息消失。
+resolution: 新增独立 word_inplace_v1 策略与契约：可信代码从源包识别大题/题号范围、卷头段落与归属，只替换题目范围，卷头按字段替换文字并保留原段落格式；命题人默认显示占位并在计划中标注“来源署名未沿用”，综合说明保留原句式只更新大小题数/满分状态/时长/页数待核对；页脚共页数改为 WPS 可计算的嵌套 NUMPAGES 域；输出使用确定性子集包并校验旧题对象/文字清除、页面几何与卷头页脚保留。Word-only 任务不经 PDF 转换与 AI 视觉复核。
+affected_files:
+- services/draft_first/word_inplace/inventory.py
+- services/draft_first/word_inplace/numbering.py
+- services/draft_first/word_inplace/ranges.py
+- services/draft_first/word_inplace/metadata.py
+- services/draft_first/word_inplace/values.py
+- services/draft_first/word_inplace/typography.py
+- services/draft_first/word_inplace/guard.py
+- services/draft_first/word_inplace/evidence.py
+- services/draft_first/word_inplace/compile.py
+- services/draft_first/word_inplace/render.py
+- services/draft_first/word_inplace/package.py
+- services/draft_first/word_inplace/page_fields.py
+- services/draft_first/word_inplace/quality.py
+- services/draft_first/layout_word_only.py
+- services/draft_first/layout_worker.py
+- services/draft_first/repository_layout.py
+- services/draft_first/layout_state.py
+- services/api/routes/workbench_draft_layout_routes.py
+- contracts/word-inplace-v1.schema.json
+- services/draft_first/paper_header.py
+- services/draft_first/repository_paper_header.py
+- services/api/routes/workbench_paper_header_routes.py
+- services/draft_first/values.py
+- apps/web/src/pages/conversation/PaperHeaderPanel.tsx
+- apps/web/src/pages/conversation/DraftWorkspaceTools.tsx
+- apps/web/src/lib/apiDraftPaper.ts
+- apps/web/src/lib/referencePrintPreview.ts
+- services/draft_first/render_template.py
+- services/draft_first/template_fields.py
+- services/draft_first/template_fixed_fields.py
+- services/draft_first/template_header_metadata.py
+- services/draft_first/template_identity.py
+- services/draft_first/template_scoreboard.py
+- services/draft_first/template_score_table_frame.py
+- services/draft_first/word_inplace/preview_v2/metadata.py
+regression:
+- .venv/bin/python -m unittest tests.test_word_inplace tests.test_layout_word_only tests.test_draft_exact_fonts -v
+- .venv/bin/python -m unittest tests.test_draft_template_safety tests.test_pdf_font_fallback tests.test_draft_container_binding tests.test_draft_template_quality tests.test_layout_adoption_guard tests.test_draft_layout_worker tests.test_blank_space_integrity -v
+- node --test tests/frontend_word_inplace_preview.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+- '2026-11-18: 用本次实际失败任务的冻结资料只读重放正式渲染，机械检查通过。样卷当前初稿版式和实际给分输出均保留源 4×5 评分表及三个空白身份栏。未采用候选继续拒绝正式导出。'
+verified_at: '2026-11-14'
+verification: PASS（本次范围）：离线重建27题与原卷卷头保留检查通过；真实网页桌面/390点击Word经POST生成并下载，文件哈希与服务端候选一致且与离线确定性产物相同；WPS打开无修复提示，卷头标题/命题人占位/综合说明完整，页脚按栏显示第1、2页且共6页；旧题旧图与嵌入对象清除，PDF本轮未生成，教学与全功能未签收。
+evidence_refs:
+- acceptance-runs/word-inplace-20261114/report.md
+- acceptance-runs/word-inplace-20261114/offline/before-header.txt
+- acceptance-runs/word-inplace-20261114/offline/structure-compare.md
+- acceptance-runs/word-inplace-20261114/wps/wps-open-page1-2.png
+- acceptance-runs/word-inplace-20261114/browser/browser-result.json
+- progress/handoffs/DEV-25--word-inplace-replacement-20261114.yaml
+- acceptance-runs/final-grid-annotation-20261118/comparison-live.json
+- acceptance-runs/final-grid-annotation-20261118/formal-render.json
+- acceptance-runs/template-canonical-word-20261118/report.md
+- acceptance-runs/template-canonical-word-20261118/after-desktop.json
+events:
+- 2026-11-14 按 handoff 方案 P0-P4 实施；旧渲染器卷头缺失与整卷重建行为在离线样例复现并保留修前产物。
+- 2026-11-14 首版页脚用裸 NUMPAGES 公式在 WPS 显示“未定义的 书签”，改为嵌套 PAGE/NUMPAGES 域后 WPS 正确显示第1/2页、共6页；失败截图保留在 wps/wps-open-before-footer-fix.png 与 notes/word-ui-flow.md 记录。
+- 与 BUG-20261026-002（native PDF 参考路径卷首指标）代码路径不同，按新缺陷登记，不覆盖历史结论。
+- 2026-11-14 返修 R3：接通命题人可操作闭环（Web 卷头署名入口、受信 API 保存、冻结输入/计划/hash、改动使旧Word过期、刷新恢复、只读禁用）；沿用/自定义/留空三分支及真实网页下载核验见 acceptance-runs/word-inplace-repair-20261114/report.md。
+- 2026-11-18 正式 Word/PDF 分支复发。正式旧渲染器清空模板正文再按字段重建，导致样卷的班级和学号栏缺失、只留姓名，首个 4×5 评分表重建为 2×6。旧 Word-only 分支的复验结论保留；本轮正式候选当时仅机械通过、视觉暂停，未采用。与 BUG-20261105-004 的单字段替换覆盖不同。
+- 2026-11-18 renderer 20261118.2 对冻结原任务的只读重放已保留 4×5 表格框架和班级／学号／姓名槽位，并以当前内容与评分填充。正式分支仍按映射重组其余正文，原位编辑的完整约束待落实和验收，保留 REOPENED。
+- 2026-11-19 正式 Word/PDF 已使用与当前初稿共用的原位路径。在本次授权样卷中桌面候选文件与当前初稿字节相同，机械检查通过；本缺陷原始数学样卷的综合说明、命题人全分支及真实定稿套件未重测，保留 REOPENED。
+source_hashes: {}

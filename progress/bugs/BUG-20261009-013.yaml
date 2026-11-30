@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261009-013
+title: 读取缺失模板草稿触发未定义helper导致API异常
+status: FIXED
+module: api/template-document-drafts
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_document_routes
+- get_draft
+- NameError
+- _required
+symptom: GET缺失的模板文档草稿时调用未定义的_required，触发NameError而非404；当前草稿读取成功也因此失败。
+reproduction:
+- >
+  专用数据库zhijuan_template_editor_20261009_test：上传返回202且FakeParser worker完成后，GET /v1/exams/template-documents/{template_id}/draft触发NameError；缺失`_required` helper。
+- 修前真实API失败输出保存在acceptance-runs/dev-08/ai-template-editor-20261009/backend/api-draft-get-failure-before.txt；测试结束后确认专库测试job残留0条。
+root_cause: template_document_routes.get_draft从未定义的模块全局名称_required读取模板；相似_required仅存在于另一个route模块，不会跨模块共享。
+resolution: get_draft直接检查服务返回None并返回404 Template draft not found；成功响应继续设置draft ETag。
+affected_files:
+- services/api/routes/template_document_routes.py
+- tests/test_template_documents.py
+- tests/test_template_document_postgres_integration.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_documents.TemplateDocumentTests.test_missing_template_draft_returns_404 -v
+- ZHIJUAN_RUN_TEMPLATE_PG_ACCEPTANCE=1 ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=<专用验收库> .venv/bin/python -m unittest tests.test_template_document_postgres_integration -v
+verified_at: '2026-10-09'
+verification: 缺失草稿404单测通过；修后专用PostgreSQL/API/worker集成3/3 PASS，实际上传后GET草稿成功；真实模型未调用。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-undefined-required.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/api-draft-get-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+events:
+- 2026-10-09：root分配BUG-20261009-013。专库API集成复现NameError后最小修正为显式404检查，修后3/3 API/Worker/CAS/proposal集成通过。
+source_hashes:
+  services/api/routes/template_document_routes.py: e4bfa141040d3692f64513dd5817b7078b88a2501b68a03cb57ef44fe80fc588
+  tests/test_template_documents.py: 734bd54b641e1a0f99a5b84962c6a062fc56d6361f492448191ab2b03c7857da
+  tests/test_template_document_postgres_integration.py: 58aca36baee98c042ace506d7fe11676e2a769ddee7f28c254e4395f699dfa76

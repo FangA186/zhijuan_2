@@ -1,0 +1,79 @@
+schema_version: 1
+id: BUG-20261001-046
+title: 已持久化命题结果缺少版本化保存与乐观并发控制
+status: FIXED
+module: backend/question-revisions
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- revise_candidate
+- question_revisions
+- generation_job_result_revisions
+- If-Match
+- '409'
+- Persisted result editing requires the versioned revision workflow
+symptom: 教师在编辑工作台修改已持久化的试题并保存时，PUT /v1/exams/current/questions/{local_id} 报 409 Persisted
+  result editing requires the versioned revision workflow，题面和检查证据未保存。
+reproduction:
+- acceptance-runs/dev-08/astra/material-edit-409-initial.json 记录 PUT 返回 409，服务端未接入版本化编辑。
+root_cause: QuestionService.update_candidate 对持久化结果仅留有 stub 抛出 409，缺少数据库版本追踪表、If-Match
+  乐观锁令牌校验、候选结构/分值不变量检验以及失效检查记录生成。 2026-10-05复验发现编辑后只写不可人工处理的CONTENT_REVISION_CHANGED，缺少新版本重检，且GET先读job再读result有跨快照窗口。
+resolution: 1. 新增 migration 007_versioned_question_edits.sql 提供 append-only 的 generation_job_result_revisions
+  表与 revision 字段。2. 新增 services/exam/question_revisions.py 实现 edit_revision_token、validate_edit、invalidated_validation。3.
+  新增 services/api/job_repository_revisions.py 实现 revise_candidate。4. QuestionService
+  与 FastAPI 路由接入 If-Match 与 Revision 流程；前端 apiCandidates 发送 If-Match。 2026-10-05保存时重用受信deterministic
+  validator生成新question_revision_id、重新绑定evidence_hash，丢弃旧blind/reviewer；缺语义证据继续REVIEW。GET用同一SQL快照读取current
+  job/result/revision/content/token并保持spec/plan fence；旧叶子/槽位裁决失效。真实重新盲解和正式审批仍未实现。
+affected_files:
+- database/007_versioned_question_edits.sql
+- services/exam/question_revisions.py
+- services/api/job_repository_revisions.py
+- services/exam/question_service.py
+- services/api/routes/exam_question_routes.py
+- apps/web/src/lib/apiCandidates.ts
+- tests/test_question_revisions.py
+- tests/frontend_candidate_revision.test.mjs
+- services/api/job_repository_outbox.py
+- services/api/job_run_events.py
+- services/api/store_candidates.py
+- services/api/routes/exam_review_routes.py
+- tests/test_run_receipt_binding.py
+- tests/test_adjudication_persistence_boundary.py
+- tests/test_workflow_safety_closeout.py
+- tests/integration/question_revision_fixture.py
+- tests/integration/test_question_revisions_postgres.py
+regression:
+- .venv/bin/python -m unittest tests.test_question_revisions
+- node --test tests/frontend_candidate_revision.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-05'
+verification: 2026-10-05：79项直接离线与6项实际隔离PostgreSQL测试通过；同token并发一200一412，append-only拒绝UPDATE/DELETE、连续修订历史、当前读取spec/plan围栏、HTTP
+  If-Match契约通过。HTTP测试为synthetic exam路由harness，浏览器/真实重新盲解未测，不声明MIN-08全量PASS。
+evidence_refs:
+- acceptance-runs/dev-08/astra/material-edit-409-initial.json
+- acceptance-runs/dev-08/generation/bug-search-BUG-20261001-046.json
+- acceptance-runs/dev-08/review-20261005/backend/failure-before.txt
+- acceptance-runs/dev-08/review-20261005/backend/offline-tests-final.txt
+- acceptance-runs/dev-08/review-20261005/backend/postgres-tests-final.txt
+- acceptance-runs/dev-08/review-20261005/backend/report.md
+events:
+- '2026-10-01: Astra验收发现持久化编辑409；检索既有Bug后建立专有版本化修订链路。'
+- '2026-10-01: 增加append-only修订表与校验，如果修改了冻结分值或结构则拒绝，内容修改后旧检查置为REVIEW。'
+- 2026-10-05：复发审查，先保存task DEV-08检索回执及失败复现；移除永久阻断失效marker的保存用法，生成新deterministic证据，保留缺证据REVIEW。
+- 2026-10-05：真实PG专库zhijuan_dev08_review_20261005应用003/004/007并执行6项合成集成测试；旧913项测试仅历史证据，不用于本轮PASS。
+source_hashes:
+  services/api/job_repository_outbox.py: 8e70e091b067f912bfbfe81c809c1d889490d0118536b43450181f39c6790cac
+  services/api/job_repository_revisions.py: 1136ce51466691e9b67a3d7a5d3160f38e774409d7c86c03ac0c70a1021cadc2
+  services/api/job_run_events.py: 78971ffaaa5086c6c824911ae11cf0921ddedb6fad42b3e244a4b998c4b5bcf7
+  services/api/store_candidates.py: 79c1d841fb882fa337a1919f008328b96364d395264274247b69951f459879bb
+  services/api/routes/exam_review_routes.py: 542f0df9fb6af7d72e2d1a2fe426fb94d27916a6d348864b818e82a156796303
+  services/exam/question_service.py: 9b628e974d3cc6b153fbf6df157ba8ed3484d73a1d0bc08531427d3b3efcaddb
+  services/exam/question_revisions.py: 4a5ee711b24bfd50597c81078613ba89ab7e056d800d5b928ac799c5a9a4e399
+  tests/test_question_revisions.py: d9f690e6a6dbdb2039c18605d31a0d0488af587141f6fb9484d71666907b5eaf
+  tests/test_run_receipt_binding.py: a220371511872a6f11bae35710dcd7d54600bbdc8075a50b31af6fe18688e46b
+  tests/test_adjudication_persistence_boundary.py: 7b77a64250079b9e7746bd7ea30fe3b9aee40edfbfb19071f9ca2f1b36498908
+  tests/test_workflow_safety_closeout.py: 0b25fd099789bbcd6d71d24b73d53a45b72e485aa396ea6ff69d50bce4232fea
+  tests/integration/question_revision_fixture.py: b88b5802043184c89b1b016008f47561367b8b9a8f390253606b60ebb0a45a04
+  tests/integration/test_question_revisions_postgres.py: 33b23841ec3777e77b4bd981d2f84cab7368b50ed30f27b869a4abb251f2b815

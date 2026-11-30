@@ -1,0 +1,52 @@
+schema_version: 1
+id: BUG-20261114-017
+title: 原位换题把无法归属的保留区旧答案原样生成到学生可下载Word
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- 原Word
+- 旧答案
+- 保留区
+- 泄漏
+- word_inplace_v1
+symptom: 在原卷大题标题与第一题之间插入“参考答案：第一题A，第二题B。此为旧卷私有答案。”后，build_inplace_word 生成的学生Word完整保留该文字，返回 quality.status=REVIEW、issues=[] 并可下载；页眉页脚/批注/隐藏文字等载体同样没有归属检查。
+reproduction:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python - <<'PY'（见 acceptance-runs/word-inplace-repair-20261114/before/repro-output.txt；修前 R1 输出 REVIEW [] True，泄漏文件 before/R1-leak.docx）
+- tests/test_word_inplace_safety.py 9 项
+root_cause: word_inplace/evidence.py::coverage 把全部 preamble 与未归类区块无条件标为 preserve；quality.py::_assert_no_old_text 又把 preserve 区块全部源文字加入允许集合，因此错误分类不会被残留检查发现。文本型"短答案"（1.A 2.B）与页眉页脚/批注/隐藏字/修订也没有具名分类或拒绝路径。
+resolution: 【2026-11-14 复修】页眉页脚审计升级为语言无关完整审计（header_footer.py/header_footer_fields.py）：解析 section→rels 实际引用的全部默认/首页/奇偶页与共享 part，按段落文档顺序合并 w:t/制表/换行/简单域/复杂域指令与缓存结果，用“标题完整匹配 + 页面框架结构（中文第...页/共...页、英文 Page...of...、静态页码数字仅限框架位置、页码域仅允许 PAGE/NUMPAGES 及双栏 *2/*2-1 公式）”的骨架白名单判定；未知文字、未知域指令、非法缓存、图片/文本框/符号/DrawingML 等对象一律阻断并给 part/段落位置（摘录≤10字符，不抄完整答案）；编译记录审计部件与标题，打包后由 quality 对最终输出再次执行同等审计；失败不保存新学生文件。原 resolution 保留如下。
+  新增 word_inplace/safety.py，对保留区逐块具名分类（空白 blank、结构线 rule、学生信息标签 label、明确公开考试说明 instruction，受信规则可剔除旧答案/解析 remove），其余可见文字 UNSUPPORTED 并给出 block_id 原因；coverage 记录 form/reason，renderer 实际删除 remove 区块；quality 不再把保留区全部文字加入允许集，改为校验允许保留框架指纹仍在、剔除文字消失、答案标记词（非当前内容）出现即失败；页眉页脚按标题后缀/页码框架审计并拒绝含答案或未知文字；批注/修订/隐藏文字/文本框明确拒绝；worker 在保存预览前完成安全检查，失败任务无新学生文件。
+affected_files:
+- services/draft_first/word_inplace/header_footer.py
+- services/draft_first/word_inplace/header_footer_fields.py
+- services/draft_first/word_inplace/compile.py
+- services/draft_first/word_inplace/quality.py
+- contracts/word-inplace-v1.schema.json
+- tests/test_word_inplace_header_footer.py
+- tests/word_inplace_header_footer_helpers.py
+- services/draft_first/word_inplace/safety.py
+- services/draft_first/word_inplace/guard.py
+- services/draft_first/word_inplace/evidence.py
+- services/draft_first/word_inplace/render.py
+regression:
+- .venv/bin/python -m unittest tests.test_word_inplace_safety tests.test_word_inplace_format tests.test_word_inplace_author tests.test_word_inplace tests.test_layout_word_only -v
+verified_at: '2026-11-14'
+verification: PASS（页眉页脚补修后）：英文/字母数字页脚与页眉、拆run混合、页码后追加字母、首页/奇偶页变体、域缓存含答案（w:t 与 instrText 两种）、图片对象全部阻断；合法中文双栏嵌套 PAGE/NUMPAGES 与静态中文页码通过；新题正文含 Answers 不误判；打包后注入未知页脚由最终输出审计拒绝；worker 失败不保存预览；未引用页脚不打包；真实九数样卷网页下载校验通过，WPS 打开再见第1/2页共6页、署名与末页。
+  PASS（合成原卷范围）：旧答案块被受信剔除且学生DOCX无原文；无关键词短答案表、未知卷头说明、隐藏文字、页脚答案、批注/修订全部阻断；合法学生信息/考试说明保留；新题含“参考答案”字样不误判；worker 失败不保存预览。真实九数原卷无此类载体，生产路径视觉与页脚另见报告。
+evidence_refs:
+- acceptance-runs/word-header-footer-safety-20261114/report.md
+- acceptance-runs/word-header-footer-safety-20261114/before/repro-output.txt
+- acceptance-runs/word-header-footer-safety-20261114/regression-after.log
+- acceptance-runs/word-header-footer-safety-20261114/browser/normal-sample.json
+- acceptance-runs/word-header-footer-safety-20261114/wps/wps-normal-footer-pages-1-2.png
+- acceptance-runs/word-inplace-repair-20261114/report.md
+- acceptance-runs/word-inplace-repair-20261114/before/repro-output.txt
+- acceptance-runs/word-inplace-repair-20261114/before/R1-leak.docx
+- acceptance-runs/word-inplace-repair-20261114/regression-after.log
+events:
+- "2026-11-14 REOPENED：独立复核发现页眉页脚审计只提取汉字并做关键词检查，纯英文/字母数字答案（如 `Answers: 1.A 2.B 3.C`）可进入可下载学生Word；修前复现 `REVIEW [] True`，证据 acceptance-runs/word-header-footer-safety-20261114/before/。"
+- "2026-11-14 RE-FIXED：改为语言无关完整审计并接入最终输出复验；16 项页眉页脚/域/对象/Worker 负例与真实样卷回归通过；复现脚本改为阻断（reason 含 word/footer1.xml 与段落位置）。证据见 acceptance-runs/word-header-footer-safety-20261114/report.md。"
+- "2026-11-14 独立复核复现；先写失败回归再实现，仍保留修前泄漏文件与失败日志。"

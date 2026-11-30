@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261118-005
+title: 定稿页误报延迟解析原卷未提供并无法查看当前初稿
+status: FIXED
+module: workbench/final-reference-preview
+updated_at: '2026-11-18'
+task_ids:
+- DEV-25
+keywords:
+- 下载
+- 原卷参考
+- 延迟解析
+- 当前初稿
+- 未提供
+symptom: 教师已有上传参考卷和初稿，打开第六步左侧显示原卷未提供，原卷与新版预览的按钮均不可用。
+reproduction:
+- 打开采用延迟材料解析的实际教师会话，在第六步查看左侧试卷与版式。
+- 旧实现依赖已解析 structure 或 mineru_outline 识别原卷，正式版式任务失败时也没有展示已有初稿的入口。
+root_cause: 定稿页独立按旧结构查找来源，漏掉新版初稿冻结的参考模板 ID。预览可用性只依赖已生成的正式版式文件。
+resolution: 共用参考卷识别，优先使用当前初稿冻结的模板 ID 并兼容旧结构。正式预览未准备时明确显示当前版本的只读 Word 初稿。正式候选、绑定批注与定稿确认沿用原入口及权限。
+affected_files:
+- apps/web/src/pages/conversation/finalizeReference.ts
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+- apps/web/src/pages/conversation/FinalizePreview.tsx
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+regression:
+- Chrome 149.0.7827.55，1440×1000，本机教师。点开原卷与当前初稿均 GET 200，原卷可以缩放；从当前初稿键盘切回原卷；刷新重新打开初稿字节一致。
+- 定稿确认和当前初稿的绑定批注禁用，正式准备按钮仍可用。浏览器未产生写请求及异常。
+verified_at: '2026-11-18'
+verification: 原问题会话桌面预览通过。正式生成、其他角色、PDF／WPS 逐页和移动端未测。
+evidence_refs:
+- acceptance-runs/final-reference-preview-20261118/report.md
+- acceptance-runs/final-reference-preview-20261118/before.json
+- acceptance-runs/final-reference-preview-20261118/after.json
+events:
+- BUG-20261118-002 的旧症状出现在初稿阶段，由原卷和当前章节数错配触发。本次在第六步，以冻结来源工作副本和已存在初稿读取恢复左侧预览。
+source_hashes:
+  apps/web/src/pages/conversation/finalizeReference.ts: 56d4525cfd0e864e469700ce37dc98a4f574c22c34142e4e43deb1bf9cc9f03a
+  apps/web/src/pages/conversation/useDraftPaper.ts: 8f086ebc29c5933232469e83102001312a1af24e2d3858ef84cd092fc38bfbac
+  apps/web/src/pages/conversation/FinalizeWorkspace.tsx: 0155ec8670bfb5d4fcd3f27164c88500057c7dcd05fbfc19accc83167dc14cca
+  apps/web/src/pages/conversation/FinalizePreview.tsx: 0050eb6af93bafa06242d970a0f3b03d4bb7c9848e1254498423ebc3d43fa4c5
+  apps/web/src/pages/conversation/FinalizeSteps.tsx: 8010bdacb01e1e651a2ee03721f0ac42e0f60f7d78cfff9c080a582ef8cb2d9b

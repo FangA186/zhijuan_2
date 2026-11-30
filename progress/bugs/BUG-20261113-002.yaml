@@ -1,0 +1,37 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-11-13'
+task_ids:
+- DEV-25
+verified_at: '2026-11-13'
+source_hashes: {}
+id: BUG-20261113-002
+title: MinerU导出的SVG公式被按位图读取导致整份Word预处理失败
+module: template_documents/mineru
+keywords:
+- SVG
+- MINERU_PARSE_FAILED
+- UnidentifiedImageError
+- 数学公式
+symptom: 数学Word原件已读入，但处理SVG图形时失败，无法进入AI结构解析。
+reproduction:
+- 当前任务a9e5f72f-18b1-490c-a79e-adb68254d6cf预处理失败，run_ids为空
+- 离线同原件复现Image.open无法读取MinerU导出的.svg；DOCX及PDF单独读取正常
+root_cause: MinerU Flash会输出SVG公式/图形，父进程store_image只支持Pillow可读的位图。
+resolution: 在既有隔离子进程中以锁定resvg_py转换并更新全部图像引用，保留原件；校验脚本/外链/实体/路径/尺寸，父进程继续验证PNG。
+affected_files:
+- services/template_documents/mineru/child.py
+- services/template_documents/mineru/runner.py
+- services/template_documents/mineru/svg_export.py
+- tests/test_mineru_svg_export.py
+regression:
+- 8项后端及安全负例通过
+- 同原件33个SVG全部转换，完整6页171片段49图像，0错误、0模型调用
+verification: OFFLINE_PASS 实际原件；原FAILED任务未自动重试
+evidence_refs:
+- acceptance-runs/preparation-loading-20261113/report.md
+- acceptance-runs/preparation-loading-20261113/svg-tests-final.log
+- acceptance-runs/preparation-loading-20261113/real-source-preprocess.json
+- acceptance-runs/preparation-loading-20261113/vector-normalization.json
+events:
+- 2026-11-13 队列恢复后的首次处理揭示SVG错误，离线复现并补充检索，完成转换与边界回归。

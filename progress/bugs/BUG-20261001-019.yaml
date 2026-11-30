@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261001-019
+title: 模板检索Worker丢弃Hermes终态错误码与用量
+status: FIXED
+module: template-search/worker
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [Hermes, RunResult, error_code, usage, FAILED, RECONCILING]
+symptom: 模板搜索Hermes run以FAILED返回后，持久任务只留下通用错误，丢失worker已收到的终态error_code和usage，无法对账实际token用量。
+reproduction:
+  - Astra第三轮job 3c3c4e45-20f4-4328-a73f-a2c27dfa7941在约57.4秒后终态FAILED；PostgreSQL快照显示error为通用“检索未完成”、error_code为空、usage为空。
+  - 对同一run只读检查其独占已停止Hermes卷中的idempotency终态元数据：completed=true，usage.input_tokens=46281、output_tokens=1100；output长度655且非JSON、非markdown fence。遵守边界未读取或打印output/messages，具体RunResult.error_code无法从旧存储恢复。
+  - 该轮工具调用2次search、7次read且全部终态；没有得到合格候选。11页book118原卷未检测到页缺口但总页数未声明，解析结构/分值和来源地区仍待核；另一份5页PDF经Astra核对为答案册，不能作为题面卷。
+root_cause: worker成功分支才向_settle传usage；失败和UNKNOWN分支只写固定通用error，既不持久化RunResult.error_code，也不保留已返回usage。job public投影此前也不包含run级错误码及用量状态。
+resolution: 每个Hermes RunResult在分支处理前持久化hermes_status、非空error_code和Hermes usage；无usage标记unknown，不用空数字冒充零。取消对账若后续GET同run得到终态且含非空dict usage，也持久化用量与单独的hermes_reconciled_status，保留原RunResult错误码；终态不含usage仍unknown。job轮询投影增加这些安全元数据。最终候选仍只从可信模板repository读取；模型最终文字不能创建候选；STARTED/UNKNOWN工具调用仍阻止终态成功和lease释放。
+affected_files:
+  - services/template_search/worker.py
+  - services/template_search/job_service.py
+  - tests/test_template_search_worker.py
+  - tests/test_template_search_job_service.py
+regression:
+  - .venv/bin/python -m unittest tests.test_template_search_worker tests.test_template_search_job_service tests.test_template_search_mcp -v
+  - .venv/bin/python -m py_compile services/template_search/worker.py services/template_search/job_service.py tests/test_template_search_worker.py tests/test_template_search_job_service.py
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-01'
+verification: Worker/service/MCP回归17项通过，维护代码200行门禁通过。覆盖FAILED错误码与token用量持久化、UNKNOWN仍RECONCILING且不release、取消终态GET补记实际usage与缺少usage时保持unknown、数据库无候选时忽略模型自报候选、未结算工具调用不能结束为成功。未执行新provider/model调用；历史job没有被改写。
+evidence_refs:
+  - acceptance-runs/dev-08/search/bug-search-BUG-20261001-019.json
+  - acceptance-runs/dev-08/search/worker-result-diagnostics-3c3c4e45.json
+  - acceptance-runs/dev-08/astra/search3-source-headings-review.json
+  - acceptance-runs/dev-08/astra/search3-source-inspection-metadata.json
+events:
+  - 2026-10-01：按DEV-08运行修前Bug检索；对照BUG-20260925-002的事件流问题后确认根因不同，本次为worker丢弃返回元数据。
+  - 2026-10-01：只读核对PostgreSQL工具调用和已停止Hermes idempotency终态；未访问output/messages，未改job状态。
+  - 2026-10-01：worker持久化RunResult终态元数据并在public投影暴露；数据库candidate来源与未结算工具调用门禁不变。
+  - 2026-10-01：Notion同步由父代理处理；准确RunResult.error_code无法恢复，历史job仍保留原generic错误。
+source_hashes: {}

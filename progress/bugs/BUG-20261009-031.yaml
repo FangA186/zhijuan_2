@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261009-031
+title: 选中题型属性显示内部英文且窄屏大题标题被操作项挤压
+status: OPEN
+module: web/template-document-editor
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- TemplateQuestionNode
+- TemplatePaperCanvas
+- narrow-screen
+- question-kind-label
+symptom: 选中小题后题型下拉直接显示short_answer等内部枚举；390px画布中大题标题与分值、上下移动、删除动作挤在同一行，标题只露出开头。
+reproduction:
+- 查看acceptance-runs/dev-08/ai-template-editor-20261009/astra/synthetic-mobile-selected.png：390px合成卷选中题目后可见英文题型和被挤压的大题标题。
+- 修前运行node --test tests/frontend_template_editor_layout.test.mjs，中文题型选项和窄屏标题独占行断言失败，日志保存在BUG-20261009-031-before.log。
+root_cause: TemplateQuestionNode将内部kind直接用作option文本；TemplatePaperCanvas让标题input和所有大题操作在同一个flex-wrap行争抢窄屏宽度。
+resolution: 题型option显示中文教师标签并保留原value枚举；大题标题在窄屏占满独立行，分值与排序、删除、新增操作另行可换行，sm以上仍保持并排布局。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateQuestionNode.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplatePaperCanvas.tsx
+- tests/frontend_template_editor_layout.test.mjs
+regression:
+- node --test tests/frontend_template_editor_layout.test.mjs tests/frontend_template_reconcile.test.mjs tests/frontend_template_document.test.mjs
+- cd apps/web && npm run build
+verification: 18项纯合成前端行为测试及Web构建PASS；未执行本轮浏览器复验，等待Astra在当前合成主卷中核对窄屏布局与题型编辑。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/synthetic-mobile-selected.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-031-before.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-031-after.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-031-build.log
+- tests/frontend_template_editor_layout.test.mjs
+events:
+- '2026-10-09：按DEV-08 bug流程检索现有记录，未命中相同UI症状；保留修前Harness失败与Astra真实390px截图。'
+- '2026-10-09：中文题型标签及窄屏大题标题独占行实现完成；本地回归通过，浏览器独立复验待Astra完成。'
+source_hashes: {}

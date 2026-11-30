@@ -2,6 +2,22 @@
 
 在前端开发服务中打开 `http://localhost:3000/project`，或点击教师工作台顶栏的「项目进展」。无需先启动 FastAPI，不会触发出题或模型调用。开发服务未启动时，在 `apps/web` 执行 `npm run dev`；使用项目现有 `.venv` 的 PyYAML 环境。
 
+## 当前专项开发交接
+
+- [PPT 制作前端接入计划 · Gemini 交接](plans/2026-11-23-ppt-frontend-handoff.md)（DEV-36、DEV-38）。包含已实现能力、四个接口、前端待办与验收清单。
+
+- [有模板的 Word 预览原位编辑交接](../progress/handoffs/DEV-32--word-template-inplace-20261118.yaml)：结构不匹配时按题序复用原题库位，保留卷头、评分表与作文格；当前模板桌面下载与 WPS 第1页对照通过，另一结构模板增删题待验收。
+- [正文对齐、作文格与阅读量交接](../progress/handoffs/DEV-34--page-flow-writing-grid-20261118.yaml)：阅读小标题/篇名/正文按模板功能段取样式，横线答题区保留，作文书写需求绑定模板格表只占一次空间，原模板阅读量进入命题输入；WPS 翻页与另一真实模板待教师复核。
+- [原模板换题第二轮修正交接](../progress/handoffs/DEV-33--template-content-style-20261118.yaml)：章节文字收窄为标题与必要说明，当前初稿内容 v2；模板角色样式、续段缩进与选项同行列数生效，编辑页/下载/WPS 80% 对照通过，另一真实授权模板与定稿待验收。
+
+- [英语听力结构化朗读稿与教师听力音频交接](../progress/handoffs/DEV-30--listening-audio-20261117.yaml)：结构化听力稿（男声/女声/读几遍/提示旁白）与 Edge-TTS 教师 MP3 已实现；真实模型出题质量与桌面浏览器端到端待验收。
+
+- [Word 页眉页脚答案遗漏补修方案](handoffs/2026-11-14-word-header-footer-safety-repair.md)：第二轮复核发现非中文答案可绕过页脚检查；含完整结构审计、输出复验及Worker安全负例，待实施。
+
+- [Word 原位换题首版返修方案](handoffs/2026-11-14-word-inplace-repair-plan.md)：独立复核已复现旧答案残留、局部格式丢失；包含署名闭环及完整验收要求，待实施。
+
+- [原 Word 底稿局部换题：开发方案与 Agent 交接](handoffs/2026-11-14-word-inplace-replacement-plan.md)：DEV-25 待实施方案，先处理 Word；包含卷头保留、题目范围替换、安全打包、Word 独立下载与验收。
+
 ## 五个入口
 
 - Bug 记录：搜索症状、报错、模块和任务；筛选待处理、已修复、复发，查看根因、修复、回归与同步状态。直达 `http://localhost:3000/project?tab=bugs`；维护方式见 [Bug记忆流程](../progress/bugs/README.md)。

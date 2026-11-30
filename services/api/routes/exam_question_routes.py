@@ -1,8 +1,10 @@
 from __future__ import annotations
 import logging
 from typing import Any
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Response
 from services.exam import QuestionService
+from services.exam.question_revisions import QuestionRevisionError
+from services.agent_runtime.validation.schema_validator import SchemaValidationError
 from services.diagram_assets import diagram_asset_matches, load_diagram
 from ..store import store
 
@@ -48,11 +50,18 @@ def list_questions(exam_id: str = "current"):
 
 @router.put("/current/questions/{local_id}")
 @router.put("/{exam_id}/questions/{local_id}")
-def update_question(local_id: str, candidate: dict[str, Any], exam_id: str = "current"):
-    if candidate.get("public", {}).get("local_id") != local_id:
+def update_question(local_id: str, candidate: dict[str, Any], exam_id: str = "current",
+                    if_match: str | None = Header(default=None, alias="If-Match")):
+    public = candidate.get("public") if isinstance(candidate, dict) else None
+    if not isinstance(public, dict) or public.get("local_id") != local_id:
         raise HTTPException(status_code=422, detail="Question ID mismatch")
     try:
-        return QuestionService.update_candidate(candidate, exam_id)
+        return QuestionService.update_candidate(candidate, exam_id, if_match=if_match)
+    except QuestionRevisionError as exc:
+        raise HTTPException(status_code=exc.status_code,
+                            detail={"code": exc.code, "message": str(exc)}) from exc
+    except SchemaValidationError as exc:
+        raise HTTPException(status_code=422, detail="Question structure is invalid") from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
@@ -83,5 +92,4 @@ def regenerate_slot(slot_id: str, exam_id: str = "current"):
     except Exception:
         logger.exception("Hermes slot generation error for slot %s", slot_id)
         raise HTTPException(status_code=500, detail="生成失败，请稍后重试")
-
 

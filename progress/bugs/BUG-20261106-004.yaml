@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261106-004
+title: 待发附件读取失败仅显示通用提示，无法定位或恢复单份材料
+status: FIXED
+module: frontend/workbench-upload
+task_ids: [DEV-09]
+updated_at: '2026-11-06'
+keywords: [发送材料, 附件读取失败, 临时文件, 无反馈]
+symptom: Chrome 页面出现附件读取失败，点发送无上传记录，教师不能确定哪个文件需要重选。
+reproduction:
+- 保留待发送文件引用后更改或移走磁盘源文件，再读取文件；不可读时发送在浏览器内终止。
+root_cause: 历史页面直接持有原文件引用，发送时才取字节，文件读取和指纹失败共用不带文件名的错误提示。用户本次原始异常类型未被旧界面记录。
+resolution: 在文件选择或粘贴时开始暂存独立字节副本，发送时用该副本生成指纹和提交；区分读取与校验失败并在发送框内显示文件名和恢复步骤，409同步状态时保留原因。
+affected_files:
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- apps/web/src/pages/conversation/conversationSend.ts
+- apps/web/src/pages/conversation/pendingAttachmentBytes.ts
+- apps/web/src/pages/conversation/useConversation.ts
+regression:
+- 真实文件选中后删除磁盘原件，API收到完整合成附件；不可读文件显示文件名，可移除重选。
+- 桌面和窄屏422及409保留失败信息与输入，前端14项定向回归通过。
+verified_at: '2026-11-06'
+verification: 局部浏览器和API验证；未发送用户原件或触发真实AI解析。
+evidence_refs:
+- acceptance-runs/send-material-feedback-20261106/report.md
+events:
+- 2026-11-06 根据教师反馈核对Chrome实际报错，区分于历史发送无反馈和后台账本故障。
+source_hashes: {}

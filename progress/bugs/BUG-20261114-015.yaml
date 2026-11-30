@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261114-015
+title: 最终视觉复核中断时已应用修复的编译候选与预览引用未持久保存
+status: FIXED
+module: draft-first/layout-checkpoint
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 中断
+- compiled_candidate
+- 预览
+- 审计
+symptom: 源码核对发现轮次已增加，但编译候选仍是首次版本；最终复核异常路径可能丢失已修复预览。
+reproduction:
+- 第一轮应用修改并重渲染后，让第二次runtime调用超时；检查持久候选与结果
+- tests/test_layout_crash_checkpoint.py
+root_cause: 只持久化轮次和视觉状态，没有在每次渲染后保存当前编译绑定与文件引用；异常finish未携带当前预览。
+resolution: 每次渲染持久checkpoint与有界历史，继承恢复；最终复核未知保留已应用候选、两份文件引用和审计，同时保持UNKNOWN且不重发。
+affected_files:
+- services/draft_first/layout_checkpoint.py
+- services/draft_first/layout_review_loop.py
+- services/draft_first/layout_worker.py
+- services/draft_first/layout_review_history.py
+regression:
+- tests/test_layout_checkpoint.py
+- tests/test_layout_crash_checkpoint.py
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-final-20261114/report.md
+- acceptance-runs/layout-review-final-20261114/crash-tests.log
+events:
+- 2026-11-14源码发现并补充中断回归，真实worker流程中的合成断连验证保留1轮修复与当前候选。
+source_hashes: {}

@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261018-013
+title: 原生结构解析只传OCR文字而未向Hermes传入实际图片
+status: FIXED
+module: hermes_adapter/workbench
+updated_at: '2026-10-18'
+task_ids:
+- DEV-11
+keywords:
+- vision
+- image_url
+- input_image
+- OCR
+- Hermes Runs
+- pinyin
+symptom: 原卷4张拼音图OCR为空、思维导图OCR只含两行标签；多次真实解析或修复均无法给出完整图语义绑定。
+reproduction:
+- 读取真实job的parser_native_input发现p36四图ocr_readable=false，p47仅两行OCR。build_run_body原先总将input
+  JSON序列化为字符串，无image parts。
+- 原Skill还规定OCR不足即unresolved；即使图像文件已存在，模型实际上无法看到像素。
+root_cause: 源图到隔离解析角色的传输缺失；只有asset_ref/尺寸/OCR文字，引用不是图像。前述本地渲染探针不能证明模型图像理解。
+resolution: 从经hash校验的不可变Word提取原图，repair仅选已证明范围；RunRequest私有vision_inputs不进入repr或文字JSON，实际Hermes
+  Runs user content使用labelled image_url。仅template_structure_parser可接私有图，学生作者/solver等禁止；hash/media/size/重复均检查。使用当前原生Hermes
+  Responses转换器，未旁路Hermes、未改提供商或容器权限。Skill按实际像素与OCR共同判断。
+affected_files:
+- reference_code/adapter_contract.py
+- services/workbench/native_vision_inputs.py
+- services/workbench/structure_runtime.py
+- services/hermes_adapter/vision_input.py
+- services/hermes_adapter/run_request.py
+- skills/template-structure-parser/SKILL.md
+- tests/test_parser_vision_inputs.py
+regression:
+- 20项parser/native/学生图合同离线测试通过
+- 实际安装Hermes转换器离线处理5张真实源图，5个input_image保留原data URL，0模型调用；请求231825 bytes，小于原生10MB限制
+- check_code_lines.py通过
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-parser-vision-20261018/tests.log
+- acceptance-runs/dev11-parser-vision-20261018/native-probe.json
+events:
+- 2026-10-18 FIXED仅传输和隔离合同；上游实际视觉理解及成卷尚待新真实任务，不把离线转换当APP-E2E。
+source_hashes: {}

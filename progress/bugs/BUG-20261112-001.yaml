@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261112-001
+title: 空白版式模板按原PDF页数限制新题量并混淆Word分页
+status: FIXED
+module: draft-first/template-quality
+updated_at: '2026-11-12'
+task_ids: [DEV-27]
+keywords: [分页, 空白模板, layout_only, WPS, PDF, 12页, 6页]
+symptom: WPS显示新卷6页，定稿页显示原卷2页当前12页且禁止继续。
+reproduction: [沿用空白模板版式生成完整新卷，查看分页检查和定稿按钮。]
+root_cause: 页数来自服务器PDF但未标明格式；layout_only仍套用完整试题参考的页数容差。
+resolution: 标明PDF页数，依据冻结用途选择分页规则；版式参考允许内容扩展，其他完整性和几何校验保留。
+affected_files: [services/draft_first/template_quality.py, services/draft_first/layout_worker.py, services/draft_first/artifact_worker.py, apps/web/src/pages/conversation/FinalizePreview.tsx, apps/web/src/pages/conversation/FinalizeWorkspace.tsx]
+regression: [pytest tests/test_draft_template_quality.py, node acceptance-runs/layout-only-pagination-20261112/browser.cjs]
+verified_at: '2026-11-12'
+verification: 当前12页PDF机械检查通过；桌面窄屏可核对并继续定稿，未实际定稿。WPS6页与PDF12页差异仍存在。
+evidence_refs: [acceptance-runs/layout-only-pagination-20261112/report.md, acceptance-runs/layout-only-pagination-20261112/tests.log, acceptance-runs/layout-only-pagination-20261112/browser.log]
+events: [2026-11-12 用户指出页数矛盾，纠正格式说明和版式用途判定。]
+source_hashes: {}

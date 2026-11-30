@@ -1,0 +1,28 @@
+.library-dialog {margin:auto;width:min(680px,calc(100vw - 24px));height:min(84dvh,640px);max-height:84dvh;display:flex;flex-direction:column;overflow:hidden;color:#17291f;border:1px solid #bacac0;border-radius:14px;padding:20px 24px;background:white;box-sizing:border-box}
+.library-dialog::backdrop {background:rgb(14 35 24 / 35%)}
+.library-dialog .draft-dialog-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0}
+.library-dialog .draft-dialog-heading h2 {font-size:18px;font-weight:600;margin:0;color:#17291f}
+.library-dialog .draft-dialog-heading button[data-dismiss] {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0;border:1px solid #dce5df;border-radius:8px;background:transparent;color:#596b60;cursor:pointer;line-height:1;box-sizing:border-box}
+.library-dialog .draft-dialog-heading button[data-dismiss]:hover {background:#f0f4f1;color:#17291f}
+.library-dialog fieldset {min-width:0;flex:1;min-height:0;display:flex;flex-direction:column;border:0;padding:0;margin:0}
+.library-dialog input:not([type=radio]),.library-dialog select {width:100%;min-width:0;border:1px solid #a8bbae;border-radius:6px;padding:9px 12px;background:white;font-size:14px;box-sizing:border-box}
+.library-filters {display:flex;gap:8px;align-items:center;margin:10px 0;flex-shrink:0}
+.library-filters label {flex:1;min-width:0;font-size:13px;color:#425a4b}
+.library-filters select {display:block;margin-top:4px;color:#17291f}
+.library-results {flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid #dce5df}
+.library-row {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 6px;border-bottom:1px solid #edf1ee}
+.library-row:has(:checked) {background:#edf6ef}
+.library-row-label {display:flex;align-items:baseline;gap:10px;cursor:pointer;flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.library-row input {accent-color:#086547;flex-shrink:0}
+.library-row-info {min-width:0;display:flex;flex-direction:column;gap:2px}
+.library-row-info strong {font-weight:500;font-size:13.5px;color:#17291f;line-height:1.4}
+.library-row-info small {font-size:12px;color:#596b60}
+.library-preview-btn {display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border:1px solid #bacac0;border-radius:6px;background:white;color:#2e4438;font-size:12px;cursor:pointer;flex-shrink:0}
+.library-preview-btn:hover {background:#f0f5f2;border-color:#086547;color:#086547}
+.library-paging {display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;flex-shrink:0}
+.library-paging span {margin-right:auto}
+.library-paging button {padding:4px 10px;font-size:12px;border:1px solid #a8bbae;border-radius:6px;background:white;cursor:pointer}
+.library-replace-hint {margin:8px 0 0;font-size:12px;color:#596b60;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-dialog footer {display:flex;justify-content:flex-end;margin-top:10px;flex-shrink:0}
+.library-dialog button:disabled {opacity:.45}
+@media(max-width:540px){.library-dialog{padding:14px}.library-filters{align-items:stretch}.library-filters select{flex:auto}}

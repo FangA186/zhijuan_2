@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261028-004
+title: 解析版答案段被清空后仍参与容量比较，原生排版整卷被拒
+status: FIXED
+module: reference_layout/native_source_flow
+affected_files:
+- services/reference_layout/native_source_flow.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 解析版
+- 答案
+- blank
+- 原生排版
+- QUESTION_REGION_CAPACITY
+symptom: 长郡解析版生成完成后原生排版报 QUESTION_REGION_CAPACITY 共 35 项，其中大量段落原文是答案解析，绑定把它们标为 action=blank（学生卷留白），却仍按源行高参与容量比较。
+reproduction:
+- 长郡会话 1087af28，job 7dcfc95c COMPLETED
+- 运行 acceptance-runs/dev21-six-paper-live-20261027/native_flow_diagnose.py
+root_cause: preserve_question_flow 的 region 会把 blank 段（解析版答案）并入所属题区并参与行数/行高比较；答案被有意清空后行数必然变化，且源段常为混合字号（uniform_height=false），被判定为不支持。
+resolution: 容量计算跳过 manifest 中 action=blank 的段落：它们按设计留白，不参与行数比较，仍由题区补白逻辑保持版式。
+regression:
+- .venv/bin/python -m pytest tests/test_native_source_flow.py -q
+verification: 同一份候选重跑诊断：failures 从 35 降到 5（剩余为真实正文段落的 flow 位移/容量问题，未修复）。11 项 native
+  source flow 单测通过。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/native-flow-diagnostic.json
+- acceptance-runs/dev21-six-paper-live-20261027/native_flow_diagnose.py
+events:
+- 2026-10-28 首次对解析版跑原生排版时发现。
+source_hashes:
+  services/reference_layout/native_source_flow.py: 7e0c16d3ef4ee50ed47cc72d33ad3aada84c7562de50c1311c51f071684d6786

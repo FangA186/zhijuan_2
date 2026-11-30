@@ -1,0 +1,67 @@
+schema_version: 1
+id: BUG-20261001-047
+title: 编辑保存被拒绝后按钮永久保存中且未提示失败
+status: FIXED
+module: frontend/exam-editor
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- 保存中
+- '409'
+- finally
+- ExamEditor
+symptom: 真实PUT题目返回409后，保存按钮一直disabled显示保存中且没有错误提示。
+reproduction:
+- Astra对已持久化材料组作本地编辑后实际保存，server409但界面仍保存中；恢复本地文字后未再提交，服务端数据未变。
+- 本地编辑q1后保存q2，全量validation刷新恢复q1旧PASS；没有修改也可在成功保存后validation读取失败时留下旧PASS；目录val不存在默认PASS。见editor-before.txt。
+root_cause: handleSave没有try/catch/finally，异步保存或检查读取失败时永远跳过setIsSaving(false)；本地编辑还继续显示旧版本检查。；2026-10-05
+  同类呈现/验收边界遗漏：检查状态只在单次编辑时删除，后续全量读取未过滤所有未保存题，且目录使用PASS兜底。
+resolution: 保存失败与已保存但读取失败分别提示，finally恢复状态且保留本地编辑；输入期间清除该组旧本地检查显示，保存时禁用文本编辑防止新输入被异步返回覆盖；成功使用服务端新candidate/revision并通过onSaved刷新父预览。；2026-10-05
+  续修：使用dirty集合过滤未保存题检查；保存/重构成功先删除当前旧check，刷新失败也不沿用旧PASS；目录明确未知/失效，重构仅替换目标题，保存/重构时禁用输入；onSaved(updated)直接刷新父预览。
+affected_files:
+- apps/web/src/pages/ExamEditor.tsx
+- apps/web/src/pages/exam-editor/ExamEditorCanvas.tsx
+- apps/web/src/pages/exam-editor/ExamEditorQuestionList.tsx
+- apps/web/src/pages/ExamPaperWorkbench.tsx
+- tests/frontend_editor_save_state.test.mjs
+- tests/frontend_print_isolation.test.mjs
+regression:
+- npm run build --prefix apps/web
+- node --test tests/frontend_candidate_revision.test.mjs
+- node --test tests/frontend_print_isolation.test.mjs
+- .venv/bin/python tools/check_code_lines.py
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (76/76 PASS; 0 skipped)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS；Astra真实desktop/390px stale PUT412后保存按钮恢复enabled且本地文字保留；390px多题编辑后保存另一题，未保存题仍无旧PASS且文字保留，保存导航/刷新可见新题。证据范围不证明真实重新盲解已实现。
+evidence_refs:
+- acceptance-runs/dev-08/frontend/editor-save-error-search-receipt.json
+- acceptance-runs/dev-08/astra/material-edit-error-ui-initial.json
+- acceptance-runs/dev-08/astra/material-edit-409-initial.json
+- acceptance-runs/dev-08/review-20261005/frontend/report.md
+- acceptance-runs/dev-08/review-20261005/frontend/editor-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/projection-bug-search.json
+- acceptance-runs/dev-08/review-20261005/astra/editor-stale-save-completed.json
+- acceptance-runs/dev-08/review-20261005/astra/editor-stale-save-desktop.png
+- acceptance-runs/dev-08/review-20261005/astra/editor-stale-save-mobile-completed.json
+- acceptance-runs/dev-08/review-20261005/astra/editor-stale-save-mobile-completed.png
+- acceptance-runs/dev-08/review-20261005/astra/editor-multi-dirty-mobile.json
+- acceptance-runs/dev-08/review-20261005/astra/editor-multi-dirty-mobile.png
+- acceptance-runs/dev-08/review-20261005/astra/paper-after-save-mobile.json
+- acceptance-runs/dev-08/review-20261005/frontend/final-all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-build.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-code-lines.txt
+events:
+- 2026-10-01 先Bug检索，修复异步异常控制流；没有修改服务端409保护、没有自动重发PUT。
+- 2026-10-01 修复代码已接入，版本化后端046接通，前端离线测试与构建均通过。
+- 2026-10-05 保留历史验证结论（2026-10-01）：保存控制流与异步错误处理全部实现；前端测试通过；构建无错误。
+- 2026-10-05 发现旧check回流复发，修前handler回归2/4 FAIL；按题组dirty IDs过滤旧check，成功先清旧check再刷新，把服务端新candidate直接传父state；不GET最新token或隐式重试PUT。实际412桌面/窄屏恢复按钮并保留文字，多题脏状态390px已实测。
+source_hashes:
+  apps/web/src/pages/ExamEditor.tsx: 9b6a2b49a2a3fe937e5f722ee7c101c6ef04ae6d34938761830e916dd246f954
+  apps/web/src/pages/exam-editor/ExamEditorCanvas.tsx: 0ff55e7bc822f88a078ba01faea45314f011282a7b943b5f96e0b38b3774bc0d
+  apps/web/src/pages/exam-editor/ExamEditorQuestionList.tsx: 809c5fc87108fd3cc0f5130452fd4ad06bb7fa327f2cf76e5d67845e594e21a1
+  apps/web/src/pages/ExamPaperWorkbench.tsx: 06d590c00b5ab3419dd5db074db723b7d4fb68da22a4d6c58eba34c30f0b3918
+  tests/frontend_editor_save_state.test.mjs: 398c841f0fdb86c52eb25de59c552e353a342b54d5d2b8b7128af8803fd65ae7
+  tests/frontend_print_isolation.test.mjs: 7729940d5e358b8e2bf30770597ef801354f720b8a017c175b320c5c8832b899

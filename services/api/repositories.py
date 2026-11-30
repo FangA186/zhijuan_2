@@ -6,9 +6,11 @@ from typing import Any
 from .job_repository_execution import JobRepositoryExecutionMixin
 from .job_repository_outbox import JobRepositoryOutboxMixin
 from .job_repository_reads import JobRepositoryReadMixin
+from .job_repository_revisions import JobRepositoryRevisionMixin
 
 
-class PostgresJobRepository(JobRepositoryReadMixin, JobRepositoryExecutionMixin, JobRepositoryOutboxMixin):
+class PostgresJobRepository(JobRepositoryReadMixin, JobRepositoryExecutionMixin,
+                            JobRepositoryRevisionMixin, JobRepositoryOutboxMixin):
     def __init__(self, dsn: str | None = None):
         self.dsn = dsn or os.getenv("DATABASE_URL")
         if not self.dsn:
@@ -18,4 +20,3 @@ class PostgresJobRepository(JobRepositoryReadMixin, JobRepositoryExecutionMixin,
         except ImportError as exc:
             raise RuntimeError("psycopg is required for generation jobs") from exc
         self.psycopg = psycopg
-

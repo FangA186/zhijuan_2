@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20260929-003
+title: 历史试卷列表为空时虚构已发布记录及冒充导出
+status: FIXED
+module: frontend/history
+updated_at: '2026-09-29'
+task_ids:
+- DEV-05
+keywords:
+- 历史记录
+- 虚假数据
+- mock
+- 导出冒充
+symptom: 访问历史与导出页面，若后端返回列表为空，页面展示写死的3条虚假已发布试卷，且点击导出绑定当前工作台草稿，冒充历史试卷导出。
+reproduction:
+- 访问 History 页面，后端无已保存试卷返回 []
+- 页面渲染 demo_01, hist_02, hist_03 等虚构试卷卡片，并允许触发导出操作
+root_cause: History.tsx 的 loadExams 函数在 list 为空时使用了写死的 mock 数组兜底，且导出使用了当前 props 中的 spec/candidates，违反真实列表与防冒充不变量。
+resolution: 移除写死虚构记录兜底，真实返回空列表时展示规范的空状态与创建试卷引导；导出操作严格绑定选定历史条目的真实数据。
+affected_files:
+- apps/web/src/pages/History.tsx
+regression:
+- node scripts/verify_frontend_browser.mjs
+verified_at: '2026-09-29T11:35:00+08:00'
+verification: OFFLINE_PASS；真实浏览器核验通过，移除虚假数据，空状态真实显示
+evidence_refs:
+- acceptance-runs/dev-05/report.md
+- acceptance-runs/dev-05/screenshots/06_desktop_history.png
+- acceptance-runs/dev-05/screenshots/06b_desktop_history_empty.png
+events:
+- 2026-09-29 DEV-05重构中核对发现History.tsx存在虚假数据兜底缺陷，按Bug流程登记立案
+- 2026-09-29 修复完成，彻底移除写死虚构试卷数组，验证真实列表与空状态，并通过真实浏览器核验
+source_hashes: {}

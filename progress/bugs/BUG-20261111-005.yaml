@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-005
+title: 栏目模板生成初稿后原Word预览入口找不到来源
+status: FIXED
+module: draft-first/layout-source
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [预览, 原Word来源, layout_outline, 打印预览]
+symptom: 初稿生成后版式设置提示尚未确定可用原Word来源。
+reproduction: [对有mineru_outline而没有structure的当前初稿准备版式。]
+root_cause: 版式入口仅从state.structure取模板，而初稿已经支持栏目模板。
+resolution: 依当前初稿绑定的模板和版本读取原Word并核对冻结哈希；打印预览支持当前DOCX候选。
+affected_files: [services/draft_first/layout_source.py, services/draft_first/repository_layout.py, apps/web/src/pages/conversation/DraftWorkspaceTools.tsx, tests/test_outline_layout_source.py]
+regression: [pytest tests/test_outline_layout_source.py, node acceptance-runs/outline-layout-preview-20261111/verify.cjs]
+verified_at: '2026-11-11'
+verification: 当前原件成功进入版式任务，实际DOCX网页和WPS可打开。PDF因缺原字体仍REVIEW，未替换及采用。
+evidence_refs: [acceptance-runs/outline-layout-preview-20261111/report.md, acceptance-runs/outline-layout-preview-20261111/browser.log, acceptance-runs/outline-layout-preview-20261111/tests.log]
+events: [2026-11-11 用户报告后查明栏目流程遗漏来源入口，完成Word预览恢复。]
+source_hashes: {}

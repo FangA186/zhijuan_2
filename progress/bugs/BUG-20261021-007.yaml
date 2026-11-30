@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261021-007
+title: 本机solo长任务阻塞AMQP心跳导致连接断开与重复领取
+status: FIXED
+module: local-runtime/worker
+updated_at: '2026-10-21'
+task_ids:
+- DEV-16
+keywords:
+- solo
+- heartbeat
+- RabbitMQ
+- redelivery
+symptom: 实际388秒规划期间broker于14:26:40Z报60秒missed heartbeats，worker任务结束才发现断线并重连。
+reproduction:
+- 实际388秒规划期间broker于14:26:40Z报60秒missed heartbeats，worker任务结束才发现断线并重连。
+root_cause: solo在消费主线程内联执行任务，AMQP心跳定时器不能调度；Celery事件heartbeat flag不是AMQP心跳。
+resolution: 共享启动helper改threads/concurrency1，保留晚ACK/prefetch1/原幂等/未知；安全空闲窗口部署实际worker，未重发模型。
+affected_files:
+- tools/local_worker_command.py
+- tools/local_generation_service.py
+- tools/local_runtime_generation.py
+regression:
+- 隔离Rabbit heartbeat4s/sleep14s：旧solo starts2/redelivery1，threads starts1/done1/redelivery0，22次consumer均1。
+- 34定向及独立34通过；实际pid49721 threads1、consumer1 ready0/unacked0；旧unknown jobs与19未知receipt保持。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev16-worker-ui-recovery-20261021/bug-search.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/worker-report.md
+- acceptance-runs/dev16-worker-ui-recovery-20261021/heartbeat-probe.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/worker-offline-tests.log
+- acceptance-runs/dev16-worker-ui-recovery-20261021/deploy-before.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/deploy-after.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/review.md
+events:
+- 2026-10-21 用户明确要求修复并同步Notion；本记录按已修与未解决事实分别标记。
+source_hashes: {}

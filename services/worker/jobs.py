@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 import os
+from copy import deepcopy
 
 from services.api.repositories import PostgresJobRepository
+from services.api.job_run_events import settled_token_total
 from services.exam.job_service import _now
 from services.exam.question_service import QuestionService
 from services.worker.failures import record_failure
+from services.api.job_attempts import generation_ref
+from services.worker.reconciliation import reconcile_stale
 
 _worker_heartbeat_thread = None
 
@@ -54,6 +58,10 @@ def _register_worker_signals():
 _register_worker_signals()
 
 
+from services.public_errors.jobs import explain_job_failure
+
+
+@explain_job_failure
 def run_job(job_id: str, *, repository=None, generate=None):
     repo = repository or PostgresJobRepository()
     generate = generate or QuestionService.generate_slot_result
@@ -65,6 +73,18 @@ def run_job(job_id: str, *, repository=None, generate=None):
         from services.worker.planning import run_planning
         run_planning(job_id)
         return
+    from services.worker.workbench_dispatch import dispatch_workbench_job
+    if dispatch_workbench_job(job_id, job, repo): return
+    if job.get("job_kind") == "template_parse":
+        from services.template_documents.worker import run_parse_job
+        run_parse_job(job_id, repository=repo)
+        return
+    if job.get("job_kind") == "template_search":
+        from services.template_search.worker import run_search_job
+        run_search_job(job_id, repository=repo)
+        return
+    from services.exam.generation_mode import validate_job_mode
+    mode = validate_job_mode(job)
     exam_id = job["exam_id"]
     expected = job["version"]
     job["status"] = "RUNNING"
@@ -85,7 +105,7 @@ def run_job(job_id: str, *, repository=None, generate=None):
                     item["status"] = "AUTHORING"
             current = repo.replace(current, current["version"])
             fence = current["version"]
-            task_refs = {phase: f"{job_id}:{slot_id}:{phase}" for phase in ("author", "solver", "reviewer")}
+            task_refs = {phase: f"{generation_ref(job_id, slot)}:{phase}" for phase in ("author", "solver", "reviewer")}
 
             def record(event):
                 nonlocal fence
@@ -95,10 +115,19 @@ def run_job(job_id: str, *, repository=None, generate=None):
                 observed = repo.get(exam_id)
                 return not observed or observed["job_id"] != job_id or observed["status"] != "RUNNING"
 
-            previous = [r['candidate']['public'] for r in repo.results(job_id)]
-            result = generate(local_id, exam_id, spec=current["spec_snapshot"], slot={**slot, "spec_revision":current["spec_revision"], "plan_revision":current["revision"], "question_revision_id":f"{job_id}:{slot_id}"},
-                              task_refs=task_refs, run_event=record, cancellation_requested=cancelled, previous_questions=previous)
+            previous = [r['candidate']['public'] for r in repo.results(job_id)
+                if any(s['slot_id'] == r.get('slot_id') and s['status'] in {'READY', 'REVIEW_REQUIRED'} for s in current['slots'])]
+            from services.workbench.native_effective_slot import effective_native_slot
+            effective_slot = effective_native_slot(current, slot, repo)
+            result = generate(local_id, exam_id, spec=current["spec_snapshot"], slot={**effective_slot,
+                              "spec_revision": current["spec_revision"], "plan_revision": current["revision"],
+                              "question_revision_id": generation_ref(job_id, slot),
+                              "template_snapshot": deepcopy(current.get("plan_snapshot", {}).get("template_snapshot"))},
+                              **({"generation_mode": mode} if mode != "full" else {}),
+                              task_refs=task_refs, run_event=record, cancellation_requested=cancelled, previous_questions=previous,
+                      **({'revision_request': effective_slot['native_revision_feedback']} if mode == 'student_only' and effective_slot.get('native_revision_feedback') else {}))
         except Exception as exc:
+            import traceback; traceback.print_exc()
             if record_failure(repo, exam_id, job_id, slot_id, exc):
                 continue
             return
@@ -112,6 +141,11 @@ def run_job(job_id: str, *, repository=None, generate=None):
     current = repo.get(exam_id)
     if current and current["job_id"] == job_id and current["status"] == "RUNNING":
         current["status"] = "PARTIAL_FAILED" if any(s["status"] == "FAIL" for s in current["slots"]) else "COMPLETED"
+        known_tokens = settled_token_total(current)
+        if known_tokens is not None:
+            current["tokens_used"] = known_tokens
+            current["tokens_used_known"] = known_tokens
+            current["usage_status"] = "TOKENS_REPORTED"
         repo.replace(current, current["version"])
 
 
@@ -157,23 +191,9 @@ def dispatch_outbox(*, repository=None, send=None) -> int:
     return count
 
 
-def reconcile_stale(*, repository=None) -> int:
-    return (repository or PostgresJobRepository()).reconcile_stale()
-
-
 def main():
-    """Run the worker process with the heartbeat bootstrapped (for local `python -m`).
-
-    Production uses the Celery CLI (`celery -A services.worker.jobs:app worker`),
-    whose worker_ready/worker_shutdown signals drive the heartbeat via
-    _register_worker_signals at import time. This entry point is a convenience
-    for running the same app object directly.
-    """
-    _start_worker_heartbeat()
-    try:
-        app.worker_main()
-    finally:
-        _stop_worker_heartbeat()
+    from services.worker.entrypoint import run_worker
+    return run_worker()
 
 
 app = celery_app() if os.getenv("CELERY_BROKER_URL") else None

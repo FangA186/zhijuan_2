@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261029-004
+title: 原生选项字母被时间缩写干扰且完形题号丢失
+status: FIXED
+module: native-selectors
+updated_at: '2026-10-29'
+task_ids:
+- DEV-24
+keywords:
+- native-selectors
+- native
+- render
+symptom: A. At 9 a.m.被扫描为多个字母标签，( ) 36. A.格式没有保留印刷题号。
+reproduction:
+- A. At 9 a.m.被扫描为多个字母标签，( ) 36. A.格式没有保留印刷题号。
+root_cause: 单选项解析扫描整段标签，未区分正文缩写和前导标签，未识别带答题括号的题号。
+resolution: 单选项只识别前导标签；题号前缀必须与冻结题号相等。
+affected_files:
+- services/reference_layout/native_selectors.py
+regression:
+- .venv/bin/python -m pytest tests/test_native_student_envelope.py -q
+verified_at: '2026-10-29'
+verification: 当前真实试卷19单元61叶题完成；学生Word/PDF端点200且浏览器下载字节一致，9页PDF机械检查PASS；翻译任务明确保留。题目正确性及教师签收仍REVIEW。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/final-regression.log
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/downloads.json
+events:
+- 当前真实试卷发现并修复；旧结果保留修订审计。
+source_hashes: {}

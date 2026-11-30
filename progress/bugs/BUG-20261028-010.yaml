@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261028-010
+title: 上游在受理阶段 502 时缺 run_id，整卷无法重试失败题
+status: FIXED
+module: workbench/generation_retry_evidence
+affected_files:
+- services/workbench/generation_retry_evidence.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- '502'
+- run_id
+- 重试
+- PARTIAL_FAILED
+- 受理失败
+symptom: 长郡第三次生成中 slot_005 受理时收到 HTTP 502 upstream_result_unknown，没有 run_id；任务停在 RECONCILING，重试失败题与替代调用都报“原调用身份不完整”，只能整卷重来。
+reproduction:
+- 'job 155f0f59，slot_005 activity: hermes_run_admitted 无 run_id + run.failed 502'
+- POST retry-failed-generation → 409 任务还有活动或结果未知；abandon 模式 → 409 原调用身份不完整
+root_cause: 重试证据要求每个失败题都有受信 run_id 并能 GET 到终态；但上游在“受理”阶段就失败时根本不会产生 run_id，这类未受理失败被当成未知运行永久锁死。
+resolution: failure_evidence 增加分支：当失败相位是 author、没有任何已存结果、且没有 run 记录时，签发 unadmitted_authoring_failure
+  证据并允许重发；其余缺 run 情况仍然拒绝。同时把该 job 的未知槽位如实标为 FAIL、未开始槽位标为 NOT_ATTEMPTED 后按“仅重试失败题”恢复，保留已完成的
+  4 个单元。
+regression:
+- .venv/bin/python -m pytest tests/test_generation_retry_unadmitted.py -q
+verification: 重试接口从 409 变为 200；只重生成 slot_005–009，job 最终 COMPLETED 9/9；新增 3 项单测覆盖“无结果可重发、有结果不盲发、非作者失败仍拒绝”。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/fallback/final-evidence.json
+- tests/test_generation_retry_unadmitted.py
+events:
+- 2026-10-28 长郡第三次生成遇到 502 受理失败；修复后可局部重试。
+source_hashes:
+  services/workbench/generation_retry_evidence.py: 1024def1730a6dbbea8508560fff748c6b4b53724c12a0617909a3deb47dc783

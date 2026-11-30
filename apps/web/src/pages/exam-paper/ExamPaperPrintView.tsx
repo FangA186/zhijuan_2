@@ -9,6 +9,10 @@ import { ExamPaperSingleChoice } from './ExamPaperSingleChoice';
 import { ExamPaperMultipleChoice } from './ExamPaperMultipleChoice';
 import { ExamPaperFillBlank } from './ExamPaperFillBlank';
 import { ExamPaperSolution } from './ExamPaperSolution';
+import { ExamPaperTemplateSections } from './ExamPaperTemplateSections';
+import { ExamPaperSectionScoreboard } from './ExamPaperSectionScoreboard';
+import { hasSectionBindings, paperSectionGroups } from './paperSections';
+import { makeStudentPrintCandidates } from '../../lib/printIsolation';
 
 interface Props {
   spec: ExamSpec; candidates: GeneratedCandidate[]; viewMode: 'student' | 'teacher';
@@ -16,12 +20,26 @@ interface Props {
   paperTitle: string; onPaperTitleChange: (title: string) => void;
   totalScore: string; isExportOpen: boolean; onExportOpenChange: (open: boolean) => void;
   sectionProps: ExamPaperSectionProps;
+  exportBlockedReason?: string;
+  printBlockedReason?: string;
 }
 
 export const ExamPaperPrintView: React.FC<Props> = props => {
   const { multipleChoiceQuestions, singleChoiceTotal, multipleChoiceTotal, fillBlankTotal, solutionTotal } = props.sectionProps;
   const { spec, candidates, viewMode, totalScore, paperTitle, isExportOpen, sectionProps } = props;
+  const viewCandidates = viewMode === 'student' ? makeStudentPrintCandidates(candidates) : candidates;
+  const viewSectionProps = viewMode === 'student' ? {
+    ...sectionProps,
+    singleChoiceQuestions: viewCandidates.filter(candidate => candidate.public.kind === 'single_choice'),
+    multipleChoiceQuestions: viewCandidates.filter(candidate => candidate.public.kind === 'multiple_choice'),
+    fillBlankQuestions: viewCandidates.filter(candidate => candidate.public.kind === 'fill_blank'),
+    solutionQuestions: viewCandidates.filter(candidate => candidate.public.kind === 'solution' || candidate.public.kind === 'essay'),
+    viewMode: 'student' as const, checkLabel: () => '', getSafeAnswerText: () => '',
+  } : sectionProps;
   const generatedTotal = sumGeneratedSectionScores([singleChoiceTotal, multipleChoiceTotal, fillBlankTotal, solutionTotal]);
+  const structured = hasSectionBindings(viewCandidates);
+  const groups = structured ? paperSectionGroups(spec.sections, viewCandidates) : [];
+  const questionCount = structured ? groups.reduce((sum, group) => sum + group.question_count, 0) : candidates.length;
   return (
     <div className="min-h-screen bg-slate-100/70 pb-24">
       {/* 顶部固定悬浮操作栏（打印时隐藏） */}
@@ -58,8 +76,9 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
             <button
               type="button"
               onClick={props.onPrint}
+              disabled={Boolean(props.printBlockedReason || props.exportBlockedReason)}
               className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl border border-slate-300 shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
-              title="直接调起浏览器 A4 打印预览"
+              title={props.printBlockedReason || props.exportBlockedReason || '本地草稿打印；正式产物需完成审核发布'}
             >
               <Printer className="w-4 h-4 text-slate-600" />
               <span>直接打印</span>
@@ -78,12 +97,12 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
       </div>
 
       <p className="mx-auto mt-4 max-w-4xl px-4 text-sm text-amber-800 print:hidden">
-        题目检查状态来自服务端记录；任务完成或答案一致不代表检查通过。教师使用前请逐题复核。
+        {props.exportBlockedReason || '当前为本地草稿；任务完成或答案一致不代表检查通过，正式使用前需逐题复核并完成审核发布。'}
       </p>
 
       {/* A4 试卷主体容器 */}
       <div className="max-w-4xl mx-auto mt-6 px-4 print:p-0 print:m-0 print:max-w-none">
-        <div className="bg-white border border-slate-300 shadow-sm p-8 sm:p-14 rounded-sm print:border-none print:shadow-none print:p-0 print:rounded-none space-y-8 text-slate-900 leading-relaxed font-serif">
+        <div data-exam-print-root="paper" className="bg-white border border-slate-300 shadow-sm p-8 sm:p-14 rounded-sm print:border-none print:shadow-none print:p-0 print:rounded-none space-y-8 text-slate-900 leading-relaxed font-serif">
           {/* 卷头密封线与考场信息 */}
           <div className="border-b-2 border-slate-900 pb-3 text-xs font-sans flex flex-wrap items-center justify-between gap-2 text-slate-600">
             <div className="font-bold text-slate-800">
@@ -107,7 +126,7 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
               title="点击可直接修改试卷大标题"
             />
             <div className="text-xs text-slate-500 font-sans flex items-center justify-center gap-4">
-              <span>本卷共 {candidates.length} 小题</span>
+              <span>本卷共 {questionCount} 小题</span>
               <span>计划满分：{totalScore} 分</span>
               <span>考试时间：{spec.duration_minutes} 分钟</span>
             </div>
@@ -122,7 +141,7 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
             </div>
 
             {/* 得分板表格（动态根据包含的大题板块计算） */}
-            <div className="sm:col-span-5 border border-slate-400 text-center text-xs">
+            {structured ? <div className="sm:col-span-5"><ExamPaperSectionScoreboard groups={groups} totalScore={totalScore} /></div> : <div className="sm:col-span-5 border border-slate-400 text-center text-xs">
               <div
                 className={`grid ${
                   multipleChoiceQuestions.length > 0 ? 'grid-cols-5' : 'grid-cols-4'
@@ -146,18 +165,21 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
                 <div>{generatedTotal}</div>
               </div>
               <div className="border-t border-slate-300 py-1 text-[10px] text-slate-600">计划满分：{totalScore} 分</div>
-            </div>
+            </div>}
           </div>
 
-          <ExamPaperSingleChoice {...sectionProps} />
-          <ExamPaperMultipleChoice {...sectionProps} />
-          <ExamPaperFillBlank {...sectionProps} />
-          <ExamPaperSolution {...sectionProps} />
+          {structured ? <ExamPaperTemplateSections spec={spec} candidates={viewCandidates} viewMode={viewMode}
+            checkLabel={viewMode === 'student' ? () => '' : sectionProps.checkLabel} /> : <>
+            <ExamPaperSingleChoice {...viewSectionProps} />
+            <ExamPaperMultipleChoice {...viewSectionProps} />
+            <ExamPaperFillBlank {...viewSectionProps} />
+            <ExamPaperSolution {...viewSectionProps} />
+          </>}
           {/* 卷尾印刷署名 */}
           <div className="pt-8 border-t border-slate-300 text-center text-xs text-slate-400 font-sans flex items-center justify-between">
             <span>知卷 · 智能原创命题系统</span>
             <span>教师使用前请复核题目、答案与适用范围</span>
-            <span>第 1 页 (全卷完)</span>
+            <span>本地草稿</span>
           </div>
         </div>
       </div>
@@ -168,6 +190,7 @@ export const ExamPaperPrintView: React.FC<Props> = props => {
         onClose={() => props.onExportOpenChange(false)}
         spec={spec}
         candidates={candidates}
+        blockedReason={props.exportBlockedReason}
       />
     </div>
   );

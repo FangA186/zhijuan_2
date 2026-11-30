@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261013-003
+title: 本地API重启后托管任务未保留导致会话GET经代理返回500
+status: FIXED
+module: local-runtime/api
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+keywords:
+- '500'
+- GET会话
+- launchctl
+- '8000'
+- 重启
+symptom: 页面刷新时GET会话两次500，历史列表无法读取。
+reproduction:
+- 此前执行launchctl remove后立即submit；用户刷新出现500。
+- 故障现场8000无监听，launchctl无com.zhijuan.local.api任务。
+root_cause: API重启操作完成后没有存活监听进程或托管任务，前端Vite代理无法连接8000。具体launchctl任务未保留原因未进一步查明。
+resolution: 重新注册既有--serve-api托管服务；确认PID77180监听8000，针对用户会话只读GET200，v15/6条消息/5个文件可读取。
+affected_files:
+- tools/start-local.zsh
+regression:
+- 故障恢复仅检查8000监听与launchctl任务，并只读一次当前会话；按用户要求不运行测试。
+verified_at: '2026-10-13'
+verification: 运行恢复限定PASS：一次GET200。未验证生成链路或长期稳定性；未改源码。
+evidence_refs:
+- acceptance-runs/workbench-guidance-20261013/api-recovery.json
+events:
+- 2026-10-13 用户提供GET500截图；定位服务停止后重新注册恢复。
+source_hashes: {}

@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261101-007
+title: 答题卡忽略题目配置的作答空间
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 修改
+- 渲染
+- 真实试卷
+symptom: 作文已有12行作答空间，答题卡只生成固定4行；未确认预览出现独立分。
+reproduction:
+- 作文已有12行作答空间，答题卡只生成固定4行；未确认预览出现独立分。
+root_cause: _answer_block未读取answer_space，独立分循环不区分确认状态。
+resolution: 优先保留显式作答区，仅缺省时使用4行；独立分仅在确认文件显示。
+affected_files:
+- services/draft_first/render_student.py
+- tests/test_draft_answer_spaces.py
+regression:
+- 本轮定向回归见backend-final.log和frontend-final.log
+verified_at: '2026-11-01'
+verification: 定向回归通过；网页已完成对应交互。最终文件与教学验收单独记录。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/answer-space-before.log
+- acceptance-runs/real-paper-browser-20261101/backend-final.log
+- acceptance-runs/real-paper-browser-20261101/frontend-final.log
+events:
+- 真实20题试卷网页验收发现并修复；保留原失败及旧版本
+source_hashes:
+  services/draft_first/render_student.py: 59ea87f834b1e6c3cfe68d4ac3be5433da230101e6fd4a3f28c02fdf3a6281a8
+  tests/test_draft_answer_spaces.py: ba8057089e3b747f16e0dff9f395551e8645e5b433b8ba73ad9c15ee8b0a6d8b

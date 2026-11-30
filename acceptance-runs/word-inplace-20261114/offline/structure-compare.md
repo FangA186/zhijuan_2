@@ -1,0 +1,10 @@
+| 指标 | 原卷 | 旧渲染器（清空重建） | 原位替换 |
+| --- | --- | --- | --- |
+| parts | 245 | 11 | 11 |
+| media | 113 | 0 | 0 |
+| embeddings | 114 | 0 | 0 |
+| body_blocks | 132 | 117 | 117 |
+| paragraphs | 146 | 162 | 162 |
+| tables | 1 | 15 | 15 |
+| bookmarks | 1 | 98 | 98 |
+| embedded_objects | 113 | 0 | 0 |

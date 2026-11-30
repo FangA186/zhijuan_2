@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261001-044
+title: Worker未将全部已知native用量结算到最终tokens_used
+status: FIXED
+module: generation/usage-settlement
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [generation, COMPLETED, tokens_used, tokens_used_known, PARTIAL_UNKNOWN, native usage]
+symptom: 真实命题任务完成3/3且12个Hermes native run均有完整终态与usage，独立对账合计103464 tokens；API仍返回tokens_used=null及PARTIAL_UNKNOWN，同时tokens_used_known为103464。
+reproduction:
+  - Astra对job 3cd5357f-01b9-471c-8087-31c6bc6204b5只读核对所有12条native run元数据：native completed、usage齐全、缺失持久化usage事件为0，合计103464；未读取模型输出/推理，未修改job或ledger。
+  - 对照Worker终态路径：收到最后slot后只更新job status为COMPLETED/PARTIAL_FAILED，未根据完整run_refs核验并结算tokens_used。
+root_cause: apply_run_event只维护已观察usage的tokens_used_known部分和，并将tokens_used清空、usage_status标为PARTIAL_UNKNOWN以等待后续run。Worker完成整卷时仅写业务终态，没有全量验证所有已发起run的终态usage并将完整和提升为tokens_used，因此即使没有缺失usage事件，最终状态仍保留为未知。
+resolution: 新增纯快照校验settled_token_total并在Worker的generation终态调用。仅当每个已持久run_ref都有run_id、native_status=completed、native_completed=true、partial=false，以及非负整数input_tokens/output_tokens/total_tokens，且重算总额与tokens_used_known一致时，才写入tokens_used与TOKENS_REPORTED。phase_started未admit、state字段单独显示completed、native run不完整、缺字段或总额冲突都保持未知；成本始终不推算。没有新增事件协议，也未改写历史job/ledger。
+affected_files:
+  - services/worker/jobs.py
+  - services/api/job_run_events.py
+  - tests/test_worker_usage_settlement.py
+regression:
+  - .venv/bin/python -m unittest tests.test_worker_usage_settlement tests.test_hermes_native_usage_persistence tests.test_template_search_worker tests.test_generation_pipeline -v
+  - .venv/bin/python -m py_compile services/worker/jobs.py services/api/job_run_events.py tests/test_worker_usage_settlement.py
+  - .venv/bin/python tools/check_code_lines.py
+  - git diff --check
+verified_at: '2026-10-01'
+verification: 17项定向离线测试通过，覆盖全部native usage结算、phase_started未admit、仅旧state标记、partial终态、缺失usage字段、PARTIAL_FAILED下已知token结算、Hermes格式失败保留usage及普通Worker终态。语法、200物理行门禁和diff检查通过。独立Astra报告证明症状，但application_verified=false；本次未运行模型、未改数据库/历史任务、未重启容器。下一轮真实运行复验待root协调。
+evidence_refs:
+  - acceptance-runs/dev-08/generation/bug-search-BUG-20261001-044.json
+  - acceptance-runs/dev-08/astra/chinese-generation-02-independent-native-usage.json
+  - acceptance-runs/dev-08/generation/worker-token-settlement-20261001.json
+events:
+  - 2026-10-01：按DEV-08搜索终态tokens_used仍未知与部分用量结算症状。命中BUG019等既有记录；既有问题涉及adapter/检索worker用量丢失，与本次“全部run usage已持久但最终Worker未提升完整总额”根因不同。
+  - 2026-10-01：检索generation与template-search所有usage结算调用点；未发现可复用的generation最终聚合helper。Worker改为通过只读run_refs核验helper决定是否结算，不把admission未知或partial误当零。
+  - 2026-10-01：定向17项离线回归通过；历史job保持未修改，Notion同步由DEV-08 evidence_records代理统一处理，后续真实命题运行复验待执行。
+source_hashes:
+  services/worker/jobs.py: 1fcdf26fe1032fd758b80e34ff5673fbf6b34c96d0d05b81fb6f39adb937809a
+  services/api/job_run_events.py: c222950043330a5d7422f8f07b2eba8502ae608341fc7d42fa506138aaa29e04
+  tests/test_worker_usage_settlement.py: cc9bf49f418155ca0beee2e6bfb456120e9dc78d64deaab7a097211826c83ef6

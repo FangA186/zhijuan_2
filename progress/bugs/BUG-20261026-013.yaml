@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261026-013
+title: 重复小题号诊断误要求绑定全部章节同号题
+status: OPEN
+module: workbench/binding-diagnostics
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- workbench/binding-diagnostics
+- native binding
+symptom: 多个章节都从1编号，诊断将同一来源行同时判为漏绑所有同号owner。
+reproduction:
+- 当前冻结一年级语文/八数候选的本地编译重现，见remaining-bindings.log和后续诊断。
+root_cause: 多个章节都从1编号，诊断将同一来源行同时判为漏绑所有同号owner。
+resolution: 仅在印刷题号唯一指向一个owner时给出该提示；完整覆盖和语义编译仍执行，不以诊断替代校验。
+affected_files:
+- services/workbench/native_binding_diagnostics.py
+- tests/test_native_binding_repeated_numbers.py
+regression:
+- 局部回归通过；尚待实际学生成卷及网页验收。
+verified_at: ''
+verification: IN_PROGRESS
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/binding-diagnostic-tests.log
+events:
+- 2026-10-26 基于当前原件/候选持续修复，保留旧运行和成功结构。
+source_hashes: {}

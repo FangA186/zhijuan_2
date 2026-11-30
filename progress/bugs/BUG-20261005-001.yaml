@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261005-001
+title: 原生用量终态回执未绑定admitted run且继承旧终态标记
+status: FIXED
+module: generation/usage-settlement
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- native
+- run_id
+- adjudications
+- revision
+- If-Match
+symptom: completed事件携带另一个run_id或缺失native flags后仍可结算真实用量。
+reproduction:
+- 见backend/failure-before.txt与独立源码调用链；合成输入，不调用模型。
+root_cause: apply_run_event未核对terminal event.run_id与已admit record.run_id；复写事件时仅更新存在的flags，保留旧completed/partial。settled_token_total未拒绝矛盾total或重复native
+  ID。
+resolution: 接收终态前严格绑定已admitted ID，冲突和缺失拒绝且不修改snapshot；每条终态清除旧flags后独立写入native proof。完整非partial且usage三个字段非负整数、total=input+output、所有run唯一及known总额一致才结算，缺证据保持UNKNOWN，金额不推算。
+affected_files:
+- services/api/job_run_events.py
+- tests/test_run_receipt_binding.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_adjudication_persistence_boundary
+  tests.test_run_receipt_binding tests.test_question_revisions tests.test_worker_usage_settlement
+  tests.test_hermes_native_usage_persistence tests.test_generation_pipeline tests.test_review_workflow
+  tests.test_template_search_worker tests.test_hermes_runs_transport tests.test_generation_accept
+  tests.test_validators tests.test_workflow_safety_closeout -v
+- 专用DB执行tests.integration.test_question_revisions_postgres
+verified_at: '2026-10-05'
+verification: 79项直接离线测试与6项实际隔离PostgreSQL合成集成测试通过。未调用模型，真实计費重新运行与正式审批尚未验收。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/backend/bug-search.json
+- acceptance-runs/dev-08/review-20261005/backend/failure-before.txt
+- acceptance-runs/dev-08/review-20261005/backend/offline-tests-final.txt
+- acceptance-runs/dev-08/review-20261005/backend/postgres-tests-final.txt
+- acceptance-runs/dev-08/review-20261005/backend/report.md
+events:
+- 2026-10-05：检索DEV-08后复现新根因，由root分配Bug ID，最小修复并保持安全边界；Notion同步由root负责。
+source_hashes:
+  services/api/job_run_events.py: 78971ffaaa5086c6c824911ae11cf0921ddedb6fad42b3e244a4b998c4b5bcf7
+  tests/test_run_receipt_binding.py: a220371511872a6f11bae35710dcd7d54600bbdc8075a50b31af6fe18688e46b

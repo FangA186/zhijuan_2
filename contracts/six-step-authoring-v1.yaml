@@ -1,0 +1,35 @@
+contract: six-step-authoring-v1
+stages: [requirements, exam_settings, ai_generation, draft_editing, scoring_review, finalization]
+requirements:
+  endpoint: POST /v1/workbench/sessions/{sid}/preparation/requirements
+  behavior: save text and validated current-session file references; no command-agent or question-generation call
+settings:
+  endpoint: POST /v1/workbench/sessions/{sid}/preparation/settings
+  behavior: validate/freeze values and source epoch, then persist setup_id; no model call
+  unchanged_save: preserve existing setup and adopted suggestions
+  changed_save: new setup_id; old suggestions/adoption no longer apply
+style_advice:
+  endpoint: POST /v1/workbench/sessions/{sid}/preparation/style-advice
+  explicit_model_authorization: true
+  job_kind: draft_style_advice
+  role: style_advisor
+  output: style-advice-v1.schema.json
+  semantics: suggestion only, not auto-adopted
+  refinement_context: validated current_styles preserves manual edits; omitted field reuses adopted/current suggestion
+  identities: unique ASCII style IDs, up to 8 dynamic labels/descriptions, exclusive integer shares totaling <=100
+style_choice:
+  endpoint: POST /v1/workbench/sessions/{sid}/preparation/style-choice
+  behavior: teacher adopts edited suggestion or explicitly selects unrestricted
+  guards: setup/source/session versions, completed matching suggestion, no active/unknown task
+start:
+  endpoint: POST /v1/workbench/sessions/{sid}/preparation/generate
+  input: [target_version, setup_id, authorize_model]
+  values: exclusively server-saved setup and adopted style mix
+  idempotency: exact replay returns original job even after admission version change
+  guards: current source epoch, source bundle hashes, adopted/unrestricted decision, idle execution
+  preservation: old paper spec and selected layout remain until success; success stores frozen new spec and clears old selected layout pointers without deleting history
+legacy:
+  new_draft_requests: old draft-jobs and command-driven generation reject with migration guidance
+  existing_jobs: preserved, never replayed as part of UI migration
+  navigation_indexes: {0: 0, 1: 1, 2: 3, 3: 5, 4: 4}
+  saved_data: old content, scores, files and history remain readable

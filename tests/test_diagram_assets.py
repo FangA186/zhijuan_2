@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 from jsonschema import Draft202012Validator
 import services.diagram_assets as diagrams
+from tests.generation_test_context import offline_template_context
 
 
 class DiagramAssetTests(unittest.TestCase):
@@ -109,7 +110,7 @@ class DiagramAssetTests(unittest.TestCase):
                                     "steps": []}, (), {}, None),
             RunResult("SUCCEEDED", {"question_revision_id": "qrev-1", "action": "no_change", "issues": [], "summary": "需教师复核"}, (), {}, None),
         ]
-        with patch.object(QuestionService, "get_adapter", return_value=adapter):
+        with offline_template_context(), patch.object(QuestionService, "get_adapter", return_value=adapter):
             result = QuestionService.generate_slot_result(candidate["public"]["local_id"], spec=spec, slot=slot)
 
         solver_request = adapter.run_stage.call_args_list[1].args[0]

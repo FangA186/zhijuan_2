@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261029-006
+title: 源Word页外浮动图片导致最终PDF图片缺失
+status: FIXED
+module: native-render
+updated_at: '2026-10-29'
+task_ids:
+- DEV-24
+keywords:
+- NATIVE_IMAGE_MISSING_IN_PDF
+- off_page_anchor
+symptom: Word包中11个图片实例，PDF只呈现10个；源图片x坐标已经超过纸张右边界。
+reproduction:
+- 实际DOCX浮动anchor的page-relative x大于页面宽度。
+root_cause: 直接继承了源Word无效的页外锚点，转换器不绘制此图片。
+resolution: 仅主要版式模式把完全位于纸张右侧之外的图片转为同段内联，保留尺寸和图片字节；不放宽失图门禁。
+affected_files:
+- services/reference_layout/native_visible_anchors.py
+- services/workbench/native_generated.py
+regression:
+- .venv/bin/python -m pytest tests/test_native_student_envelope.py -q
+verified_at: '2026-10-29'
+verification: 实际9页学生PDF11个图片实例完整呈现；回归验证源字节和尺寸不变。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/final-regression.log
+events:
+- 保留旧输出与冻结任务，不重复模型生成。
+source_hashes: {}

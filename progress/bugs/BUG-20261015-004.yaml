@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261015-004
+title: DOCX定位段落重复加入PDF文字行导致候选预览叠印
+status: FIXED
+module: reference-layout/extract
+updated_at: '2026-10-15'
+task_ids:
+- DEV-11
+keywords:
+- 参考卷
+- 版式
+- 坐标
+- DOCX
+- 重复
+symptom: 定位成功的Word段落与PDF已提取文字重复渲染在同一坐标。
+reproduction:
+- 打开用户指定旧会话，查看参考版式区；回归测试对修前源码复现。
+root_cause: 先add_pdf_elements创建文字行，又对每个匹配段落append第二个元素；另未定位诊断错误宣称已有流式补充。
+resolution: 定位结果只扩展已有行source_ids，保留DOCX block坐标，不追加重复文字；歧义匹配不猜测位置，修正诊断文案。此修复不关闭BUG-20261015-002的拼音/分页问题。
+affected_files:
+- services/reference_layout/extract.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_reference_layout_docx_dedup
+  tests.test_reference_layout_extract tests.test_reference_layout_admission -v
+- 修改前两项预期失败；修改后9项通过。旧PDF未重建，当前长期运行进程是否载入新后端代码未验证。
+verified_at: '2026-10-15'
+verification: PASS
+evidence_refs:
+- acceptance-runs/reference-layout-20261015-simple-flow/report.md
+events:
+- 2026-10-15 按用户明确要求修复；记录范围不包含完整自动保真成卷。
+source_hashes:
+  services/reference_layout/extract.py: be167d893bea9d14faed2db6f2b67a907d65b4579b248fbcdb5cc2b311586f1c

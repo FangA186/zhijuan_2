@@ -1,0 +1,52 @@
+schema_version: 1
+id: BUG-20261009-028
+title: 全卷mapping达到4096输出帽后被截断且费用状态未绑定到失败job
+status: FIXED
+module: template-parser/output-budget-and-truncation-accounting
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template-parser
+- max-output-tokens
+- finish-reason-length
+- truncated-output
+- usage-receipt
+symptom: 全卷compact mapping在completion token达到provider 4096上限时以finish_reason=length终止，arguments不完整；proxy在读取usage帧前将length当通用incomplete并记UNKNOWN，Hermes失败job缺少明确错误或用量回执。
+reproduction:
+- 真实新job `fb1d3498-dc50-42d1-8488-344d803df0dd` / run `run_b906fb8a3cd84a498ae5240a61453764`：proxy reservation 869 HTTP 200，finish_reason=length，input=9049、completion=4096、total=13145 tokens，function arguments=9902 chars；原ledger status UNKNOWN、job FAILED/HERMES_FAILED。安全证据acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-028-failure-before.md。旧reservation/job保持不改，不盲目重发。
+- 官方模型目录由root只读核验：当前deepseek-flash支持393216最大输出token；证据acceptance-runs/dev-08/ai-template-editor-20261009/provider-model-metadata.json。首版parser cap固定16384，后按root授权提升至32768并启用parser专属thinking high，仍低于官方限制；其他角色保持4096和原thinking配置。
+root_cause: 旧预算proxy对所有角色统一4096 max_tokens；`output_chunks`遇finish_reason=length立即抛错并停止消费usage帧；Hermes Worker仅在hermes_run_completed事件记录usage，terminal FAILED RunResult即使带usage也被丢弃。
+resolution: 预算proxy只依据唯一system Role标记为template_parser分配固定deepseek-v4-pro模型、65536 output tokens及thinking enabled/reasoning_effort high；其他角色仍限flash/4096并沿用原thinking配置。parser单阶段超时为360秒，job总限时为预处理300+planned_calls*360+收尾60。流式provider finish_reason=length后继续读取usage并记录TRUNCATED_OUTPUT/finish_reason/实际usage，不送不完整arguments；向Hermes发送usage-only chunk和provider_output_truncated错误。为避免Hermes终态失败丢usage，server task_ref经system Run-Ref绑定具体reservation，runtime以只读receipt精确校验task_ref/role/model后补用量。parser invalid output不重试、known usage进入INVALID_OUTPUT receipt；缺标记在reserve前失败，bind本地失败记NOT_DISPATCHED。UNKNOWN只用于结果状态不明，禁止自动重试。
+affected_files:
+- tools/live_budget_ledger.py
+- tools/live_budget_proxy.py
+- tools/live_budget_status.py
+- tools/deepseek_json_contract.py
+- tools/live_budget_stream.py
+- services/template_documents/jobs.py
+- services/template_documents/worker.py
+- services/hermes_adapter/run_stream.py
+- tests/live_budget_proxy_cases.py
+- tests/live_budget_stream_error_cases.py
+- tests/test_hermes_output_truncation.py
+- tests/test_template_worker_source_incomplete.py
+- tests/test_template_document_boundaries.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.live_budget_proxy_cases tests.live_budget_stream_error_cases tests.test_hermes_output_truncation tests.test_template_worker_source_incomplete tests.test_template_document_boundaries.TemplateDocumentBoundaryTests.test_global_mapping_deadline_uses_single_180_second_call_under_hard_cap -v
+- Synthetic finish_reason=length + usage asserts ledger terminal TRUNCATED_OUTPUT with known tokens and finish_reason, no content forwarding, no retry; network timeout remains UNKNOWN.
+- Synthetic terminal Hermes failure with known RunResult.usage asserts job usage_runs保存已知usage。
+verified_at: '2026-10-09'
+verification: 定向budget/stream/Hermes/Worker tests pass；旧run仍FAILED且不重试，reservation对账采用单独可信receipt记录TRUNCATED_OUTPUT及实际用量；修后native解析尚待root新job验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-output-cap-028.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-028-failure-before.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/provider-model-metadata.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/truncation-adjudication.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/reservation-869-reconciliation.json
+events:
+- 2026-10-09：root分配BUG-20261009-028并授权parser独立max_output=16384、timeout=180秒；随后官方metadata核验后提升为32768并启用parser-only thinking high。旧失败job不重试。
+- 2026-10-09：Astra/root将旧reservation 869按明确provider terminal receipt追加对账为TRUNCATED_OUTPUT；保留UNKNOWN/no-native-usage历史事实及独立对账文件。job保持FAILED并记录accounting_receipt来源、native_usage_reported=false及实际reported 13145 tokens，不复活任务、不重试。
+- 2026-10-09：root批准parser专用pro/65536/360秒；backend加Run-Ref exact reservation receipt、runtime严格任务身份匹配及parser invalid output不重试。100项组合定向回归通过，真实deployment/native receipt仍待root重启后的新job验证。
+source_hashes: {}

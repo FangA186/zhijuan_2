@@ -1,0 +1,77 @@
+schema_version: 1
+id: BUG-20261005-005
+title: 真实检查DTO使盲解页签崩溃并漏显步骤与检查正文
+status: FIXED
+module: frontend/validation-evidence
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- blind_evidence
+- blind_solve
+- steps text
+- evidence_summary
+- ExamEditorEvidence
+- canonical DTO
+symptom: 真实检查响应没有legacy blind_solve时页签崩溃；canonical steps[{text}]显示空白；canonical evidence_summary正文未呈现。
+reproduction:
+- Astra实际q01刚编辑检查blind_evidence=null、无blind_solve，点击盲解产生is_same_model TypeError；q03/q05
+  canonical同形可触发。
+- 真实English canonical四项steps[{text}]仍被显示为四条空白；见blind-tab-canonical-fixed-desktop.png及english-content-and-checks.json。
+- 合成DTO测试修前5/5 FAIL；steps新断言修前5PASS/1FAIL，见两份before日志。
+root_cause: 前端types和视图固定legacy blind_solve/step_number/description/detail，API原样传canonical
+  blind_evidence（可null、group可无derived/duration）、steps{text}及evidence_summary，造成DTO呈现错配。
+resolution: 最小独立盲解呈现组件优先canonical且explicit null不回退过期legacy；显示实际model、比对和children，缺答案/耗时明确未报告，默认0不冒作实测，同模型不是双重验证。canonical
+  text优先legacy description，列表序号仅UI位置，双缺明确未提供。legacy标模拟/旧格式不计真实验收。共享ruleEvidenceSummary让Editor和Review优先canonical正文。
+affected_files:
+- apps/web/src/pages/exam-editor/ExamEditorEvidence.tsx
+- apps/web/src/pages/exam-editor/ExamEditorBlindEvidence.tsx
+- apps/web/src/types/validation.ts
+- apps/web/src/lib/validationPresentation.ts
+- apps/web/src/pages/review/ReviewChecklist.tsx
+- tests/frontend_evidence_dto.test.mjs
+regression:
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (76/76 PASS; 0 skipped)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+- node --test tests/frontend_evidence_dto.test.mjs (6/6 PASS)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS；Astra独立actual PASS严格限定single_choice canonical与编辑后null：1440/390px四条text、同模型、耗时未报告正确，保存后旧steps消失、按钮恢复、无组件错误，最终page
+  errors=0且console warning/error=0。最终patch后的material_group canonical未实际复测，仍仅SSR回归；不等于题目正确或真实重新盲解已实现。
+evidence_refs:
+- acceptance-runs/dev-08/review-20261005/frontend/evidence-dto-bug-search.json
+- acceptance-runs/dev-08/review-20261005/frontend/blind-steps-bug-search.json
+- acceptance-runs/dev-08/review-20261005/frontend/evidence-dto-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/evidence-dto-after.txt
+- acceptance-runs/dev-08/review-20261005/frontend/blind-steps-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/blind-steps-after.txt
+- acceptance-runs/dev-08/review-20261005/frontend/report-dto.md
+- acceptance-runs/dev-08/review-20261005/frontend/report-steps.md
+- acceptance-runs/dev-08/review-20261005/astra/blind-tab-initial-errors.json
+- acceptance-runs/dev-08/review-20261005/astra/blind-tab-initial-failure.png
+- acceptance-runs/dev-08/review-20261005/astra/blind-tab-canonical-fixed-desktop.png
+- acceptance-runs/dev-08/review-20261005/astra/english-content-and-checks.json
+- acceptance-runs/dev-08/review-20261005/astra/blind-steps-final-desktop.json
+- acceptance-runs/dev-08/review-20261005/astra/blind-steps-final-desktop.png
+- acceptance-runs/dev-08/review-20261005/astra/blind-steps-final-mobile.png
+- acceptance-runs/dev-08/review-20261005/astra/blind-null-after-edit-mobile.json
+- acceptance-runs/dev-08/review-20261005/astra/blind-null-after-edit-mobile.png
+- acceptance-runs/dev-08/review-20261005/astra/student-preview-final-desktop.json
+- acceptance-runs/dev-08/review-20261005/frontend/final-all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-build.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-code-lines.txt
+- acceptance-runs/dev-08/review-20261005/astra/bug005-final-verdict.json
+events:
+- 2026-10-05 root实际8018及Astra浏览器发现canonical/null崩溃；先检索、保留5FAIL，再完成DTO边界呈现并局部/全量回归。
+- 2026-10-05 Astra真实English发现steps{text}仍空白；沿同005追加失败与最小文字映射，不新增模型内容或推理，freeze交独立验收。
+- 2026-10-05 root转达Astra最终desktop/mobile步骤及null实际PASS，当前JSON有exactStep1..4=true/hasError=false，null
+  JSON hasOldStep=false。Notion回读由主代理收尾。
+- 2026-10-05 Astra直接确认分项actual PASS并写bug005-final-verdict.json；1440/390截图已查看，竖向滚动可读。scope限定single_choice
+  canonical/edited-null，material_group最终patch未实测。
+source_hashes:
+  apps/web/src/pages/exam-editor/ExamEditorEvidence.tsx: 9e00a7090a8662743ce0f04b9c644403ce6d960329cb0855fb3d1541d89bbc15
+  apps/web/src/pages/exam-editor/ExamEditorBlindEvidence.tsx: 87ecb9cc3bc4faeb21ca95eb39c1c206b1f3cf4e83f32013965f6f8b65c12f23
+  apps/web/src/types/validation.ts: ca35c3938e047379029c8ad2514a31467332ce8e50f107af6f104d265cc9ad9d
+  apps/web/src/lib/validationPresentation.ts: 601c1a3bd9c5e9846fb2f4ac024c9b6e97c1a9ba8e66021341dbb78795e55f00
+  apps/web/src/pages/review/ReviewChecklist.tsx: 0192b935242909aa91d39c571bdce2fa31b4e9f89c3f3761c5606b0067792e5c
+  tests/frontend_evidence_dto.test.mjs: 423ad779208bc0c430327e82427a6e4851d17e53d2eaecbe8deda79d4dca2009

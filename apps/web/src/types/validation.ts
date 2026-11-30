@@ -2,11 +2,13 @@ export type CheckStatus = 'PASS' | 'REVIEW' | 'FAIL';
 
 export interface RuleCheckResult {
   rule_id: string;
-  category: 'structure' | 'math_consistency' | 'scope_adherence' | 'anti_leakage';
+  category: string;
   name: string;
   status: CheckStatus;
-  detail: string;
+  execution_status?: 'COMPLETED' | 'NOT_RUN';
+  detail?: string;
   evidence?: string;
+  evidence_summary?: string;
 }
 
 export interface BlindSolveStep {
@@ -27,14 +29,24 @@ export interface BlindSolveReport {
   duration_ms: number;
 }
 
+export interface BlindEvidence extends Partial<Omit<BlindSolveReport, 'match_reference' | 'steps'>> {
+  match_reference?: boolean | null;
+  children?: Array<{ local_question_id: string; match_reference?: boolean | null }>;
+  steps?: Array<Partial<BlindSolveStep> & { text?: string }>;
+}
+
 export interface ValidationRecord {
-  local_id: string;
+  local_id?: string;
+  item_id?: string;
   overall_status: CheckStatus;
+  generation_mode?: 'full' | 'student_only';
+  answer_verification?: 'NOT_RUN';
   rule_checks: RuleCheckResult[];
-  blind_solve: BlindSolveReport;
-  verified_at: string;
+  blind_solve?: BlindSolveReport;
+  blind_evidence?: BlindEvidence | null;
+  verified_at?: string;
   content_hash: string;
-  repair_count: number;
+  repair_count?: number;
 }
 
 export interface AdjudicationRecord {

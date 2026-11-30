@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261114-008
+title: 视觉格式修复的正文行距覆盖受保护作答留白
+status: FIXED
+module: draft-first/formatting
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- line_spacing
+- 留白
+- AI修复
+symptom: 真实视觉调用成功并提交2项格式修改，重渲染因q26_space高度不足被门禁拒绝。
+reproduction:
+- 真实任务5eb49728-184a-4be8-add2-d4539a13313c
+- tests/test_layout_blank_format.py
+root_cause: apply_document_format把普通正文倍数行距应用到已渲染的18pt空白作答段，覆盖exact高度；源章节列表编号亦可能重复新章节前缀。
+resolution: 格式化后维持纯空白行18pt固定高度，继续严格完整性检查；新章节标题取消源Word自动编号。真实已保存2项工具修改离线重放6页机械PASS，不重发模型；最终视觉仍待复核。
+affected_files:
+- services/draft_first/formatting.py
+- services/draft_first/template_fields.py
+- services/draft_first/layout_review_loop.py
+regression:
+- tests/test_layout_blank_format.py
+- acceptance-runs/layout-review-completion-20261114/offline-repair-quality.json
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14真实模型尝试发现并阻断，已用原工具文件离线修复及重渲染，历史FAILED状态保留。
+source_hashes: {}

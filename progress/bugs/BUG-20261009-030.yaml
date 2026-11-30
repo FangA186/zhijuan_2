@@ -1,0 +1,46 @@
+schema_version: 1
+id: BUG-20261009-030
+title: Worker重启后持久RECONCILING模板解析缺少native GET恢复入口
+status: FIXED
+module: template_documents/persisted-native-reconciliation
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- RECONCILING
+- worker-restart
+- native-run-id
+- get-only
+- idempotency
+symptom: 模板解析任务进入RECONCILING后，原worker仅对进程内`_requests`中的RunRequest执行一次5秒GET；worker重启后该request丢失，outbox已确认且run_parse_job只接受QUEUED，因此任务没有持久自动重查入口。
+reproduction:
+- 代码路径：services/worker/scheduler周期调用generic reconcile_stale；其仅把旧RUNNING标为RECONCILING，不遍历或查询template_parse native run。TemplateParserRuntime.reconcile_chunk在`_requests`为空时返回HERMES_RECONCILE_NOT_FOUND。
+- 专用PG FakeNative run integration设置持久job为RECONCILING、保存run_id/source_bundle并使用全新runtime instance；修后只通过GET既有run完成hydrate/CAS或proposal，没有新outbox/POST。
+root_cause: Hermes run ID/job状态已持久化，但status解码所需RunRequest仅在TemplateParserRuntime的进程内字典中。scheduler无针对RECONCILING template_parse的poll，故重启后不能以相同role/schema重建验证上下文。
+resolution: 在现有scheduler reconcile_stale轮询里扫描受信RECONCILING template_parse job并串行处理一个run；从持久job/source bundle重建map validation request，再通过Hermes专用transport只GET `/v1/runs/{persisted_run_id}`，单轮最长5秒，使用退避和job reconcile deadline，超期停止自动轮询但保留RECONCILING及显式recheck API。来源版本权威检查读取`exam_template_document_sources.source_revision`（支持legacy snapshot无source_revision），不从版本1snapshot自比。成功复用同一hydrate/coalesce/visual-review/split/CAS或private proposal；known failed/cancelled结算已知usage/error；unknown继续RECONCILING。取消或版本冲突结果只存proposal，不覆盖草稿。没有再次POST或新队列。
+affected_files:
+- services/template_documents/runtime.py
+- services/template_documents/reconciliation.py
+- services/template_documents/jobs.py
+- services/template_documents/repository.py
+- services/worker/jobs.py
+- services/api/routes/template_document_routes.py
+- apps/web/src/lib/apiRegionalTemplates.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplateDocumentEditor.tsx
+- tests/test_template_parse_reconciliation.py
+- tests/integration/test_template_reconciliation_postgres.py
+- tests/frontend_template_reconcile.test.mjs
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_parse_reconciliation tests.test_template_document_boundaries.TemplateDocumentBoundaryTests.test_explicit_reconcile_endpoint_returns_public_job_metadata_only -v
+- 专用PG `zhijuan_template_editor_20261009_test`：既有run成功恢复/不新建outbox、UNKNOWN继续RECONCILING、已知失败保留usage/error、取消后迟到成功只成为proposal、legacy snapshot/source-table revision一致与不一致分支，5/5 PASS；每条DB连接断言current_database。
+- 前端`node --test tests/frontend_template_reconcile.test.mjs tests/frontend_template_document.test.mjs` 12项PASS；`npm run build --prefix apps/web` PASS。recheck POST无body，只对RECONCILING job启用。
+verified_at: '2026-10-09'
+verification: 恢复/状态转换通过确定性GET-only fake native run、专用PostgreSQL/API集成；前端pending recheck入口与busy/proposal行为通过单测/构建。真实Hermes进程重启后的native GET行为尚待root部署/环境演练；没有真实计费重发。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-reconciliation-030.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/compact-map-checkpoint.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+events:
+- 2026-10-09：root授权BUG-20261009-030。新增持久RECONCILING扫描与显式GET-only重查入口，不创建队列、不POST复跑；UNKNOWN保持待对账。
+- 2026-10-09：前端接入reconcile POST，保持RECONCILING busy与现有轮询，不自动触发reparse或proposal采用；浏览器实测仍等待Astra部署后验证。
+source_hashes: {}

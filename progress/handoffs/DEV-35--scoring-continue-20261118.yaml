@@ -1,0 +1,309 @@
+schema_version: 1
+task_id: DEV-35
+session_id: scoring-continue-20261118
+created_at: '2026-11-18T13:05:34+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/lib/apiDraftPaper.ts
+  - apps/web/src/pages/conversation/CustomerFinalizePanel.tsx
+  - apps/web/src/pages/conversation/DraftPaperStage.tsx
+  - apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+  - apps/web/src/pages/conversation/DraftScoringStage.tsx
+  - apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+  - apps/web/src/pages/conversation/DraftStepNavigation.tsx
+  - apps/web/src/pages/conversation/FinalizeSteps.tsx
+  - apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+  - apps/web/src/pages/conversation/PaperOperationPanel.tsx
+  - apps/web/src/pages/conversation/ScoringNumberGrid.tsx
+  - apps/web/src/pages/conversation/ScoringPlanEditor.tsx
+  - apps/web/src/pages/conversation/ScoringProposalSummary.tsx
+  - apps/web/src/pages/conversation/WorkbenchFlow.tsx
+  - apps/web/src/pages/conversation/WorkbenchStepNav.tsx
+  - apps/web/src/pages/conversation/finalizeState.ts
+  - apps/web/src/pages/conversation/paperOutline.ts
+  - apps/web/src/pages/conversation/scoringEdits.ts
+  - apps/web/src/pages/conversation/scoringGrid.css
+  - apps/web/src/pages/conversation/scoringGrid.ts
+  - apps/web/src/pages/conversation/scoringGridTotals.ts
+  - apps/web/src/pages/conversation/sixStepState.ts
+  - apps/web/src/pages/conversation/useDraftPaper.ts
+  - apps/web/src/types/draftPaper.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-difficulty-review-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-response-checks-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-18-manual-scoring-limits.md
+  - docs/plans/2026-11-18-scoring-number-grid-handoff.md
+  - requirements-test.txt
+  - services/api/routes/workbench_draft_routes.py
+  - services/api/routes/workbench_scoring_apply_routes.py
+  - services/draft_first/manual_scoring.py
+  - services/draft_first/manual_scoring_targets.py
+  - services/draft_first/repository_read.py
+  - services/draft_first/repository_scoring.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 4184
+summary: 评分卡合并应用和下一步，真实保存成功后进入定稿下载
+next_action: 如需覆盖其他角色和正式交付，使用获准会话独立验收
+completed:
+- 两个入口共用评分卡的唯一主按钮，待应用及已应用后改分保存成功才进入定稿下载。
+- 本机教师 Chrome 实测失衡禁用、409 保留输入、提交中阻止重复写入、两次 200 导航、无编辑零写入和刷新回读。
+pending:
+- 其他角色、旧工作台实际导航分支、跨会话迟到分支、移动端和正式定稿下载本轮未实测。
+- 本轮未重复执行离线测试套件与构建。
+decisions:
+- 沿用现有评分保存和定稿准入，不新增模型调用。
+- 定稿步骤保留现有审核与下载权限，其完成状态独立于评分保存。
+failed_approaches:
+- 修复前独立的下一步可以绕过待应用和未保存输入。回归中显式发送过期会话版本，API 返回 409 并复现错误显示和停留行为。
+bug_ids:
+- BUG-20261118-003
+evidence_refs:
+- acceptance-runs/scoring-continue-20261118/report.md
+- acceptance-runs/scoring-continue-20261118/live.md
+- acceptance-runs/scoring-continue-20261118/live-observations.json
+- acceptance-runs/scoring-continue-20261118/change-impact.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/lib/apiDraftPaper.ts
+- apps/web/src/pages/conversation/CustomerFinalizePanel.tsx
+- apps/web/src/pages/conversation/DraftPaperStage.tsx
+- apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+- apps/web/src/pages/conversation/DraftScoringStage.tsx
+- apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+- apps/web/src/pages/conversation/DraftStepNavigation.tsx
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+- apps/web/src/pages/conversation/FinalizeWorkspace.tsx
+- apps/web/src/pages/conversation/PaperOperationPanel.tsx
+- apps/web/src/pages/conversation/ScoringNumberGrid.tsx
+- apps/web/src/pages/conversation/ScoringPlanEditor.tsx
+- apps/web/src/pages/conversation/ScoringProposalSummary.tsx
+- apps/web/src/pages/conversation/WorkbenchFlow.tsx
+- apps/web/src/pages/conversation/WorkbenchStepNav.tsx
+- apps/web/src/pages/conversation/finalizeState.ts
+- apps/web/src/pages/conversation/paperOutline.ts
+- apps/web/src/pages/conversation/scoringEdits.ts
+- apps/web/src/pages/conversation/scoringGrid.css
+- apps/web/src/pages/conversation/scoringGrid.ts
+- apps/web/src/pages/conversation/scoringGridTotals.ts
+- apps/web/src/pages/conversation/sixStepState.ts
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/types/draftPaper.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/answer-template-visual-v1.schema.json
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-difficulty-review-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/error-explanation-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/layout-review-state-v1.schema.json
+- contracts/layout-visual-review-v1.schema.json
+- contracts/listening-material-v1.schema.json
+- contracts/listening-script-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/material-understanding-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-response-checks-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/paper-setup-options-v1.yaml
+- contracts/planner-repair-v1.schema.json
+- contracts/public-error-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/six-step-authoring-v1.yaml
+- contracts/student-candidate.schema.json
+- contracts/style-advice-v1.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/word-inplace-v1.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-18-manual-scoring-limits.md
+- docs/plans/2026-11-18-scoring-number-grid-handoff.md
+- requirements-test.txt
+- services/api/routes/workbench_draft_routes.py
+- services/api/routes/workbench_scoring_apply_routes.py
+- services/draft_first/manual_scoring.py
+- services/draft_first/manual_scoring_targets.py
+- services/draft_first/repository_read.py
+- services/draft_first/repository_scoring.py
+files:
+  AGENTS.md: 5eebb813e34725c2f7119406efbb98e04489f24d0166f3b4096fc4adaaff1f7f
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  apps/web/src/lib/apiDraftPaper.ts: b36d50fa36caa0a77721c72d714f221522de40161e20a391843b19b0df1f9549
+  apps/web/src/pages/conversation/CustomerFinalizePanel.tsx: 8cfcf25b05a8451333e87fde420a611661ff139f3b02168e443ed0fbfe463cc7
+  apps/web/src/pages/conversation/DraftPaperStage.tsx: 332f95c4135b3841a140c3e9bb6b68d4b4476c60814f2a806152930973fa061e
+  apps/web/src/pages/conversation/DraftQuestionOutline.tsx: 874626fd321edae0054e603f54d407df73b1afbf54cf75dd1fe691a625ffbc22
+  apps/web/src/pages/conversation/DraftScoringStage.tsx: 0c9485d6a921b4ca20538bb124b1efc8ef92e04297e11a48bace6ef7f4ae0dc3
+  apps/web/src/pages/conversation/DraftSixStepFlow.tsx: 48d3dc5f6d06bd274aeff778bc29405e9a0cebef00f9460ce9b4eb56e7fd5d4c
+  apps/web/src/pages/conversation/DraftStepNavigation.tsx: a872de6f0f9ab1f1ebd1fb0245609fb18012c17a6314cfd5d3c2c6191ae43be4
+  apps/web/src/pages/conversation/FinalizeSteps.tsx: e7de89b94f9952a7e05dc20ff36fb8b79c2d4b5d4767796a65eed3ce52e97148
+  apps/web/src/pages/conversation/FinalizeWorkspace.tsx: 66b3263b08f7abed73d8ece6bf94a0a98a7f00f0d71cb15b72d9a9911fbb7a61
+  apps/web/src/pages/conversation/PaperOperationPanel.tsx: 8cb42b0912484f93f908589b0d0111241be344d9c1b399272a9b7a88b230de63
+  apps/web/src/pages/conversation/ScoringNumberGrid.tsx: 355ae54f1a66422405f0149f64c415fea57af655ad68d4814c07b15f9683f775
+  apps/web/src/pages/conversation/ScoringPlanEditor.tsx: 13bcc7333fa925b113dea7b16dc2f07e73844acbf78f119104369ce9310e59f0
+  apps/web/src/pages/conversation/ScoringProposalSummary.tsx: 9138e07d71f923c3a408360c98a76aadb9e9664a9372b31187aa1f56a50ac743
+  apps/web/src/pages/conversation/WorkbenchFlow.tsx: 3057db5ca4281c7666c4a54ddf8cca7b2cd23d3428dcefaa05209404da020e30
+  apps/web/src/pages/conversation/WorkbenchStepNav.tsx: d935ce16a73ce8a03bb59590a6fc565076e17323f84ef04f091b144879f43383
+  apps/web/src/pages/conversation/finalizeState.ts: 425fe72badbca98f6ae3507ec55af818880ea9683c6fb6dff3046fc359779e2c
+  apps/web/src/pages/conversation/paperOutline.ts: 84ffeb40974ea92123d23f5ab138e7270b5115d9c9302cc1ed2c40b9d6c03a6a
+  apps/web/src/pages/conversation/scoringEdits.ts: f36c5377e0fd1ff1c3de01e8b2daf5d6223303311467b37624898dbe2fa2e9b7
+  apps/web/src/pages/conversation/scoringGrid.css: cdbf9e2d413188097d610904470740181ff5dbe4f33798c9901fa17f1efd531f
+  apps/web/src/pages/conversation/scoringGrid.ts: 787c33fc5c03a9367f6088c076fe6b0a4cbb16fabf4e2f2914463c1a930dc4c3
+  apps/web/src/pages/conversation/scoringGridTotals.ts: afbf4000b0ae199a19906db7d7ea1da26fed6f4fff058a8da434c08b327094b0
+  apps/web/src/pages/conversation/sixStepState.ts: ddd02f5eef3cec6ad9e008d4e3c2b4ec95eb08699e37cb1b737a4d1606fe860e
+  apps/web/src/pages/conversation/useDraftPaper.ts: 5111301a98b896890e8e1e366b2e61f28f10beb388985bb8ca872dd510c5556e
+  apps/web/src/types/draftPaper.ts: a660688aa9b1105fce128928d9afbf0e8e07bb33024b5a809244a03069ed78d3
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-difficulty-review-v1.schema.json: 1e3560ee254778e794a72c7ac800c4900870ebe0a39b6d1ba9e950e0f70734f5
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: b90eca32a1448a9a233f230914ada6e8e56b2f6abe3bf90533c9db8af6e68e8b
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 3acac20b705f602cb96330761a5d31e8ac0ccf9d8406ce0d666ee88432c20bcf
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-response-checks-v1.schema.json: 8cf8ff40438a6126506a95a9bb13e95b35da4315c088e1f664c768f1ad907475
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 1387a2f1f885ac1ce8d39a8a6dbe7da140846daccf686b2a4f1b6a26897a7baf
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/workbench-api.yaml: 750007f99f2563db2b2bf5dbd109929873d3a90ff5b4ce41c6cda16713f35df3
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-18-manual-scoring-limits.md: 0062222237bb226bcb6f4fb45c943b7a525739b127f7aad7e48b2714c8e255dc
+  docs/plans/2026-11-18-scoring-number-grid-handoff.md: a61bc8de252ec229b2bfcade556209459d89ad3bc459504b7fb7199e734a7b70
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/api/routes/workbench_draft_routes.py: 8de7382cb03566fa3f41acdb27879e41273745aedb3a655ddb0ca928cb7f8d0d
+  services/api/routes/workbench_scoring_apply_routes.py: 781355de7c87b03543dfb8f593c05100f316947773f6c15112f2735c0ab0e7ba
+  services/draft_first/manual_scoring.py: a8418b97feaea5b861e03bfcb89f9e82b64dce5ad27a1ecc0c5cbd95c2fcdcc9
+  services/draft_first/manual_scoring_targets.py: 59512ea5fa054a7513be5cd26453b432a8472ab46bfc05cf4f5597748b1788a9
+  services/draft_first/repository_read.py: 4f7804386219330f105e9fcc0d25dc21e7df295ee03630e718ffcdc4538b00a8
+  services/draft_first/repository_scoring.py: 5c8ea362de22f0f484ccdc1e57ba2fa16574c5ebe0473033d57c87e51d311dc2
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

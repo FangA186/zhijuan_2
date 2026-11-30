@@ -1,0 +1,55 @@
+schema_version: 1
+id: BUG-20261118-006
+title: 正式版式把模板作文格误判为作答留白不足
+status: FIXED
+module: draft-first/reference-word-layout
+updated_at: '2026-11-18'
+task_ids:
+- DEV-25
+keywords:
+- 定稿版式
+- 作文格
+- 作答留白行数不足
+- q25_as
+- Word
+symptom: 生成参考版式时，映射完成但文件渲染失败，报作答留白行数不足；原模板已提供连续的作文格表。
+reproduction:
+- 在已有参考 Word、当前初稿和已应用评分的教师会话进入第六步下载；历史正式版式任务报告作答留白行数不足。
+- 用失败任务的冻结来源和版本重放保存的版式映射，检查现有作文格表对应的作答节点书签及机械留白校验。
+root_cause: 正式渲染把作文作答节点书签留在格表前的普通空段；通用留白检查从该段按段落向后计行，遇到模板格表便失败。持久映射只记录连续作文格组的首表。
+resolution: 同一作文答题节点绑定模板内连续安全格表，将书签放入首表并按序列化格表的实际可写行及格数检查，保留原格表样式。遇到真实容量不足时仅按相邻行样式追加适量行；普通作答留白仍走原行数和高度检查。
+affected_files:
+- services/draft_first/blank_space_contract.py
+- services/draft_first/formatting.py
+- services/draft_first/layout_versions.py
+- services/draft_first/render_template.py
+- services/draft_first/template_grid.py
+- services/draft_first/template_grid_groups.py
+- services/draft_first/template_line_grid.py
+- services/draft_first/writing_grid_capacity.py
+- services/draft_first/word_inplace/preview_v2/writing_grid.py
+regression:
+- 用同一失败任务冻结原件、公开初稿和已保存映射重放生产渲染；50 个公开节点书签齐全，作文答题书签落在三张连续格表，实际可写 41 行、820 格，满足 26 行需求。
+- 本机桌面教师以 authorize_model=false 刷新版式；POST 202，机械 PASS，视觉 PAUSED，Word/PDF 预览 GET 200，旧失败任务保留。
+- 最终 renderer 使用同一冻结输入再验机械 PASS。移除后续表、将书签移出正确写作区或向格表写入文字均被机械检查拒绝。
+verified_at: '2026-11-18'
+verification: 真实样卷中作文格留白的机械阻断已消除。定稿仍等待视觉复核与人工采用，历史正式候选存在原卷头保留偏差，另见 BUG-20261114-016。
+evidence_refs:
+- acceptance-runs/final-grid-annotation-20261118/before-desktop.json
+- acceptance-runs/final-grid-annotation-20261118/rebuild-desktop.json
+- acceptance-runs/final-grid-annotation-20261118/comparison-live.json
+- acceptance-runs/final-grid-annotation-20261118/post-rebuild.json
+- acceptance-runs/final-grid-annotation-20261118/formal-render.json
+- acceptance-runs/final-grid-annotation-20261118/report.md
+events:
+- 2026-11-18：BUG-20261102-006 涉及作者输出仅标签及映射丢弃作文格。本轮原格表已经存在，正式渲染误归类且书签未落格表，按新根因记录。
+source_hashes:
+  services/draft_first/blank_space_contract.py: 824ef075fc596dd49aa146bc9366fb9e7b7d5a8d43c2f01ed21904166bd69daa
+  services/draft_first/formatting.py: 9bb5cda7515c1aadf23e3d98957c122153934b489e23f584a876fc2c2b1d797e
+  services/draft_first/layout_versions.py: 17ea425d32f356d98b80714a3c822a5cf1c1b202fd163b65f9de59370164f2e6
+  services/draft_first/render_template.py: 72069a6c551d0f2e583f14b53d812e3a74e81ecd34baabd30afcd3ab2e0ffb32
+  services/draft_first/template_grid.py: 3f9433b1504d267f4c121d2ec51cb698dedf8e6ec24117ae950244260911f12c
+  services/draft_first/template_grid_groups.py: 4225d60fc3bdee6ce95a8902fab1ba47ea6073ec26d44846c6d515ea82a66a39
+  services/draft_first/template_line_grid.py: bc1d743660fa923d8cc11389f78171156811936a36e2eaba8ce4570f481c6cc1
+  services/draft_first/writing_grid_capacity.py: c64cad83aafc2e65edcf4094157541fe621772dd06d206326c0e80cac5a55294
+  services/draft_first/word_inplace/preview_v2/writing_grid.py: d9ffaf4c468d831ec440c1bb15f3e647c483f2e3e19fb6279bad8b9c4f7c7d5b

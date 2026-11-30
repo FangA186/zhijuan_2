@@ -1,0 +1,33 @@
+# 原版式学生卷未知调用的显式替代
+
+用户在2026-10-22核对第6题结果未知及可能重复计费的说明后，明确答复“我允许你无限次数的调用”。此授权允许本次教师会话在保留旧未知结果和费用证据的前提下，明确放弃旧结果并新建替代尝试；不是把未知改为失败、成功或免费，也不自动增加预算或发布权限。
+
+真实学生卷前3槽已完成，第4/5槽上游response.incomplete，4096输出上限耗尽；第6槽连接出错且无响应编号。旧记录均保留，不回填臆测的用量。学生作者输出上限改为65536，其他普通角色仍4096，结构绑定仍65536；模型、推理强度、无答案模式及工具隔离保持。调用次数仍由既有额度控制，不建立无限重试循环。
+
+新增显式替代准入仅允许原生student_only RECONCILING任务，双确认布尔值、会话版本及幂等键；GET确认原Hermes作者已failed且无输出/无活动。锁住会话、生成任务、原件、原生版式、规格及原蓝图；待替代题不得已有候选。保存旧失败/未知题状态、run_refs、费用未知标志和授权审计；新resume_attempt产生不同task_ref，保留完成题，未开始题继续。旧UNKNOWN预算行不修改。完成题仍REVIEW_REQUIRED，不冒称内容正确。
+
+普通失败重试接口默认行为不变；新字段默认false，必须主动选择才替代未知。原任务GET失败、模型不符、仍活动、部分输出、版本变化、已有候选均拒绝。接口严格布尔校验；浏览器复选接受重复费用风险后才可点按钮，未知POST只读状态，不重复提交。
+
+验证：tests/test_student_generation_replacement.py和原失败恢复测试17项PASS；前端构建和200行检查PASS。尚需真实页面替代、生成及最终Word/PDF原版式验收。失败时保留旧记录和完成题，不切换规范排版。
+
+后续真实检查发现16384仍返回incomplete，最终上限改为65536；不降低模型或xhigh推理强度。新增PAUSED安全恢复；原Hermes允许failed/cancelled且completed=false、partial=false、interrupted=false。明确放弃失败的不完整output时只保存其哈希，不把输出或费用当成功。PAUSED中AUTHORING且完全没有run_refs/failure的题目由当前worker先持久phase_started后POST的顺序证明尚未调用；有任何run_refs则必须原生GET核对。既有候选一律不覆盖。
+
+本地科学图缺U+2082字形已修复：对完整标签选择包含全部字形的字体；缺字仍拒绝。PAUSED/RECONCILING下从原已持久completed的当前resume代作者0..2修正调用GET恢复，严格重跑公共schema/冻结题槽/版式形状/图形/多样性检查再CAS保存；不发模型调用，未知repair记录保留。第4槽已通过这条路径恢复，28项针对回归PASS。
+
+用户进一步明确要求“已完成第XX题＋部分题面”和实时数据。新增teacher-only generation_display公开投影：完成片段只从已提交且再次通过public-only schema的结果产生，失败题分开。实时题面只读取当前精确run_id/修正代的message.delta，从JSON中完整闭合的public文字字段提取；raw JSON、private/answers、reasoning、工具参数不输出，未校验草稿明确标注。上游未分段输出时显示等待，不伪造思考链或打字。沿用已有SSE通知，未改学生API或赋予新权限。新增专用合同workbench-generation-display.yaml。
+
+真实第42小问第二次调用触及360秒上限。单次student_author等待上限调为600秒，总题槽1200秒与3次检查修正仍有界，普通角色和parser仍360秒；显式替代仅在Hermes已停止后进行。取消调用可有interrupted=true，其未知费用保留；completed输出只有重新验证业务失败才可替代，能够通过的旧结果必须GET恢复。没有将未知改成成功，没有自动无限重发。
+
+## 2026-10-22 本次续修更新
+
+用户再次明确后续计费授权、只修剩余slot015并保留44小问、原蓝图和UNKNOWN。此前“学生作者始终xhigh”和“已有候选一律不覆盖”的描述属于旧检查点：student_author现改为high以减少输出等待，模型仍gpt-6.1-sol、输出上限65536，其他角色仍xhigh。严格schema、冻结family/组件/比例/分值、物理字号至少6pt与标签无重叠均保留。此处只允许已归档、FAIL、revision/hash匹配且有native_shape_repairs授权的版本化续修，不覆盖好题；精确当前resume代的原生终态须核对。
+
+原生呈现版本native-public-figure-typesetting.v1：对受信公开科学图在冻结Word图框中保留完整标签及图形，透明白底并做物理字号检查，不能改变存量asset_id的公共renderer再现hash；无法容纳时拒绝并反馈模型修正。原图、规范排版或机械六页通过均不得作为最终版式替代。
+
+本次已在无活跃任务/outbox/预算预留空窗精确重载API、worker、scheduler及预算代理，23项隔离回归和前端build通过。真实页面只启动slot015新resume6；最终原版式视觉及浏览器验收另记新报告，未完成前保持Bug OPEN。
+
+本次resume6末次运行原生failed/max_iterations_reached，存在output但公开schema拒绝空material_group_id；未当作成功采纳，费用未知继续保留。针对该明确失败，在学生作者Skill补充独立题省略未给定可选身份字段及小graph简洁完整标注指引，未放宽schema/字号/类型/冻结要求；24项student generation/privacy/replacement隔离测试PASS。安全空窗重载worker后，从教师页只启动slot015新resume7，其他44问指纹核对不变。
+
+完整题面展开新增可选question/context/public_asset_previews：只接收通过完整student候选schema的公开节点与去掉siblings的祖先材料；图预览仅来自当前节点引用、经受信renderer/字节SHA和元数据hash复验的公开资产。缓存仅缓存相同内容的图预览，业务准入不缓存。API兼容旧snapshot；SSE继续仅通知版本。390px/1280px已实际展开公开题干/选项/配图，图片加载及无横向溢出通过，最终Word/PDF页面仍单独验收。
+
+已完成且未获采纳的原生学生草稿（workflow completed、render_fit_report REVIEW/accepted=false）允许教师显式“重新生成原版式文件”；此前只有rendering失败才可重建，无法部署本轮本地排版修复。沿用原接口版本/CAS/幂等/冻结守卫，不生成outbox或作者调用；重建期间旧同job文件标STALE防止当作本次文件。已批准、缺报告、其它job、活动/未知/非学生任务仍拒绝。7项文件投影和镜像PDF门禁回归PASS，实际网页动作待联合部署。

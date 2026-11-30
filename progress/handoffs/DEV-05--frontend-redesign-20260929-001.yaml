@@ -1,0 +1,63 @@
+schema_version: 1
+task_id: DEV-05
+session_id: frontend-redesign-20260929-001
+created_at: '2026-09-29T03:39:57+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/App.tsx
+  - apps/web/src/app/useAppState.ts
+  - apps/web/src/pages/ExamPaperWorkbench.tsx
+  - apps/web/src/pages/History.tsx
+  - apps/web/src/pages/Review.tsx
+  - docs/plans/2026-09-29-frontend-ui-redesign.md
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 22
+summary: 前端全面重构现代AI工作台，四步向导与规范闭环完成
+next_action: 阶段验收或生产部署核对
+bug_ids:
+- BUG-20260929-002
+- BUG-20260929-003
+completed:
+- 全面重构为浅色+深靛蓝紫视觉的工作台框架，提供桌面侧边栏与移动端抽屉，支持 URL 视图状态同步与前进/后退/刷新
+- 实现四步命题向导（教材年级、考查范围、题型分值、规划确认），常驻右侧摘要与底部操作栏，支持无损回退与分值平衡
+- 修复 BUG-20260929-002：审核页面缺失质检记录显示 PENDING（待质检），发布门禁严格拦截未质检试卷，绝不默认 PASS
+- 修复 BUG-20260929-003：历史页面彻底移除写死的虚假试卷，真实反映后端列表与真实空状态，禁止导出当前未保存草稿冒充历史
+- 试卷工作台支持二级分段切换（生成进度监控、逐题修改排版、白纸预览导出）
+- 执行 1440px / 1024px / 390px 真实 Chrome 浏览器多端自动化核验，14 项全绿，无横向溢出，0 控制台未捕获错误
+- 自有维护代码单文件 200 行门禁全部通过
+pending:
+- 真实计费 AI 规划与命题模型调用按规范未在自动化中偷跑，需教师正式使用时显式发起
+decisions:
+- docs/plans/2026-09-29-frontend-ui-redesign.md
+failed_approaches:
+- 390px 极窄屏顶栏右侧元素曾发生 10px 横向溢出，通过缩小移动端间距与增加超窄屏响应式规则后已修复
+evidence_refs:
+- acceptance-runs/dev-05/report.md
+- acceptance-runs/dev-05/dev-structure/report.json
+
+scope_patterns:
+- AGENTS.md
+- apps/web/src/App.tsx
+- apps/web/src/app/useAppState.ts
+- apps/web/src/components/Header.tsx
+- apps/web/src/pages/ExamPaperWorkbench.tsx
+- apps/web/src/pages/FoolproofSetup.tsx
+- apps/web/src/pages/History.tsx
+- apps/web/src/pages/Review.tsx
+- docs/plans/2026-09-29-frontend-ui-redesign.md
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  apps/web/src/App.tsx: 8c5221df98582504bc28db54e4079635c79cc69fa52a1a40edc8e6af3a04b11a
+  apps/web/src/app/useAppState.ts: 2bb39815335fdc4d24d06a35e832eb0e4538de2ad1f53512f9a3357040805d09
+  apps/web/src/components/Header.tsx: 185ba87f002e211bc797d69c8eebb37ebc4b57e0c0a7d5f603384b2bc1995d43
+  apps/web/src/pages/ExamPaperWorkbench.tsx: 8ea4705cbe6d31b8925054fdbcbc425dabf5d26e7e25cd27d4c37591cb07df18
+  apps/web/src/pages/FoolproofSetup.tsx: 137b5fe891ddf0e9a0da4e2ca05b4f1193cc77cf9c7867eb64cfa23314467804
+  apps/web/src/pages/History.tsx: a3305c58fd1fc5d6b5d31f8e95938d5199c0cc655a9814d40fd35e0fab59fc45
+  apps/web/src/pages/Review.tsx: 7aacd4c84ba748ce89a633c63da5e944f460b2f98d6defbf53832ee1aa79219e
+  docs/plans/2026-09-29-frontend-ui-redesign.md: b7d9f09b64419d333e11e66fce92d914ef63d7996009faa7ad8e287ee468c969
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

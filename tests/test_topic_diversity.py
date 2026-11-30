@@ -11,6 +11,7 @@ from services.validators.diversity import same_paper_check, public_summaries
 from services.validators import validate_candidate
 from services.exam.question_service import QuestionService, GenerationFailure
 from tests.test_validators import ValidatorTests
+from tests.generation_test_context import offline_template_context
 
 
 class TopicDiversityTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class TopicDiversityTests(unittest.TestCase):
         self.spec['sections'][0]['topics']=['基础概念辨析']
         with self.assertRaisesRegex(ValueError, '通用标签'):
             BlueprintGenerator.generate(self.spec)
-        with patch.object(QuestionService, 'get_adapter') as adapter:
+        with offline_template_context(), patch.object(QuestionService, 'get_adapter') as adapter:
             with self.assertRaisesRegex(GenerationFailure,'PLAN_TOPIC_UNRESOLVED'):
                 QuestionService.generate_slot_result('q1',spec=self.spec,slot={'target_topic':'基础概念辨析','kind':'single_choice'})
             adapter.assert_not_called()
@@ -81,7 +82,7 @@ class TopicDiversityTests(unittest.TestCase):
             return RunResult('SUCCEEDED',data,(),{},None)
         adapter=Mock();adapter.run_stage.side_effect=run
         slot={'kind':candidate['public']['kind'],'score_x100':candidate['public']['score_x100'],'question_revision_id':'rev'}
-        with patch.object(QuestionService,'get_adapter',return_value=adapter):
+        with offline_template_context(), patch.object(QuestionService,'get_adapter',return_value=adapter):
             result=QuestionService.generate_slot_result(candidate['public']['local_id'],spec=spec,slot=slot,previous_questions=[peer])
         self.assertEqual(calls[0].input_payload['same_paper_questions'][0]['stem'],'同卷公开题干')
         self.assertEqual(set(calls[1].input_payload),{'public_question'})

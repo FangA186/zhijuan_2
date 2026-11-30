@@ -31,9 +31,12 @@ class HermesHttpAdapter(TransportInfo):
                   cancellation_requested: Callable[[], bool] = lambda: False) -> RunResult:
         stream = RunStream(self, request, emit_event)
         try:
-            return execute_stage(self, request, emit_event, cancellation_requested, stream)
+            result = execute_stage(self, request, emit_event, cancellation_requested, stream)
         finally:
             stream.close()
+        # Mark the legacy engine so accounting can distinguish it from dsh.
+        import dataclasses
+        return dataclasses.replace(result, engine="hermes")
 
     def cancel(self, task_ref: str) -> None:
         self._cancelled.add(task_ref)
@@ -43,3 +46,33 @@ class HermesHttpAdapter(TransportInfo):
                 self._request("POST", f"/v1/runs/{run_id}/stop")
             except Exception:
                 pass
+
+    def get_terminal(self, run_ref: str, timeout: float | None = None) -> Mapping[str, Any] | None:
+        """Legacy read-only reconciliation: GET the pinned run without dispatch."""
+        if not run_ref:
+            return None
+        kwargs: dict[str, Any] = {}
+        if timeout is not None:
+            kwargs["timeout"] = timeout
+        try:
+            response = self._request("GET", f"/v1/runs/{run_ref}", **kwargs)
+        except Exception:
+            return None
+        if response.status_code == 404:
+            # Provider declares the run was never registered: proven terminal, not unknown.
+            try:
+                body = response.json()
+            except ValueError:
+                return None
+            error = body.get("error") if isinstance(body, dict) else None
+            if isinstance(error, dict) and error.get("code") == "run_not_found":
+                return {"run_id": run_ref, "status": "not_found", "completed": False,
+                        "partial": False, "output": None, "usage": {}, "error": "run_not_found"}
+            return None
+        if response.status_code != 200:
+            return None
+        try:
+            native = response.json()
+        except ValueError:
+            return None
+        return native if isinstance(native, dict) else None

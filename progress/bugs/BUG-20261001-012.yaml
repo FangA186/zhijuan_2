@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261001-012
+title: 模板页眉明确标注教材冲突时仍只显示待核对
+status: FIXED
+module: template-search/matching
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [模板匹配, 学科冲突, 年级冲突, 册次, mismatch, unknown]
+symptom: 来源页眉明确标注另一学科、年级、教材版本或册次时，匹配摘要仍统一列为unknown，没有向教师显式展示已知冲突。
+reproduction:
+  - 目标教材为高中语文、高一、统编版、必修上册、新教材；来源页眉明确写高中物理、高二、沪教版、选修上册、旧教材。
+  - 页眉未出现这些字段或只在第12行之后正文出现时，必须保持unknown，不能猜测来源适用性。
+root_cause: 旧_match_summary只检查目标标签是否出现在前4000字符，缺少与固定真实教材目录的对照；另外正文内容可错误替代卷头元数据。
+resolution: 新匹配器只检查前12行；与现有真实教材目录标签比对。唯一、明确、与目标标签不相容的来源标签进入mismatched，目标标签精确存在进入matched；未出现或同时出现冲突标签维持unknown。高中新教材目录无年级时对照教师目标年级，同时保留teacher_selected_unverified警告；不进行学制映射。
+affected_files:
+  - services/template_search/records.py
+  - services/template_search/matching.py
+  - tests/test_template_search_matching.py
+regression:
+  - .venv/bin/python -m unittest tests.test_template_search_matching -v
+  - .venv/bin/python -m unittest tests.test_template_search_matching tests.test_template_search_context tests.test_template_search_routes -v
+verified_at: '2026-10-01'
+verification: 3个离线匹配回归通过：目录已知冲突、页眉未声明及正文不能充当来源证据、包含多个互相冲突标签时保持unknown。未调用搜索或模型。
+evidence_refs:
+  - acceptance-runs/dev-08/search/bug-search-BUG-20261001-012.json
+events:
+  - 2026-10-01：按DEV-08检索既有Bug；命中仅为得分/审核或刷新根因，不同模块与因果链，保留专用搜索回执。
+  - 2026-10-01：按真实教材目录作确定性页眉比较；未知资料不被模型补造，新增回归通过。
+  - 2026-10-01：Notion同步由父代理负责，本记录不表示同步完成。
+source_hashes: {}

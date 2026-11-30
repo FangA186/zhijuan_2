@@ -1,0 +1,11 @@
+# 公共shape按真实生成target检查
+
+root发现已知第二候选仅在内存诊断副本去掉额外空atom后，完整compiler撞到系统误判：source parent q17.2的stem投影到q17.2.1 target，该leaf自身source只有A–D选项；旧shape_diagnostics按sourceowner各自建public，给leaf建prompt=[]，误报minItems。没有修改或采用实际候选。
+
+v2 semantic_profile路径现直接复用semantic_projection(manifest,question_slots)与content_requirements(...,semantic_profile)，和实际native_effective_slot派生相同；按实际target聚合父stem/子options要求。每target使用临时安全localID建probe，真实public_atoms/schema校验后映回(target,path)，对全部source→target投影精确比对。source重复、target投影碰撞由现有投影双射guard拒绝；不挪component索引、不填补source缺口、不改plan/roles/source。
+
+missing stem仍被真实public prompt minItems拒；sparse prompt/table skeleton产生的extra atoms仍NOT_CLOSED，不能因生成默认placeholder假装补齐。missing/extra诊断在实际target命名空间（target/path）返回，不虚构sourceowner。旧nonprofile owner算法保持原行为，旧sparse table具体extra负例未删。新positive直接调用旧算法验证同一record可复现原minItems错误，再要求新算法闭包通过。
+
+最终63项离线PASS、200行门禁PASS（tests.log）：5新增projectedshape专项，含parentstem+childoptions同targetpositive、missingstem、sparse gaps/table extras、duplicate source/targetoptioncollision、oldnonprofile对照；原repair/feedback/semanticfeedback、native semantic/group/material order与overlay回归均通过。
+
+没有模型、数据库、服务或生产候选采用操作。该修复只使检查对齐实际生成投影，不保证真实题目正确、原版式视觉通过或允许跳过其余compiler守卫。旧run及reported费用保持原样。

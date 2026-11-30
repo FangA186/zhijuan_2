@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261110-003
+title: 读取 Word 模板的主题目录条目导致初稿输入准备失败
+status: FIXED
+module: draft-first/layout-profile
+updated_at: '2026-11-10'
+task_ids: [DEV-27]
+keywords: [MinerU, 字体, DOCX, word/theme, ParseError]
+symptom: 已完成文件读取并指定仅参考版式后，准备初稿输入时解析空 XML 失败。
+reproduction: [用已授权模板的冻结来源和显式题量调用 prepare_draft_input。]
+root_cause: 字体清单遍历把 word/theme/ 下的目录条目也传给了 XML 解析器。
+resolution: 只解析主题目录中的 XML 文件，保留对真实主题部件的读取。
+affected_files: [services/draft_first/layout_profile.py, tests/test_mineru_switch.py]
+regression: [pytest tests/test_mineru_switch.py, PYTHONPATH=. .venv/bin/python acceptance-runs/mineru-switch-20261110/readback.py]
+verified_at: '2026-11-10'
+verification: 原件完整初稿输入冻结成功，未发起初稿模型任务。
+evidence_refs: [acceptance-runs/mineru-switch-20261110/theme-before.log, acceptance-runs/mineru-switch-20261110/readback.log]
+events: [2026-11-10 新引擎真实验收中复现，经同源回读及定向测试修复。]
+source_hashes: {}

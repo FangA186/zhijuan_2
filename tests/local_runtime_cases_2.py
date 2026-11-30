@@ -155,6 +155,9 @@ class StopGenerationSafetyTests(unittest.TestCase):
 
     def test_stop_kills_only_owned_and_stops_mq(self):
         calls = []
+        live_pids = mock.patch.object(lr.os, 'kill', return_value=None)
+        live_pids.start()
+        self.addCleanup(live_pids.stop)
         with mock.patch.object(lr, "_active_jobs", return_value=([], None)):
             with mock.patch.object(lr, "_read_pid_file", side_effect=lambda kind: 1111 if kind == "worker" else 2222):
                 with mock.patch.object(lr, "_cmdline_for_pid", return_value=".venv/bin/celery -A services.worker.jobs:app worker --pool=solo"):
@@ -174,4 +177,3 @@ class StopGenerationSafetyTests(unittest.TestCase):
                 result = lr.stop_generation()
         self.assertTrue(result["ok"])
         self.assertIn("无需收尾", result["next_action"])
-

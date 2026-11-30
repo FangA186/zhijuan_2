@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261030-003
+title: 对话页DOC粘贴与参考卷校验仍使用旧白名单
+status: FIXED
+module: frontend/conversation/upload
+updated_at: '2026-10-30'
+task_ids:
+- DEV-12
+keywords:
+- doc
+- 粘贴
+- 附件
+- 白名单
+- 参考卷
+symptom: 复制.doc到输入框提示仅支持PDF/DOCX/PNG/JPEG，无法添加；文件选择和发送同样不兼容。
+reproduction:
+- 复制.doc到输入框，或运行新增frontend_doc_compatibility.test.mjs，修前4项失败。
+root_cause: 后端已支持DOC转换，前端粘贴、发送、用途判定和accept四处仍只识别DOCX。与BUG-20261027-012的后端缺少转换不同。
+resolution: 四处加入大小写不敏感DOC支持并同步提示，保留后端内容验证和隔离转换。
+affected_files:
+- apps/web/src/pages/conversation/clipboardAttachments.ts
+- apps/web/src/pages/conversation/conversationSend.ts
+- apps/web/src/pages/conversation/uploadPurposeSelection.ts
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- tests/frontend_doc_compatibility.test.mjs
+regression:
+- node --test tests/frontend_doc_compatibility.test.mjs tests/frontend_clipboard_attachments.test.mjs
+  tests/frontend_upload_purposes.test.mjs
+- .venv/bin/python -m pytest tests/test_legacy_document_admission.py tests/test_mixed_upload_purposes.py
+  -q
+verified_at: '2026-10-30'
+verification: 15前端、17后端、构建通过。真实浏览器文件选择/合成粘贴事件/发送状态及角色通过，真实OLE2转换文字验证；无原生剪贴板或真实模型解析结论。
+evidence_refs:
+- acceptance-runs/doc-clipboard-20261030/report.md
+- acceptance-runs/doc-clipboard-20261030/before.log
+- acceptance-runs/doc-clipboard-20261030/frontend.log
+- acceptance-runs/doc-clipboard-20261030/backend.log
+events:
+- 用户报告DOC粘贴被拒；核对既有后端转换后补齐前端漏项。
+source_hashes:
+  apps/web/src/pages/conversation/clipboardAttachments.ts: b7e54bb153e1213c0ec4613ac62661e64cdbad8c128ddfab006ab7d39020b8b5
+  apps/web/src/pages/conversation/conversationSend.ts: 6ca330d51da666e5f9923e5e0cc2fdea50ac286dad4817681bcf3a277285ec81
+  apps/web/src/pages/conversation/uploadPurposeSelection.ts: cc321042aa2415f8516b550fe55bda7596cad1364738bb7b18517f5b15459e78
+  apps/web/src/pages/conversation/ConversationComposer.tsx: 03d6703fc1ad04e9ec9e64cc202164e6748ad9a82be25c43c7b0d22c9e67b9c3

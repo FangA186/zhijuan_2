@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261125-001
+title: 进入出试卷工作台后顶栏无返回首页入口且浏览器后退无法回到首页
+status: FIXED
+module: frontend/workbench-navigation
+updated_at: '2026-11-25'
+task_ids: [DEV-36]
+keywords: [返回首页, 顶栏, 品牌链接, 浏览器后退, pushState, WorkbenchTopbar]
+symptom: 从首页点击「开始出卷」进入出试卷页面（/?session=...）后，顶栏无返回首页入口、品牌不可点击，且浏览器后退无法回到首页。
+reproduction:
+- 在桌面打开 http://localhost:3000/ 点击「开始出卷」进入 /?session=<id>。
+- 观察顶栏仅显示不可点击的「知卷」文字与历史/刷新图标，且浏览器后退未返回首页。
+root_cause: WorkbenchTopbar 在非首页态把品牌渲染为静态 div 且未提供返回首页链接；useConversation.apply 在首页进入会话时调用 history.replaceState 覆盖了 / 历史记录且缺少 popstate 处理。
+resolution: 在 WorkbenchTopbar 非首页态将左上角「知卷」改为 href="/" 链接并在右上角增加「← 返回首页」入口；新增 sessionUrlHistory.ts 在无 session 参数进入会话时使用 history.pushState 并在 useConversation 监听 popstate 恢复首页或会话；首页顶栏保持不变。
+affected_files:
+- apps/web/src/pages/conversation/WorkbenchTopbar.tsx
+- apps/web/src/pages/conversation/workbenchChrome.css
+- apps/web/src/pages/conversation/sessionUrlHistory.ts
+- apps/web/src/pages/conversation/useConversation.ts
+- tests/frontend_workbench_chrome.test.mjs
+regression:
+- node --test tests/frontend_workbench_chrome.test.mjs tests/frontend_presentations.test.mjs（14/14 PASS）
+- 桌面 Chrome 158.0.8127.37（1440×900）实测浏览器后退/前进、点击「← 返回首页」与点击左上角「知卷」均正常回到首页，零报错。
+verified_at: '2026-11-25'
+verification: 200 行门禁、npm run build、14 项单测与桌面 Chrome 实测通过；Notion 卡片待连接 Notion MCP 后同步。
+evidence_refs:
+- acceptance-runs/workbench-return-home-20261125/report.md
+- acceptance-runs/workbench-return-home-20261125/browser-result.json
+- acceptance-runs/workbench-return-home-20261125/workbench-with-return.png
+events:
+- 2026-11-25 用户反馈进入出试卷页无法返回首页；完成根因定位、三路径修复与桌面 Chrome 回归验收。
+source_hashes: {}

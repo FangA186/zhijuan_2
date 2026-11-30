@@ -1,0 +1,80 @@
+schema_version: 1
+id: BUG-20261014-006
+title: 独立会话重试生成走错误聊天路由且重用旧调用标识
+status: FIXED
+module: workbench/generation-resume
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- resume
+- task_ref
+- UNKNOWN
+- 独立会话
+- run_refs
+symptom: 页面重试生成没有续跑原作业，聊天命令拒绝并将session task置空；旧resume实现删除审计且新执行仍使用旧task_ref。
+reproduction:
+- 主代理实际点击后session v21/task=null，原generation c7441066-a61b-4c5d-8886-c6a5de2190e7仍RECONCILING且version381未变；仅新增聊天调用，没有新author/solver调用。
+- 当前源码send在RECONCILING下resume后继续发送自然语言且吞掉resume错误；resume_job删除未完成run_refs，Worker固定使用job:slot:phase。
+root_cause: 重试按钮复用自然语言消息入口，错误处理吞掉resume失败；续跑未区分人工明确授权的新尝试与原调用重投，也缺少task丢失后的workflow绑定投影。
+  Exam根路由还统一依赖current_exam_only，直接service测试未覆盖该HTTP层拒绝。
+resolution: 按钮使用专用resume方法和exam_id，成功只重读会话、失败直接显错；仅未完成slot递增resume_attempt，新task_ref和question_revision_id隔离新尝试；保留旧run_refs/UNKNOWN审计并拒绝旧回执；task为空时从同exam工作流绑定作业恢复只读投影。
+  根路由只对确切POST续跑路径允许本机且会话/试卷/工作流作业绑定一致的例外，其他接口仍受限。
+affected_files:
+- services/api/job_attempts.py
+- services/exam/job_service.py
+- services/worker/jobs.py
+- services/api/job_run_events.py
+- services/workbench/progress.py
+- services/workbench/snapshot.py
+- apps/web/src/pages/conversation/useConversation.ts
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- tests/test_generation_resume_attempts.py
+- tests/test_workbench_resume_snapshot.py
+- tests/frontend_conversation_reconnect.test.mjs
+- services/api/routes/exam_route_helpers.py
+- tests/test_generation_resume_routes.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_generation_resume_attempts
+  tests.test_generation_pipeline tests.test_workbench_resume_snapshot -v
+- node --test tests/frontend_conversation_reconnect.test.mjs
+- npm run build --prefix apps/web
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_generation_resume_routes
+  tests.test_generation_resume_attempts tests.test_workbench_resume_snapshot -v
+verified_at: '2026-10-14'
+verification: OFFLINE_PASS：9项后端、3项前端、构建通过；实际页面续跑待主代理重载验证。扩展旧test_activity_stream因已不存在的output_chunks导入失败，保留证据且未扩大修复。
+  后续完整FastAPI app/TestClient的5项路由检查及原续跑/投影5项共10项通过；包括本机已有绑定job可续跑、远程403、未知或跨会话404、其他独立端点404、current兼容。该路由补丁实际重启后验证待续。
+  主代理重启API后实际页面POST续跑成功：会话v22、原generation RUNNING、完成11/23保持；第二组resume_attempt=1，旧solver引用保留且新增author:resume:1；蓝图hash及第一组candidate
+  hash完全一致。桌面与390px运行状态已核对，运行中不显示重试按钮。仅证明续跑链路恢复，不认证整卷完成。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/resume-targeted.log
+- acceptance-runs/full-paper-page-20261013/resume-frontend.log
+- acceptance-runs/full-paper-page-20261013/resume-build.log
+- acceptance-runs/full-paper-page-20261013/resume-import-failure.log
+- acceptance-runs/full-paper-page-20261013/resume-impact.md
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/full-paper-page-20261013/resume-route-before.log
+- acceptance-runs/full-paper-page-20261013/resume-route-after.log
+- acceptance-runs/full-paper-page-20261013/resume-after.json
+- acceptance-runs/full-paper-page-20261013/13-resume-success.jpg
+- acceptance-runs/full-paper-page-20261013/14-resume-390px.jpg
+events:
+- 2026-10-14 用户明确授权保留965 UNKNOWN、只续跑未完成题组且保留11道已完成题；主代理分配最小必要调用链修复。
+- 2026-10-14 重启后真实页面专用resume暴露根路由current_exam_only拒绝，generation作业未变且无新增模型；补齐精确本机绑定会话resume例外，其他独立试卷端点保持404。
+- 2026-10-14 API重启后通过真实页面验证续跑，新尝试仅处理未完成题组；完成11题和蓝图均未改变，桌面及390px通过。
+source_hashes:
+  services/api/job_attempts.py: 6cd7ba178102b927b0454f0dfa0c2be395e035a537393d3f78f8caf6bbc4151a
+  services/exam/job_service.py: ead3e385be98b2763119a08645e8a97dc5927f4c474de04916c6843537bd3557
+  services/worker/jobs.py: f486e461eaaf51687cbe83fa2b0381db7f4f8694470b6513fa2479abfe8477a6
+  services/api/job_run_events.py: 3ded8cbaf2874acfce2abbdf9f4a9ab75f2642d94312847156eaf5390a0c2914
+  services/workbench/progress.py: e4926438fe9acfc24979839e97efe04525f5d4ce20673f9629365d58cb67cf8f
+  services/workbench/snapshot.py: 72d847d6932dd7974545f58f4fdf62e3193a9ebf2aad85101a7133f52a0165e5
+  apps/web/src/pages/conversation/useConversation.ts: 3cd135d490111e3446c46b21f8b2b2e7fd2884f76f89fb62f2c9ca6f8de15ec9
+  apps/web/src/pages/conversation/ConversationMessages.tsx: 3c65697b6b375bf3b48e5bfacb02ec5e470a9feddad76f6c5d9fdd04a30e06a5
+  apps/web/src/pages/ConversationalWorkbench.tsx: 521a25596f123c395b0900f347e32f757ed2921f00f13d2ac6021130f6b0bc11
+  tests/test_generation_resume_attempts.py: 025dc2c855753c0a157e70b2447965a01dd222cc46f29f7e4e090813792dca28
+  tests/test_workbench_resume_snapshot.py: 0fe23649ca12f97170358445d66e6bb40301b7f218d66684a095d34973c7491d
+  tests/frontend_conversation_reconnect.test.mjs: 23b37791026ad641b29bf963fba4a84cd31a94020a0385799696b6f3bb44422d
+  services/api/routes/exam_route_helpers.py: d57383635561b03795e340ff3ac0ee4541f9712193963c123f2de66423ff2d71
+  tests/test_generation_resume_routes.py: dff610ddbc8aa8926b7215b7b4a0bd00bdc870f9b35a8f3bbd79c82805521424

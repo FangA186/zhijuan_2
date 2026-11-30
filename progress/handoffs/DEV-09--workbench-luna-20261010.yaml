@@ -1,0 +1,48 @@
+schema_version: 1
+task_id: DEV-09
+session_id: workbench-luna-20261010
+summary: 对话工作台后端与结构模板开发阶段（部分实现，未完成）
+work_type: FEATURE
+bug_ids:
+  - BUG-20261010-001
+  - BUG-20261010-002
+  - BUG-20261010-003
+  - BUG-20261010-004
+  - BUG-20261010-006
+  - BUG-20261001-025
+  - BUG-20261011-001
+  - BUG-20261011-001
+completed:
+  - 本机 PostgreSQL additive workbench schema 与会话/消息存储基础
+  - 复用 local_teacher 门禁的会话读取、列表、创建、消息幂等和 SSE 路由
+  - answer-free TemplateStructureV1 schema、业务校验、未知值和分值合计规则
+  - python-docx 空白 DOCX 生成及隔离 LibreOffice PDF 转换函数
+  - API/页面入口可打开及最小合同、结构、转换检查
+  - Hermes strict schema container path fallback 修复；无网络回归覆盖仓库与 /app 布局的两个新角色
+  - 流式解码按 prepared 函数名校验；新角色函数、错函数、裸文本和旧角色兼容定向测试通过
+pending:
+  - 专用严格结构解析工具及其未知结果对账
+  - 上传和私有文件下载/预览、数据库版本绑定及任务事件统一快照
+  - Hermes 受约束命令与方案列出全部业务服务映射、授权、幂等、版本化原子保存、撤销、检查/审批失效
+  - 历史试卷投影/恢复、现有导出、生成/审核工作流接入
+  - 前端能力启用、默认入口切换、实际浏览器验收
+decisions:
+  - capability 缺少实现时全部关闭，消息只保存为 REJECTED，不能伪称模型已执行
+  - 本阶段仅 local_teacher 本机访问；远程身份仍未覆盖
+  - 不发起计费请求，不将旧全文解析投影冒充轻量结构解析
+failed_approaches: []
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/development-handoff.md
+  - acceptance-runs/conversational-workbench-20261010/change-impact.md
+  - acceptance-runs/conversational-workbench-20261010/proxy-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/upload-schema-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/upload-schema-fix/recovery-before.json
+  - acceptance-runs/conversational-workbench-20261010/upload-schema-fix/recovery-after.json
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/runtime-receipt.json
+  - acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/runtime-switch.json
+  - acceptance-runs/conversational-workbench-20261010/stream-function-fix/report.md
+  - progress/generated/bug-search/DEV-09.json
+  - acceptance-runs/workbench-kind-fix-20261011/report.md
+next_action: 完成专用解析、文件生命周期和业务命令映射后再切默认入口并交 Astra 做独立页面验收

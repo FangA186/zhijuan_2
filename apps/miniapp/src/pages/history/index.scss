@@ -1,0 +1,91 @@
+@import '../../styles/tokens.scss';
+
+.zj-hist-notice {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: $panel;
+  border: 1px solid $line;
+}
+
+.zj-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: $panel;
+  border: 1px solid $line;
+  margin-bottom: 10px;
+}
+
+.zj-search-input {
+  flex: 1;
+  font-size: 13px;
+  color: $ink;
+}
+
+.zj-hist-filters {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.zj-hist-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: $panel;
+  border: 1px solid $line;
+  font-size: 12px;
+  color: $muted;
+}
+
+.zj-hist-chip-on {
+  background: $ink;
+  border-color: $ink;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.zj-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zj-hist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zj-hist-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zj-hist-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-hist-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-hist-go {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $ink;
+}

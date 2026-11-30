@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "id": "BUG-20261015-002",
+ "title": "带拼音注音的docx版式复原预览文字重叠且页数失真",
+ "status": "OPEN",
+ "module": "reference-layout/docx-preview",
+ "updated_at": "2026-10-15",
+ "task_ids": [
+  "DEV-11"
+ ],
+ "keywords": [
+  "拼音",
+  "重叠",
+  "docx",
+  "版式预览",
+  "ruby",
+  "分页"
+ ],
+ "symptom": "教师把教师私有版式预览PDF当成成卷试卷下载后投诉：拼音注音与汉字重叠显示、LibreOffice分页24页与原件5页差异大。该预览本为对照用途，但可读性差影响核对。",
+ "reproduction": [
+  "会话10998559上传3年级语文周测卷10.15.docx（含WPS拼音注音），重建版式预览后下载预览PDF。"
+ ],
+ "root_cause": "docx的拼音注音（ruby）经LibreOffice转PDF后，pdftotext把拼音行与汉字行拆成两条 bbox 高度重叠的行；source_restore预览按每行绝对帧渲染导致字形重叠。分页差异源于LibreOffice与WPS排版引擎不同（DOCX_PAGINATION_UNVERIFIED已披露）。最终学生卷路径复用原docx包（reuse_source_package）可原生保留拼音，不受此影响。",
+ "resolution": "未修。候选方向：锚定阶段合并bbox高度重叠的拼音/汉字行或以ruby形式渲染；预览PDF页面标注'版式对照稿'水印降低误用。成卷交付不受影响。",
+ "affected_files": [
+  "services/reference_layout/extract.py",
+  "services/workbench/reference_layout_preview.py"
+ ],
+ "regression": [],
+ "verified_at": "",
+ "verification": "NOT_RUN",
+ "evidence_refs": [
+  "acceptance-runs/reference-layout-20261014-word-sample/validation-summary.json"
+ ],
+ "events": [
+  "2026-10-15 教师下载版式预览误当试卷并投诉重叠；定性根因并登记，另同轮已将DOCX_BLOCK_UNLOCATED重复警告聚合为一条带计数提示。"
+ ],
+ "source_hashes": {}
+}

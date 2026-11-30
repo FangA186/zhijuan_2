@@ -1,34 +1,24 @@
+import { validationStatus } from '../lib/validationPresentation';
 import React, { useState, useEffect } from 'react';
-import { selectionLabels } from '../lib/answerScoring';
-import { ExamSpec, QuestionKind } from '../types/spec';
+import { Activity, Edit3, Eye, Printer, Download } from 'lucide-react';
+import { ExamSpec } from '../types/spec';
 import { GeneratedCandidate } from '../types/candidate';
 import { api } from '../lib/api';
 import type { ValidationRecord } from '../types/validation';
 import { WorkbenchProgressView } from './exam-paper/WorkbenchProgressView';
+import { terminalNotice } from './job-progress/jobProgressHelpers';
 import { useExamPaperStream } from './exam-paper/useExamPaperStream';
 import { ExamPaperPrintView } from './exam-paper/ExamPaperPrintView';
-
-// 题型内部枚举 → 中文题型名（教师界面展示用，不在页面直接堆内部枚举）
-export const QUESTION_KIND_LABELS: Record<QuestionKind, string> = {
-  single_choice: '单选题',
-  multiple_choice: '多选题',
-  true_false: '判断题',
-  fill_blank: '填空题',
-  solution: '解答题',
-  short_answer: '简答题',
-  essay: '论述题',
-  material_group: '材料综合题组',
-};
-
-export function questionKindLabel(kind: QuestionKind | string): string {
-  return QUESTION_KIND_LABELS[kind as QuestionKind] ?? String(kind);
-}
+import { ExamEditor } from './ExamEditor';
+import { candidateHasAssets } from '../components/exportSupport';
+import { attemptIsolatedPrint } from '../lib/printIsolation';
 
 interface ExamPaperWorkbenchProps {
   spec: ExamSpec;
   candidates: GeneratedCandidate[];
   isGeneratingInitially?: boolean;
   onCandidatesUpdated?: (candidates: GeneratedCandidate[]) => void;
+  onGoToReview?: () => void;
 }
 
 export const ExamPaperWorkbench: React.FC<ExamPaperWorkbenchProps> = ({
@@ -36,13 +26,21 @@ export const ExamPaperWorkbench: React.FC<ExamPaperWorkbenchProps> = ({
   candidates: initialCandidates,
   isGeneratingInitially = false,
   onCandidatesUpdated,
+  onGoToReview,
 }) => {
   const [candidates, setCandidates] = useState<GeneratedCandidate[]>(initialCandidates);
   const [isGenerating, setIsGenerating] = useState(isGeneratingInitially);
-  const [viewMode, setViewMode] = useState<'student' | 'teacher'>('student');
+  const [subView, setSubView] = useState<'progress' | 'edit' | 'preview'>(
+    isGeneratingInitially ? 'progress' : 'preview'
+  );
+  const [printMode, setPrintMode] = useState<'student' | 'teacher'>('student');
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [validation, setValidation] = useState<Record<string, ValidationRecord>>({});
   const [paperTitle, setPaperTitle] = useState(spec.title);
+  const [printError, setPrintError] = useState('');
+
+  useEffect(() => { setCandidates(initialCandidates); }, [initialCandidates]);
+  useEffect(() => { setIsGenerating(isGeneratingInitially); }, [isGeneratingInitially]);
 
   const stream = useExamPaperStream({ isGenerating, setCandidates, setIsGenerating, onCandidatesUpdated });
   const { jobSlots, activeSlotId, currentThinking, tokensUsed, usageStatus, estimatedCost, jobStatus, streamError, setStreamError, connState, recentLogs, generationProgress } = stream;
@@ -56,56 +54,43 @@ export const ExamPaperWorkbench: React.FC<ExamPaperWorkbenchProps> = ({
     return () => { cancelled = true; };
   }, [isGenerating, candidates]);
 
+  const notice = terminalNotice(jobStatus);
+  const exportBlockedReason = jobStatus !== 'COMPLETED'
+    ? '当前命题任务未完整完成，仅可预览已有题目，不能打印或导出成卷。' : undefined;
+  const printBlockedReason = exportBlockedReason || (candidates.some(candidateHasAssets)
+    ? '含图试卷暂不支持浏览器打印 / PDF，已禁用打印以避免丢图。' : undefined);
+  const handlePrint = () => {
+    setPrintError('');
+    void attemptIsolatedPrint('[data-exam-print-root="paper"]', { title: paperTitle, paperSize: 'A4', fontSizePt: 11 }, printBlockedReason)
+      .then(setPrintError);
+  };
+
   const checkLabel = (localId: string): string => {
-    const status = validation[localId]?.overall_status;
+    const status = validationStatus(validation[localId]);
     if (status === 'FAIL') return '检查失败';
     if (status === 'REVIEW') return '待教师复核';
     if (status === 'PASS') return '服务端检查 PASS，仍需教师复核';
     return '检查状态未知';
   };
 
-  // 手动提前跳过等待并进入试卷：只 GET 当前任务与候选，不重新启动生成
+  const refreshCandidates = async (saved?: GeneratedCandidate) => {
+    const fresh = saved ? candidates.map(candidate => candidate.public.local_id === saved.public.local_id ? saved : candidate) : await api.getCandidates();
+    setCandidates(fresh);
+    onCandidatesUpdated?.(fresh);
+  };
   const handleViewCurrentPaper = async () => {
-    try {
-      const fresh = await api.getCandidates();
-      if (fresh && fresh.length > 0) {
-        setCandidates(fresh);
-        if (onCandidatesUpdated) onCandidatesUpdated(fresh);
-      }
-    } catch {}
-    // 终态（含 PARTIAL_FAILED 的已完成槽位）可进入排版页；其他状态只能停留在进度页
-    if (['COMPLETED', 'PARTIAL_FAILED'].includes(jobStatus)) setIsGenerating(false);
-  };
-
-  // 答案安全格式化
-  const getSafeAnswerText = (ans: any, question?: GeneratedCandidate['public']): string => {
-    if (!ans) return '';
-    const labels = selectionLabels(question, ans);
-    if (labels.length) return labels.join('、');
-    if (typeof ans.answer_text === 'string' && ans.answer_text) return ans.answer_text;
-    if (ans.accepted_answers && Array.isArray(ans.accepted_answers)) {
-      return ans.accepted_answers
-        .map((a: any) => (typeof a === 'string' ? a : a?.value || ''))
-        .filter(Boolean)
-        .join(' 或 ');
+    try { await refreshCandidates(); } catch {}
+    if (['COMPLETED', 'PARTIAL_FAILED'].includes(jobStatus)) {
+      setIsGenerating(false);
+      setSubView('preview');
     }
-    return '见下方详细推导步骤';
   };
 
-  // 打印试卷
-  const handlePrint = () => {
-    window.print();
-  };
-
-  // ----------------------------------------------------
-  // 分类归集题目（全题型无遗漏）
-  // ----------------------------------------------------
   const singleChoiceQuestions = candidates.filter((c) => c.public.kind === 'single_choice');
   const multipleChoiceQuestions = candidates.filter((c) => c.public.kind === 'multiple_choice');
   const fillBlankQuestions = candidates.filter((c) => c.public.kind === 'fill_blank');
   const solutionQuestions = candidates.filter((c) => c.public.kind === 'solution' || c.public.kind === 'essay');
 
-  // 计算各大题实际总分
   const singleChoiceTotal = singleChoiceQuestions.reduce((sum, q) => sum + (q.public.score_x100 || 500) / 100, 0);
   const multipleChoiceTotal = multipleChoiceQuestions.reduce((sum, q) => sum + (q.public.score_x100 || 500) / 100, 0);
   const fillBlankTotal = fillBlankQuestions.reduce((sum, q) => sum + (q.public.score_x100 || 500) / 100, 0);
@@ -116,45 +101,100 @@ export const ExamPaperWorkbench: React.FC<ExamPaperWorkbenchProps> = ({
     multipleChoicePartialScoreX100: spec.multiple_choice_partial_score_x100,
     singleChoiceQuestions, multipleChoiceQuestions, fillBlankQuestions, solutionQuestions,
     singleChoiceTotal, multipleChoiceTotal, fillBlankTotal, solutionTotal,
-    viewMode, checkLabel, getSafeAnswerText,
+    viewMode: printMode, checkLabel, getSafeAnswerText: () => '',
   };
 
-
-  // ----------------------------------------------------
-  // 视图 A：AI 实时命题与深度思考驾驶舱
-  // ----------------------------------------------------
-  if (isGenerating) {
-    return (
-      <WorkbenchProgressView
-        jobId={stream.jobId}
-        jobStatus={jobStatus}
-        connState={connState}
-        tokensUsed={tokensUsed}
-        usageStatus={usageStatus}
-        estimatedCost={estimatedCost}
-        onViewPaper={handleViewCurrentPaper}
-        streamError={streamError}
-        onRetry={() => { setStreamError('正在重新读取任务状态…'); window.location.reload(); }}
-        progress={generationProgress}
-        jobSlots={jobSlots}
-        activeSlotId={activeSlotId}
-        currentThinking={currentThinking}
-        recentLogs={recentLogs}
-      />
-    );
-  }
-
-  // ----------------------------------------------------
-  // 视图 B：正式 A4 试卷呈现（所见即所得）
-  // ----------------------------------------------------
   return (
-    <ExamPaperPrintView
-      spec={spec} candidates={candidates} viewMode={viewMode} onViewModeChange={setViewMode}
-      onPrint={handlePrint} paperTitle={paperTitle} onPaperTitleChange={setPaperTitle}
-      totalScore={totalScore} isExportOpen={isExportOpen} onExportOpenChange={setIsExportOpen}
-      sectionProps={sectionProps}
-    />
+    <div className="space-y-4 pb-12 animate-in fade-in duration-200">
+      {/* 顶部二级分段控制器 */}
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between flex-wrap gap-2 sticky top-16 z-10 shadow-2xs">
+        <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setSubView('progress')}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer ${
+              subView === 'progress' ? 'bg-white shadow-2xs text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>生成进度与监控</span>
+            {isGenerating && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-ping" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubView('edit')}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer ${
+              subView === 'edit' ? 'bg-white shadow-2xs text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>题目编辑与微调</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubView('preview')}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer ${
+              subView === 'preview' ? 'bg-white shadow-2xs text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>白纸排版与预览</span>
+          </button>
+        </div>
+
+        {subView === 'preview' && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsExportOpen(true)}
+              className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs rounded-xl border border-indigo-200 flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>导出试卷</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              disabled={Boolean(printBlockedReason)} title={printBlockedReason}
+              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>打印试卷</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {notice && <div role="status" className={`mx-4 rounded-xl p-3 text-sm ${notice.tone}`}>{notice.text}</div>}
+      {printError && <p role="alert" className="mx-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{printError}</p>}
+
+      {/* 视图呈现 */}
+      {subView === 'progress' && (
+        <WorkbenchProgressView
+          jobId={stream.jobId} jobStatus={jobStatus} connState={connState}
+          tokensUsed={tokensUsed} usageStatus={usageStatus} estimatedCost={estimatedCost}
+          onViewPaper={handleViewCurrentPaper} streamError={streamError}
+          onRetry={() => { setStreamError('正在重新读取任务状态…'); window.location.reload(); }}
+          progress={generationProgress} jobSlots={jobSlots} activeSlotId={activeSlotId}
+          currentThinking={currentThinking} recentLogs={recentLogs}
+        />
+      )}
+
+      {subView === 'edit' && (
+        <ExamEditor spec={spec} onGoToReview={onGoToReview || (() => {})} onSaved={refreshCandidates} />
+      )}
+
+      {subView === 'preview' && (
+        <ExamPaperPrintView
+          spec={spec} candidates={candidates} viewMode={printMode} onViewModeChange={setPrintMode}
+          onPrint={handlePrint} paperTitle={paperTitle} onPaperTitleChange={setPaperTitle}
+          totalScore={totalScore} isExportOpen={isExportOpen} onExportOpenChange={setIsExportOpen}
+          sectionProps={sectionProps}
+          exportBlockedReason={exportBlockedReason} printBlockedReason={printBlockedReason}
+        />
+      )}
+
+    </div>
   );
 };
-
 export default ExamPaperWorkbench;

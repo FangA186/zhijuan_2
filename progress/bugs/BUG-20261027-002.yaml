@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261027-002
+title: 原卷只允许一个正确选项但保存结构被标为多项选择
+status: OPEN
+module: workbench/template_binding
+affected_files:
+- services/workbench/template_binding.py
+- services/workbench/pdf_component_section.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [single_choice, multiple_choice, 单选, 多选, 原版式]
+symptom: 云南原卷第一大题明确只有一项符合要求，但旧结构及冻结蓝图24题均为multiple_choice；新题19出现多选字样。
+reproduction:
+- 核对原卷第1页大题说明，以及yunnan-repair-state.json的第一大题所有题型。
+- 云南当前任务第19题公开题面出现多选，其他题多为只有一个组合选项正确。
+root_cause: 旧解析错误地将泛称选择题映射到multiple_choice，组件准入未校验大题说明与单多选类型一致性。
+resolution: >-
+  准备阶段完成：新增 pdf_component_rebase（仅允许 source-proven 的 multiple→single 重绑结构身份，越界改动拒绝），
+  并以只读脚本产出结构 v2→v3、24 个 single_choice、计划 revision 1→2、重冻结版式与新任务快照（mutations=0）。
+  仍未执行：归档旧任务→升版→重冻结→存计划→派发的原子 admission 与 28 次计费调用；旧结构、蓝图、任务和题目版本均保留。
+regression:
+- tests/test_pdf_component_rebase.py（4 例：仅 kind 重绑、改分/加题/版本不增拒绝、proof 缺失、旧摘要失效）
+verification: 升版已执行且题型内容已生成（24 single_choice，28/28 REVIEW）；整卷文件因 BUG-20261027-005 未通过，不得宣称交付。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/single-choice-kind-bug-search.json
+- acceptance-runs/dev21-repair-20261026/yunnan-public-current.json
+- acceptance-runs/dev21-repair-20261026/yunnan-original-pages/1.png
+- acceptance-runs/dev21-revision-20261027/README.md
+- acceptance-runs/dev21-revision-20261027/yunnan-revision-job.json
+- docs/decisions/2026-10-27-source-choice-job-revision.md
+events:
+- 2026-10-27 在新学生题面质量复核时发现并定位，保留运行及全部已生成题目。
+- 2026-10-27 已执行升版：24 题改为 single_choice 且 28/28 REVIEW；整卷渲染因材料组组件错位被拒（BUG-20261027-005），文件未登记。
+- 2026-10-27 完成绑定重绑与只读升版准备；未派发，会话仍为 v33 / 旧任务 COMPLETED / structure v2。
+source_hashes: {}

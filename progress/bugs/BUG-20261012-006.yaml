@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261012-006
+title: 工作台读取状态恢复后SSE不重连导致整卷进度停留
+status: FIXED
+module: frontend/conversation-sse
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+keywords:
+- SSE
+- EventSource
+- onerror
+- 重新读取
+- 重连
+- 整卷进度
+symptom: API受控重载后UI显示500；点击重新读取后错误消失，但进度停6/76，API已7/76且下一组。
+reproduction:
+- Astra375x667真实Chrome：04:00:58页面停6/76、第3组、最近更新11:57:52；04:01:16只读API7/76、第4组、task_version350。只读重新读取不恢复SSE。
+root_cause: events.onerror关闭EventSource；显式load成功只apply快照，订阅effect依赖session/task_id/status/workflow.stage均没变化，因此没有重新订阅。
+resolution: 显式load成功递增独立subscription计数，让相同task/status/workflowstage也重新建立SSE；正常SSE更新不重建，GET失败不重建，终态不订阅。
+affected_files:
+- apps/web/src/pages/conversation/useConversation.ts
+- tests/frontend_conversation_reconnect.test.mjs
+regression:
+- node --test tests/frontend_conversation_reconnect.test.mjs tests/frontend_conversation_unified_send.test.mjs
+- npm run build --prefix apps/web
+- Astra当前会话375x667只读重新读取恢复SSE HTTP200/snapshot22/session200
+verified_at: '2026-10-12'
+verification: 直接hook模拟onerror→同阶段load→新EventSource→snapshot继续且不重连→GET失败→终态关闭通过；build通过。Astra375×667实际点击一次读取，新/events
+  GET200收到snapshot v22并自动GET session200；当前未知任务与费用记录不变，没有新模型调用。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-full-flow-20261012/astra-review.md
+- acceptance-runs/workbench-full-flow-20261012/astra-generating-narrow.jpg
+- acceptance-runs/workbench-full-flow-20261012/astra-generating-narrow-current.jpg
+- acceptance-runs/workbench-full-flow-20261012/astra-reconnect-network.json
+- acceptance-runs/workbench-full-flow-20261012/astra-reconnect-narrow-pass.jpg
+events:
+- 2026-10-12 全流程真实生成验收暴露SSE断连恢复缺陷；不将旧解析阶段反馈通过当成当前重连通过。
+- 2026-10-12 新hook HMR旧组件树短暂React异常，保留截图；刷新自有标签后正常。此事件不伪报全程零错误。独立实际重连PASS，整卷仍IN_PROGRESS。
+source_hashes:
+  apps/web/src/pages/conversation/useConversation.ts: 983bee2434fa0f0fb72d2631a0a22cbc394c377b38ec85f80a1aa609ed75ae35
+  tests/frontend_conversation_reconnect.test.mjs: 874609368cbebfe7aba2739e503923ec1b5eff78262d209e0167a68e7ee89439

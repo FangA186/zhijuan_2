@@ -1,0 +1,34 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-12
+verified_at: '2026-10-20'
+verification: PASS
+source_hashes: {}
+id: BUG-20261020-020
+title: 仅文件引用的空教师正文可能触发业务变更
+module: workbench/authority
+keywords:
+- file_references
+- 空正文
+- advance_workflow
+- update_spec
+symptom: 仅@文件标签时，模型返回advance_workflow/update_spec仍可能执行变更。
+reproduction:
+- 仅@文件标签时，模型返回advance_workflow/update_spec仍可能执行变更。
+- 修前真实交互/真实execute的mock失败证据保留于本轮独立目录。
+root_cause: 旧授权正则部分操作默认允许，剥掉文件标签后未验证是否仍有教师正文。
+resolution: refs非空且剥标签后无实质正文时，除只读clarify外所有业务操作在服务调用前拒绝；无refs旧行为不变。
+affected_files:
+- services/workbench/file_references.py
+- services/workbench/commands.py
+- tests/test_file_reference_authority.py
+regression:
+- 新增5项authority及65项后端定向PASS；独立review重复通过。
+evidence_refs:
+- acceptance-runs/dev12-file-mentions-20261020/authority-before.log
+- acceptance-runs/dev12-file-mentions-20261020/backend-tests.log
+- acceptance-runs/dev12-file-mentions-20261020/authority-bug-search-receipt.json
+events:
+- 2026-10-20 本轮发现，保留修前失败后窄修。

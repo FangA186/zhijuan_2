@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-006
+title: 缺少原字体时PDF被强制阻断且无可用字体回退
+status: FIXED
+module: draft-first/pdf-fonts
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [PDF, 字体, MissingRenderFonts, 回退, 预览]
+symptom: Word可生成但共用PDF入口因原字体缺失提前失败。
+reproduction: [用含宋体和楷体_GB2312的当前Word生成PDF。]
+root_cause: 共用PDF助手固定exact_fonts为True，字体检查在转换前抛错。
+resolution: 按用户明确授权允许转换器字体回退，版式预览显示非阻断提示；格式、内容及版式检查继续独立执行。
+affected_files: [services/draft_first/docx_helpers.py, services/template_documents/font_requirements.py, services/template_documents/source_conversion.py, services/draft_first/layout_worker.py, apps/web/src/pages/conversation/DraftLayoutPanel.tsx, apps/web/src/pages/conversation/DraftWorkspaceTools.tsx]
+regression: [pytest tests/test_pdf_font_fallback.py, node acceptance-runs/pdf-font-fallback-20261111/browser.cjs]
+verified_at: '2026-11-11'
+verification: 当前PDF12页已生成，桌面窄屏实际打开及下载HTTP200；原分页范围检查仍FAIL，未采用版式。
+evidence_refs: [acceptance-runs/pdf-font-fallback-20261111/report.md, acceptance-runs/pdf-font-fallback-20261111/browser.log, acceptance-runs/pdf-font-fallback-20261111/tests.log]
+events: [2026-11-11 用户明确允许字体回退，复用映射本地重建PDF成功。]
+source_hashes: {}

@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261030-002
+title: 范围理解生产提示词使用具体样例引起范围污染风险
+status: FIXED
+module: skills/requirements
+updated_at: '2026-10-30'
+task_ids:
+- DEV-22
+keywords:
+- 提示词
+- 样例污染
+- scope-prefill
+symptom: 生产提示词把特定包含课次和历史排除单元写成必须同时保留，可能诱导模型将样例当作本次要求。
+reproduction:
+- 读取scope-prefill与requirements-interpreter生产Skill可见具体课次和单元样例。
+root_cause: 将历史失败样例和通用语义规则混写，未限定示例不得注入当前任务。
+resolution: 删除特定样例，明确只从本次来源抽取；保留包含排除和条件关系，支持章节页码作品主题技能等表达；不得添加输入未声明内容。
+affected_files:
+- skills/scope-prefill/SKILL.md
+- skills/requirements-interpreter/SKILL.md
+regression:
+- .venv/bin/python -m pytest tests/test_scope_hint_source_integrity.py tests/test_workbench_requirements_hint.py
+  tests/test_dsh_session.py -q
+verified_at: '2026-10-30'
+verification: 提示词静态核对和离线合同回归通过；未进行新一轮真实模型泛化评测，不承诺任意资料均正确。
+evidence_refs:
+- acceptance-runs/scope-prompt-generalization-20261030/report.md
+- acceptance-runs/scope-prompt-generalization-20261030/tests.log
+events:
+- 用户指出当前样例不能成为系统固定范围。
+source_hashes: {}

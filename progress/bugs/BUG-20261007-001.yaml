@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261007-001
+title: DOCX转换字体不可用却把损坏PDF标为完整
+status: FIXED
+module: template-documents/source-preprocessing
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- DOCX
+- PDF
+- 字体
+- 顺序
+- 原文覆盖
+- source_bundle
+symptom: DOCX转换字体不可用却把损坏PDF标为完整
+reproduction:
+- Astra对真实授权上传原件进行独立物理检查，初始失败报告保留。
+root_cause: 隔离转换器未显式提供可用系统字体及可写fontconfig缓存；仅凭转换成功和页数/图数判完整，遗漏中文字形丢失。
+resolution: 配置系统字体与隔离缓存，宏/外部媒体和隔离限制保持；转换后对OOXML原文做字符覆盖门禁，不完整原件阻止进入模型。
+affected_files:
+- services/template_documents/source_conversion.py
+- services/template_documents/source_fonts.py
+- services/template_documents/source_coverage.py
+- services/template_documents/source_bundle.py
+- tests/test_template_source_coverage.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_source_coverage
+  tests.test_template_source_docx -v
+- Astra原件逐段及图片独立比对
+verified_at: '2026-10-09'
+verification: 9项定向回归通过；指定DOCX的133段顺序/文本及11图与原件匹配。仅物理源修复，65段精确页码仍未知，非AI语义或整套应用通过。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261007/astra/source-review-initial.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-font-guard-regression.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/source/coverage-tests.txt
+events:
+- 2026-10-07开始实施后保留初始字体损坏失败；2026-10-09接续修复并发现字序问题，逐项修复后独立回归。
+source_hashes:
+  services/template_documents/source_conversion.py: 3c68c5730ab4ac96cb781b121f4120105babebb951ffc49d1f1dd2a66fbe31b8
+  services/template_documents/source_fonts.py: 6312c74fb208c95619aadac938951f5bf5fc1a9e4c76e1d274dffe4e24ef0f98
+  services/template_documents/source_coverage.py: 43e7ff3304c7c29b0a62f7fabc409a59eb23421b4d74d73f976cec13f8133bf1
+  services/template_documents/source_bundle.py: 2f5e3bec171a5991d98e39d8460dfa8e96954662294c796dd30d5618930f6767
+  tests/test_template_source_coverage.py: 1e4ca67a570001d95be33a2977b21ed6454060bb0f68c577033d43c5c87e0924

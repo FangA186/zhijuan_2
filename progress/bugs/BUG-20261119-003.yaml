@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261119-003
+title: 题末分值打断多段题全文匹配导致初稿与正式预览失败
+status: FIXED
+module: draft-first/template-quality
+updated_at: '2026-11-19'
+task_ids: [DEV-25]
+keywords: [Word内容缺失, 多段题, 分值位置, PDF标点, '422']
+symptom: 同一份内容 v2 的初稿返回 422，正式版式映射后报告九道题内容缺失。
+reproduction:
+- 用已失败任务的冻结内容和评分重放正式渲染，并读取当前初稿。
+root_cause: 按无分值正文整串匹配忽略了模板在首行与续文之间插入合法分值；另有旧中西文字宽兼容开关使 PDF 输出漏掉行末标点。
+resolution: 以题目书签定位并用当前评分重建预期片段，两种文件核对相同文本；遇到 PDF 独有缺字时以临时副本尝试兼容转换并重新完整校验。
+affected_files:
+- services/draft_first/template_quality.py
+- services/draft_first/word_quality.py
+- services/draft_first/word_inplace/quality.py
+- services/draft_first/word_inplace/preview_v2/quality.py
+- services/draft_first/layout_preview.py
+- services/draft_first/pdf_text_width.py
+regression:
+- 两条原位生成路径、当前分值、错分值、缺字、续文换序及 PDF 丢标点检查。
+- 桌面真实会话只读预览和刷新 200，正式流程用同输入隔离重放。
+verified_at: '2026-11-19'
+verification: 本机 PC 初稿 200，正式候选隔离重放 8 页，全文和机械检查通过。
+evidence_refs: [acceptance-runs/scored-preview-integrity-20261119/report.md, acceptance-runs/scored-preview-integrity-20261119/desktop.json]
+events:
+- 2026-11-19 先复现九题 Word 假缺失，再复现两题 PDF 真缺标点，分别验证修复。用户自行操作正式刷新。
+source_hashes: {}

@@ -1,0 +1,187 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_sha256",
+    "complete",
+    "reason",
+    "covered_pages",
+    "columns",
+    "margin_pt",
+    "title_size_pt",
+    "body_font",
+    "body_size_pt",
+    "heading_size_pt",
+    "line_spacing_pt",
+    "choice_columns",
+    "section_styles",
+    "identity_fields",
+    "title_alignment",
+    "text_color",
+    "border_color"
+  ],
+  "properties": {
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "covered_pages": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 16
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "margin_pt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "properties": {
+        "top": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 110
+        },
+        "right": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 110
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 110
+        },
+        "left": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 110
+        }
+      }
+    },
+    "title_size_pt": {
+      "type": "number",
+      "minimum": 12,
+      "maximum": 28
+    },
+    "body_font": {
+      "enum": [
+        "宋体",
+        "楷体",
+        "黑体",
+        "Times New Roman"
+      ]
+    },
+    "body_size_pt": {
+      "type": "number",
+      "minimum": 8,
+      "maximum": 18
+    },
+    "heading_size_pt": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 24
+    },
+    "line_spacing_pt": {
+      "type": "number",
+      "minimum": 12,
+      "maximum": 36
+    },
+    "choice_columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "section_styles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "source_page",
+          "answer_style",
+          "grid_columns",
+          "row_height_pt"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "source_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "answer_style": {
+            "enum": [
+              "lines",
+              "grid",
+              "box"
+            ]
+          },
+          "grid_columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "row_height_pt": {
+            "type": "number",
+            "minimum": 12,
+            "maximum": 40
+          }
+        }
+      }
+    },
+    "identity_fields": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "enum": [
+          "name",
+          "class",
+          "number",
+          "grade"
+        ]
+      }
+    },
+    "title_alignment": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "text_color": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{6}$"
+    },
+    "border_color": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{6}$"
+    }
+  }
+}

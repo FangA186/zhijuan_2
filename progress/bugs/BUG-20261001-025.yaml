@@ -1,0 +1,78 @@
+schema_version: 1
+id: BUG-20261001-025
+title: 缺少角色严格输出Schema时预算代理仍先预留并进入UNKNOWN
+status: FIXED
+module: local-runtime/budget-proxy
+updated_at: '2026-10-10'
+task_ids:
+- DEV-08
+- DEV-09
+keywords:
+- budget
+- reservation
+- UNKNOWN
+- FileNotFoundError
+- strict schema
+- pre-dispatch
+- workbench_command
+- template_structure_parser
+- container path fallback
+symptom: strict schema preflight 对 template_structure_parser 和 workbench_command 返回 strict_schema_unavailable；在 /app 容器布局下，候选 Schema 已通过 fallback 定位，但这两个角色仍从错误的 /contracts 路径读取。
+reproduction:
+- 真实规划job bb0674c1-099a-4db3-bdab-229db46a251c 的 run_f0bf3cb748c044b89f04e177c3b13b0b
+  对应reservation 827在4ms内变为UNKNOWN；根代理诊断到旧容器缺少 /app/contracts/blueprint-design.schema.json，读取响应侧诊断只有FileNotFoundError且frames为空。
+- 只读测试中让planner、author、reviewer、solver各自的本地schema加载抛出FileNotFoundError，原代理在预留前应确定返回503；流式请求也必须在reserve前失败。
+root_cause: BudgetProxy先预留费用，随后forward_upstream才构造角色Strict JSON schema。schema路径缺失属于本地确定性故障，却被通用异常处理保留为UNKNOWN。流式请求也曾在预留后加载schema，/models健康检查只确认代理令牌而未确认严格输出合同文件。新增工作台角色绕过了candidate路径的 /app fallback，直接用 root/contracts 读取；当脚本位于 /app/deepseek_json_contract.py 时 root 是 /，而已选中的 candidate 位于 /app/contracts。
+resolution: BudgetProxy.prepare在任何reservation前调用prepare_strict_request并校验生成体，缺失或损坏schema稳定返回503
+  strict_schema_unavailable；流式入口复用预检后的strict请求。forward_upstream独立成tools/live_budget_upstream.py，已由预检生成的严格函数请求不再重复读取schema，未预检的直接调用仍先构造严格schema。/models只读检查candidate、blueprint-design和question-review
+  schema文件，并构造planner、author、reviewer、solver输出schema；strict JSON合同未放宽。网络调用后的超时/响应未知继续沿用UNKNOWN，不自动重试。2026-10-10修复：template_structure_parser 和 workbench_command 从已解析 candidate 路径的 parent 读取 Schema，使仓库与 /app 布局一致；strict 校验未放宽。
+affected_files:
+- tools/live_budget_proxy.py
+- tools/live_budget_upstream.py
+- tools/live_budget_stream.py
+- tools/live_budget_status.py
+- tests/live_budget_preflight_cases.py
+- tests/test_live_budget_preflight.py
+- tests/live_budget_proxy_cases.py
+- tests/live_budget_status_cases.py
+- tests/test_strict_json_output.py
+- tools/deepseek_json_contract.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_live_budget_proxy
+  tests.test_live_budget_preflight tests.test_strict_json_output tests.test_json_format_retry
+  tests.test_raw_api_capture tests.test_activity_stream -v
+- .venv/bin/python -m py_compile tools/live_budget_proxy.py tools/live_budget_upstream.py
+  tools/live_budget_stream.py tools/live_budget_status.py tests/live_budget_preflight_cases.py
+  tests/test_live_budget_preflight.py tests/live_budget_proxy_cases.py tests/live_budget_status_cases.py
+  tests/test_strict_json_output.py
+- .venv/bin/python tools/check_code_lines.py
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_strict_json_output.StrictJsonOutputTests.test_workbench_schemas_load_from_repo_and_container_contract_dirs -v
+verified_at: '2026-10-10'
+verification: 2026-10-01历史离线回归通过，见既有证据。本次单项无网络回归覆盖仓库与模拟 /app fallback 布局中两个工作台角色的Schema读取并通过；父代理已在重新加载预算代理后记录 readyz 200。没有模型调用。升级运行与项目重启证据见 acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/。
+evidence_refs:
+- acceptance-runs/dev-08/search/bug-search-BUG-20261001-025.json
+- acceptance-runs/dev-08/search/budget-schema-preflight-20261001.json
+- acceptance-runs/dev-08/generation/budget-runtime-rebuilt.json
+- acceptance-runs/dev-08/generation/planning-not-dispatched-reconciliation.json
+- acceptance-runs/dev-08/astra/planning-pre-dispatch-independent-r2.json
+- acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/report.md
+- acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/schema-reload.json
+events:
+- 2026-10-01：运行DEV-08修前Bug检索；无同根因历史Bug命中。保留搜索回执。
+- 2026-10-01：预检strict schema移至预算reserve前；将上游传输拆入独立模块，使请求不在reserve后重复访问schema文件。
+- 2026-10-01：离线回归通过；部署镜像尚需包含tools/live_budget_upstream.py。预算827由根代理/Astra独立对账，本修复未改其状态。
+- 2026-10-01 root按Astra独立NOT_DISPATCHED结论只结算827与关联规划任务，原UNKNOWN审计和旧3UNKNOWN保留；正确重建预算容器，schema-aware
+  /models及author/solver容器内探针均200，未在部署探针发模型请求。
+- 2026-10-10：DEV-09修前检索命中本记录；部署 /app 布局的角色Schema文件已挂载，新增工作台角色仍从 /contracts 读取并触发 strict_schema_unavailable。记录复发并沿用原ID。
+- 2026-10-10：template_structure_parser、workbench_command 均改从已选中的 candidate path.parent 读取Schema；仓库与容器回退布局的定向无网络回归通过，预算代理重载后 readyz 200。
+source_hashes:
+  tools/live_budget_proxy.py: 2590b7ca3443b9e36d2cb4a9e5776d03f25c602dff0d8bcd5184ae226d27968d
+  tools/live_budget_upstream.py: 1aba956bf77e5b128232131b15eee293fe62016de36d9e74c704d73028e367db
+  tools/live_budget_stream.py: 5667c15099a8b90f7ea9eda8f5a42e4c97b4097c09662a1a959574e79d4b89fa
+  tools/live_budget_status.py: ee9542479127a9cb9a5a6a5638a392502dfccca77c764bf417475beaf3fc409b
+  tests/live_budget_preflight_cases.py: 2e9addf85d9423d0d268b4317a53695a0d4893840aaea81bdc2cdf9152cd3232
+  tests/test_live_budget_preflight.py: 32a538093ec7750680fa807c23efbf2383b25c20b9ac26886d7d3ac1dbea4481
+  tests/live_budget_proxy_cases.py: bb0e53f654d9773a7c4d4fb8a98defdbe2444efcf2249dd98c898a43fc05b5de
+  tests/live_budget_status_cases.py: d3592623b1c2a63c89845f1ac7d79753caafcfbdacd471af74a4da9b955673e7
+  tests/test_strict_json_output.py: 8e823578cc69a23386019a58444345a0f44383468d88166eef32f4dbd0023f1a
+  tools/deepseek_json_contract.py: 35c3a7e4d026c4ac000b7dd6acab0d3218b464fb3e434bffc30a9c4afc869ca2

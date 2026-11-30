@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261027-014
+title: 模型输出重复大题 ID 导致整卷结构作废
+status: FIXED
+module: workbench/structure_identifiers
+affected_files:
+- services/workbench/structure_identifiers.py
+- services/hermes_adapter/final_payload.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 结构
+- 重复ID
+- section id
+- HERMES_OUTPUT_INVALID
+- 题型
+symptom: 湖南中考卷解析完成但 HERMES_OUTPUT_INVALID:TemplateStructureV1:ValueError「结构 ID 重复」，1.58
+  万字符的有效结构被丢弃。
+reproduction:
+- GET Hermes run run_2f00cf76… 的 output，序列化后运行 validate_structure
+- 统计 sections id：comprehensive_skills 出现两次
+root_cause: 模型对同一份卷输出了两个 id 相同的大题；结构校验要求全局唯一，而既有归一化只处理“大题与小题同名”冲突。
+resolution: 在 wire 校验前新增 normalize_duplicate_section_ids：重复或缺失的大题 id 按出现顺序改名（如 comprehensive_skills_4），不合并、不删题、不猜引用；小题
+  id 仍保持原样。
+regression:
+- .venv/bin/python -m pytest tests/test_structure_identity_repair.py tests/test_structure_identifiers.py
+  -q
+verified_at: '2026-10-28'
+verification: 同一份卷重试后解析成功：4 大题、61 题，标题「2026年湖南省初中学业水平考试 英语」，100 分 / 100 分钟。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_structure_identity_repair.py
+events:
+- 2026-10-27 23:53 湖南卷重试解析成功，结构 4 大题。
+source_hashes:
+  services/workbench/structure_identifiers.py: 183d3b2db15c9fa986d7cd92fe8200ca9a13fd5090676ab50a08ef4d13ebae27
+  services/hermes_adapter/final_payload.py: 164dea7fa4dae7ed15f428bd28f25093df452e188d7d7b3f6974831e86d5d298

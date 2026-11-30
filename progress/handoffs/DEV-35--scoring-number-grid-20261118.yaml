@@ -1,0 +1,250 @@
+schema_version: 1
+task_id: DEV-35
+session_id: scoring-number-grid-20261118
+created_at: '2026-11-18T12:26:49+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+  - apps/web/src/pages/conversation/DraftScoringStage.tsx
+  - apps/web/src/pages/conversation/PaperOperationPanel.tsx
+  - apps/web/src/pages/conversation/ScoringNumberGrid.tsx
+  - apps/web/src/pages/conversation/ScoringProposalSummary.tsx
+  - apps/web/src/pages/conversation/paperOutline.ts
+  - apps/web/src/pages/conversation/scoringGrid.css
+  - apps/web/src/pages/conversation/scoringGrid.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/answer-template-visual-v1.schema.json
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-difficulty-review-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/error-explanation-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/layout-review-state-v1.schema.json
+  - contracts/layout-visual-review-v1.schema.json
+  - contracts/listening-material-v1.schema.json
+  - contracts/listening-script-v1.schema.json
+  - contracts/material-image-reading-v1.schema.json
+  - contracts/material-understanding-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-response-checks-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/paper-setup-options-v1.yaml
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-error-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/six-step-authoring-v1.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/style-advice-v1.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/word-inplace-v1.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/plans/2026-11-18-scoring-number-grid-handoff.md
+  - requirements-test.txt
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 4190
+summary: 评分方案改为按卷面题号五列网格：待应用卡片显示目标总分与唯一应用按钮，已应用网格显示服务端合计并保留题号定位；多题共享、小问、附加分与无题号评分项按规则展示；桌面应用/刷新与已应用+待应用同页实测通过。
+next_action: 等待用户核对当前待应用提案的实际显示；后续补其他角色只读、真实模型新提案与 Notion 同步；不要重新触发生成或调用计费模型。
+completed:
+- 评分网格与初稿目录共用章节/题目顺序（paperOutline）；章节短标题只取首行并去掉原有末尾分值。
+- 评分项按节点 ID 挂到卷面题号：五列网格、每格题号+分值、末行左对齐，不按返回数组下标重新编号。
+- 待应用卡片顶部显示「待应用 · 目标总分 100分」并只保留一个「应用评分方案」；空方案不再显示「合计 待确定」。
+- 已应用状态显示服务端 calculation.maximum_x100 合计，已应用题号沿用点击定位初稿；已应用与待应用同页区分，不提前覆盖已应用数据。
+- 多题共享项合并显示「3、4 共6分」，小问显示「18（1）」，附加分「· 附加」，非题号节点评分项进「其他评分项」；空值、零分、小数照实显示。
+- 版本不符、小节/小问小计不一致、合计与目标差额、重复评分项只显示一行实际问题，沿用现有处理流程。
+- 桌面实测教师当前提案、已有已应用方案、克隆会话应用+刷新、已应用+待应用同页、合成特殊值；前端 tsc+vite 构建通过。
+pending:
+- 其他角色（非教师只读）页面未实测。
+- 真实模型新生成的评分提案未复测；本次使用教师当前已有提案与本地克隆。
+- 章节小计不符、版本过期、重复评分项只有合成数据证据，未走真实过期方案。
+- 按 2026-11-16 规则未测窄屏/手机/平板。
+- Notion 总览与明细未同步（本会话无 Notion MCP 连接）。
+- 验收克隆因初稿修订 append-only 保留在本地库并标记标题，未删除；教师会话未改动。
+decisions:
+- 只改前端展示，不改模型提示、评分合同、数据库与计分规则；待应用合计由可见评分项按既有规则求和，已应用使用服务端计算值。
+- 章节小计只进章标题，不重复计入合计；同一布局用于待应用与已应用，靠标题与可点击性区分。
+- 小问题号按父子拼接，原始标签无括号时补「（）」；独立评分项挂在段落等非题号节点时不并入该题，单独显示。
+- 展示顺序取卷面节点顺序；无法归属的评分项保留分值并给短提示，不丢分、不显示内部 ID。
+failed_approaches:
+- 初版把 API 返回的空评分计划（revision 0）当成已应用方案，出现全「待定」的已应用网格与 vundefined 提示；改为 revision>0 且 items 非空才算已应用。
+- 初版把小问题号直接拼接「16」+「1」得到「161」；改为带括号归一化。
+- 初版把挂在第18题段落上的独立评分项并入第18题，误报重复评分项；改为独立项单独显示。
+evidence_refs:
+- acceptance-runs/scoring-number-grid-20261118/report.md
+- acceptance-runs/scoring-number-grid-20261118/browser-result.json
+- acceptance-runs/scoring-number-grid-20261118/change-impact.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/pages/conversation/DraftQuestionOutline.tsx
+- apps/web/src/pages/conversation/DraftScoringStage.tsx
+- apps/web/src/pages/conversation/PaperOperationPanel.tsx
+- apps/web/src/pages/conversation/ScoringNumberGrid.tsx
+- apps/web/src/pages/conversation/ScoringProposalSummary.tsx
+- apps/web/src/pages/conversation/paperOutline.ts
+- apps/web/src/pages/conversation/scoringGrid.css
+- apps/web/src/pages/conversation/scoringGrid.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/answer-template-visual-v1.schema.json
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-difficulty-review-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/error-explanation-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/layout-review-state-v1.schema.json
+- contracts/layout-visual-review-v1.schema.json
+- contracts/listening-material-v1.schema.json
+- contracts/listening-script-v1.schema.json
+- contracts/material-image-reading-v1.schema.json
+- contracts/material-understanding-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-response-checks-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/paper-setup-options-v1.yaml
+- contracts/planner-repair-v1.schema.json
+- contracts/public-error-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/six-step-authoring-v1.yaml
+- contracts/student-candidate.schema.json
+- contracts/style-advice-v1.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/word-inplace-v1.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/plans/2026-11-18-scoring-number-grid-handoff.md
+- requirements-test.txt
+files:
+  AGENTS.md: 5eebb813e34725c2f7119406efbb98e04489f24d0166f3b4096fc4adaaff1f7f
+  apps/web/package-lock.json: 77f47531af0cef29183cbe3a568b6454e4d98dce6ec7e34e5fd69037eb1dcc18
+  apps/web/package.json: 04160360fa6b71d02eab85333bacb55492678a0f6f526d00f17ff669cbc8e484
+  apps/web/src/pages/conversation/DraftQuestionOutline.tsx: 874626fd321edae0054e603f54d407df73b1afbf54cf75dd1fe691a625ffbc22
+  apps/web/src/pages/conversation/DraftScoringStage.tsx: 04f9bae1e812db4beff047dcc236bd89bf13584e9be5375b3f9c582af0343933
+  apps/web/src/pages/conversation/PaperOperationPanel.tsx: 8cb42b0912484f93f908589b0d0111241be344d9c1b399272a9b7a88b230de63
+  apps/web/src/pages/conversation/ScoringNumberGrid.tsx: f46cb41518db1f80a339c2a4bd04a75700e0cd8b7b7a3d32d74de9209a76e549
+  apps/web/src/pages/conversation/ScoringProposalSummary.tsx: 9138e07d71f923c3a408360c98a76aadb9e9664a9372b31187aa1f56a50ac743
+  apps/web/src/pages/conversation/paperOutline.ts: 84ffeb40974ea92123d23f5ab138e7270b5115d9c9302cc1ed2c40b9d6c03a6a
+  apps/web/src/pages/conversation/scoringGrid.css: 4cca898145b9c0915cb22257361acd231477859403265a273566588dc1107c50
+  apps/web/src/pages/conversation/scoringGrid.ts: 4caf9e3d0bc85fc3ce7be2bf1e969b45417363c1f3edd0a3fae97eeb44541454
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/answer-template-visual-v1.schema.json: af9b8c671e93fb37c46338c97d2ff5a0607b0bbb00edcd96b7cb0daa16a03b19
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: d7a5cf09ab0043a6ce06220f44a012c6ed58c632705562ad4bb03b32309269b2
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-difficulty-review-v1.schema.json: 1e3560ee254778e794a72c7ac800c4900870ebe0a39b6d1ba9e950e0f70734f5
+  contracts/draft-generation-v1.schema.json: b773c55d4c6fc0775f19275df85544874e78d599332010e1a264fb409e855d7d
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: b90eca32a1448a9a233f230914ada6e8e56b2f6abe3bf90533c9db8af6e68e8b
+  contracts/error-explanation-v1.schema.json: 9d20b29d6e35fe866fe406c2727784d26d8e31822f46d47eb04283e4dab8ded6
+  contracts/exam-spec.schema.json: 4d4d87c0cc56cb2ae51e26261c01a7515489348bdb84714aef65ee6fb2bce431
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/layout-review-state-v1.schema.json: 25c778d1d24ad2ddee30ac83cc698670cd1c329657468377d75df73a7aa68c7f
+  contracts/layout-visual-review-v1.schema.json: 192c887e169198eef51b7f0dd74983c2b8e27399c87af90bd4a02afdec1a3757
+  contracts/listening-material-v1.schema.json: 8f91aab840610f8ba892ffe996af21a88179f5674f1fb2c126e1c5c38d59d6fc
+  contracts/listening-script-v1.schema.json: 08969cd17349c67f24ba3a82704812ad3e2f82fa81b41cc5c4e0bb71feef9cf0
+  contracts/material-image-reading-v1.schema.json: ddfeadf4d2b087e8c6f7fe8a7955db26621e4fd98aab9b453b671cf47d1e05b9
+  contracts/material-understanding-v1.schema.json: 3acac20b705f602cb96330761a5d31e8ac0ccf9d8406ce0d666ee88432c20bcf
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: 2c6281d2df4225f1001256cbce97df1f58e52d988d61a012f9c914929689bb0d
+  contracts/paper-operation-v1.schema.json: 52c00c64d5e81d936302eb4857d367434d78b3e97d2c0a3ee068b55748b669da
+  contracts/paper-response-checks-v1.schema.json: 8cf8ff40438a6126506a95a9bb13e95b35da4315c088e1f664c768f1ad907475
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/paper-setup-options-v1.yaml: 1387a2f1f885ac1ce8d39a8a6dbe7da140846daccf686b2a4f1b6a26897a7baf
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-error-v1.schema.json: 55adf5e8c97be5f728c42db6671e11b4d6503d0603af52148afd75bdf3bd73b1
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/six-step-authoring-v1.yaml: d021906a0249778458f67e4dfd54e762c7e770fac3860838266862a97dfc8c04
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/style-advice-v1.schema.json: eafcdea4fb48a21e49e5b90f12e1060f440ce82f1f86e70750bccbf811fa4fb3
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/word-inplace-v1.schema.json: f656ac30482e5c72543769e28fcd0e223b53bde473dd190361283de7690e0bec
+  contracts/workbench-api.yaml: 071cca9dabe0bb845f8c18b0ad9d05d5a7c350a3bc62ee52a6b05e40c2447442
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/plans/2026-11-18-scoring-number-grid-handoff.md: b56f816574c3eb56add2d8957dc54353d8d091b1b61240f2e27d9d1b31702c8f
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

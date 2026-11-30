@@ -1,0 +1,196 @@
+schema_version: 1
+task_id: DEV-26
+session_id: web-materials-20261106
+created_at: '2026-11-06T10:20:04+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - apps/web/src/pages/conversation/DraftRequirementSources.tsx
+  - apps/web/src/pages/conversation/WebMaterialPicker.tsx
+  - apps/web/src/pages/conversation/uploadPurposeSelection.ts
+  - apps/web/src/pages/conversation/useUploadPurposes.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/listening-material-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/student-candidate.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/2026-11-06-public-web-materials.md
+  - requirements-test.txt
+  - services/api/main.py
+  - services/api/routes/web_material_routes.py
+  - services/web_materials/provider.py
+  - services/web_materials/receipts.py
+  - tests/frontend_upload_purposes.test.mjs
+  - tests/test_web_materials.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 3393
+summary: 教师搜索/抓取公开资料及附件引用已接入并本地验证
+next_action: 当前两次授权调用已完成；下游命题另行验收。
+completed:
+- 教师真实页面执行两次授权的官方请求，搜索与抓取均成功，补充 DOCX 已验证。
+pending:
+- 下游生成及供应商账单未验收，不作为网页接入证据。
+decisions:
+- 使用独立网页工具调用，先登记会话请求，一次点击最多一次上游，保留来源。
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/dev26-web-materials-20261106/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- apps/web/src/pages/conversation/DraftRequirementSources.tsx
+- apps/web/src/pages/conversation/WebMaterialPicker.tsx
+- apps/web/src/pages/conversation/uploadPurposeSelection.ts
+- apps/web/src/pages/conversation/useUploadPurposes.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/listening-material-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/planner-repair-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/student-candidate.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/2026-11-06-public-web-materials.md
+- requirements-test.txt
+- services/api/main.py
+- services/api/routes/web_material_routes.py
+- services/web_materials/
+- services/web_materials/provider.py
+- services/web_materials/receipts.py
+- tests/frontend_upload_purposes.test.mjs
+- tests/test_web_materials.py
+files:
+  AGENTS.md: edd44d3a574d1abd32ab8ccff7c88db2b516cd60edae898ea21cc4036ed2b5b2
+  apps/web/package-lock.json: e43777679f1ca3969863d198dacebf5557077ad67e2343f2a70cc789d60d89ad
+  apps/web/package.json: 7993988ee0a2aa5d0ef6762879e56e78f9d2056f4a1ad53ee2aa0744ee2d3556
+  apps/web/src/pages/conversation/DraftRequirementSources.tsx: 216744fcab7ce8d2721fdce9679a784db24eef39dafc282c83824901a1ce7528
+  apps/web/src/pages/conversation/WebMaterialPicker.tsx: fd3352414a1b312fbc694ca6cd568f98742f49823641f1346f41d7175aca8266
+  apps/web/src/pages/conversation/uploadPurposeSelection.ts: 14f62d87d1bfbfbe25b7731726802c6ad5c9ed55522c20dc83e3df92dfb1913e
+  apps/web/src/pages/conversation/useUploadPurposes.ts: 5f777df55378631cc162beb10f496e89e0753cc8562a147426b027e1de8de378
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: ead0597918f57c52848bacf88965c9f4034fb81f8d33760aa3c3497d03e83d2b
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-generation-v1.schema.json: 1eb941269ba4513dd0062bae8d61d59c1d7eecf79e78de65c9e90c7588673d33
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: 1a54ff836b15da3a2ad00060c144474296e3081d56c9d64d5c4bb84cfe7e9e22
+  contracts/exam-spec.schema.json: 8298be4a259452bdcb4f04fb1502891cd72749ec911718398aef0a6632a9161d
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/listening-material-v1.schema.json: 06bb460a2336838e45ce2e3016434dc6a6b2ba1592f8e1aac9dbec0a297ea0f5
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: c33b13590ac80d9c80e68efaf7155cfff0681182706cf0a05e982a185db7ffb3
+  contracts/paper-operation-v1.schema.json: 171e5198e695a391e7e24c4355c5288ce98521dda2edfd02eb9743618bf05ca3
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 923f1579d21efc802d5e1c6bd345b62206301a7d4e5e308e67b11b16df17a216
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/2026-11-06-public-web-materials.md: 058366fc1d91a3b97ba5de4a7b00777ea85ebc714be2af079f86bd108579f9fc
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/api/main.py: acd229f3f2e8854981b55785a45bd334db9a4ee3778530cf6c0533ffb75a134e
+  services/api/routes/web_material_routes.py: 3fbd5d54a119f9cca2bccfba4f2bc5565aec932b7d7ee6637a2ea917597bc60b
+  services/web_materials/provider.py: fd7cac58d84ea26da1e19ad3694c3aaa714cfe4041195db2323e2ca4f97abc65
+  services/web_materials/receipts.py: 1ef598a8792eea37de52dd5688d43c4b4d8ac967d0a0d57b37ff33de1e51f2a5
+  tests/frontend_upload_purposes.test.mjs: 24790dca4b3bb9df7182adde8c6f69c716346b4639422a67f6fce1bc64270bcb
+  tests/test_web_materials.py: cec8111f75432ea329dcdfded7d82dd4baf462cd12a4743df371af54c3370c17
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

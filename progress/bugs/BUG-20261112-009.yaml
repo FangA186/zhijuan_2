@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261112-009
+title: 选中教材后材料卡未展示已有真实封面
+status: FIXED
+module: frontend/preparation-materials
+updated_at: '2026-11-12'
+task_ids:
+- DEV-25
+keywords:
+- 教材
+- 封面
+- 多教材
+- 牌堆
+- GSAP Flip
+symptom: 已选择六本教材但准备页卡片只有标题和范围，封面区域空白
+reproduction:
+- 用户会话d27400e4-1279-5e2a-9388-bf149bebed39选择中考语文模板六本教材
+- 六本/v1/curriculum/covers/{id}.jpg均200，旧卡片无img或封面组件
+root_cause: 新增简洁材料卡只使用选择快照里的文字，没有接入已存在的教材封面只读接口。
+resolution: 选中教材使用真实封面；新增单本/多本封面牌堆，GSAP Flip切换只改本地预览，独立保留更换范围入口；缺图明确提示。
+affected_files:
+- apps/web/src/pages/conversation/DraftRequirementSources.tsx
+- apps/web/src/pages/conversation/SelectedTextbookCard.tsx
+- apps/web/src/pages/conversation/TextbookStack.tsx
+- apps/web/src/pages/conversation/textbookStack.css
+regression:
+- 15项前端回归与构建通过
+- 真实封面HTTP200；1440/390×正常/减少动态效果4组点击、键盘、快速循环、刷新、只读验证通过
+- 单本与注入404缺图两组通过；零业务写入
+verified_at: '2026-11-12'
+verification: UI_BROWSER_PASS；真实模型与打印未执行
+evidence_refs:
+- acceptance-runs/textbook-cover-stack-20261112/report.md
+- acceptance-runs/textbook-cover-stack-20261112/browser.json
+- acceptance-runs/textbook-cover-stack-20261112/tests.log
+events:
+- 2026-11-12 修前检索并核对BUG-20261021-005，确认是当前材料卡缺少封面渲染的新根因；实施并完成真实浏览器验证。
+source_hashes: {}

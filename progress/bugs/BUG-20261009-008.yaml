@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261009-008
+title: DOCX以PDF字体run顺序作正文导致中文错序
+status: FIXED
+module: template-documents/source-preprocessing
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- DOCX
+- PDF
+- 字体
+- 顺序
+- 原文覆盖
+- source_bundle
+symptom: DOCX以PDF字体run顺序作正文导致中文错序
+reproduction:
+- Astra对真实授权上传原件进行独立物理检查，初始失败报告保留。
+root_cause: PDF视觉绘制顺序不等于正文阅读顺序；默认文字提取将混合字体的字放到句尾，字符集合覆盖无法验证顺序。
+resolution: DOCX正文改取OOXML自身有序段落，避免嵌套文本框重复并保留tab/换行；PDF只用于视觉对照和可确定页定位，无法精确定位的页码保持null。
+affected_files:
+- services/template_documents/source_docx.py
+- services/template_documents/source_bundle.py
+- services/template_documents/source_coverage.py
+- tests/test_template_source_docx.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_source_coverage
+  tests.test_template_source_docx -v
+- Astra原件逐段及图片独立比对
+verified_at: '2026-10-09'
+verification: 9项定向回归通过；指定DOCX的133段顺序/文本及11图与原件匹配。仅物理源修复，65段精确页码仍未知，非AI语义或整套应用通过。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-regression.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-ooxml-regression.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/source/source-tests.txt
+events:
+- 2026-10-07开始实施后保留初始字体损坏失败；2026-10-09接续修复并发现字序问题，逐项修复后独立回归。
+source_hashes:
+  services/template_documents/source_docx.py: 1f7fc3a94bb61d5b60ad2122cbccf0273af3736aac44ac1d09aea1b74a368c84
+  services/template_documents/source_bundle.py: 2f5e3bec171a5991d98e39d8460dfa8e96954662294c796dd30d5618930f6767
+  services/template_documents/source_coverage.py: 43e7ff3304c7c29b0a62f7fabc409a59eb23421b4d74d73f976cec13f8133bf1
+  tests/test_template_source_docx.py: 4870249cb4500cc1c29cbe8681b5127230e441918a1b7b8660b597e474339d43

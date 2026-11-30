@@ -1,0 +1,142 @@
+@import '../../styles/tokens.scss';
+
+.zj-home-page {
+  min-height: 100vh;
+}
+
+.zj-home-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.zj-home-brand-txt {
+  font-size: 18px;
+  font-weight: 600;
+  color: $ink;
+  letter-spacing: -0.02em;
+}
+
+.zj-home-account-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid $line;
+}
+
+.zj-home-account-txt {
+  font-size: 12px;
+  font-weight: 500;
+  color: $ink;
+  white-space: nowrap;
+}
+
+.zj-home-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 18px 24px;
+}
+
+.zj-home-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0 18px;
+}
+
+.zj-home-mark {
+  margin-bottom: 18px;
+}
+
+.zj-home-h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: $ink;
+  letter-spacing: -0.03em;
+}
+
+.zj-home-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  color: $muted;
+}
+
+.zj-home-cta {
+  margin-top: 22px;
+  padding: 0 26px;
+  min-width: 152px;
+  gap: 14px;
+}
+
+.zj-home-hint {
+  margin-top: 10px;
+  font-size: 11px;
+  color: $muted;
+}
+
+.zj-home-lower {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zj-home-quick-row {
+  display: flex;
+  gap: 10px;
+}
+
+.zj-home-quick-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 10px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.zj-home-quick-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}
+
+.zj-home-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.zj-home-recent-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-home-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zj-home-recent-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: $ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

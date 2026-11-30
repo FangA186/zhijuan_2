@@ -41,13 +41,16 @@ class GenerationPipelineTests(unittest.TestCase):
     def setUp(self):
         self.repo = FakeRepository()
         GenerationJobService._repository = self.repo
+        self.template_snapshot = {"fixture_template": "confirmed"}
         self.bp = {"confirmed": True, "revision": 2, "spec_revision": 3,
+                   "template_snapshot": self.template_snapshot,
                    "slots": [{"slot_id": "slot_q01", "order": 1, "kind": "single_choice"}]}
         self.patches = [
             patch("services.exam.job_service.BlueprintService.get_blueprint", return_value=self.bp),
             patch("services.exam.job_service.store.get_canonical_spec", return_value={"subject": "math"}, create=True),
             patch("services.exam.job_service.store.get_spec_revision", return_value=3, create=True),
             patch("services.exam.job_service.store.get_blueprint", return_value=self.bp),
+            patch("services.exam.job_service.verify_current_template"),
         ]
         for item in self.patches:
             item.start()

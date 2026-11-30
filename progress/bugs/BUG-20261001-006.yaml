@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261001-006
+title: 模板结构摘要缺少实际题干仍被标为完整
+status: FIXED
+module: template-search/parser
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 模板
+- 试卷摘要
+- 实际题干
+- 完整性
+- observed_question_numbers
+symptom: 仅包含卷头、满分、题数分值和页码的 PDF 被检索解析标为完整，且空题号覆盖错误显示 verified=true。
+reproduction:
+- 使用 acceptance-runs/dev-08/astra/fixtures/astra-summary-only.pdf；修复前独立验收记录显示 complete=true、review_items=[]、observed_question_numbers=[]、verified=true。
+- 对同一模板提交 source_completeness_acknowledged=true 和题数/分值修正；不得因此解除缺少实际题干的阻塞。
+root_cause: 模板可用性没有要求逐题实际内容覆盖；此外题数覆盖证据把缺少题号等同于已核验，产生与原卷证据不符的verified结论。
+resolution: 结构解析要求已编号题逐题有实质题干，单题作文仅在检出实际正文时走明确的single_essay_body依据；无可核题号显示unverified且verified=false。模板确认在结构修正与人工页数确认之前检查原件完整和题干完整状态，教师不能用勾选或改分数制造缺失正文。
+affected_files:
+- services/template_search/structure.py
+- services/template_search/question_evidence.py
+- tests/test_template_search_structure.py
+regression:
+- .venv/bin/python -m unittest tests.test_template_search_structure -v
+- .venv/bin/python -m unittest tests.test_template_search_structure tests.test_template_search_mcp tests.test_template_search_hermes_runtime -v
+verified_at: '2026-10-01T01:57:07+08:00'
+verification: 合成摘要卷解析为complete=false，题干覆盖阻塞，空题号证据为unverified；教师确认页数并修正题数/分值仍被拒绝；合成完整卷保持通过。仅离线边界回归，不代表真实检索或浏览器验收。
+evidence_refs:
+- acceptance-runs/dev-08/astra/parsing-initial.json
+- acceptance-runs/dev-08/astra/parsing-fixed.json
+- progress/generated/bug-search/DEV-08.json
+events:
+- 2026-10-01：按DEV-08执行Bug检索，未命中；核对相关既有Bug均为不同根因，保留任务级回执。
+- 2026-10-01：复现摘要卷缺失正文与空题号错误证据；修复共享模板结构判定并加入教师确认绕过回归。
+- 2026-10-01：离线测试通过；Notion同步由父代理负责，本记录不表示同步完成。
+source_hashes: {}

@@ -2,6 +2,337 @@ schema_version: 1
 stage_hint: M1
 recommended_next_task: M0-05
 tasks:
+  DEV-27:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    bug_ids:
+    - BUG-20261110-003
+    - BUG-20261110-004
+    - BUG-20261111-001
+    - BUG-20261111-002
+    - BUG-20261111-003
+    - BUG-20261111-004
+    - BUG-20261111-005
+    - BUG-20261110-002
+    - BUG-20261111-006
+    - BUG-20261112-001
+    review_note: 本机默认 MinerU、旧引擎回退、Word/扫描 PDF 与一次真实结构整理实测，补充 PDF 程序提取文字、AI 逐页读图已接入。2026-11-11
+      授权三页真实读图全部成功并逐页核对，合计38745 tokens，整卷效果待验收。
+    evidence_refs:
+    - acceptance-runs/mineru-switch-20261110/report.md
+    - acceptance-runs/supplementary-pdf-vision-20261110/report.md
+    - acceptance-runs/supplementary-pdf-live-20261111/report.md
+    - acceptance-runs/reference-mixed-vision-20261111/report.md
+    - acceptance-runs/task-feedback-theme-20261111/report.md
+    - acceptance-runs/duration-sources-20261111/report.md
+    - acceptance-runs/optional-question-count-20261111/report.md
+    - acceptance-runs/outline-layout-preview-20261111/report.md
+    - acceptance-runs/pdf-font-fallback-20261111/report.md
+    - acceptance-runs/layout-only-pagination-20261112/report.md
+  DEV-26:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 公开资料搜索、抓取和选作待发补充附件已接入；真实服务验证范围见报告。
+    evidence_refs:
+    - acceptance-runs/dev26-web-materials-20261106/report.md
+  DEV-25:
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20261119-004
+    - BUG-20261119-003
+    - BUG-20261119-002
+    - BUG-20261119-001
+    - BUG-20261118-006
+    - BUG-20261118-007
+    - BUG-20261118-004
+    - BUG-20261118-005
+    - BUG-20261118-002
+    - BUG-20261118-001
+    - BUG-20261117-001
+    - BUG-20261116-007
+    - BUG-20261116-008
+    - BUG-20261116-004
+    - BUG-20261116-005
+    - BUG-20261116-006
+    - BUG-20261115-002
+    - BUG-20261115-001
+    - BUG-20261114-018
+    - BUG-20261114-017
+    - BUG-20261114-016
+    - BUG-20261016-002
+    - BUG-20261114-009
+    - BUG-20261114-011
+    - BUG-20261114-012
+    - BUG-20261114-013
+    - BUG-20261114-014
+    - BUG-20261114-015
+    - BUG-20261114-010
+    - BUG-20261114-001
+    - BUG-20261114-002
+    - BUG-20261114-003
+    - BUG-20261114-004
+    - BUG-20261114-005
+    - BUG-20261114-006
+    - BUG-20261114-007
+    - BUG-20261114-008
+    - BUG-20261113-006
+    - BUG-20261113-005
+    - BUG-20261113-004
+    - BUG-20261113-002
+    - BUG-20261113-001
+    - BUG-20261021-002
+    - BUG-20261112-009
+    - BUG-20261112-006
+    - BUG-20261112-007
+    - BUG-20261112-005
+    - BUG-20261112-004
+    - BUG-20261112-002
+    - BUG-20261112-003
+    - BUG-20261107-001
+    - BUG-20261107-002
+    - BUG-20261106-005
+    - BUG-20261101-001
+    - BUG-20261101-002
+    - BUG-20261101-003
+    - BUG-20261101-004
+    - BUG-20261031-001
+    - BUG-20261030-005
+    - BUG-20261101-005
+    - BUG-20261101-006
+    - BUG-20261101-007
+    - BUG-20261101-008
+    - BUG-20261101-009
+    - BUG-20261101-010
+    - BUG-20261101-011
+    - BUG-20261101-012
+    - BUG-20261101-013
+    - BUG-20261101-014
+    - BUG-20261101-015
+    - BUG-20261101-016
+    - BUG-20261102-001
+    - BUG-20261102-002
+    - BUG-20261102-003
+    - BUG-20261102-004
+    - BUG-20261102-005
+    - BUG-20261102-006
+    - BUG-20261102-007
+    - BUG-20261102-008
+    - BUG-20261028-012
+    - BUG-20261102-009
+    - BUG-20261102-010
+    - BUG-20261105-004
+    - BUG-20261105-005
+    - BUG-20261105-006
+    - BUG-20261106-001
+    - BUG-20261106-002
+    - BUG-20261106-003
+    review_note: 2026-10-30用户批准按初稿优先方案实施并授权一次真实模型小卷。P0-P4完成：独立draft_first聚合（DraftSpec/PaperContentRevision/ScoringPlanRevision）、draft-jobs/点选问答修改/评分/审核/客户确认/文件套件路由与渲染，前端四阶段与语义节点预览接入；独立评分旧缺陷BUG-20261030-005修复（scoring_only非生成实体）。2026-10-31按独立审查修复F1-F5（地区字符串解析、operation_id幂等、答题卡子题、独立分展示、书签一致），新增4项回归，36项离线unittest、3项隔离PostgreSQL集成、5项前端组件测试、前端构建、200行门禁及project_memory
+      check通过。真实DeepSeek小卷（七年级语文两教材）：draft_author 5题EDITABLE_DRAFT无分值、scoring_planner首轮+细化后含独立书写2分并闭合100。真实浏览器桌面/390及逐页Word-PDF未验（NOT_RUN）；生产DDL/发布未执行；95d6旧PAUSED任务未重发；Notion同步待补。
+      2026-10-31独立复验F3-R1递归漏题修复，43项定向回归和两份合成DOCX/PDF逐页检查通过；未部署新模式，未重跑旧试卷。 2026-11-01本地迁移部署及双教材5题网页主流程验收完成：无分值初稿、问答、单题修改、评分、客户确认、六文件实际下载，撤销/恢复后v4评分v4六文件READY；390px/角色/刷新/逐页检查通过。复杂图文、PDF坐标及外网生产不在本次签收范围。
+      2026-11-01真实DOC整卷网页链路验收：20顶层题/24可作答项，内容v6评分v5，学生卷11页/答题卡8页/教师答案10页，六文件实际下载与哈希一致，29页视觉核对；修复005–011，保留教学终审与复杂图文未签收边界。
+      2026-11-02：F1-F5原内容版式修复已完成样卷页面/WPS/六文件验证；随后修复真实新建默认旧模式、有限修复、provider错误分类、作答行、自动编号和独立评分表。新会话1c790b30从页面新建走到最终任务c0760e20六文件READY，WPS最终三份Word已打开。软件链路实测通过，样卷教学评价保留REVIEW，未代签教学终审；整体任务保持IN_PROGRESS。
+      2026-11-05：卷头字段、Noto字体与参考选项分页修复；42项回归，实际重建预览PASS(5→6页)，未代采用或生成定稿套件。 2026-11-06：按批准图完成定稿三步UI；19项检查、1440/390真实浏览器状态、独立会话adopt+confirm和6文件下载通过；未新增模型调用。
+      2026-11-06：按用户纠正将新卷设置移至步骤1，修复HTML预览linked字符样式盖色；17项检查和实际浏览器颜色验证通过，原文件不改。 2026-11-12：按用户最新要求重构极简六步工作台并接入GSAP；63项前端、1440/390六步模拟回放与4组真实只读动效/权限/刷新通过。用户视觉终审和真实模型质量未签收；历史Bug不作为本轮新修复。
+      2026-11-12后续：删除独立补充与联网入口，补充资料统一输入框上传/粘贴；16项回归及桌面/390本地暂存、刷新、权限验证通过，未提交文件。 2026-11-12最新视觉反馈：教材和参考卷采用简洁卡片，桌面并排手机纵排，11项回归与真实浏览器检查通过；输入框补充逻辑不变。
+      2026-11-12：材料卡缩小，修复选中教材未显示封面，支持GSAP Flip牌堆循环；15项回归与6组真实浏览器验证通过，封面接口200，未改教材选择或发起模型。
+      2026-11-13：参考卷来源改GSAP牌堆及切换图标；11项回归、4组真实浏览器通过，切换不触发选择/上传且附件保留。本地Docker/PG恢复后会话GET200。
+      2026-11-13：修复处理未完成即进入设置；全局黑色线条遮罩与错误恢复；原排队任务因MQ/worker离线，恢复后本地SVG读取失败，已修复并完成原件零模型预处理。22前端、8后端、4浏览器状态回放通过；原FAILED未自动重试，旧AUTHOR/SOLVER整体readyz缺口保留。
+      2026-11-14：补齐打印复核UI/类型/投影，修跨任务预算、累计审计、材料路径、页图目录权限、PDF坐标顺序和留白格式。60版式+定向/真实隔离PG+23前端及桌面/390检查通过。首次真实UNKNOWN，第二次75682
+      tokens真实工具输出后渲染阻断，离线复用修改已机械PASS；最终视觉仍未通过，009 OPEN，未提交推送。 用量更正：多工具步骤累计为386076
+      tokens，75682仅最后一步；010已修复并回读同步。 2026-11-14最终：本交接参考Word打印闭环完成，实际两轮工具修复后机械/AI双PASS，网页下载哈希和WPS三页核对通过；71版式回归、构建和200行通过。本轮2039637
+      tokens含失败与合成测试。教学/全功能另验，不将整个DEV-25置DONE。
+      2026-11-18 修复卷面作答位置误报：同一真实候选通过新前置检查并组装25题联合复核，含原误报4题。PC教师刷新、重新读取及API/Worker就绪已核验。原任务仍PAUSED，无新增模型请求；真实复核、成卷和文件下载待验。
+      2026-11-18 教师 Word 预览修复：源卷大题与当前章节不一致时，独立只读入口生成完整当前初稿 Word。PC 教师原会话与无参考卷对照均实测下载和刷新通过，旧版本 409，WPS 核对首页和末页并记录字体警告。匹配源卷时的原位复用、含图样本和正式文件验收待补。
+      2026-11-18 定稿页可查看已有原卷与当前初稿，桌面教师 GET 200、切换和刷新通过；正式确认仍受版式检查门禁。修复原 Word 主部件类型读取阻断，真实源读取 103 个块并组装映射请求。未执行正式任务重试、模型调用、确认或发布。
+      2026-11-18 定稿页原卷可跳至当前初稿标注，桌面教师框选、退出和刷新恢复通过，原卷无可标注节点。修复同版 Word 重读的原表格行距浮动，6 次串行及 8 次并行 GET 指纹一致。两轮实际重建复用已冻结映射，最终版保留作文格、原评分表和学生栏，机械 PASS、视觉 PAUSED，Word/PDF 预览 200，零新增模型尝试。完整原位编辑、正式视觉复核和定稿仍待验收。
+      2026-11-17 试卷库PDF预览修复：后端试卷库接口原用octet-stream导致前端判非PDF；改为按扩展名返回application/pdf等MIME，前端增加%PDF-嗅探兜底；PC浏览器预览显示PDF.js第1/4页，后端3/3、前端1/1、构建与200行门禁通过。
+      2026-11-17 教材空卡片视觉：未选教材时改为与参考卷同构的封面牌堆（书本图标+教材库/选择教材），点击封面打开教材选择；PC1440 实测牌堆2层、按钮1、弹窗打开、溢出/控制台/失败请求0；新增1项前端测试、构建与200行门禁通过。
+      2026-11-16 出题页复核补修：修正饼图标签位置/对比（4个百分比均在切片内可见），增加 SVG 扇区高亮、标签放大、行/按钮悬停过渡；hover 复测 opacity=1、scale(1.18)、行背景变化；受影响测试9/9、构建、200行门禁通过，未触发计费。
+      2026-11-16 出题页按参考图改造：偏好按钮右置、AI建议饼图+可编辑风格行（名称/占比/增删/合计/添加）、具体要求、快速调整+发送、不限风格/采用建议、上一步/开始出题；移除旧长摘要与调整弹窗入口；新增3项组件测试，PC 1440 实测（溢出/控制台/失败请求0），构建与200行门禁通过，未触发计费动作；全量前端37项既有失败未新增。
+      2026-11-15 工作台UI简化：按用户要求删除顶栏“+新建试卷”与身份切换，保留右上角唯一历史入口；六步导航“操作与记录”改为…图标不再冒充历史；工作台固定教师视图并清理旧只读存储；新建试卷仍从历史侧栏进入；新增4项前端测试，真实浏览器1440/390验证无+、无角色下拉、历史唯一、溢出0/控制台0，构建通过；全量前端37项既有失败已用还原验证非本次引入。
+      2026-11-14 页眉页脚复核补修 P1/P2：考试说明改显式白名单（夹带答案/额外文字阻断、公开摘录≤12字符）；明确英文 Page…of… 静态页码在标题完整匹配时支持，修正错误提示/测试/报告不一致；新增 BUG-019/020，59 项回归 58 通过（1 既有基线失败）、定向 89 项 88 通过、200 行门禁通过；真实样卷产物字节未变。
+      2026-11-14 页眉页脚漏答案补修：复现英文/字母数字页脚答案可下载后，改为语言无关完整审计（section实际引用部件、文本/制表/换行/简单域/复杂域/缓存/对象；标题完整匹配+中英文页码框架+双栏PAGE/NUMPAGES白名单），打包后最终输出复验，未知即阻断且失败不保存；16项页眉页脚/域/对象/Worker负例与真实样卷回归通过；网页下载hash=服务端候选，WPS核对署名/第1/2页共6页及用户协助翻页的末页。限制：PDF/AI复核、定稿采用、复杂表格、身份体系、Notion待同步。
+      2026-11-14 原位换题返修R1-R4：保留区具名分类与旧答案剔除/阻断、页眉页脚与批注隐藏字安全边界；按题目角色原型继承原题段落/run局部格式并保持用户显式格式优先；接通命题人沿用/自定义/留空网页入口与受信API，冻结spec/plan/hash并在署名变化时作废旧Word；真实网页桌面/390三分支下载与只读禁用、刷新恢复，WPS卷头/页脚第1/2页及末页第5/6页共6页与第26/27题核对（用户协助翻页）；39项返修回归(1项既有基线失败)、68项定向回归(1项既有隔离失败)、前端8项与构建、行数门禁通过。限制：WPS无自动化翻页（已用户协助完成）、PDF/AI复核、定稿采用、复杂表格、身份体系、Notion待同步。
+      2026-11-14 原Word原位换题（Word-only）：新增 word_inplace_v1 契约与可信范围识别、卷头元数据保留、页脚嵌套NUMPAGES域、确定性包与Word-only任务分支（不转PDF/不做AI复核）；10项新测+定向回归+前端5项+build+行数门禁通过；真实网页桌面/390 POST生成并下载，下载哈希与服务端候选及离线确定性产物一致；WPS打开无修复提示，卷头/命题人/综合说明完整，页脚第1/2页共6页。限制：PDF、定稿采用、第3页整屏滚动与Notion同步未做。
+      2026-11-19 模板当前初稿与正式学生 Word 统一为原位渲染，视觉只报告实质问题。实际样卷在 PC Chrome 由教师本地重建，候选 Word/PDF 均返回 200，机械检查通过，Word 初稿、候选和刷新同 SHA-256，恢复原模板 12 磅，25 个题级分值齐全。WPS 抽查卷首和第 21 题，本轮零计费。正式采用、定稿、WPS 逐页与实打、真实套件下载或跨样卷未签收。前端构建通过。早先定向 18 项有 1 项旧版本断言失败，全量与新增视觉用例未运行。BUG-20261119-001 按覆盖范围修复，BUG-20261114-016 原始数学卷未复验，保留复发。
+    evidence_refs:
+    - acceptance-runs/floating-table-export-20261119/report.md
+    - progress/handoffs/DEV-25--floating-table-export-20261119.yaml
+    - acceptance-runs/scored-preview-integrity-20261119/report.md
+    - progress/handoffs/DEV-25--scored-preview-integrity-20261119.yaml
+    - acceptance-runs/teacher-confirm-preview-20261119/report.md
+    - progress/handoffs/DEV-25--teacher-confirm-preview-20261119.yaml
+    - acceptance-runs/template-canonical-word-20261118/report.md
+    - progress/handoffs/DEV-25--template-canonical-word-20261119.yaml
+    - acceptance-runs/final-grid-annotation-20261118/report.md
+    - progress/handoffs/DEV-25--final-grid-annotation-20261118.yaml
+    - acceptance-runs/final-reference-preview-20261118/report.md
+    - acceptance-runs/word-preview-open-20261118/report.md
+    - acceptance-runs/on-paper-response-20261118/report.md
+    - progress/handoffs/DEV-25--on-paper-response-20261118.yaml
+    - acceptance-runs/paper-only-20261118/report.md
+    - acceptance-runs/draft-diagram-integration-20261117/report.md
+    - progress/handoffs/DEV-25--draft-diagram-integration-20261117.yaml
+    - acceptance-runs/ascii-question-numbering-20261116/report.md
+    - progress/handoffs/DEV-25--ascii-question-numbering-20261116.yaml
+    - acceptance-runs/deferred-word-preview-20261116/report.md
+    - progress/handoffs/DEV-25--deferred-word-preview-20261116.yaml
+    - acceptance-runs/generation-style-ui-20261116/report.md
+    - acceptance-runs/workbench-ui-simplify-20261115/report.md
+    - acceptance-runs/word-header-footer-safety-20261114/followup/
+    - acceptance-runs/word-header-footer-safety-20261114/report.md
+    - acceptance-runs/word-inplace-repair-20261114/report.md
+    - progress/handoffs/DEV-25--preview-ui-cleanup-20261115.yaml
+    - progress/handoffs/DEV-25--word-cache-invalidation-20261115.yaml
+    - progress/handoffs/DEV-25--word-inplace-repair-20261114.yaml
+    - acceptance-runs/word-inplace-20261114/report.md
+    - acceptance-runs/word-inplace-20261114/change-impact.md
+    - progress/handoffs/DEV-25--word-inplace-replacement-20261114.yaml
+    - acceptance-runs/layout-review-final-20261114/report.md
+    - progress/handoffs/DEV-25--local-font-config-20261114.yaml
+    - progress/handoffs/DEV-25--layout-review-final-20261114.yaml
+    - acceptance-runs/layout-review-completion-20261114/report.md
+    - progress/handoffs/DEV-25--layout-review-completion-20261114.yaml
+    - acceptance-runs/layout-review-independent-20261114/report.md
+    - progress/handoffs/DEV-25--layout-review-independent-20261114.yaml
+    - acceptance-runs/blank-integrity-fix-20261113/report.md
+    - acceptance-runs/reference-print-live-20261113/report.md
+    - acceptance-runs/reference-print-only-20261113/report.md
+    - acceptance-runs/preview-recovery-20261113/report.md
+    - acceptance-runs/print-preview-download-20261113/report.md
+    - acceptance-runs/preparation-loading-20261113/report.md
+    - acceptance-runs/reference-source-stack-20261113/report.md
+    - acceptance-runs/textbook-cover-stack-20261112/report.md
+    - acceptance-runs/material-card-ratio-20261112/report.md
+    - acceptance-runs/material-cards-20261112/report.md
+    - acceptance-runs/composer-only-materials-20261112/report.md
+    - acceptance-runs/workbench-redesign-20261112/report.md
+    - acceptance-runs/six-step-authoring-20261112/report.md
+    - acceptance-runs/paper-setup-options-20261112/report.md
+    - acceptance-runs/final-annotations-20261112/report.md
+    - acceptance-runs/final-layout-resume-20261112/report.md
+    - acceptance-runs/workbench-dark-20261107/report.md
+    - acceptance-runs/draft-pdf-style-review-20261106/report.md
+    - acceptance-runs/draft-pdf-major-layout-20261106/report.md
+    - acceptance-runs/draft-first-final-verification-20261101/REPORT.md
+    - acceptance-runs/draft-answer-tree-fix-20261031/report.md
+    - acceptance-runs/draft-first-20261030/report.md
+    - acceptance-runs/draft-first-20261030/change-impact.md
+    - acceptance-runs/draft-first-20261030/test-plan.md
+    - acceptance-runs/draft-first-20261030/live-evidence.json
+    - acceptance-runs/draft-first-20261030/live-closure.json
+    - progress/handoffs/DEV-25--draft-first-p0p4-implementation-20261030.yaml
+    - acceptance-runs/real-paper-browser-20261101/REPORT.md
+    - acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+    - progress/handoffs/DEV-25--reference-layout-production-20261102.yaml
+    - acceptance-runs/new-session-entry-20261102/REPORT.md
+    - acceptance-runs/new-session-entry-20261102/change-impact.md
+    - docs/plans/2026-11-02-reference-layout-new-entry-handoff.md
+    - acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+    - acceptance-runs/header-font-diagnosis-20261105/report.md
+    - acceptance-runs/finalize-ui-20261105/report.md
+    - acceptance-runs/preview-color-20261106/report.md
+  DEV-24:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    bug_ids:
+    - BUG-20261029-001
+    - BUG-20261029-002
+    - BUG-20261029-003
+    - BUG-20261029-004
+    - BUG-20261029-005
+    - BUG-20261029-006
+    review_note: 独立应用签收未完成，工程任务保留IN_PROGRESS； 用户批准主要版式保留；当前真实英语卷19单元61题100分完成，9页学生Word/PDF和7页教师听力稿可下载；浏览器实际下载字节一致，PDF机械检查PASS。教学/答案/发布仍REVIEW，390断点及全量套件未测；旧candidate实时预览仍含历史组件，最终成卷独立过滤分析附录。未提交或推送。
+    evidence_refs:
+    - acceptance-runs/dev24-major-layout-20261029/report.md
+    - acceptance-runs/dev24-restart-20261029/report.md
+    - acceptance-runs/dev24-paper-20261029/report.md
+  DEV-23:
+    status: IN_PROGRESS
+    work_type: MIGRATION
+    review_note: 2026-10-29用户要求走dsh后，settings.agent_engine默认改为deepseek_harness（ZHIJUAN_AGENT_ENGINE=hermes为显式回滚），QuestionService.get_adapter()默认返回DshAgentAdapter。真实dsh取证：(1)solver工厂运行dsh-factory-solver-1793209715
+      SUCCEEDED/derived_answer="4"/11898 tokens；(2)author工厂运行dsh-author-1793209895
+      SUCCEEDED/public+private/11098 tokens（首次因测试模板漏scoring_mode失败，补后通过）；(3)用户指定DOCX/PDF由模型调用工具读取，与本地真值一致；(4)取消返回CANCELLED/DSH_CANCELLED。修正：api_key回退DEEPSEEK_API_KEY、usage归一化、只取text块、剥离围栏、max-tokens判failed、Messages端点anthropic、_wait认adapter.cancel。planner/parser真实运行、整卷成卷、浏览器逐页与Office写转换未做。
+    evidence_refs:
+    - docs/decisions/2026-10-28-DSH-migration.md
+    - docs/plans/2026-10-28-DSH-migration-status.md
+    - acceptance-runs/dev23-dsh-migration-20261028/report.md
+    - tests/test_dsh_adapter.py
+  DEV-22:
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20261030-004
+    - BUG-20261028-019
+    - BUG-20261030-001
+    - BUG-20261030-002
+    review_note: 独立AI语义复核已按新增方案实现；真实合成场景理解/复核FAIL/修复/复核PASS/确认通过，27项定向及4项隔离数据库测试通过。实际附件图片输入、API/Worker部署及整卷未验收；默认预算延后。
+      2026-10-30移除程序范围预填，新增scope_prefill合同与提示词，真实图文范围调用和教师浏览器预填验证通过；完整图文读取/独立签收仍待完成。
+      用户指出提示词样例污染，已移除生产提示词中的特定课次和单元例子，改为来源限定通用规则；15项离线回归及18个subtests通过，真实多场景模型泛化未测。
+      2026-10-30补齐需求阶段转圈/分块/耗时/最近进展与终态断连提示；14后端11前端及浏览器通过。原任务PAUSED分值冲突未解决，不重发。
+    evidence_refs:
+    - acceptance-runs/requirements-activity-20261030/report.md
+    - acceptance-runs/dev22-requirements/report.md
+    - acceptance-runs/dev22-requirements/browser-report.json
+    - acceptance-runs/dev22-requirements/change-impact.md
+    - acceptance-runs/dev22-semantic-review-20261028/report.md
+    - acceptance-runs/ai-scope-prefill-20261030/report.md
+    - acceptance-runs/scope-prompt-generalization-20261030/report.md
+  DEV-21:
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20261024-002
+    - BUG-20261024-003
+    - BUG-20261024-004
+    - BUG-20261021-003
+    - BUG-20261024-005
+    - BUG-20261027-002
+    - BUG-20261027-003
+    - BUG-20261027-004
+    - BUG-20261027-005
+    - BUG-20261027-006
+    - BUG-20261027-007
+    - BUG-20261027-008
+    - BUG-20261027-009
+    - BUG-20261027-010
+    - BUG-20261027-011
+    review_note: 2026-10-27：主区收敛、补齐失败一键重试、云南单选升版均已落地并实测。升版生成 24 个 single_choice、 第28题三段任务、28/28
+      REVIEW（31 次调用/565,951 tokens）；整卷渲染因材料组组件错位与 CJK 宽度超框被拒 （BUG-20261027-005），文件未登记、旧文件
+      STALE，候选 PDF 仅为未验证证据。不得宣称交付或通过。 另修复附件用途默认规则与空结构提示（BUG-20261027-006）、上游流终止文案（BUG-20261027-007）；
+      会话 34f47b95 与 54d2fb1a 均已重试成功得到结构；确认表单已自动预填（仅剩地区与页数核对）， 流程入口收敛为一个按钮（BUG-20261027-008）；页数核对自动确认、导轨按钮按步骤出现（BUG-20261027-009）。
+      教材改为手动选择（BUG-20261027-011），册次短名/全名匹配已修（BUG-20261027-010）。后续出卷/验收仍未完成。
+    evidence_refs:
+    - acceptance-runs/dev21-ui-convergence-20261027/README.md
+    - acceptance-runs/dev21-revision-20261027/README.md
+    - acceptance-runs/dev21-revision-20261027/execution-20261027.json
+    - acceptance-runs/dev21-upload-purpose-20261027/README.md
+    - acceptance-runs/dev21-upload-purpose-20261027/retry-terminal-stream.json
+    - progress/handoffs/DEV-21--20261027-ui-convergence-and-retry.yaml
+  DEV-20:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 2026-10-23已实现并加载API/Web：排队中断、运行中待确认及GET终态核对、已提交文字和补充材料修订、参考模板用途切换与显式重新解析；37后端+18前端测试/build/200行通过，隔离真实页面1280/390通过。用户原会话v2/原任务QUEUED保持，未发真实模型调用；Worker/Scheduler未重启，真实上游中断及新学生文件端到端待验收。
+    evidence_refs:
+    - acceptance-runs/material-interrupt-refresh-20261119/report.md
+    - acceptance-runs/dev20-interrupt-edit-20261023/report.md
+    - acceptance-runs/dev20-interrupt-edit-20261023/final-targeted-tests.log
+    - acceptance-runs/dev20-interrupt-edit-20261023/frontend-tests.log
+    - acceptance-runs/dev20-interrupt-edit-20261023/database-verification.json
+    - acceptance-runs/dev20-interrupt-edit-20261023/deployment-verification.json
+  DEV-19:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 本地试卷跨来源按年份、学科、地区筛选，首页按需选卷与上传共用待发送流程，桌面窄屏已验证。完整生成与导出未测。
+    evidence_refs:
+    - acceptance-runs/dev19-library-facets-20261106/report.md
+    - acceptance-runs/dev19-local-library-20261106/report.md
+  DEV-18:
+    status: NOT_STARTED
+    work_type: FEATURE
+    review_note: 2026-10-23按用户要求仅加入待开发功能。范围为文字/图片/DOCX/PDF要求、缺失信息追问、题型分值难度版式确认及学生Word/PDF生成与真实页面预览下载验收；尚未实施或验收。
+    evidence_refs: []
   M0-04:
     previous_completion_claim:
       status: DONE
@@ -297,3 +628,484 @@ tasks:
     - acceptance-runs/m2-04/review-stream-20260925-001/tests.log
     - acceptance-runs/m2-04/live-stream-20260925-002/report.md
     - acceptance-runs/m2-04/live-stream-20260925-002/live-evidence.json
+  DEV-05:
+    status: IN_PROGRESS
+    reviewed_at: '2026-09-29T11:42:00+08:00'
+    review_note: 前端全面重构为现代AI工作台（四步向导+固定摘要+多端适配），消除默认PASS与假数据，真实浏览器全流程核验通过，单文件≤200行达标。因未配置Notion
+      MCP，Bug记录保留待同步。
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20260929-002
+    - BUG-20260929-003
+    evidence_refs:
+    - acceptance-runs/dev-05/report.md
+    - acceptance-runs/dev-05/dev-structure/report.json
+  DEV-06:
+    status: DONE
+    completed_by: Codex
+    completed_at: '2026-09-29T22:14:09+08:00'
+    review_note: 本地只读试卷资料页面完成；验证现有10条记录的筛选、PDF预览与窄屏布局，未执行新采集。
+    evidence_refs:
+    - acceptance-runs/paper-viewer-20260929/report.md
+  DEV-07:
+    status: DONE
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20260929-004
+    completed_by: Codex
+    completed_at: '2026-09-29T22:39:45+08:00'
+    review_note: 本机API恢复；托管进程取消热重载，前端超时显示失败与重试，桌面/窄屏和故障模拟通过。Bug已同步Notion并回读。
+    evidence_refs:
+    - acceptance-runs/dev-07/report.md
+  DEV-08:
+    status: IN_PROGRESS
+    review_note: 2026-10-05用户调整范围：前后端参考卷检索暂停，完整上传经确认必填，可选additional_prompt最多4000并持久冻结。两个GPT-6.1-Sol
+      high实现、GPT-6-Astra high独立11项限定范围通过；695项Python与86项前端、构建、200行门禁通过。新证据在upload-required-20261005；原真实生成失败保留历史，完整教学成卷与正式发布仍未签收，任务保持IN_PROGRESS。
+      2026-10-07仅优化上传选择卡片，原处理与必填校验保持；构建/7相邻回归通过，新桌面390视觉证据单独记录。 2026-10-09按新计划接续AI全文解析和试卷式编辑，Luna
+      high实现、Astra独立验收；当前物理源与部分页面定向通过，两次真实解析失败保留，整体继续IN_PROGRESS。
+    evidence_refs:
+    - acceptance-runs/dev-08/template-url-base-20261009/report.md
+    - acceptance-runs/dev-08/parse-progress-polling-20261009/report.md
+    - acceptance-runs/dev-08/optional-scope-preview-20261009/report.md
+    - acceptance-runs/dev-08/upload-picker-ui-20261007/astra/final-report.md
+    - acceptance-runs/dev-08/upload-picker-ui-20261007/report.md
+    - acceptance-runs/dev-08/upload-picker-ui-20261007/frontend/report.md
+    - acceptance-runs/dev-08/upload-required-20261005/astra/final-report.md
+    - acceptance-runs/dev-08/upload-required-20261005/report.md
+    - acceptance-runs/dev-08/upload-required-20261005/quality-final-r2/report.json
+    - acceptance-runs/dev-08/upload-required-20261005/backend/report.md
+    - acceptance-runs/dev-08/upload-required-20261005/frontend/report.md
+    - acceptance-runs/dev-08/upload-required-20261005/runtime-deployed.json
+    - acceptance-runs/dev-08/review-20261005/report.md
+    - acceptance-runs/dev-08/review-20261005/astra/final-report.md
+    - acceptance-runs/dev-08/review-20261005/quality-final-r2/report.json
+    - acceptance-runs/dev-08/review-20261005/frontend/final-verification.md
+    - acceptance-runs/dev-08/astra/api-template-checks-r2.json
+    - acceptance-runs/dev-08/astra/ui-structure-confirm-v4-and-spec.json
+  DEV-09:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    bug_ids:
+    - BUG-20261108-001
+    - BUG-20261107-003
+    - BUG-20261106-004
+    - BUG-20261014-004
+    - BUG-20261014-001
+    - BUG-20261014-002
+    - BUG-20261014-003
+    - BUG-20261013-006
+    - BUG-20261013-001
+    - BUG-20261013-002
+    - BUG-20261011-001
+    - BUG-20261011-002
+    - BUG-20261012-001
+    - BUG-20261012-002
+    - BUG-20261012-003
+    - BUG-20261012-004
+    - BUG-20261012-005
+    - BUG-20261012-006
+    - BUG-20261012-007
+    - BUG-20261014-005
+    - BUG-20261014-006
+    - BUG-20261014-007
+    review_note: 2026-10-14本次纠错4实际完整出卷完成：23题100分40分钟，DOCX/PDF页面预览下载与重启刷新通过；006/007版控修订、整体REVIEW、UNKNOWN费用保留。BUG005-007同步回读完成。本任务其他历史会话/正式审批范围未完成，DEV-09仍IN_PROGRESS。以下为历史检查点（后续已更新的等待授权/未生成描述不代表本次最终状态）：
+      新补齐已成功；正常规划阶段混淆已修并重启，但后续上游958UNKNOWN无蓝图，等待明确新普通规划许可。 2026-10-14页面实操纠错4；范围/标题/UNKNOWN分类已修并重启，首个补齐缺terminal且955UNKNOWN无可恢复输出，等待用户明确新调用许可；整卷未生成。
+      2026-10-13新增AI规划补齐未知模板字段，57项定向及5项隔离PG通过；尚未重载运行服务、浏览器与真实模型未验证。 2026-10-13用户要求停止测试并注释review_items拒绝，已修改，最终版本未测；此前guidance禁用方案证据过期。
+      2026-10-12：当前独立会话spec revision1/模板确认/真实规划接通，后台自动准入19组76题120分生成；已保存7题REVIEW，第4组中转502结果未知，913UNKNOWN费用未结，RECONCILING且不重发。格式包装、旧upload修正版本、author空材料组及SSE恢复已修并限定验证。API/worker/scheduler已重载，current与其他三会话指纹未变。完整76题及4个真实成卷文件未验收，另批付费授权待答复；DEV-09保持IN_PROGRESS。
+      2026-11-06修复待发附件读取失败缺乏可恢复提示，桌面窄屏及真实API拒绝路径已验证。
+    evidence_refs:
+    - acceptance-runs/workbench-hover-20261108/report.md
+    - acceptance-runs/workbench-entry-20261107/report.md
+    - acceptance-runs/send-material-feedback-20261106/report.md
+    - acceptance-runs/full-paper-page-20261013/report.md
+    - acceptance-runs/full-paper-page-20261013/checkpoint.md
+    - acceptance-runs/planner-completion-20261013/report.md
+    - docs/decisions/DEV-033-planner-template-completion.md
+    - acceptance-runs/workbench-guidance-20261013/report.md
+    - docs/decisions/DEV-032-template-review-advisory.md
+    - acceptance-runs/conversational-workbench-20261010/ui-handoff.md
+    - acceptance-runs/conversational-workbench-20261010/change-impact.md
+    - acceptance-runs/conversational-workbench-20261010/development-handoff.md
+    - progress/handoffs/DEV-09--workbench-luna-20261010.yaml
+    - progress/generated/bug-search/DEV-09.json
+    - acceptance-runs/workbench-kind-fix-20261011/report.md
+    - progress/bugs/BUG-20261011-001.yaml
+    - progress/handoffs/DEV-09--workbench-kind-fix-closeout-20261011.yaml
+    - acceptance-runs/workbench-kind-fix-20261011/astra-review.md
+    - acceptance-runs/workbench-kind-fix-20261011/readback.json
+    - acceptance-runs/workbench-kind-fix-20261011/recovery.json
+    - progress/bugs/BUG-20261011-002.yaml
+    - acceptance-runs/workbench-stream-feedback-20261011/report.md
+    - acceptance-runs/workbench-stream-feedback-20261011/live-result.json
+    - acceptance-runs/workbench-stream-feedback-20261011/astra-review.md
+    - acceptance-runs/workbench-preview-20261012/report.md
+    - acceptance-runs/workbench-preview-20261012/runtime.json
+    - acceptance-runs/workbench-preview-20261012/change-impact.md
+    - acceptance-runs/workbench-preview-20261012/astra-review.md
+    - progress/handoffs/DEV-09--workbench-preview-closeout-20261012.yaml
+    - acceptance-runs/workbench-full-flow-20261012/report.md
+    - acceptance-runs/workbench-full-flow-20261012/astra-review.md
+    - acceptance-runs/workbench-full-flow-20261012/live-reconciling-checkpoint.json
+    - acceptance-runs/workbench-full-flow-20261012/notion-readback.json
+  DEV-10:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 2026-10-11 GPT Responses单次集成探针completed且真实usage入账。严格锁commit/hash的Hermes
+      no-replay镜像overlay已部署；base e9493e15、patch 11f11e0d、新镜像a89cdbbe，三角色stream重试0/primary
+      recovery false且uid10001可读，无额外model call。ReadTimeout/ReadError/RemoteProtocolError
+      fake均只POST一次，关flag保留正常stream重试；solver出站Role到proxy.prepare fake通过。Astra本次GPT迁移限定复核PASS；已通过原生handoff工具补齐最终现场快照，任务保持IN_PROGRESS，不代表整体业务已签收。
+      2026-11-05：用户批准调用账本统一PG、不恢复SQLite历史；87项专项通过，运行时READY；浏览器与旧协议全量回归缺口保留。
+    evidence_refs:
+    - acceptance-runs/gpt-all-roles-20261011/report.md
+    - acceptance-runs/gpt-all-roles-20261011/change-impact.md
+    - progress/handoffs/DEV-10--gpt-all-roles-20261011.yaml
+    - acceptance-runs/gpt-all-roles-20261011/runtime.json
+    - acceptance-runs/gpt-all-roles-20261011/integrated-probe.json
+    - acceptance-runs/gpt-all-roles-20261011/runtime-patch.json
+    - tests/test_gpt_business_run_contract.py
+    - tests/test_hermes_model_replay_overlay.py
+    - tests/test_solver_gateway_proxy_prepare.py
+    - infra/hermes-solver/apply_gpt_responses_no_replay.py
+    - acceptance-runs/gpt-all-roles-20261011/astra-review.md
+    - progress/handoffs/DEV-10--gpt-all-roles-closeout-20261011.yaml
+    - acceptance-runs/postgres-ledger-20261105/report.md
+    bug_ids:
+    - BUG-20261105-002
+  DEV-11:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    bug_ids:
+    - BUG-20261016-002
+    - BUG-20261016-001
+    - BUG-20261015-005
+    - BUG-20261014-008
+    - BUG-20261015-003
+    - BUG-20261015-004
+    - BUG-20261018-001
+    - BUG-20261018-002
+    - BUG-20261018-003
+    - BUG-20261018-004
+    - BUG-20261018-005
+    - BUG-20261018-006
+    - BUG-20261018-007
+    - BUG-20261018-008
+    - BUG-20261018-009
+    - BUG-20261018-010
+    - BUG-20261018-011
+    - BUG-20261018-012
+    - BUG-20261018-015
+    - BUG-20261018-016
+    - BUG-20261019-001
+    - BUG-20261019-002
+    - BUG-20261019-003
+    - BUG-20261019-004
+    - BUG-20261019-005
+    - BUG-20261019-006
+    - BUG-20261019-007
+    - BUG-20261019-008
+    - BUG-20261019-009
+    - BUG-20261019-010
+    - BUG-20261020-001
+    - BUG-20261020-002
+    - BUG-20261020-003
+    - BUG-20261020-004
+    - BUG-20261020-005
+    - BUG-20261020-006
+    - BUG-20261020-007
+    - BUG-20261020-008
+    - BUG-20261020-009
+    - BUG-20261020-010
+    - BUG-20261020-011
+    - BUG-20261020-012
+    - BUG-20261020-013
+    - BUG-20261020-014
+    - BUG-20261020-015
+    - BUG-20261020-016
+    - BUG-20261020-017
+    - BUG-20261020-018
+    review_note: 2026-10-20本轮最终开发验证：真实Hermes+gpt-6.1-sol已采纳structure4/profile2（134组件29编号6图），正常页面确认/规划/学生生成job052完成12单元26小问；只重试slot003保留11好题与旧费用。源文字占高、作答线、图题/选项和纯表头/小表分页已修，当前teacher网页v52已生成并实测Word/PDF各3页预览、下载和刷新，文件hash=后端=report、实际PDF与逐页QA像素0差。原PDF门禁PASS但整体REVIEW/acceptedfalse，答案/盲解NOT_RUN、26题待复核；BUG002仍OPEN（第9题图文语境来自原模型public，非映图交换），90%/正式视觉按用户另会话验收。旧f35/1025及原slot003未知费保留，tokensnull/known228654/PARTIAL_UNKNOWN。未提交推送或发布。以下为保留历史检查点，旧未测/未生成措辞不代表本轮现状：2026-10-20上游诊断：用户usage截图只见744token小调用；补齐HTTP诊断后独立schema探针上游completed/1485tokens，发现本轮新增白名单误拒合法扩展事件并修正。六张合成图约248KB独立Hermes探针完整成功2964tokens，证明当前模型/同schema/六图链路可用。原f35/1025的旧响应未保留、费用UNKNOWN继续对账，未重放；具体旧根因不能追溯，v2真实采纳/新学生卷/视觉验收仍未完成。用户要求先模型验证，本轮未操作页面。此前：2026-10-20续接：三开发子代理已补齐v2运行前准入证据、严格对账和编号提示，旧6dead任务业务FAILED但费用pending_unknown；网页实际模型已切gpt-6.1-sol，真实微型Hermes诊断completed并报告744tokens。新大语义f35c77ff响应流协议异常停RECONCILING，1025费用未知保留不重发；已修SSE继续drain/安全投影并离线通过。v2仍未采纳，尚无修正后新卷。最终验收按用户要求另开会话，保持IN_PROGRESS。此前：2026-10-20：真实网页Hermes学生卷已出，joba25e7f32-d3d9-40c8-9083-a9ebee2ea449
+      COMPLETED，12单元26小问，3页A3双栏/6图，Word与PDF页面预览下载已实测。所有候选仅public；未生成答案/盲解。机械PDF门禁PASS，但Astra逐页视觉FAIL：阅读顺序、表格语义、题号仍有明显问题，BUG20261020-002
+      OPEN，未达到90%且不签APP-E2E。按用户先看实际效果的要求交付明确标注样卷，副本与后端文件SHA一致。此前：2026-10-18当前：网页新会话90d500d0-2e7a-54d9-b98a-9e1150918887解析与两次repair完成，最终任务42914643-a15b-4e93-a063-d26d01d3990e
+      COMPLETED；Astra复核6学生图、xml-p141 A3横向双栏、公开atom完整闭包通过，刷新页面DRAFT_ONLY_READY保持。原xml-p2年级学科合并标题行仍unresolved，教材范围总分时长未确认，最终学生卷与90%排版未验收。旧UNKNOWN保留。2026-10-18续跑：用户批准本地预算代理200MB及继续GPT调用不限费用；网页新会话90d500d0-2e7a-54d9-b98a-9e1150918887新解析实际收到8图并完成。首次repair已正确补齐4拼音图与xml-p141分节，但q19稀疏表格闭包失败；第二次repair42914643-a15b-4e93-a063-d26d01d3990e携带受信精确诊断正在运行。旧3条RECONCILING保留；没有生成答案或最终学生卷。此前：2026-10-18最新：用户明确授权当前原卷持续修复；授权按template/session/source_revision限定，其他来源默认一次，每次仍显式页面提交单call且未知不重发。首次受限repair已completed但漏5图被拒绝，当前第2次repair
+      f095e993-4e1d-4102-8132-247972f7c639正在真实Hermes运行。学生卷尚未生成，APP-E2E/90%排版未验收。此前记录：2026-10-18：student_only/Hermes学生角色及native公开成卷实现、离线与构建已通过；真实网页上传解析已执行，首次本地图片分类失败已修，第二次真实Hermes完成但选择器不合法，未成卷，正修复合同。用户明确沿用现有Hermes+GPT中转。实际失败状态和同名附件错配已修并页面复验；最终Word/PDF、90%以上版式和APP-E2E尚未通过。此前记录：2026-10-16最新范围：先只生成学生Word/PDF，答案是后续独立付费功能，不自动预生成。已核查当前author/candidate仍强制private.answers并调用solver/reviewer，须新增public-only草稿模式，未执行答案检查保持NOT_RUN；本轮仅更新需求与决策，尚未修改该命题流程或支付功能。此前记录：2026-10-16最新纠偏：最终只认网页经Hermes真实成卷，人工样卷不计交付。本轮完成四库/native接入前实际兼容验证；MinerU可辅助合并表，Docling存在答题框退化，Paddle资源阻止，Typst仅PDF；当前题面/资产/版式合同不兼容已实证。仅已验证字体规则修复进入后端代码，真实配置函数渲染三页与参考一致；完整生产接线仍待实施。此前记录：2026-10-16本轮：四库隔离安装/轻冒烟已完成；三年级Word原生回填开发测试卷v6经gpt-6-astra单样卷人工清单94/100，非生产命题或APP-E2E；P0未知默认修复已重启API实证，native裁字/格式污染/分页缺陷已修。原件限定、生产提供商偏差、正式页面生成/盲解及Notion同步仍待闭环。此前记录：2026-10-15最新：用户指定PaddleOCR/Docling/Typst/MinerU四库先安装逐个试，Java/Maven/docx4j已排除；后端恢复READY，内存11GB现象未定位，交接见four-library-test-handoff。本次没有继续安装或推理。此前记录：2026-10-15已移除坐标/逐区域校正及重复内部诊断，修复DOCX文字重复元素，定向测试与浏览器局部通过；自动保真成卷仍未闭环。本轮报告见reference-layout-20261015-simple-flow。此前记录：2026-10-14晚接手后完成：raw/filtered
+      OCR合并（q12/q13块恢复，图14行59→92）、句尾截断修复（framePr超宽丢弃根因，宽度上限字号）、prepare kind/SSE修复经重启+真实浏览器复验（重试job
+      COMPLETED，候选98/92/31区域，页序建议含约第12题，教师私有预览q12块与句尾在位）。整体仍IN_PROGRESS：三格式样本、23题按区填入、锁定成卷、最终纸型（用户稍后确认）未完成，版式不称验收通过。Notion同步缺口保留。
+    evidence_refs:
+    - acceptance-runs/dev11-real-v2-continuation-20261020/report.md
+    - acceptance-runs/dev11-real-v2-continuation-20261020/final-delivery-audit.json
+    - acceptance-runs/dev11-source-lineboxes-20261020/report.md
+    - acceptance-runs/dev11-native-pagination-20261020/report.md
+    - acceptance-runs/dev11-real-v2-continuation-20261020/browser-report.md
+    - acceptance-runs/dev11-upstream-diagnosis-20261020/report.md
+    - acceptance-runs/dev11-development-continuation-20261020/report.md
+    - acceptance-runs/dev11-student-paper-20261019/report.md
+    - acceptance-runs/dev11-missing-image-repair-20261018/report.md
+    - acceptance-runs/dev11-budget-body-limit-20261018/report.md
+    - acceptance-runs/dev11-native-restart-20261018/report.md
+    - acceptance-runs/dev11-page-generation-20261018/report.md
+    - acceptance-runs/backend-layout-feasibility-20261016/report.md
+    - acceptance-runs/native-word-20261016/astra-layout-review.md
+    - acceptance-runs/four-library-20261015/report.md
+    - docs/plans/2026-10-15-four-library-test-handoff.md
+    - acceptance-runs/runtime-restart-20261015-handoff/report.md
+    - acceptance-runs/reference-layout-20261015-simple-flow/report.md
+    - docs/plans/2026-10-14-reference-layout-handoff.md
+    - docs/plans/2026-10-14-reference-layout-fidelity.md
+    - acceptance-runs/reference-layout-20261014/fix-20261014-ocrmerge/validation-summary.json
+    - acceptance-runs/reference-layout-20261014-verify-retry/report.md
+    - acceptance-runs/reference-layout-20261014-word-sample/validation-summary.json
+  DEV-12:
+    bug_ids:
+    - BUG-20261030-003
+    - BUG-20261023-002
+    - BUG-20261023-003
+    - BUG-20261023-004
+    - BUG-20261023-005
+    - BUG-20261023-006
+    - BUG-20261023-007
+    - BUG-20261024-001
+    - BUG-20261020-019
+    - BUG-20261020-020
+    - BUG-20261020-021
+    - BUG-20261020-022
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 2026-10-24多样卷独立验证：六组首次结构完成1/6，迭代后五组解析完成，八年级数学上游partial保留UNKNOWN未重发。页码、材料关联、科学图形规则、选项空格、多分节及状态文件名已修复并回读Notion；最终学生卷与95%目标未通过，继续IN_PROGRESS。2026-10-21化学DOCX的WMF/VML预处理缺陷BUG20261021-001已修复并真实网页复验：同原件6页40处图引用/全部10WMF保留，current会话61be的v5新任务5739858e完成结构提取；原f732失败记录保留。原生保真/完整图片理解仍受旧对象和多图能力限制，明确STRUCTURE_ONLY/REVIEW/null
+      native且无DRAFT凭证，不冒充图语义/排版验收。37源/26能力及root守卫回归、独立24项、构建/200行通过；Notion回读同步已完成。以下混合上传结果仍有效。2026-10-21混合上传开发和当前teacher实测已完成：PDF/Word主卷与补充图片按用途隔离，非0主件/冷恢复/预览/原文查重及当前辅助上下文接齐；76后端与32前端+9用途投影回归通过（重叠不累计），最终构建和200行PASS，独立review无未修阻断。root真实IAB
+      [PNG,PDF]主索引1混传解析COMPLETED，主来源1页2题且不含范围图；无新附件/无@消息正确读取辅助章节、排除条件和校验词，重新打开持久化/console通过，6
+      API非法用途422且无任务/文件。BUG019-022已FIXED并Notion回读同步。task保持IN_PROGRESS仅待用户另会话最终应用/整卷验收；不签整体APP-E2E或90%，没有新卷/答案/盲解/发布/旧run重发。旧4条RECONCILING保留，无提交推送；未向用户原Chrome会话提交内容，其本地未发送草稿受HMR影响未核实。此前@功能证据仍保留，旧极简DOCX结构失败不是此次PDF混传结果。
+      2026-10-30补齐DOC粘贴/选择/用途/发送前端白名单，15前端17后端及构建通过，浏览器事件和真实OLE2文字转换验证；不等于用户原生复制或模型整卷验收。
+    evidence_refs:
+    - acceptance-runs/vml-fallback-20261110/report.md
+    - acceptance-runs/doc-clipboard-20261030/report.md
+    - acceptance-runs/dev12-multi-paper-20261023/report.md
+    - acceptance-runs/dev12-file-mentions-20261020/browser-report.md
+    - acceptance-runs/dev12-file-mentions-20261020/backend-tests.log
+    - acceptance-runs/dev12-file-mentions-20261020/prefix-query-after.log
+    - acceptance-runs/dev12-file-mentions-20261020/root-send-tests.log
+    - acceptance-runs/dev12-file-mentions-20261020/review.md
+    - acceptance-runs/dev12-mixed-upload-20261020/browser-report.md
+    - acceptance-runs/dev12-mixed-upload-20261020/backend-tests.log
+    - acceptance-runs/dev12-mixed-upload-20261020/frontend-tests.log
+    - acceptance-runs/dev12-mixed-upload-20261020/review.md
+    - acceptance-runs/dev12-mixed-upload-20261020/final-report.json
+    - acceptance-runs/dev12-wmf-repair-20261021/final-report.json
+    - acceptance-runs/dev12-wmf-repair-20261021/browser-report.md
+    - acceptance-runs/dev12-paste-files-20261023/report.md
+  DEV-13:
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    review_note: 2026-10-23队列离线问题复发BUG-20261021-002：任务未开始、无run、outbox未派发，用户已取消。已补后台可用性投影/准入503/静态阻塞和终态优先，27后端+19前端/build/200行及真实页面通过。后台服务仍离线，不恢复已取消任务，保持IN_PROGRESS/REOPENED。
+      同日用户明确授权重启后，原local Worker/Scheduler已恢复，真实READY/消费者1；用户取消任务、旧RECONCILING及账本计数保持。Bug002当前恢复范围FIXED，注销来源和长期守护仍属后续运维边界。
+    evidence_refs:
+    - acceptance-runs/dev13-completion-progress-20261021/report.md
+    - acceptance-runs/dev12-chat-ui-progress-20261021/browser-report.md
+    - acceptance-runs/dev12-chat-ui-progress-20261021/final-frontend-tests.log
+    - acceptance-runs/dev12-chat-ui-progress-20261021/final-backend-tests.log
+    - acceptance-runs/dev12-chat-ui-progress-20261021/closeout-review.md
+    - acceptance-runs/dev12-chat-ui-progress-20261021/closeout-applied.json
+    - acceptance-runs/dev12-chat-ui-progress-20261021/notion-sync-readback.json
+    - acceptance-runs/dev13-queue-offline-20261023/report.md
+    - acceptance-runs/dev13-queue-offline-20261023/backend-tests-final.log
+    - acceptance-runs/dev13-queue-offline-20261023/frontend-tests-final.log
+    - acceptance-runs/dev13-queue-offline-20261023/admission-rejection.json
+    - acceptance-runs/dev13-backend-restart-20261023/report.md
+    bug_ids:
+    - BUG-20261021-002
+    - BUG-20261021-003
+    - BUG-20261021-004
+    - BUG-20261021-006
+  DEV-14:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 2026-10-21用户纠正后移除教材手填，已按学科年级自动在对话卡加载封面，点选自动名称/册次/ID，提供版本筛选/已选封面/更换。真实教师页未填教材册次自动19本、人教上册筛选2本、点新教材及空册次带出上册、表单值保持/继续可用，console
+      error空。前端10与构建/200行通过，当前无新模型生成，原会话v3/COMPLETED task不变；旧文本+弹窗报告仅历史检查点。BUG005沿同ID追加，最终产品另会话验收/390px按用户要求未重复，task
+      IN_PROGRESS。 2026-10-30接入3258条快照（可见1757），新增六级分类及点击查看目录/选用，前端10项后端8项及构建通过，真实教师桌面/582窄屏已验证；无出卷调用。
+      2026-10-30教材选择移至主流程第一阶段，第二阶段共享ID并显示摘要和返回修改；按会话恢复浏览器草稿；14项前端及构建通过，真实教师往返和刷新已验证。仍为单教材，未改上传AI合同。
+      2026-10-30多教材勾选底层解析已新增，9项离线测试通过；多选UI、保存协议及AI/规划/出题链路尚未接入，不能称多教材功能完成。 2026-10-30后续完成多教材UI、服务端版本化保存、完整JSON至需求/确认/Spec/规划/出题；48项后端与14子测试、13项前端及构建通过，真实API和教师/审核员桌面/582窄屏已验。此前仅底层未接入说明已过期。未作真实模型整卷与独立签收，任务保持IN_PROGRESS。
+      2026-11-06新增按同一搜索结果批量添加整册，本地Chrome桌面和窄屏实际保存、缩小章节范围、追加及刷新均通过。 2026-11-06中考、高考统编语文模板一键选册，已用独立会话验证两种视口及刷新恢复。
+      2026-11-10 三阶段九科共 27 个模板，真实保存与章节回读通过。
+    evidence_refs:
+    - acceptance-runs/exam-presets-20261110/report.md
+    - acceptance-runs/dev14-exam-presets-20261106/report.md
+    - acceptance-runs/dev14-batch-books-20261106/report.md
+    - acceptance-runs/dev14-inline-textbooks-20261021/report.md
+    - acceptance-runs/dev14-textbook-covers-20261021/report.md
+    - acceptance-runs/dev14-textbook-covers-20261021/tests.log
+    - acceptance-runs/dev14-textbook-covers-20261021/backend-compatibility.log
+    - acceptance-runs/dev14-catalogue-integration-20261030/report.md
+    - acceptance-runs/dev14-first-step-textbook-20261030/report.md
+    - acceptance-runs/multi-textbook-foundation-20261030/report.md
+    - acceptance-runs/multi-textbook-integration-20261030/report.md
+    bug_ids:
+    - BUG-20261021-005
+  DEV-15:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 目标省市改复用目录的两级下拉，换省清空城市，已有完整省市回显，读失败重试；仅新增交互不放宽地区校验。真实IAB教师浙江/杭州→江西/清空→上饶验证，不完整继续禁用，完整继续可用、教材/其他值保持、console无error。前端14项、后端地区兼容定向及构建/200行通过，无生成任务/模型。待用户独立最终验收，按指示未重复390px。
+    evidence_refs:
+    - acceptance-runs/dev15-region-dropdown-20261021/report.md
+    - acceptance-runs/dev15-region-dropdown-20261021/tests.log
+    - acceptance-runs/dev15-region-dropdown-20261021/browser-check.json
+  DEV-16:
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    review_note: 2026-10-21心跳/阻塞假进度/HMR三项已修并Notion回读；threads1已安全部署pid49721，原未知job及19receipt保持。隔离Rabbit旧solo断线重复领取、新threads一次完成持续consumer1，worker34/前端21/后端guidance11+build/200行通过，独审通过。真实教师页本地prepare完成6页候选/319元素且预览下载通过，原plan不变无新模型；仍0题区绑定、REVIEW_REQUIRED，BUG010
+      OPEN。当前UI明确等待版式，不再重规划/假转圈；最终整卷和复杂化学绑定未完成，DEV16 IN_PROGRESS保留待办，不代签90%。
+    evidence_refs:
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/report.md
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/worker-report.md
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/review.md
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/deploy-after.json
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/layout-after.json
+    - acceptance-runs/dev16-worker-ui-recovery-20261021/notion-readback.json
+    bug_ids:
+    - BUG-20261021-007
+    - BUG-20261021-008
+    - BUG-20261021-009
+    - BUG-20261021-010
+  DEV-17:
+    status: DONE
+    work_type: BUGFIX
+    bug_ids:
+    - BUG-20261021-010
+    review_note: 2026-10-22完成45/45学生卷；只改slot015，其余44问/蓝图/原件不变。最终原版式及两处用户授权避让、真实教师页纯文件重建/预览下载、六页Word/PDF同像素渲染逐页视觉、390/1280及公开实时输出通过。答案/盲解/发布未执行，仍需教师学科复核；Git未提交推送。
+    evidence_refs:
+    - acceptance-runs/dev17-chemistry-native-web-20261022/change-impact.md
+    - acceptance-runs/dev17-chemistry-native-web-20261022/bootstrap-report.md
+    - acceptance-runs/dev17-chemistry-native-web-20261022/live-binding-generation-report.md
+    - acceptance-runs/dev17-final-continuation-20261022/change-impact.md
+    - acceptance-runs/dev17-final-continuation-20261022/completed-generation.json
+    - acceptance-runs/dev17-final-continuation-20261022/public-output-report.md
+    - acceptance-runs/dev17-final-continuation-20261022/final-acceptance-report.md
+    - acceptance-runs/dev17-final-continuation-20261022/final-rebuild-verification.json
+    - acceptance-runs/dev17-final-independent-20261022/report.json
+    - acceptance-runs/dev17-current-recheck-20261023/report.md
+    completed_by: codex-root
+    completed_at: '2026-10-22T09:11:37.794207+00:00'
+  DEV-28:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 四档和自定义比例已接入考试设置、冻结规格和初稿难度配额；桌面交互已核对。真实学科难度评测待完成。
+    evidence_refs:
+    - acceptance-runs/difficulty-distribution-20261118/report.md
+    - acceptance-runs/paper-difficulty-20261111/report.md
+  DEV-29:
+    bug_ids:
+    - BUG-20261116-003
+    - BUG-20261116-001
+    - BUG-20261115-002
+    - BUG-20261116-002
+    status: IN_PROGRESS
+    work_type: BUGFIX
+    review_note: 本机统一材料理解、设置保存和错误模块已实现；真实Word/PDF直接读取、桌面/390、人工值刷新和第三步贯通。生产部署、扫描/复杂图像质量仍待验收。；2026-11-16：Office资源修复后另补统一私有env加载，原凭据只读认证HTTP200，模型重试未执行。
+    evidence_refs:
+    - acceptance-runs/material-title-prefill-20261119/report.md
+    - acceptance-runs/material-ratio-prefill-20261119/report.md
+    - acceptance-runs/dsh-local-request-cap-20261116/report.md
+    - progress/handoffs/DEV-29--dsh-local-request-cap-20261116.yaml
+    - acceptance-runs/material-understanding-20261113/report.md
+    - acceptance-runs/material-understanding-20261113/change-impact.md
+    - acceptance-runs/runtime-env-auth-20261116/report.md
+    - progress/handoffs/DEV-29--remove-reference-choice-20261116.yaml
+    - progress/handoffs/DEV-29--settings-copy-cleanup-20261116.yaml
+    - progress/handoffs/DEV-29--runtime-env-auth-20261116.yaml
+  DEV-30:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 结构化听力稿契约、初稿/旧考试生成改造、listening_tts 合成包与 listening_audio 异步任务、教师听力稿 Word/PDF、前端听力设置与音频面板已实现；新增/相关离线单测通过，真实 Edge-TTS 合成 1分23秒样例，前端构建与 200 行门禁通过。真实模型出题后的结构化听力稿质量、页面端到端操作与整卷音频未验收。
+    evidence_refs:
+    - acceptance-runs/listening-audio-20261117/report.md
+    - acceptance-runs/listening-audio-20261117/synthetic-listening.mp3
+    - progress/handoffs/DEV-30--listening-audio-20261117.yaml
+    - acceptance-runs/material-understanding-cap-step-20261117/report.md
+    - progress/handoffs/DEV-29--material-understanding-cap-step-20261117.yaml
+  DEV-31:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 作答方式退出命题输入、难度/作答位置复核移出初稿生成、初稿完成即编辑、暂停候选受版本保护恢复均已实现；初稿套件193通过、三种交付方式作者载荷一致、恢复接口幂等与冲突校验通过、桌面浏览器进入初稿编辑并看到第4题且无模型请求。三会话页面级交付对比、检查页难度展示、定稿导出未实测。
+    evidence_refs:
+    - acceptance-runs/draft-delivery-decoupling-20261118/report.md
+    - acceptance-runs/draft-delivery-decoupling-20261118/browser-result.json
+    - acceptance-runs/draft-delivery-decoupling-20261118/draft-editing.png
+    - progress/handoffs/DEV-31--delivery-decoupling-20261118.yaml
+  DEV-32:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 有模板的 Word 预览新增模板保真路径：结构不匹配时按题序映射原题库位并保留卷头/评分表/作文格/样式；预览与 Word-only 导出不再空白重排，安全拒绝不降级。当前模板真实下载与 WPS 第1页目视通过，3章25题/2材料/8选项/12作答区书签齐全，旧题无残留。WPS 末页、另一结构模板增删题、编辑后再预览与正式排版任务未实测。
+    bug_ids: [BUG-20261123-002]
+    evidence_refs:
+    - acceptance-runs/word-pinyin-wps-20261123/report.md
+    - acceptance-runs/word-template-inplace-20261118/report.md
+    - acceptance-runs/word-template-inplace-20261118/browser-result.json
+    - acceptance-runs/word-template-inplace-20261118/source-vs-preview-page1.png
+    - acceptance-runs/word-template-inplace-20261118/template-preview.docx
+    - progress/handoffs/DEV-32--word-template-inplace-20261118.yaml
+  DEV-33:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 章节文字收窄为标题+必要说明，当前初稿以显式清单创建内容 v2 删除两段多余导语；预览按模板题块角色继承样式（常规字重生效、续段独立、选项沿用模板同行列数），模板通用说明保留。编辑页与真实下载、WPS 80% 首页/阅读/作文区对照和 XML 样式证据通过；另一真实授权模板增删题、WPS 逐页滚动、定稿与习作空白行+作文格取舍未测。
+    evidence_refs:
+    - acceptance-runs/word-template-content-20261118/report.md
+    - acceptance-runs/word-template-content-20261118/browser-result.json
+    - acceptance-runs/word-template-content-20261118/compare-page1-full.png
+    - acceptance-runs/word-template-content-20261118/style-evidence.json
+    - progress/handoffs/DEV-33--template-content-style-20261118.yaml
+  DEV-34:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 预览按模板功能段继承阅读小标题/篇名/正文/续行/选项样式，篇名居中、正文与续行首行缩进；模板横线答题区保留横线并按初稿行数补齐；作文 26 行空白需求绑定到模板格表只占一次空间，无 26 个固定空段；原模板阅读量随命题输入传递。下载 DOCX 44,163 字节/6 页与结构证据通过；WPS 翻页、另一真实授权模板、正式导出与定稿未测。
+    evidence_refs:
+    - acceptance-runs/word-template-flow-20261118/report.md
+    - acceptance-runs/word-template-flow-20261118/structure.json
+    - acceptance-runs/word-template-flow-20261118/reading-volumes.json
+    - acceptance-runs/word-template-flow-20261118/downloaded.docx
+    - progress/handoffs/DEV-34--page-flow-writing-grid-20261118.yaml
+  DEV-35:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 五列题号网格支持原位改分。评分卡合并应用和下一步。桌面教师实测两次保存后进入定稿下载，超限和 409 留在评分页，刷新回读新分值，已应用未改时零写入。其他角色和实际定稿交付未验。
+    evidence_refs:
+    - acceptance-runs/scoring-continue-20261118/report.md
+    - acceptance-runs/scoring-continue-20261118/live.md
+    - acceptance-runs/scoring-continue-20261118/change-impact.md
+    - progress/handoffs/DEV-35--scoring-continue-20261118.yaml
+    - acceptance-runs/manual-score-limits-20261118/report.md
+    - acceptance-runs/scoring-number-grid-20261118/report.md
+    - acceptance-runs/scoring-number-grid-20261118/browser-result.json
+    - acceptance-runs/scoring-number-grid-20261118/pending-proposal.png
+    - acceptance-runs/scoring-number-grid-20261118/apply-after.png
+    - acceptance-runs/scoring-number-grid-20261118/change-impact.md
+    - progress/handoffs/DEV-35--scoring-number-grid-20261118.yaml
+  DEV-36:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 恢复原居中出卷，首页顶栏精简为「PPT 制作」一个入口。桌面检查和完整前端构建通过，待独立签收。
+    evidence_refs:
+    - acceptance-runs/home-topbar-actions-20261123/report.md
+    - acceptance-runs/ppt-home-restored-20261123/report.md
+    - acceptance-runs/ppt-entry-20261123/report.md
+  DEV-37:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 历史记录可行内改名，已保存卷名支持新旧会话读取。浏览器和设置保存验证见报告。
+    bug_ids: [BUG-20261123-001]
+    evidence_refs: [acceptance-runs/history-focus-20261123/report.md, acceptance-runs/history-names-20261123/report.md]
+  DEV-38:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 已安装官方 Skill，dsh 与 PPTX 导出完成离线联调。真实模型效果待验。
+    evidence_refs: [acceptance-runs/ppt-master-backend-20261123/report.md]
+  DEV-39:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: /ppt 页面已接入生成表单、能力检查、提交锁、断网幂等恢复、五状态顺序轮询与 PPTX 下载，保留首页与静态样页。桌面 Chrome 六场景模拟/离线样稿验收、构建、11 项单测与 200 行门禁通过；真实模型计费生成待用户确认后验收。
+    evidence_refs:
+    - acceptance-runs/ppt-frontend-20261123/report.md
+    - acceptance-runs/ppt-frontend-20261123/browser-result.json
+    - acceptance-runs/ppt-frontend-20261123/change-impact.md
+  DEV-40:
+    status: IN_PROGRESS
+    work_type: FEATURE
+    review_note: 六种文件后缀及文本/扫描 PDF 已核对。本地模拟模型生成使用了真实附件与原生版式，桌面 Chrome 通过；真实付费生成质量待验。
+    evidence_refs: [acceptance-runs/ppt-file-paste-20261123/report.md, acceptance-runs/ppt-materials-20261123/report.md]

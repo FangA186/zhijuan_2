@@ -1,0 +1,222 @@
+schema_version: 1
+task_id: DEV-17
+session_id: final-continuation-20261022
+created_at: '2026-10-22T07:46:12+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - apps/web/src/lib/apiWorkbench.ts
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - apps/web/src/types/conversation.ts
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/student-candidate.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/plans/2026-10-22-DEV17-window-transfer.md
+  - docs/plans/2026-10-22-chemistry-native-web-handoff.md
+  - progress/bugs/BUG-20261021-010.yaml
+  - services/api/job_repository_execution.py
+  - services/api/job_run_events.py
+  - services/api/main.py
+  - services/api/native_result_revision.py
+  - services/api/routes/workbench_native_binding_routes.py
+  - services/api/routes/workbench_plan_resume_routes.py
+  - services/api/routes/workbench_routes.py
+  - services/api/routes/workbench_structure_repair_routes.py
+  - services/api/student_recovery_guard.py
+  - services/diagram_assets.py
+  - services/diagram_public_render.py
+  - services/hermes_adapter/run_request.py
+  - services/hermes_adapter/schema_validator.py
+  - services/scientific_diagrams.py
+  - services/scientific_diagrams_render.py
+  - services/scientific_diagrams_schema.py
+  - services/template_documents/reconciliation.py
+  - services/worker/jobs.py
+  - services/worker/workbench_dispatch.py
+  - tools/live_budget_ledger.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_responses.py
+  - tools/live_budget_stream.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 2199
+summary: DEV17本机教师学生卷闭环完成，45问原版式及两处授权避让验收通过
+next_action: 本次授权目标已完成；额度4%已完整交接并停止。后续教师复核/答案盲解/发布/Git均需另有授权。
+completed:
+- 安全空窗部署已有high/精确resume/诊断修复；23项隔离测试、构建通过。
+- 教师页面两次仅修slot015（resume6失败保留，resume7 author0通过）；45/45完成，其余44问hash、原件hash、原蓝图hash保持。
+- 39图物理探针39/39PASS；新Word/PDF已真实教师页面预览、PDF翻页和下载。
+- 完整公开题面展开/选项/配图、真实公开增量、1280/390无横向溢出及无控制台错误已验证；Bug010已保持OPEN更新Notion回读一个检查点。
+- 最终v37文件重建、实际下载、6页Word/PDF同像素视觉、桌面/390预览刷新/console/network与不变量通过；最终证据见final-acceptance-report.md。
+- 最终独立应用验收引用外置report.json，支持证据保留supporting_evidence_refs；严守原finish门禁，不更改检查规则。
+- 独立应用review及原finish均PASS、issues=[]；最新额度4%，按要求写外置完整收尾交接后停止。
+pending: []
+decisions:
+- 只生成学生卷，不生成答案/盲解/发布，不提交推送清理Git。
+- 不切规范排版；本地呈现修复不改44问candidate，仅冻结源结构作答标记与公开页脚几何恢复。
+- 原UNKNOWN全保留；resume6末次原生failed且有非法公开schema，不默认当成功或免费。
+- 用户明确允许第4装置/第5浮表两处局部避让，其他原版式及候选保持；教学审核与发布仍未执行。
+failed_approaches:
+- resume6 author0图标签重叠，repair1非法输出，repair2原生max_iterations_reached且schema空material_group_id；不采纳失败输出。
+- 旧六页机械通过未保证源题区页栏位置和页脚，本轮逐页仍FAIL。
+- 旧test_activity_stream导入output_chunks不兼容未测，未扩大当前链路修改。
+evidence_refs:
+- acceptance-runs/dev17-final-independent-20261022/report.json
+scope_patterns:
+- AGENTS.md
+- apps/web/src/lib/apiWorkbench.ts
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- apps/web/src/pages/conversation/
+- apps/web/src/types/conversation.ts
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/student-candidate.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/06_DeepSeek_Hermes接入指南.md
+- docs/decisions/
+- docs/plans/2026-10-22-DEV17-window-transfer.md
+- docs/plans/2026-10-22-chemistry-native-web-handoff.md
+- progress/bugs/BUG-20261021-010.yaml
+- services/api/job_repository_execution.py
+- services/api/job_run_events.py
+- services/api/main.py
+- services/api/native_result_revision.py
+- services/api/routes/workbench_native_binding_routes.py
+- services/api/routes/workbench_plan_resume_routes.py
+- services/api/routes/workbench_routes.py
+- services/api/routes/workbench_structure_repair_routes.py
+- services/api/student_recovery_guard.py
+- services/diagram_assets.py
+- services/diagram_public_render.py
+- services/exam/
+- services/hermes_adapter/run_request.py
+- services/hermes_adapter/schema_validator.py
+- services/reference_layout/
+- services/scientific_diagrams.py
+- services/scientific_diagrams_render.py
+- services/scientific_diagrams_schema.py
+- services/template_documents/reconciliation.py
+- services/workbench/
+- services/worker/jobs.py
+- services/worker/workbench_dispatch.py
+- skills/student-question-author/
+- skills/template-semantic-rebind/
+- skills/template-structure-parser/
+- tests/
+- tools/live_budget_ledger.py
+- tools/live_budget_proxy.py
+- tools/live_budget_responses.py
+- tools/live_budget_stream.py
+files:
+  AGENTS.md: 22772050ff7384d77686626b3d559adbdc48d539161d32fb8b79811e9a06e43a
+  apps/web/src/lib/apiWorkbench.ts: deaa440769e23b5eb512a7137e7dd414088788954e9614773ba85b8f9b8909d5
+  apps/web/src/pages/ConversationalWorkbench.tsx: d29cb0125700351100ab80802f65dad9fd2109a20ee81df61cd286dc0ab6331c
+  apps/web/src/types/conversation.ts: f8858a2b7838aadc23001b32c265a4c8ea30c90a6323af3a952bf0cd8d3d9a78
+  configs/business-policy.example.yaml: a9b74f4f439b3ecba63720fd88445f119953d660326f8a4a9fa6662cb9129257
+  configs/deepseek.env.example: 41f4aee518d758f4a831fb39d56f21364b5f39970343af230fd407adb689722e
+  configs/hermes-reviewed-fragment.yaml: 6d82cab953970265d58b9621703d279df4b70510e50cc07441c47b6a49cb36de
+  configs/hermes-template-parser.profile.yaml.example: 99298fecff5bb0e47e1411ffcd01702a6985f58b8f97ce3f7a7ad77ddc434c29
+  configs/hermes-template-search.profile.yaml.example: 19f77fe617194678e654baca38d6fd089900f280212466110d86c28a195c1867
+  configs/local-runtime.env.example: 92b41a97def579f3deb184df44ff9999dc80fe6f5d0761ec24f508e37e3caed4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 9d2cd2912e9b93c0632651f7d2e9ed55602dbcd4a74455f5c6dc502a2a331b7c
+  contracts/candidate.schema.json: ead0597918f57c52848bacf88965c9f4034fb81f8d33760aa3c3497d03e83d2b
+  contracts/exam-spec.schema.json: b57140d3079c4920f8c194b201dafcb1c3886df61fa8a9ad436a6c21e7862a9f
+  contracts/native-semantic-rebind-v1.schema.json: 9fcf76e0b827222ef247f3931728a1b49efd0afc5fc0cce3c6c4a9f063948901
+  contracts/native-template-bindings-v1.schema.json: 8f65291979bc66112aef668c91edd4485e94f9190b34bd6b32480ba5f925bf15
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 4aa77f34cd8da84ceeef758cb2bf04b4bd630f81521e1a24069b4041dc1c7944
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: 06f704902ffaf9ad81157263fe3a45a01a9b7778db8cd868cc2cf4a851ec48a9
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/plans/2026-10-22-DEV17-final-continuation.md: 3eae65927a4ef2c9498cd44d152ccbc8a35d64a266092e5cb00df0312328b934
+  docs/plans/2026-10-22-DEV17-window-transfer.md: f5b6cc8161d5ac8edc8c372eab64755e327853916ca605058f110206611c0ced
+  docs/plans/2026-10-22-chemistry-native-web-handoff.md: dce3c9f117580d110858486fbd20efaa1b31e0aa5a68a91850bbb826338ef35e
+  progress/bugs/BUG-20261021-010.yaml: f3d08a31c8696c0f478474fe4f5990c2bcd042bd3bd878ff0a94186a04d46781
+  services/api/job_repository_execution.py: d2d36f598ccda865631d0b1b855ddf561246d7c0617dfa485137913534437eed
+  services/api/job_run_events.py: 3b90c11bb77df0b62697c2f7ccdf77c6fe6076e0981601e92516a9da55714ed9
+  services/api/main.py: d9d51423b144c0b7b0683f576236a06dc5d3cfdd727c6de2a0b12def713bc053
+  services/api/native_result_revision.py: de18e70a6c1517589bc309ee1c8b9053ae1b2af62d3fd2f2e1688a712bc280ae
+  services/api/routes/workbench_native_binding_routes.py: d990f1b6e3e15672cccc4e36eb62dd48560c205ce31d11fd5f36d3816cefb7e3
+  services/api/routes/workbench_plan_resume_routes.py: da31497fd22ef60a99232bfea4176aa23fbb7c8e6882cb6b9cda65e4faf32167
+  services/api/routes/workbench_routes.py: 73cad3e71b37b4193e44310aaa33e739c8563e1876a46e88c4f4c9ed2aca0b13
+  services/api/routes/workbench_structure_repair_routes.py: 628f0d28ab3bacf86b6406367f57d7fe62bdcfa7d288ae9d64c8198d51931142
+  services/api/student_recovery_guard.py: 8f46f59e3e0102f3e06e61a1a6cd0ec72bc4d2d80949aaf89f0b2495b22b1459
+  services/diagram_assets.py: 375f4891cc86f1963d5469173f505cc2be672c7c9a2dbf3cbc956c0f86caf9fd
+  services/diagram_public_render.py: 031dec0f6c8643b4bc89dd381171799521c7a2bdbdaf4fe7a1ee166d87998cf3
+  services/hermes_adapter/run_request.py: c57957f81fc35ba11b68e578d43a90e2b85bdf45017a3ecb22817b5124d36e06
+  services/hermes_adapter/schema_validator.py: bb9cb7be3a217b1f419fd8203f2bf3870a2d2197be6bde8c2b683ecf79122b77
+  services/scientific_diagrams.py: f6eaf4cca091a30016fa6f73f5e678137b2781746c475c26c1b9572a4b840b68
+  services/scientific_diagrams_render.py: e53375d1881808fe561bb9aa98159fb17a5a997ad71227a06aa73a7fe41be0b5
+  services/scientific_diagrams_schema.py: 9b76687cbb877458612d69b318df4c013cc3887cb82b3482da47542682d5ca03
+  services/template_documents/reconciliation.py: 0c211c809ce4c979af28a73f33e74d4108a58fdda5de0d4c49eb938cf09b4534
+  services/worker/jobs.py: 3ae9b77509932395b998f7d733653ff819b1e7a56e3c2d8817ca13725dfb1a6a
+  services/worker/workbench_dispatch.py: 22a014ac9081dbc3ccfc1a0a9e7b6dee029dabbb1dc0c14e6a2f187714984a64
+  tools/live_budget_ledger.py: c7f6447d243988ddc0ccde665b8e6c189a929d1d1b3e37d4b87be20bec092685
+  tools/live_budget_proxy.py: b5cc105a1f40ba0f1b524c9fae764ff94ae591a6128bb60930f2827ba3279136
+  tools/live_budget_responses.py: 4da47851f07e63bff32ba730a9365cea32327ab408c327e8803a96f8efb6ace9
+  tools/live_budget_stream.py: 523f000897793b23baae0156f1a0be19063dd26b677c212c2af6948e25668442
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+bug_ids:
+- BUG-20261021-010
+supporting_evidence_refs:
+- acceptance-runs/dev17-final-continuation-20261022/completed-generation.json
+- acceptance-runs/dev17-final-continuation-20261022/latest-public-figure-probe.json
+- acceptance-runs/dev17-final-continuation-20261022/public-output-report.md
+- acceptance-runs/dev17-final-continuation-20261022/first-new-file-visual-review.md
+- acceptance-runs/dev17-final-continuation-20261022/change-impact.md
+- acceptance-runs/dev17-final-continuation-20261022/final-acceptance-report.md
+quota_closeout: acceptance-runs/dev17-final-independent-20261022/quota-closeout-handoff.md

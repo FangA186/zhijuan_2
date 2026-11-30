@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261101-016
+title: 原版式字体多分节与版本闭环未实现
+status: REOPENED
+module: draft-first
+updated_at: '2026-11-03'
+task_ids:
+- DEV-25
+keywords:
+- reference-layout
+- native_bridge
+- F5
+symptom: 原版式字体多分节与版本闭环未实现
+reproduction:
+- 见独立报告F5与reproduction.json
+root_cause: 字体仅候选；生产版本列未接线；确认调用传入整份spec；时间参与身份hash
+resolution: 已应用实际字体配置、保留真实3分节、持久化layout/binding版本和artifact字段、确认版本/失效/安全答案复用；新上传原件与转换件分别保存，历史未记录原始hash保持null。当前布局v2内容v6评分v7，旧spec/答案/旧文件字节不变；WPS/完整页面待验。；最终页面验收已补齐：原会话内容v6/评分v9/布局v3/绑定v3六文件READY，内容/实际分值/答案/旧spec/旧文件字节未变。恢复、显式标准和无分值确认在独立副本实测。；本轮冻结源字体角色，普通题目宋体12常规、阅读楷体12、标题宋体18加粗；三文件共用字体角色，转换器发现已安装系统楷体资源；行末标点规则与留边修复裁字。；2026-11-03取消物理字体替代：Word保留源字体声明，PDF独立验证服务器实际字体；Word预览在PDF缺字体时仍可下载，质量保持REVIEW。
+affected_files:
+- services/draft_first/layout_profile.py
+- services/draft_first/repository_confirmation.py
+- services/draft_first/layout_state.py
+- services/draft_first/layout_rebind.py
+- services/draft_first/answer_dependencies.py
+- services/template_documents/input_provenance.py
+- services/draft_first/source_typography.py
+- services/draft_first/template_fonts.py
+- services/draft_first/template_typography.py
+- services/template_documents/source_fonts.py
+regression:
+- 90 passed, 15 subtests passed；生产原版式未通过
+- acceptance-runs/draft-reference-layout-production-20261102/final-regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/isolated-db/layout-tests.log
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+- acceptance-runs/source-font-consistency-20261102/tests.log
+verified_at: '2026-11-02'
+verification: 2026-11-03：Word声明及页面下载已验证，WPS学生宋体/阅读楷体、伴随文件宋体标题已核对；服务器缺原字体，完整PDF与六文件定稿未通过。旧字体验收不能证明原字体身份。
+evidence_refs:
+- acceptance-runs/draft-reference-layout-repair-20261101/REPORT.md
+- acceptance-runs/draft-reference-layout-repair-20261101/regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+- acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+- acceptance-runs/draft-reference-layout-production-20261102/browser-final/browser-download-verification.json
+- acceptance-runs/source-font-consistency-20261102/REPORT.md
+- acceptance-runs/source-font-exact-20261103/REPORT.md
+events:
+- 本轮仅部分修复，未关闭缺陷；历史冻结数据未改
+- 2026-11-02：实现与HTTP/文件层推进，完整GUI/WPS因系统锁屏未签收，保持OPEN。
+- 2026-11-02：系统解锁后已补实际页面与WPS验证；此前待验说明保留为历史检查点，以本报告为当前结论。
+- 2026-11-02字体复验：用户要求保留原卷宋体/楷体层次；旧全局宋体/Arial替换抹掉楷体，伴随文件正文11磅/标题26磅与学生卷12/18不一致。
+- 2026-11-03：用户指出宋体被替换为宋体-简，旧字体复验未验证原字体身份，结论撤销。按用户批准方案保留Word字体声明，PDF独立核验服务器字体，不要求接收方强制嵌入。
+- 2026-11-03：Notion原卡fetch传输失败，未同步；Bug保持REOPENED，待原字体PDF及完整验收。
+source_hashes: {}

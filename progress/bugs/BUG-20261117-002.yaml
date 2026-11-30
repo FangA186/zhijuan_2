@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261117-002
+title: author/solver 网关容器停止，solver-entry 因模块迁移未挂载无法启动
+status: FIXED
+module: infra/hermes-solver
+updated_at: '2026-11-17'
+task_ids:
+- DEV-30
+keywords:
+- 网关
+- solver-entry
+- ModuleNotFoundError
+- readyz
+- Docker
+symptom: /readyz 报 AUTHOR_UNAVAILABLE/SOLVER_UNAVAILABLE；8644、8643 无监听；solver-entry 启动即退出，真实出题被 503 拒绝。
+reproduction:
+- docker ps -a：live-author-hermes/live-solver-hermes/live-solver-entry 均 Exited (255) 4 天前。
+- docker start solver-entry 后立即退出，日志 ModuleNotFoundError No module named 'services'。
+root_cause: 本机 author/solver 容器停止；且 solver_output.py 已迁移到 services.agent_runtime.validation，容器只挂载 hermes_adapter 兼容 shim，文件系统缺 services 包，solver-entry 无法导入。
+resolution: 启动 author/solver 容器；给两个 compose 的 solver-entry 增加 PYTHONPATH=/app 与 relocated solver_output.py 挂载；在 live 项目网络下重建 solver-entry，并恢复模板解析网关。
+affected_files:
+- infra/workflow-acceptance/compose.yaml
+- infra/hermes-solver/compose.yaml
+regression:
+- docker start 三个网关容器；solver-entry 重建后启动成功。
+- author /health 200；solver /internal/readiness 200 且 upstream_configured=true；容器内 solver-hermes:8642 可连接。
+- /readyz READY，author/solver ok=true；模板解析网关 /health 200。
+verified_at: '2026-11-17'
+verification: 手工探针与容器日志核对，未触发模型调用；恢复后真实出题仍由教师显式发起。
+evidence_refs:
+- acceptance-runs/gateway-restore-20261117/report.md
+events:
+- 2026-11-17 发现 readyz 不可用，定位容器停止与 solver-entry 模块迁移挂载缺失，修复并验证 READY。
+source_hashes: {}

@@ -67,7 +67,8 @@ class RawCapture:
             yield line
 
 
-def apply_diagnostic_thinking(body):
-    enabled = os.getenv('ZHIJUAN_DIAGNOSTIC_THINKING', 'disabled') == 'enabled'
+def apply_diagnostic_thinking(body, *, role=None):
+    enabled = role == 'template_parser' or (role not in {'template_structure_parser', 'template_structure_repair', 'template_semantic_rebind', 'workbench_command'}
+        and os.getenv('ZHIJUAN_DIAGNOSTIC_THINKING', 'disabled') == 'enabled')
     body['thinking'] = {'type': 'enabled' if enabled else 'disabled'}
     body['reasoning_effort'] = 'high' if enabled else 'none'

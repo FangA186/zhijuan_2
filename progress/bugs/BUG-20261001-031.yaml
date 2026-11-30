@@ -1,0 +1,49 @@
+schema_version: 1
+id: BUG-20261001-031
+title: 语文英语范围确认入口隐藏且规划按钮未体现门禁
+status: FIXED
+module: frontend/wizard-scope
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 语文
+- 英语
+- scope_confirmed
+- 摘要
+- 规划按钮
+symptom: 新语文英语scope_confirmed=false没有确认入口；跳至第四步规划按钮仍可点击。
+reproduction:
+- 新语文英语scope_confirmed=false没有确认入口；跳至第四步规划按钮仍可点击。
+root_cause: 确认控件和客户端门禁只对非语言学科显示；规划按钮只检查提交状态。
+resolution: 复用共有确认checkbox；语言配置变更清除旧确认；下一步、canPlan/canStart和服务端一致要求确认，窄屏显示原因；语文英语仍不要求章节。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/WizardStepScope.tsx
+- apps/web/src/pages/foolproof-setup/wizard/WizardFooterActions.tsx
+- apps/web/src/pages/foolproof-setup/wizard/WizardStepBlueprint.tsx
+- apps/web/src/pages/foolproof-setup/useFoolproofSetupGeneration.ts
+- apps/web/src/pages/foolproof-setup/FoolproofSetupModel.ts
+- apps/web/src/pages/foolproof-setup/FoolproofSetupScope.tsx
+regression:
+- npm run build --prefix apps/web
+- Astra实际桌面与390px页面改配置、检查确认失效及禁用原因、手动确认后规划。
+verified_at: '2026-10-01'
+verification: 构建通过，Astra真实桌面与390px改作文后确认失效、摘要无错误章节提示、未确认规划禁用；手动确认后PUT200/POST202，规划模型失败另由BUG033记录。
+evidence_refs:
+- acceptance-runs/dev-08/scope-confirmation-search-receipt.json
+- acceptance-runs/dev-08/astra/chrome-language-scope-plan-gate-initial.json
+- acceptance-runs/dev-08/astra/chrome-language-scope-unconfirmed-narrow-gate.png
+- acceptance-runs/dev-08/frontend/scope-confirmation-build-r3.log
+- acceptance-runs/dev-08/astra/chrome-language-scope-gate-r2.json
+- acceptance-runs/dev-08/astra/ui-live-planning-admission-r3.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01 修前检索并核对调用链，保留Astra初次缺陷证据。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/wizard/WizardStepScope.tsx: 00d446cf7b20fc0687c89c7ed224d53b913f5496ac7b006ea5c0f5a2b18481d3
+  apps/web/src/pages/foolproof-setup/wizard/WizardFooterActions.tsx: 25937f73c650e2fd0ec00f636bd7ce04584eddf7b5c4cbd95b3b0a81ccc8ce42
+  apps/web/src/pages/foolproof-setup/wizard/WizardStepBlueprint.tsx: 998678199e4ffcc554ea1d67e818d98a3ac858ac3b45def0f223e70d6343a204
+  apps/web/src/pages/foolproof-setup/useFoolproofSetupGeneration.ts: 1e5ed15f79c9b4d773000ca040390e00deefaec3a43e9ae6b0c6db707f90999e
+  apps/web/src/pages/foolproof-setup/FoolproofSetupModel.ts: ddd723723060ad77913b571a0ed5034904d2061d94b0ca686eeee1d8dca5b2d5
+  apps/web/src/pages/foolproof-setup/FoolproofSetupScope.tsx: 2523fbb1f02773d3c9d1b77110c5430045ac0373ebf2ac18e504d70efd38a18d

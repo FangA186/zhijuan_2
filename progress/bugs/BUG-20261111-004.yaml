@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261111-004
+title: MinerU栏目模式强制手填题型题量阻止自动命题
+status: FIXED
+module: draft-first/layout-only
+updated_at: '2026-11-11'
+task_ids: [DEV-27]
+keywords: [空白模板, MinerU, 题量, 必填, content_requirements]
+symptom: 已上传设计要求和参考模板后，生成按钮仍要求手工补充题型题量。
+reproduction: [仅栏目模式选择沿用版式，题量输入为空。]
+root_cause: 接入layout_outline时前后端额外把content_requirements设为必填。
+resolution: 前后端去除强制手填，保留可选偏好；AI按材料要求出题并自主规划未指定部分。
+affected_files: [services/draft_first/input.py, services/draft_first/layout_only_input.py, skills/draft-author/SKILL.md, apps/web/src/pages/conversation/DraftGuidanceCard.tsx, apps/web/src/pages/conversation/DraftRequirementsBrief.tsx]
+regression: [pytest tests/test_blank_layout_reference.py, node acceptance-runs/optional-question-count-20261111/browser.cjs]
+verified_at: '2026-11-11'
+verification: 12项后端和6项前端检查通过；真实会话空题量输入可冻结，桌面窄屏生成可用且刷新保持，未执行模型生成。
+evidence_refs: [acceptance-runs/optional-question-count-20261111/report.md, acceptance-runs/optional-question-count-20261111/browser.log, acceptance-runs/optional-question-count-20261111/readback.log]
+events: [2026-11-11 用户反馈流程被增加手动步骤，移除额外限制并回归。]
+source_hashes: {}

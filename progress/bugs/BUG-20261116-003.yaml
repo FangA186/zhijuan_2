@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261116-003
+title: 本地代理将单次迭代配置变为请求额度导致出题续轮429
+status: FIXED
+module: agent-runtime/dsh
+updated_at: '2026-11-16'
+task_ids:
+- DEV-29
+keywords:
+- '429'
+- provider_proxy
+- max_iterations
+- 出题续轮
+symptom: 模型读取材料后第二轮被429拒绝，界面误归为模型限流。
+reproduction:
+- 原任务c57d5349首轮工具成功、第二轮429、SDK重试5次；只提取非正文元数据。
+- before.log保留四角色max_iterations=1第二次失败及默认12次封顶反例。
+root_cause: ProviderProxy将max_iterations当HTTP请求次数预算；draft_author仍为旧无工具路径的1，读文件后续轮触发本地send_error(429)。
+resolution: 按用户授权删除代理请求次数封顶和launch中的映射；保留计数、真实上游429、deadline、取消、权限和未知结果策略。
+affected_files:
+- services/agent_runtime/dsh/provider_proxy.py
+- services/agent_runtime/dsh/launch.py
+- tests/test_dsh_provider_proxy.py
+regression:
+- 45项dsh回归和34个子用例通过；16项调用方/真实OS隔离回归通过；200行门禁通过。
+verified_at: '2026-11-16'
+verification: OFFLINE_PASS；无活动与待投任务时重载API/worker，GET200/runtime READY；真实模型未测。
+evidence_refs:
+- acceptance-runs/dsh-local-request-cap-20261116/report.md
+- acceptance-runs/dsh-local-request-cap-20261116/before.log
+- acceptance-runs/dsh-local-request-cap-20261116/tests.log
+- acceptance-runs/dsh-local-request-cap-20261116/callers.log
+- acceptance-runs/dsh-local-request-cap-20261116/deployment.json
+events:
+- 2026-11-16 用户要求修正本地限制；修前反例失败、修后离线通过并加载服务；原FAILED未重发。
+source_hashes:
+  services/agent_runtime/dsh/provider_proxy.py: 84a01f56a0ed06a53adf3be937854d74a9a7ef57bfeb038529a7b3a3d4b2cde0
+  services/agent_runtime/dsh/launch.py: 7d51344d3589e84eb1d257921751e0dd7f005dd691523192e574913e5bd1a605
+  tests/test_dsh_provider_proxy.py: fad7e7d93b4875ff21727d04bc7282e22e5b161a34bfd4543a1a64cdfb87326e

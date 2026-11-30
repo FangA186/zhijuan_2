@@ -1,0 +1,10 @@
+{
+  "report_status": "PREVIEW",
+  "accepted": false,
+  "rendered_pages": 3,
+  "preview_scale_factor": 0.36284470246734396,
+  "issues_by_code": {
+    "PREVIEW_ELEMENT_UNCLASSIFIED": 256,
+    "ELEMENT_UNCERTAIN": 212
+  }
+}

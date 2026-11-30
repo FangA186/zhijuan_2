@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261027-013
+title: DOCX 转 PDF 正文覆盖略低即硬阻断解析，整卷无法继续
+status: FIXED
+module: template_documents/source_coverage
+affected_files:
+- services/template_documents/source_coverage.py
+- services/template_documents/source_bundle.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 覆盖率
+- 字体
+- 预处理
+- SOURCE_PREPROCESS_FAILED
+- 警告
+symptom: 三年级英语与三数（上）.doc 的上传任务在预处理阶段 2 秒内失败，错误为「DOCX转换正文覆盖仅94.6%/96.2%，可能缺少字体；已阻止不完整解析」，未调用模型。
+reproduction:
+- 上传 shijuan/三年级英语.docx 与 shijuan/三数（上）期中 - 25-26(1)(1).doc（转换后）
+- 查看 job snapshot：complete=false、errors=[SOURCE_PREPROCESS_FAILED]
+root_cause: docx_coverage 把任何低于 98% 的字符覆盖都当作硬失败。英语字母间距、数学符号与文本框在 PDF 抽取中本来就会丢少量字符，而结构解析的正文权威来源是
+  DOCX XML。
+resolution: 只有低于 50% 才判定转换失败；50%–98% 记录 DOCX_RENDER_TEXT_PARTIAL 警告（bundle.warnings）并继续解析，提示版式需复核；DOCX
+  文本仍作为正文来源。
+regression:
+- .venv/bin/python -m pytest tests/test_template_source_coverage.py -q
+verified_at: '2026-10-28'
+verification: 两卷随后解析成功（英语 2 大题 12+45 题；三数 6 大题 29+6 题），结构标题、总分与时长正确。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- tests/test_template_source_coverage.py
+events:
+- 2026-10-27 23:57 两卷在放宽后解析成功；严格失败路径仍由 test_successful_pdf_container_with_broken_chinese_is_rejected
+  覆盖。
+source_hashes:
+  services/template_documents/source_coverage.py: 1501f5d341cd7e7cf430bec70730fcd35dcb3e38f069f18ae9f9c9f9b4aa86e5
+  services/template_documents/source_bundle.py: 56e896e39bf36a7b12ad676020922631a6062647000128de671dd60ad3ee0dc8

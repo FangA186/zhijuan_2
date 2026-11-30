@@ -1,0 +1,56 @@
+schema_version: 1
+id: BUG-20261020-014
+title: 原生学生卷短内容自然缩页且未保留受信源文本最低占高
+status: FIXED
+module: reference_layout/native_lineboxes
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- native_lineboxes
+- source_geometry
+- NATIVE_PAGE_COUNT_CHANGED
+- exact_line_grid
+- mirror_margins
+- glyph_bbox
+symptom: 真实学生only job052已完成12个单元，但正常导出因NATIVE_PAGE_COUNT_CHANGED拒绝：源学生baseline为3页A3双栏，生成稿自然重排为2页；六图保留且没有出界或其它机械错误。
+reproduction:
+- 读取正常生产生成job052b2fa2-4030-4db8-9095-3f71a7313a81首次渲染失败报告：baseline3页、actual2页，唯一mechanical错误为NATIVE_PAGE_COUNT_CHANGED。
+- 对源和失败candidate只读比对：141个保留paragraph、A3/边距/双栏及pPr几何一致，没有启用的硬分页/栏break；正文长度下降造成自然流缩短，现有最大容量约束没有冻结真实源文本最低占高。
+root_cause: 原生回填保留Word几何和公开原子闭包，却没有把实际源文本段的linebox占高建模成受信最小物理约束。新正文合法变短时自然流可缩页，源第三页仅剩少量内容；不能据此改页数gate或人为补空页。初版测量还需显式处理mirrorMargins偶页列框及无序annotation，不得依赖纯文本猜段落或最小矩形高度猜行距。
+resolution: 新增受信source linebox helper：仅body直接普通文本段，用私有run URN精确绑定源paragraph ID，经同隔离converter逐像素/文字/图片不变证明后，以OOXML exact行高、同一网格phase、完整矩形union及实际glyph
+  bbox量测。解析style继承和真实mirrorMargins；仅当前与承接段零before/after/auto/contextual且同flow时一次性增加源与现linebox正差after。长文不压缩，不改内容/字体/图、不按页数调参；复杂段/table/图/普通br或无法证明的段skip或拒绝。report绑定source/manifest/profile/结构及candidate
+  hash，公开产物不含probe/URN；仍经过原完整PDF gate。
+affected_files:
+- services/reference_layout/native_lineboxes.py
+- services/reference_layout/native_linebox_probe.py
+- services/reference_layout/native_linebox_pdf.py
+- services/reference_layout/native_linebox_flow.py
+- services/reference_layout/native_linebox_grid.py
+- services/reference_layout/native_linebox_ink.py
+- services/workbench/native_generated.py
+- tests/test_native_lineboxes.py
+- tests/test_native_linebox_grid.py
+- tests/test_native_linebox_export.py
+regression:
+- 12项定向PASS，无跳过，含独立review重跑：多run不同font真实隔离converter探针零墨、next anchor推进量等于正delta，以及style继承/镜像列框、乱序union、缺洞/offphase、glyph越格/孤立、组合符/stale/复杂段与完整导出gate负例。
+- 真实源3页和旧失败candidate2页限定probe的五页像素差均0，文字与六图发生数不变；探针只保留私有实验目录。
+- 根线程正常生产导出fullcall对最新blank/keepNext candidate重渲染：render-v2/report.json为3页，mechanical_pdf_validation=PASS、errors=[]；native_source_lineboxes=APPLIED、10处正delta共4040twips。
+- 27项相关集成PASS，无跳过；APPLIED不能掩盖页数或缺字FAIL，成功报告仍REVIEW/accepted=false。
+- 本条PASS仅限本次学生导出开发与mechanical范围，不签90%视觉或教学验收；q12图题分离/tableheader孤栏由独立pagination修复继续跟踪，不扩此frame边界。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-source-lineboxes-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-first-failure.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-failure/geometry-diagnosis.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-failure/probe/production-helper-tests.log
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-failure/probe/urn-body-runs-raster-and-frame-summary.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-failure/probe/grid-helper-final-report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/render-v2/report.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/integration-regression.log
+events:
+- 2026-10-20 首次真实导出因3到2页拒绝；只读确认源无hardbreak、尺寸/字号/pPr不变，未放宽PDF gate。
+- 2026-10-20 私有段落锚定proof确认限定run探针零墨；明确跳过不支持结构，按受信exact网格与glyph bbox实现最低linebox占高，独立12项review READY。
+- 2026-10-20 根线程正常生产fullcall得到3页mechanical PASS、10处4040twips正delta，27相关集成PASS；最终报告仍REVIEW/accepted=false，视觉及其它pagination缺陷未据此关闭。
+source_hashes: {}

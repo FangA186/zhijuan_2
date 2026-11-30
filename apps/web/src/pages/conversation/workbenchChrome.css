@@ -1,0 +1,38 @@
+.wb-topbar { display:flex;align-items:center;gap:28px;min-height:68px;padding:12px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0 }
+.wb-brand { display:flex;align-items:center;gap:10px;font-size:21px;font-weight:650;letter-spacing:.04em;white-space:nowrap;color:var(--ink);text-decoration:none }
+a.wb-brand:hover { opacity:.78 }
+.wb-brand svg { color:var(--ink) }
+.wb-session-title { min-width:0;display:flex;gap:16px;align-items:center;flex:1 }
+.wb-session-title h1 { font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;color:var(--muted) }
+.wb-session-state { display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap }
+.wb-session-state i { width:5px;height:5px;border-radius:50%;background:#a57155 }
+.wb-session-state i.is-working { background:#4e7f67 }
+.wb-top-actions { display:flex;align-items:center;gap:6px;margin-left:auto }
+.wb-icon-button { display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0 }
+.wb-icon-button:hover:enabled { background:var(--raised);color:var(--ink) }
+.wb-icon-button:disabled { opacity:.4;cursor:not-allowed }
+.six-flow .draft-progress-row { display:flex;align-items:center;justify-content:center;gap:24px;background:var(--base);border:0;min-height:82px;padding:14px 32px 0;flex-shrink:0 }
+.six-step-nav { position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;max-width:640px;width:100%;padding:0 0 8px;border-bottom:1px solid var(--line) }
+.six-step-nav button { position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border:0;background:transparent;border-radius:7px;font-size:12px;color:var(--muted);white-space:nowrap;padding:6px 12px }
+.six-step-nav button:focus:not(:focus-visible) { outline:none }
+.six-step-nav button[aria-current=step] { color:var(--ink);font-weight:650 }
+.six-step-nav button:hover:enabled { background:var(--raised) }
+.six-step-nav button:disabled { color:#9cA1a6;cursor:not-allowed }
+.wb-step-marker { position:absolute;bottom:-1px;left:0;width:1px;height:2px;background:var(--ink);transform-origin:left center;opacity:0;pointer-events:none }
+.six-flow .draft-flow-utilities { padding:0 0 8px }
+.six-flow .draft-utilities-trigger { display:grid;place-items:center;border:0;border-radius:8px;width:36px;height:36px;padding:0;color:var(--muted) }
+.six-flow .draft-utilities-trigger:hover { background:var(--raised);color:var(--ink) }
+.wb-motion-stage { min-height:100%;display:flex;flex-direction:column }
+@media(max-width:720px) {
+  .wb-topbar { gap:14px;min-height:58px;padding:10px 16px }
+  .wb-brand { font-size:19px;gap:7px }
+  .wb-session-title { display:none }
+  .wb-top-actions { gap:2px }
+  .six-flow .draft-progress-row { padding:12px 16px 0;gap:6px;min-height:76px }
+  .six-step-nav button { flex-direction:column;gap:5px;padding:4px 2px;font-size:10px;height:50px }
+  .six-step-nav button svg { width:18px;height:18px }
+  .six-flow .draft-flow-utilities { padding-bottom:8px }
+  .six-flow .draft-utilities-trigger { width:30px }
+}
+.wb-step-icon { position:relative;display:inline-flex }
+.wb-step-icon .wb-step-done { position:absolute;right:-5px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--base);color:#587a6a }

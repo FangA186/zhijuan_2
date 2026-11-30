@@ -1,0 +1,58 @@
+.ppt-status-stack { max-width: 820px; margin: 16px auto 0; display: flex; flex-direction: column; gap: 12px; }
+.ppt-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 24px #1b232409;
+}
+.ppt-card-warning { border-color: #d6b4a3; background: #fffbf9; }
+.ppt-alert {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px;
+}
+.ppt-composer-card .ppt-alert { margin-bottom: 12px; }
+.ppt-alert-error { color: #9c3529; background: #fff2ee; border-color: #edc7bf; }
+.ppt-alert-warning { color: #8c4221; background: #fff5ef; border-color: #e4c1ae; }
+.ppt-action-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 8px;
+  background: var(--ink); color: #ffffff; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.ppt-action-btn:hover:enabled { background: #3e444a; border-color: #3e444a; }
+.ppt-action-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ppt-secondary-btn,
+.ppt-ghost-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
+  border-radius: 8px; font-size: 13px; cursor: pointer;
+}
+.ppt-secondary-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.ppt-secondary-btn:hover:enabled { background: var(--raised); }
+.ppt-ghost-btn { border: 1px solid transparent; background: transparent; color: var(--ink); }
+.ppt-ghost-btn:hover:enabled { background: var(--raised); }
+.ppt-job-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ppt-job-summary { min-width: 0; flex: 1; }
+.ppt-job-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ppt-job-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ppt-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 550;
+}
+.ppt-badge-working { background: #edf3ef; color: #2b5441; }
+.ppt-badge-success { background: #e6f2eb; color: #23523b; }
+.ppt-badge-error { background: #fff0ec; color: #9c3529; }
+.ppt-badge-warning { background: #fff1e9; color: #9a4525; }
+.ppt-meta-text { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ppt-job-topic { margin: 8px 0 0; font-size: 15px; font-weight: 550; color: var(--ink); word-break: break-word; }
+.ppt-job-detail { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.ppt-error-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #9c3529; }
+.ppt-job-id { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.ppt-job-id code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  color: var(--ink); background: var(--raised); padding: 2px 6px; border-radius: 4px; user-select: all;
+}
+.ppt-job-id + .ppt-alert,
+.ppt-card .ppt-alert + .ppt-alert { margin-top: 12px; }
+@media (max-width: 600px) {
+  .ppt-heading { font-size: 29px; }
+}

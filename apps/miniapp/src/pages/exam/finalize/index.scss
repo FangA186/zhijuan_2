@@ -1,0 +1,131 @@
+@import '../../../styles/tokens.scss';
+
+.zj-fin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zj-fin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-fin-a4 {
+  padding: 14px 12px;
+  border-radius: 10px;
+  border: 1px solid $line;
+  background: #fdfdfd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.zj-fin-a4-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-fin-a4-lines {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zj-fin-a4-line {
+  font-size: 11px;
+  color: $ink-soft;
+}
+
+.zj-fin-page-bar {
+  display: flex;
+  justify-content: center;
+}
+
+.zj-fin-note {
+  padding-top: 4px;
+}
+
+.zj-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zj-audio-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: $ink;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zj-audio-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zj-audio-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}
+
+.zj-audio-wave {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+}
+
+.zj-wave-bar {
+  width: 3px;
+  border-radius: 999px;
+  background: #d0d5db;
+}
+
+.zj-wave-on {
+  background: $ink;
+}
+
+.zj-audio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid $line-soft;
+}
+
+.zj-file-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+
+.zj-file-name {
+  font-size: 13px;
+  color: $ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

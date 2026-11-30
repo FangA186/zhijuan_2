@@ -18,6 +18,10 @@
           },
           "minItems": 1,
           "maxItems": 100
+        },
+        "listening_script": {
+          "$ref": "#/$defs/ListeningScript",
+          "description": "教师听力朗读稿（结构化）；仅教师听力稿与音频使用，不得嵌入学生公开题面。"
         }
       },
       "required": [
@@ -115,6 +119,36 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "section_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "section_order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "template_slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "material_group_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       },
       "required": [
@@ -289,26 +323,401 @@
               "const": "diagram"
             },
             "spec": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "kind": {
-                  "const": "counting_rods"
-                },
-                "values": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "counting_rods"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "minItems": 1,
+                      "maxItems": 9
+                    }
                   },
-                  "minItems": 1,
-                  "maxItems": 9
+                  "required": [
+                    "kind",
+                    "values"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "pinyin"
+                    },
+                    "syllables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜêńňǹḿ]{1,10}$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    },
+                    "blank_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "syllables",
+                    "blank_count"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "mind_map"
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "text": {
+                            "type": "string",
+                            "maxLength": 14
+                          },
+                          "blank": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "text",
+                          "blank"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "to": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 20
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "nodes",
+                    "edges"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "dialogue"
+                    },
+                    "left": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "right": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "left",
+                    "right"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "family",
+                    "width",
+                    "height",
+                    "panel_count",
+                    "elements"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "scientific"
+                    },
+                    "family": {
+                      "enum": [
+                        "apparatus",
+                        "particle_model",
+                        "graph",
+                        "chemical_expression",
+                        "illustration"
+                      ]
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 128,
+                      "maximum": 2560
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 128,
+                      "maximum": 2560
+                    },
+                    "panel_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
+                    "elements": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 160,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "line"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "polyline"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 40
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "points"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "arrow"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 8,
+                                    "maximum": 2552
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "box"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "rect"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "box": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 2552
+                                },
+                                "minItems": 4,
+                                "maxItems": 4
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "box"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "ellipse"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "box": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 2552
+                                },
+                                "minItems": 4,
+                                "maxItems": 4
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "type",
+                              "panel",
+                              "x",
+                              "y",
+                              "text",
+                              "size"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "text"
+                              },
+                              "panel": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "x": {
+                                "type": "number",
+                                "minimum": 8,
+                                "maximum": 2552
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 8,
+                                "maximum": 2552
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 12,
+                                "maximum": 40
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
-              },
-              "required": [
-                "kind",
-                "values"
               ]
             }
           },
@@ -524,6 +933,146 @@
           }
         }
       ]
+    },
+    "Turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker",
+        "text"
+      ],
+      "properties": {
+        "speaker": {
+          "enum": [
+            "NARRATOR",
+            "FEMALE",
+            "MALE"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "pause_after": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "turns"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/Turn"
+          }
+        },
+        "pause_after": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        }
+      }
+    },
+    "Section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "genre",
+        "instruction",
+        "read_count",
+        "items"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "genre": {
+          "enum": [
+            "sentence",
+            "dialogue",
+            "passage"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "instruction": {
+          "$ref": "#/$defs/Turn"
+        },
+        "read_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {
+            "$ref": "#/$defs/Item"
+          }
+        },
+        "pause_after": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        }
+      }
+    },
+    "ListeningScript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "sections"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "opening": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/Turn"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/Section"
+          }
+        },
+        "closing": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/Turn"
+          }
+        }
+      }
     }
   }
 }

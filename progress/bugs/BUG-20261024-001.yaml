@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261024-001
+title: 混合材料处理状态错误显示补充图片为原卷
+status: FIXED
+module: conversation/messageSteps
+updated_at: '2026-10-24'
+task_ids:
+- DEV-12
+keywords:
+- mixed-upload
+- messageSteps
+- source_purpose
+- 原卷文件名
+symptom: 道法PDF解析完成页面的原卷与结构状态错误显示补充图文件名。
+reproduction:
+- 实际新混合材料会话96a9781a-232e-5c7b-885b-848c670d7045页面显示2d215补充图为原卷，后台结构实际来自PDF。
+root_cause: 消息状态构建反向取最后一份original，没有过滤supplementary或绑定当前structure.template_id。
+resolution: 过滤补充资料并匹配当前结构模板ID，保留历史无用途字段的兼容。
+affected_files:
+- apps/web/src/pages/conversation/messageSteps.ts
+- tests/frontend_message_steps_source.test.mjs
+regression:
+- node --test tests/frontend_message_steps_source.test.mjs tests/frontend_attachment_status.test.mjs
+  tests/frontend_analysis_progress.test.mjs
+verified_at: '2026-10-24'
+verification: 13项前端测试PASS；实际页面已显示正确PDF原卷名且控制台无error。
+evidence_refs:
+- acceptance-runs/dev12-multi-paper-20261023/change-impact.md
+- acceptance-runs/dev12-multi-paper-20261023/regression.log
+- acceptance-runs/dev12-multi-paper-20261023/observations.json
+- acceptance-runs/dev12-multi-paper-20261023/native-trials-observations.json
+events:
+- 2026-10-23 用户要求四份根目录卷及两组PDF材料独立测试，95%为目标；不重放旧UNKNOWN。
+source_hashes: {}

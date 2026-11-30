@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261010-002
+title: 工作台参考卷上传因本机模板表迁移缺失而返回503
+status: FIXED
+module: local-runtime/workbench-upload-schema
+updated_at: '2026-10-10'
+task_ids:
+  - DEV-09
+keywords:
+  - '503'
+  - workbench upload
+  - exam_templates
+  - migration 006
+  - migration 008
+symptom: 本机工作台上传参考 DOCX 时，API 返回“模板结构解析服务暂不可用”503。
+reproduction:
+  - 本地数据库缺少 exam_templates、exam_template_versions、exam_template_document_sources、exam_template_document_drafts、exam_template_private_answers。
+  - 上传 admission 在 TemplateDocumentRepository.create_upload 中写入上述模板表，路由 broad catch 将数据库错误隐藏成 503。
+root_cause: 当前 zhijuan_local 有工作台/任务表，但此前未应用创建模板与文档草稿持久化表的现有 006、008 additive migrations。
+resolution: 在确认数据库为 zhijuan_local、活动任务及未派发 outbox 均为 0 后，只应用 database/006_templates_and_search.sql 和 database/008_template_document_drafts.sql；未执行无关 007 或重启 worker。
+affected_files:
+  - database/006_templates_and_search.sql
+  - database/008_template_document_drafts.sql
+  - services/workbench/structure_worker.py
+  - acceptance-runs/conversational-workbench-20261010/upload-schema-fix/report.md
+regression:
+  - 必需模板表及 create_upload 所需列在 zhijuan_local 存在。
+  - 上传 admission 的隔离验证未通过：检查脚本未把隔离 search_path DSN 注入实现读取的 DATABASE_URL，合成 DOCX 实际写入本地 public schema；详细后果见报告。
+verified_at: '2026-10-10'
+verification: 数据库表/列迁移 PASS；补偿后会话 version=3、无 synthetic task/file 引用、活动 job=0。父代理安全错误白名单读取确认合成任务在 _prepare_bundle 源文件读取/预处理阶段失败，has_hermes_run_id/usage_runs/run_ids 均为 false，未调用模型；provider 账单未核验。完整上传 admission 未获隔离验证，不宣称上传解析通过。
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/upload-schema-fix/report.md
+  - progress/generated/bug-search/DEV-09.json
+events:
+  - 2026-10-10 本轮 Bug 搜索未命中相同迁移缺失根因；确认本地库 zhijuan_local、活动任务和未派发 outbox 均为0后执行现有加表迁移 006 与 008。
+  - 2026-10-10 结构检查后执行合成 DOCX admission；因隔离 DSN 未注入 DATABASE_URL，写入本机 public 库并生成已派发、最终 FAILED 的合成任务及模板引用。run_id 数量为0、usage_status=unknown，费用未知。
+  - 2026-10-10 停止指令前另一次临时 session admission 因会话不存在回滚，隔离 schema 被清理，没有第二条 public 任务；收到停止指令后不再验证。
+  - 2026-10-10 同一事务精确补偿：确认无后续消息、命令、其他文件或活动任务后移除唯一 synthetic workbench_files 引用，清除合成 task 指针并将会话版本由2递增到3。generation_jobs/outbox/模板来源与草稿审计记录保留。
+  - 2026-10-10 父代理按安全错误白名单核对精确合成任务，error 为“模板原件不存在”；structure_worker._prepare_bundle 在创建 TemplateStructureRuntime/调用 agent.parse 前读取原件，确认本地预处理阶段失败、未进入模型调用。未读取 provider 账单，不记录费用数字。
+  - 2026-10-10 停止后续测试；未删除审计记录、未回退用户会话，保留失败证据并报告父代理。
+source_hashes: {}

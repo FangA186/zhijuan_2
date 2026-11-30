@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261018-006
+title: 重复上传同名原卷附件按名称误绑定旧文件和解析状态
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [附件, 同名, asset_id, 版本, resolveAttachment]
+symptom: 第二次上传同名参考卷时消息虽绑定新asset_id，页面却显示旧文件链接与旧结构状态。
+reproduction:
+  - 同一会话按顺序上传两次同名参考卷，files旧件在前，新消息attachment指向新件ID。
+  - ConversationMessages的find遇到同名旧件即返回，导致新卡下载和状态错位。
+root_cause: 查找条件将ID匹配与名称匹配并列OR，允许明确ID的附件被同名旧件提前命中。
+resolution: 拆出resolveAttachment；有ID时只按ID唯一解析，无ID时仅按唯一名称兼容；找不到或歧义返回无预览下载地址的PENDING占位。
+affected_files:
+  - apps/web/src/pages/conversation/ConversationMessages.tsx
+  - apps/web/src/pages/conversation/resolveAttachment.ts
+  - tests/frontend_attachment_identity.test.mjs
+regression:
+  - node --test tests/frontend_attachment_identity.test.mjs tests/frontend_attachment_status.test.mjs tests/frontend_message_status.test.mjs
+  - npm run build --prefix apps/web
+  - .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+  - acceptance-runs/dev-11-attachment-identity-20261018/report.md
+events:
+  - '2026-10-18 修前检索留存；8项前端回归、构建及行数门禁通过；主线程负责浏览器复验和Notion同步。'
+source_hashes: {}

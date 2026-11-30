@@ -1,0 +1,67 @@
+schema_version: 1
+id: BUG-20261013-006
+title: 参考模板缺失题型与分值在AI规划前被直接拒绝
+status: FIXED
+module: workbench/planning
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+keywords:
+- 规划补齐
+- template_completion
+- 未知题型
+- null分值
+- '422'
+symptom: 确认要求入口将不完整参考模板直接送入严格生成校验，AI规划没有机会补齐，返回模板子题类型或分值仍待核对。
+reproduction:
+- 使用包含未知题型和null小问分值的参考模板确认生成。
+- 此前直接在generation_template逐题校验时返回422，规划未准入。
+root_cause: 原蓝图规划以完整且冻结的题型/分值为前置条件，缺少用户要求的AI补齐步骤。
+resolution: 确认要求入口异步入队固定一次planner补齐，后端仅允许补齐未知字段，通过既有结构校验与版本保护后接回原规划链路。
+affected_files:
+- contracts/blueprint-design.schema.json
+- services/blueprint/planner.py
+- services/workbench/template_completion.py
+- services/workbench/completion_runtime.py
+- services/workbench/completion_worker.py
+- services/workbench/repository.py
+- services/workbench/guidance_submission.py
+- services/workbench/command_worker.py
+- services/workbench/upload_repository.py
+- services/workbench/generation_workflow.py
+- services/workbench/workflow_sections.py
+- skills/exam-planner/SKILL.md
+- tests/test_template_completion.py
+- tests/integration/test_template_completion_postgres.py
+- tests/test_workbench_guidance_blockers.py
+- tests/test_planner_agent.py
+regression:
+- .venv/bin/python -m unittest tests.test_template_completion tests.test_planner_agent
+  tests.test_workbench_guidance_blockers tests.test_workbench_command_diagnostics
+  tests.test_workbench_guidance_routes tests.test_workbench_message_admission tests.test_workbench_dynamic_structure_kind
+  tests.test_workbench_legacy_rehydrate tests.test_generation_workflow_helpers tests.test_planner_parent_contract
+  tests.test_dev08_generation -v
+- 专属隔离PostgreSQL中运行TemplateCompletionPostgresTests的5项定向用例，fake模型且外网禁止。
+verified_at: '2026-10-13'
+verification: OFFLINE_PASS：57项单元/定向回归及5项隔离PG/fake链路通过；浏览器及真实模型未验证，运行中服务未重载。
+evidence_refs:
+- acceptance-runs/planner-completion-20261013/report.md
+- acceptance-runs/planner-completion-20261013/unit.log
+- acceptance-runs/planner-completion-20261013/postgres.log
+events:
+- 2026-10-13 用户明确批准由AI规划阶段补齐；限定入口已实现，离线通过，未代签真实业务验收。
+source_hashes:
+  services/blueprint/planner.py: 59d34b5f1c1df3a7d934b141086adc3c26b6dfa7555935b925da5db84eb70ae9
+  services/workbench/template_completion.py: 30f63839672c728fecf10f8550195f299375a535599fffc4ebeea459c21efac8
+  services/workbench/completion_runtime.py: ae2cabce6d090eff874f3748930686da27ea8985bc5e83e0355019d7a085a791
+  services/workbench/completion_worker.py: 4848ba0f1e1154b657c71c3d8c46c574b316c2ee2cb5d385b677b3c8796fdf8f
+  services/workbench/repository.py: e886c64c9599222f28350f085304f14680216e25f161cfc0782271f3d50f76e5
+  services/workbench/guidance_submission.py: dc1d864bf9bb448c19cf7bca10d3689651f2095a729424e09419f3168e98e9b2
+  services/workbench/command_worker.py: 77e6e6a1a65ca0366efade0b7a1e352e1dca216d323c986d68768da98d2619aa
+  services/workbench/upload_repository.py: 324c08972c7fdb891418c7cbfe79442ff0065db4566b9c17e049398638cdf8bc
+  services/workbench/generation_workflow.py: 95c030daeee750e0d7b0b9aee510cbb7d8f897dd4a16af55afec10644f0a3d03
+  services/workbench/workflow_sections.py: de0fd64b0a87c00cd7baecf67edf2a9ad73314cce4568867964e8c7db2110755
+  tests/test_template_completion.py: 4cb1b1c0664cd0a083e06467984d66f0a4a9123af04620c82b1c825dd6165fb0
+  tests/integration/test_template_completion_postgres.py: be87f87bcc24e3d70c8f5451916a32acfb2a826e77fdbd0da54e993b99e2ecaa
+  tests/test_workbench_guidance_blockers.py: d4a852fc7cc4e07e654e12771d51d49589eff3585e7d4d5270832e4a23c4ca12
+  tests/test_planner_agent.py: c316693f313780647beafcd0d11c87e62c4c1947d233b0982a688ef382632423

@@ -1,16 +1,18 @@
 """Generation job lifecycle. HTTP reads never perform model work."""
 from __future__ import annotations
 
-import asyncio
 import copy
-import json
 import uuid
 from typing import Any
 
 from ..api.repositories import PostgresJobRepository
-from ..api.store import store
+from ..api.store import store, store_for_exam
 from .blueprint_service import BlueprintService
 from .job_contracts import AcceptError, _now
+from .generation_mode import generation_mode, validate_job_mode, verify_mode_replay
+from .template_generation import verify_current_template
+from services.template_search.policy import UploadedReferenceRequired
+from services.api.job_attempts import prepare_resume
 
 
 class GenerationJobService:
@@ -24,26 +26,18 @@ class GenerationJobService:
     def _public(job: dict[str, Any] | None) -> dict[str, Any] | None:
         if job is None:
             return None
-        return {key: copy.deepcopy(value) for key, value in job.items()
-                if key not in {"spec_snapshot", "plan_snapshot", "run_refs", "budget_snapshot", "activity", "activity_seq", "activity_dropped"}}
-
-    @staticmethod
-    def _plan_hash(bp: dict[str, Any]) -> Any:
-        return bp.get("plan_hash")
+        return {key: copy.deepcopy(value) for key, value in job.items() if key not in {"spec_snapshot", "plan_snapshot", "reference_layout_snapshot", "native_layout_overlay", "workbench_session_id", "run_refs", "budget_snapshot", "activity", "activity_seq", "activity_dropped", "failed_generation_retries", "abandoned_generation_attempts", "native_shape_repairs"}}
 
     @classmethod
     def start_job(cls, exam_id: str = "current") -> dict[str, Any]:
-        """Legacy direct creation; acceptance gates live in ``accept_job``.
-
-        Kept for callers that already performed the revision/plan checks
-        (notably the worker-facing tests); it never contacts the budget proxy
-        nor any model. New HTTP admission must use ``accept_job``.
-        """
+        """Legacy direct creation; HTTP callers use accept_job."""
         bp = BlueprintService.get_blueprint(exam_id)
-        spec = store.get_canonical_spec()
+        state = store if exam_id == "current" else store_for_exam(exam_id)
+        spec = state.get_canonical_spec()
+        verify_current_template(spec, bp.get("template_snapshot"), exam_id=exam_id)
         if not bp.get("confirmed") or not bp.get("slots"):
             raise ValueError("A confirmed blueprint with slots is required")
-        spec_revision = store.get_spec_revision()
+        spec_revision = state.get_spec_revision()
         if spec_revision is None or bp.get("spec_revision") != spec_revision:
             raise ValueError("Blueprint spec_revision does not match the current specification")
         slots = [{**copy.deepcopy(slot), "status": "PENDING"} for slot in bp["slots"]]
@@ -54,13 +48,13 @@ class GenerationJobService:
             "completed_slots": 0, "tokens_used": None, "estimated_cost_cny": None,
             "usage_status": "UNKNOWN", "started_at": None, "updated_at": _now(),
             "slots": slots, "logs": [],
-            "spec_snapshot": copy.deepcopy(spec),
+            "generation_mode": generation_mode(spec), "spec_snapshot": copy.deepcopy(spec),
             "plan_snapshot": copy.deepcopy(bp),
         }
         return cls._public(cls.repository().create(job))
 
     @classmethod
-    def accept_job(cls, exam_id: str = "current") -> dict[str, Any]:
+    def accept_job(cls, exam_id: str = "current", *, reference_layout_snapshot=None, workbench_session_id=None) -> dict[str, Any]:
         """Admission chain for start_generation_job (C5 contract).
 
         Order: current range & If-Match (route) -> confirmed blueprint ->
@@ -73,15 +67,27 @@ class GenerationJobService:
         bp = BlueprintService.get_blueprint(exam_id)
         if not bp or not bp.get("confirmed"):
             raise AcceptError(409, "PLAN_NOT_CONFIRMED", "请先生成并确认蓝图")
-        spec_revision = store.get_spec_revision()
+        state = store if exam_id == "current" else store_for_exam(exam_id)
+        spec_revision = state.get_spec_revision()
         if spec_revision is None or bp.get("spec_revision") != spec_revision:
             raise AcceptError(412, "ETAG_MISMATCH", "蓝图与当前规格版本不一致，请重新加载")
-        plan_hash = cls._plan_hash(bp)
+        plan_hash = bp.get("plan_hash")
         if not plan_hash:
             raise AcceptError(409, "PLAN_NOT_CONFIRMED", "蓝图缺少 plan_hash，请重新生成并确认")
+        spec = state.get_canonical_spec()
+        try:
+            verify_current_template(spec, bp.get("template_snapshot"), exam_id=exam_id)
+        except UploadedReferenceRequired as exc:
+            raise AcceptError(422, 'REFERENCE_UPLOAD_REQUIRED', str(exc)) from exc
+        except ValueError as exc:
+            raise AcceptError(409, "TEMPLATE_CONFIRMATION_STALE", str(exc)) from exc
+        if reference_layout_snapshot and not workbench_session_id: raise AcceptError(422, "REFERENCE_LAYOUT_SESSION_REQUIRED", "锁定版式任务缺少工作会话绑定")
 
         existing = cls.repository().find_by_plan(exam_id, spec_revision, plan_hash)
         if existing is not None:
+            verify_mode_replay(existing, spec)
+            if reference_layout_snapshot and (existing.get("reference_layout_snapshot") != reference_layout_snapshot or existing.get("workbench_session_id") != workbench_session_id):
+                raise AcceptError(409, "REFERENCE_LAYOUT_CHANGED", "同一蓝图已有不同锁定版式任务，请先核对旧任务")
             return cls._public(copy.deepcopy(existing))
 
         readiness = cls.runtime_readiness()
@@ -98,8 +104,10 @@ class GenerationJobService:
             "completed_slots": 0, "tokens_used": None, "estimated_cost_cny": None,
             "usage_status": "UNKNOWN", "started_at": None, "updated_at": _now(),
             "slots": slots, "logs": [],
-            "spec_snapshot": copy.deepcopy(store.get_canonical_spec()),
+            "generation_mode": generation_mode(spec), "spec_snapshot": copy.deepcopy(spec),
             "plan_snapshot": copy.deepcopy(bp),
+            **({"reference_layout_snapshot": copy.deepcopy(reference_layout_snapshot), "workbench_session_id": workbench_session_id}
+               if reference_layout_snapshot else {}),
         }
         return cls._public(cls.repository().create(job))
 
@@ -113,11 +121,13 @@ class GenerationJobService:
         bp = BlueprintService.get_blueprint(exam_id)
         if not bp or not bp.get("confirmed"):
             return None
-        spec_revision = store.get_spec_revision()
-        plan_hash = cls._plan_hash(bp)
+        state = store if exam_id == "current" else store_for_exam(exam_id)
+        spec_revision = state.get_spec_revision()
+        plan_hash = bp.get("plan_hash")
         if spec_revision is None or not plan_hash:
             return None
         job = cls.repository().find_by_plan(exam_id, spec_revision, plan_hash)
+        if job is not None: verify_mode_replay(job, state.get_canonical_spec())
         return cls._public(copy.deepcopy(job)) if job is not None else None
 
     @classmethod
@@ -138,17 +148,18 @@ class GenerationJobService:
         job = cls.repository().get(exam_id)
         if not job:
             return None
-        plan = store.get_blueprint()
-        if (job.get("spec_revision") != store.get_spec_revision()
+        state = store if exam_id == "current" else store_for_exam(exam_id)
+        plan = state.get_blueprint()
+        if (job.get("spec_revision") != state.get_spec_revision()
                 or job.get("revision") != plan.get("revision")
                 or job.get("plan_snapshot", {}).get("plan_hash") != plan.get("plan_hash")):
             return None
         return cls._public(job)
 
     @classmethod
-    def _transition(cls, exam_id: str, allowed: set[str], status: str, dispatch: bool = False) -> dict[str, Any]:
+    def _transition(cls, exam_id: str, allowed: set[str], status: str, dispatch: bool = False, job: dict | None = None) -> dict[str, Any]:
         repo = cls.repository()
-        job = repo.get(exam_id)
+        job = job or repo.get(exam_id)
         if not job:
             raise ValueError("No generation job found")
         if job["status"] not in allowed:
@@ -165,10 +176,14 @@ class GenerationJobService:
 
     @classmethod
     def resume_job(cls, exam_id: str = "current") -> dict[str, Any]:
-        job = cls.get_current_job(exam_id)
-        if job and any(slot["status"] == "AUTHORING" for slot in job["slots"]):
-            return cls._transition(exam_id, {"PAUSED"}, "RECONCILING")
-        return cls._transition(exam_id, {"PAUSED"}, "QUEUED", dispatch=True)
+        job = cls.repository().get(exam_id)
+        if not job or job.get("status") not in {"PAUSED", "RECONCILING"}:
+            raise ValueError(f"Job is not in an allowed state ({job.get('status') if job else 'none'})")
+        if validate_job_mode(job) == 'student_only' and job.get('workbench_session_id'):
+            from services.workbench.generation_retry_evidence import assert_safe_paused_resume
+            assert_safe_paused_resume(job)
+        prepare_resume(job)
+        return cls._transition(exam_id, {"PAUSED", "RECONCILING"}, "QUEUED", dispatch=True, job=job)
 
     @classmethod
     def cancel_job(cls, exam_id: str = "current") -> dict[str, Any]:
@@ -180,17 +195,6 @@ class GenerationJobService:
 
     @classmethod
     async def stream_job_events(cls, exam_id: str = "current"):
-        previous_version = None
-        while True:
-            job = cls.get_current_job(exam_id)
-            if job is None:
-                yield 'event: error\ndata: {"detail":"No generation job found"}\n\n'
-                return
-            if job["version"] != previous_version:
-                yield f"event: init\ndata: {json.dumps(job, ensure_ascii=False)}\n\n"
-                previous_version = job["version"]
-            if job["status"] in {"COMPLETED", "PARTIAL_FAILED", "CANCELLED", "FAILED"}:
-                event = "completed" if job["status"] == "COMPLETED" else "cancelled" if job["status"] == "CANCELLED" else "failed"
-                yield f"event: {event}\ndata: {json.dumps(job, ensure_ascii=False)}\n\n"
-                return
-            await asyncio.sleep(1)
+        from .job_events import stream_job_events
+        async for event in stream_job_events(cls, exam_id):
+            yield event

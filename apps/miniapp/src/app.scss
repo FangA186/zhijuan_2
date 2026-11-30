@@ -1,0 +1,15 @@
+@import './styles/common.scss';
+
+page {
+  background-color: #fafafa;
+  color: #1d1e20;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+view, text, scroll-view, input, textarea, button {
+  box-sizing: border-box;
+}
+button::after {
+  border: none;
+}

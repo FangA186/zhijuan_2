@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261106-003
+title: 网页Word预览标题变蓝与下载原文件黑色不一致
+status: FIXED
+module: frontend/finalize-preview
+updated_at: '2026-11-06'
+task_ids:
+- DEV-25
+keywords:
+- 原卷参考
+- 新版排版
+- 颜色
+- linked
+- docx-preview
+symptom: 网页Word预览标题变蓝与下载原文件黑色不一致
+reproduction:
+- 切换原卷/新版标签；对照原Word样式与浏览器computed span color。
+root_cause: docx-preview 0.4.1错误叠加linked字符样式覆盖段落黑色；主题色读取也存在缓存优先问题。
+resolution: 在内存预览模型解除错误linked自动继承，保留显式字符及run颜色，并按原主题解析无变换主题色。
+affected_files:
+- apps/web/src/pages/conversation/docxPreviewStyles.ts
+- apps/web/src/pages/conversation/FinalizeDocument.tsx
+regression:
+- 17项前端检查及构建通过
+- 1440/390真实浏览器只读切换；黑/红/绿/字符样式/主题色匹配；0 POST
+verified_at: '2026-11-06'
+verification: 当前文件及颜色fixture浏览器PASS；不代签完整Word渲染保真。
+evidence_refs:
+- acceptance-runs/preview-color-20261106/report.md
+events:
+- 2026-11-06：根据用户WPS与网页对比截图修复，原文件不改。
+source_hashes: {}

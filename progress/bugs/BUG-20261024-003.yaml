@@ -1,0 +1,47 @@
+schema_version: 1
+status: FIXED
+module: workbench/contracts
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+verified_at: '2026-10-24'
+source_hashes: {}
+id: BUG-20261024-003
+title: 结构解析与版式及后续规格共用失败状态，成功内容被误报失败
+keywords:
+- stage-isolation
+- structure-retention
+- native-binding
+- completion
+symptom: 原结构已经有效，版式映射或后续规格失败仍显示整次解析/补齐失败，原卷附件也被误标失败。
+reproduction:
+- 原结构已经有效，版式映射或后续规格失败仍显示整次解析/补齐失败，原卷附件也被误标失败。
+root_cause: 保存结构前编译原生绑定；同一任务状态覆盖结构与版式；补齐已保存后继续规划异常仍改回补齐FAILED。
+resolution: 结构单独严格校验保存；绑定失败不得获得native凭证；四阶段独立投影并保留冻结上下文；后续规格拒绝保留已补齐字段和输入；不同已结束上下文允许新绑定，UNKNOWN仍禁止重发。
+affected_files:
+- services/workbench/structure_binding_stage.py
+- services/workbench/structure_worker.py
+- services/workbench/upload_repository.py
+- services/workbench/processing_stages.py
+- services/workbench/snapshot.py
+- services/workbench/native_binding_jobs.py
+- services/workbench/native_binding_service.py
+- services/workbench/native_binding_projection.py
+- services/workbench/completion_followup.py
+- services/workbench/completion_worker.py
+- services/workbench/completion_projection.py
+- apps/web/src/pages/conversation/ProcessingStages.tsx
+- apps/web/src/pages/conversation/NativeBindingActions.tsx
+- services/workbench/control_policy.py
+regression:
+- 定向pytest与前端node回归，见报告，不包括未通过的完整成卷验收。
+verification: 真实地理绑定失败及单独重试结构完全相同；地理/九数蓝图保存后因版式阻断未出题；桌面/390px阶段状态已核对，仍未交付最终学生卷。
+evidence_refs:
+- acceptance-runs/dev12-schema-stages-20261024/regression.log
+- acceptance-runs/dev12-schema-stages-20261024/stage-history.json
+- acceptance-runs/dev21-six-paper-frozen-20261024/schema-parity-live.json
+- acceptance-runs/dev21-six-paper-frozen-20261024/unknown-controls.log
+- acceptance-runs/dev21-six-paper-frozen-20261024/stage-results.json
+events:
+- 2026-10-24 用户明确要求同源Schema与独立阶段，禁止放宽校验；旧失败和费用保留。
+- 2026-10-24 浏览器复验发现UNKNOWN编辑提示仍要求不可用的中断；改为展示真实不可中断原因，保持禁用与旧run不变。

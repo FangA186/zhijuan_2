@@ -1,0 +1,19 @@
+schema_version: 1
+id: BUG-20261108-001
+title: 深色工作台按钮悬停出现亮底浅字，记录面板标签与正文难辨
+status: FIXED
+module: frontend/workbench-theme
+updated_at: '2026-11-08'
+task_ids: [DEV-09]
+keywords: [hover, 深色主题, 教材模板, 历史试卷, 操作与记录]
+symptom: 模板与历史试卷按钮悬停后发白，记录面板出现灰底浅字及深绿标签。
+reproduction: [打开教师会话并将鼠标移入历史试卷、教材模板，打开操作与记录查看活动标签及正文。]
+root_cause: 主题覆盖了默认文字色，但旧组件的悬停工具类、半透明记录底色及标签专用色仍生效。
+resolution: 在深色主题作用域统一控制悬停的底色和文字，记录区及标签使用主题色，保留键盘焦点和选择状态。
+affected_files: [apps/web/src/pages/conversation/workbenchTheme.css]
+regression: [node acceptance-runs/workbench-hover-20261108/verify.cjs]
+verified_at: '2026-11-08'
+verification: 桌面和窄屏 Chrome 在六处实测文字对比度均达到 5.46 以上。
+evidence_refs: [acceptance-runs/workbench-hover-20261108/report.md, acceptance-runs/workbench-hover-20261108/before.json, acceptance-runs/workbench-hover-20261108/after.json]
+events: [2026-11-08 对照用户三张截图复现浅色悬停及记录低对比度，修复后在同一会话复测。]
+source_hashes: {}

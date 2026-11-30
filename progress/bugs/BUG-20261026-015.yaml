@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261026-015
+title: Word 显式非粗体被误判为粗体，导致原版式字重与换行变化
+status: FIXED
+module: reference_layout/native_text
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- w:b
+- val=0
+- paragraph_properties
+- 字重
+- 加粗
+symptom: 源文档的 w:b val=0 在新学生卷中变为 w:b，普通文字被加粗。
+reproduction:
+- 八数 xml-p11/12/13/78 的源属性为显式 false，旧输出为启用 bold。
+- 地理存在 83 个受影响的替换段落；九数无该类型替换段落。
+root_cause: paragraph_properties 只检测 w:b 节点存在，未解析 OOXML on/off 值。
+resolution: 解析 true/1/on 与 false/0/off，保留显式关闭以覆盖样式继承；新题面强调标记只在自身范围显式开启。不改变字号或校验阈值。
+affected_files:
+- services/reference_layout/native_text.py
+- tests/test_native_font_weight.py
+regression:
+- 21 个字体及公开渲染用例通过；完整原版式回归 460 项、111 个子用例通过。
+- 地理v38、语文v86当前网页文件、逐页视觉和Word/PDF一致性复核均完成，见对应验收报告。
+verified_at: '2026-10-26'
+verification: PASS：仅当前缺陷适用范围，不代表全部六组或正式学科审批。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/explicit-font-weight-bug-search.json
+- acceptance-runs/dev21-repair-20261026/first-two-font-weight-impact.json
+- acceptance-runs/dev21-repair-20261026/font-weight-tests.log
+- acceptance-runs/dev21-repair-20261026/native-font-final-regression.log
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 在八数实际文件对照中复现并修复，重新打开地理旧视觉通过结论，保留旧文件与全部题目版本。
+- 2026-10-26 地理v38和语文v86已从保存题目重建，当前Word/PDF逐页一致并完成真实网页预览下载刷新；旧地理v36归档保留。九数无显式false字重替换段落。
+source_hashes: {}

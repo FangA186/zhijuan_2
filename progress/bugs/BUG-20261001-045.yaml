@@ -1,0 +1,74 @@
+schema_version: 1
+id: BUG-20261001-045
+title: 学生版打印布局泄漏教师模式答案与应用页面内容
+status: FIXED
+module: frontend/export
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- student_pdf
+- print iframe
+- makeExamPublicProjection
+- window.print
+symptom: 在教师模式下打开导出弹窗并选择学生PDF后，CDP print媒体仍能在弹窗外看到参考答案；应用通过window.print打印整页，没有隔离的纸卷打印根节点。
+reproduction:
+- acceptance-runs/dev-08/astra/chrome-student-print-background-leak-initial.json记录5个教师答案节点均进入打印布局且在弹窗外；未创建PDF或实际打印。
+- 静态调用链核对发现含图helper仅扫legacy explanation漏canonical solution；字体ready在error时也会resolve。新增stylesheet/font-error/font-timeout合成回归；真实隔离打印probe只抑制最后print()，不输出PDF或物理打印。
+root_cause: 学生预览只按exportType隐藏答案显示，却把含private.answers的candidate传给renderer；导出和两个直接打印入口调用window.print()，浏览器将当前整页应用纳入打印。；2026-10-05
+  同类呈现/验收边界遗漏：canonical解答字段与字体实际失败语义未覆盖在原有门禁/资源就绪检查中。
+resolution: 学生预览和工作台学生视图在renderer边界使用makeExamPublicProjection并令private.answers为空。新printIsolation
+  helper只把所选纸卷DOM复制到独立iframe，带入页面样式及A4/A3和字号设置；导出弹窗与两处直接打印入口统一使用该helper，缺少打印根或浏览器隔离窗口时返回明确错误，不回退整页打印。含图和非COMPLETED门禁保留。；2026-10-05
+  续修：递归含图检查增加private.answers[].solution，字体ready后拒绝error；移除未开放DOCX按钮handler但保留旧函数兼容，A3文案不宣称无实现双栏。
+affected_files:
+- apps/web/src/lib/printIsolation.ts
+- apps/web/src/components/ExportPreview.tsx
+- apps/web/src/components/ExportModal.tsx
+- apps/web/src/pages/exam-paper/ExamPaperPrintView.tsx
+- apps/web/src/pages/ExamPaperWorkbench.tsx
+- tests/frontend_print_isolation.test.mjs
+- apps/web/src/components/exportSupport.ts
+- apps/web/src/components/ExportOptions.tsx
+- apps/web/src/lib/projection.ts
+regression:
+- node --test tests/frontend_print_isolation.test.mjs tests/frontend_diagram_asset.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+- node --test --test-concurrency=1 tests/frontend_*.test.mjs (76/76 PASS; 0 skipped)
+- npm run build --prefix apps/web (PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+verified_at: '2026-10-05'
+verification: OFFLINE_PASS；Astra真实导出按钮隔离iframe probe PASS（1 root/0私有标签/0完整solution匹配/0宿主导航，背景有5评分区），desktop与390px学生导出无私有节点、DOCX禁用。字体失败/超时及含图门禁为离线回归；未保存正式PDF或物理打印。
+evidence_refs:
+- acceptance-runs/dev-08/astra/chrome-student-print-background-leak-initial.json
+- acceptance-runs/dev-08/astra/chrome-student-print-background-leak-initial.png
+- acceptance-runs/dev-08/generation/bug045-print-isolation.json
+- acceptance-runs/dev-08/generation/bug045-print-isolation-tests.log
+- acceptance-runs/dev-08/generation/bug045-print-asset-regression.log
+- acceptance-runs/dev-08/generation/bug045-print-isolation-build.log
+- acceptance-runs/dev-08/generation/bug045-print-isolation-lines.log
+- acceptance-runs/dev-08/review-20261005/frontend/report.md
+- acceptance-runs/dev-08/review-20261005/frontend/print-before.txt
+- acceptance-runs/dev-08/review-20261005/frontend/projection-bug-search.json
+- acceptance-runs/dev-08/review-20261005/astra/student-print-probe.json
+- acceptance-runs/dev-08/review-20261005/astra/student-export-desktop.png
+- acceptance-runs/dev-08/review-20261005/astra/student-export-mobile.json
+- acceptance-runs/dev-08/review-20261005/astra/student-export-mobile.png
+- acceptance-runs/dev-08/review-20261005/frontend/final-all-node-tests.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-build.txt
+- acceptance-runs/dev-08/review-20261005/frontend/final-code-lines.txt
+events:
+- 2026-10-01 修前证据为CSS打印布局与DOM边界检查，未保存PDF或触发物理打印。DEV-08共享生成检索回执随后被BUG047检索覆盖；检索发生于本修复开始阶段，命中BUG039导出门禁等相邻记录，未发现相同打印隔离根因。
+- 2026-10-01 隔离iframe打印前等待复制样式表和数学字体就绪（最多10秒）；加载失败/超时会报错并移除iframe，不调用主页面打印。学生视图不输出检查状态节点。
+- 2026-10-05 保留历史验证结论（2026-10-01）：OFFLINE_PASS; Astra独立浏览器print布局与桌面/窄屏复验待进行；未实际保存PDF或提交物理打印。
+- 2026-10-05 补canonical solution含图扫描；FontFaceSet.ready后检查font.status=error，保留资源超时、错误可见、移除iframe及无主页面回退。当前投影不同根因另记BUG-20261005-003；Notion待主代理同步。
+source_hashes:
+  apps/web/src/lib/printIsolation.ts: 040f431a89b01217ed9906d375a61e9ef9a2c29479f88eae7a9841b226922ac6
+  apps/web/src/components/ExportPreview.tsx: 14da28f204c0a4b6ed4174946377870c226530274fbaff0333b76274aca24de8
+  apps/web/src/components/ExportModal.tsx: f5863adebbfd0768b0f0f434249f2a3635127098346b51718ceb1c790ad649d8
+  apps/web/src/pages/exam-paper/ExamPaperPrintView.tsx: d24ad136189da0346857536b90cb05553a9afd749ef2558a26ee124e70110f2e
+  apps/web/src/pages/ExamPaperWorkbench.tsx: 06d590c00b5ab3419dd5db074db723b7d4fb68da22a4d6c58eba34c30f0b3918
+  tests/frontend_print_isolation.test.mjs: 7729940d5e358b8e2bf30770597ef801354f720b8a017c175b320c5c8832b899
+  apps/web/src/components/exportSupport.ts: 5fbbd9fc2bcb6d47aac14a90bd3fc2bb86f286377a9ebb7f464d189a93d9a14b
+  apps/web/src/components/ExportOptions.tsx: aa88c00be07d2de3a8b2c614c26b126c4ef22745b7d8659996f07bb31986df57
+  apps/web/src/lib/projection.ts: d04b4a115f3d0f4ad3e075da382ba1d3652f9b6e6a555b25c277b8211179234f

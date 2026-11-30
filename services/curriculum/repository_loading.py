@@ -20,6 +20,8 @@ class CurriculumRepositoryLoadingMixin:
         self.tch_details_dir = self.data_dir / "tch_material" / "details"
         self.trees_dir = self.data_dir / "4_trees"
         self.covers_dir = self.data_dir / "covers"
+        from .catalog_snapshot import configure_snapshot
+        configure_snapshot(self)
         self.vocab_catalog_file = Path(__file__).resolve().parent / "vocab_catalog.json"
         self.vocab_images_base = workspace_root / "教材单词图片"
 
@@ -116,6 +118,8 @@ class CurriculumRepositoryLoadingMixin:
             mats_list = []
             mats_map = {}
             for m in raw_mats:
+                from .catalog_snapshot import attach_catalogue_metadata
+                m = attach_catalogue_metadata(self, m)
                 mat_id = m.get("id")
                 dims = {}
                 tag_ids = set()

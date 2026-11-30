@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261001-011
+title: 公开PDF以通用二进制MIME返回时被误拒且失败来源无法对账
+status: FIXED
+module: template-search/source-reader
+updated_at: '2026-10-01'
+task_ids: [DEV-08]
+keywords: [application/octet-stream, PDF, MIME, 取件失败, source_url]
+symptom: 公开搜索来源返回可识别的PDF二进制MIME时，被严格Content-Type allowlist拒绝；另有取件失败只记录通用错误码，不能定位是哪条已发现URL失败。
+reproduction:
+  - acceptance-runs/dev-08/search/source-fetch-diagnostics-a520ce85.json记录book118公开PDF返回HTTP200、394939字节、application/octet-stream且具有%PDF-签名；修复前read_tool拒绝该MIME。
+  - PDF/HTML/DOCX/image错误类型与解密要求须继续拒绝；失败工具记录不得包含内部主机、异常原文或凭据参数。
+root_cause: 来源读取只将响应Content-Type视为文件类型；失败记录没有保留安全展示URL或脱敏异常分类，真实安全拒绝无法定位。
+resolution: 保持相同公网固定DNS/TLS/重定向/大小/时限约束，有限接受octet-stream后只允许%PDF-签名、pypdf严格可解析、非加密且至少一页的PDF；归一为PDF并再走原有类型校验。其它二进制、HTML伪装、docx/image的octet-stream与加密/损坏PDF拒绝。失败工具调用现在持久化经_display_url过滤的来源URL及有限类别码，不保存异常原文/内部地址/密钥。
+affected_files:
+  - services/template_search/read_tool.py
+  - services/template_search/read_failures.py
+  - tests/test_template_search_read_tool.py
+regression:
+  - .venv/bin/python -m unittest tests.test_template_search_read_tool -v
+  - .venv/bin/python -m unittest tests.test_template_search_read_tool tests.test_template_search_mcp -v
+verified_at: '2026-10-01'
+verification: 7个离线取件测试通过，包含通用MIME真实PDF特征、损坏/加密PDF、HTML与docx/image伪装拒绝和安全失败归因；未调用外部搜索或模型。生产provider读取链路待Astra下一轮重测。
+evidence_refs:
+  - acceptance-runs/dev-08/search/bug-search-BUG-20261001-011.json
+  - acceptance-runs/dev-08/search/source-fetch-diagnostics-a520ce85.json
+events:
+  - 2026-10-01：按DEV-08检索相关Bug；无相同的取件MIME/失败对账根因，保留专用搜索回执。
+  - 2026-10-01：诊断Astra已完成搜索轮发现公开PDF的MIME/传输问题；只读取件诊断，未改任务状态或触发搜索。
+  - 2026-10-01：保守支持可验证PDF签名与pypdf解析，失败保存安全来源及异常枚举，离线回归通过。
+  - 2026-10-01：Notion同步由父代理负责，本记录不表示同步完成。
+source_hashes: {}

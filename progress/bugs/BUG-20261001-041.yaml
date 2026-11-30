@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261001-041
+title: 英文陈述式选择填空被误判没有实际题干
+status: FIXED
+module: template-search/question-evidence
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- English
+- has_question_content
+- QUESTION_BODY_COVERAGE_CONFLICT
+- 英文填空
+symptom: 真实OOXML的My friend ____ a new bicycle配四选项题数分值正确但complete=false。
+reproduction:
+- Astra合成真实DOCX字节通过生产解析器复现英文普通非问句缺少题干证据。
+root_cause: 共享题干证据只识别中文动作/汉字、问号和数学式，漏英文陈述句空缺或选项结构。
+resolution: 增加受限英文空缺、有效选项配实词题干、明确英文作答动作识别；排除摘要/目录/分值等元数据，只有空格或选项不算题干；保留全部其他完整性门禁。
+affected_files:
+- services/template_search/question_evidence.py
+- tests/test_english_question_evidence.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_english_question_evidence
+  tests.test_template_search_structure tests.test_template_preview_restriction tests.test_template_parser_boundaries
+  -q
+verified_at: '2026-10-01'
+verification: Astra原OOXML及正负题干7/7独立离线通过，实际API英文DOCX完整无review；正常/缺页扫描对照另032。
+evidence_refs:
+- acceptance-runs/dev-08/search/english-body-search-receipt.json
+- acceptance-runs/dev-08/astra/english-choice-body-initial.json
+- acceptance-runs/dev-08/search/english-body-tests.log
+- acceptance-runs/dev-08/astra/english-choice-body-astra-r2.json
+- acceptance-runs/dev-08/astra/api-scan-and-english-astra-r2.json
+events:
+- 2026-10-01 先检索Bug，再从has_question_content与逐题body_lines共同调用边界修复，没有为合成模板特判ID或放宽缺页规则。
+source_hashes:
+  services/template_search/question_evidence.py: 221d342f3be5c9ecae0024de4575bf98809b72192a6dcaec467a4d1a67437c24
+  tests/test_english_question_evidence.py: dae107eec13bb1e9943c5bfee580fb8cb4a676b9f2d7d5ebff9d6fd92fdf7f4b

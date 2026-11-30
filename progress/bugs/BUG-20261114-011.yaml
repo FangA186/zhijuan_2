@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261114-011
+title: 原卷混合选项排法与公式选项识别失败导致新卷全纵排
+status: FIXED
+module: draft-first/options
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 原卷
+- 视觉复核
+- 分页
+symptom: 原卷混合1/2/4列及公式选项被忽略，新卷全纵排。
+reproduction: &id001
+- tests/test_layout_adaptive_options.py
+root_cause: 旧识别仅接受全卷列数唯一且每项都有普通文字。
+resolution: 按重复标签及公式对象识别源排法，按可信栏宽选择可容纳列数，保留完整文字字号书签。
+affected_files:
+- services/draft_first/template_choice_layout.py
+- services/draft_first/adaptive_options.py
+- services/draft_first/choice_layout.py
+regression: *id001
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-final-20261114/report.md
+events:
+- 2026-11-14持续开发验证，历史失败证据保留。
+source_hashes: {}

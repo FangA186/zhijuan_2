@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261114-009
+title: 真实样卷AI视觉复核未通过且超出当前格式修复范围
+status: FIXED
+module: draft-first/layout-fidelity
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 视觉复核
+- 分页
+- 留白
+- 卷头
+symptom: 真实6页复核返回10项问题，工具只写2项格式调整；离线修复后机械PASS，但卷头、括号断行和留白均衡尚未最终视觉复核。
+reproduction:
+- 查看任务5eb49728-184a-4be8-add2-d4539a13313c及live-result.json
+- 对照原件与offline-model-repair.pdf全部6页
+root_cause: 当前白名单仅节点与卷头格式；AI报告中的跨栏结构/文字顺序等要求不能直接应用。部分报告内容需对照原件确认，不把模型意见直接当已证实的版式改动指令。
+  后续原件核对确认左栏卷头原本如此；混合选项识别、短题分页和孤立括号为实际需修复项。
+resolution: 按源版式修复混合选项与段内分页，补当前字体和PDF坐标帮助复核；dsh实际应用q5/q3两轮格式修改后，当前renderer3候选机械与逐页AI均PASS。WPS三页及网页桌面/390、下载哈希完成；教学质量不代签。
+affected_files:
+- services/draft_first/render_template.py
+- services/draft_first/layout_edit_contract.py
+- services/draft_first/layout_review_loop.py
+regression:
+- tests/test_layout_adaptive_options.py、tests/test_layout_keep_together.py及71项版式回归通过
+- 真实任务fe3db1de-cda4-426b-90ac-9324f9cf0f5c：累计两轮工具修改后最终机械/AI双PASS
+- 最终renderer3 Word/PDF网页下载SHA256一致，WPS三页实际回读通过
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+- acceptance-runs/layout-review-final-20261114/report.md
+events:
+- 2026-11-14真实dsh复核有问题；应用失败原因已在008离线修复，整卷视觉仍未签收。
+- 2026-11-14用户授权不限次数测试后完成真实闭环；旧失败保留，当前候选e76e5e66...最终PASS。
+- 修复前回归范围仍为真实逐页视觉与网页下载未通过；此失败检查点保留在前一报告。
+source_hashes: {}

@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261027-001
+title: 扫描参考卷原创性检查遗漏已有 OCR，作者调用前全部题槽失败
+status: FIXED
+module: template_search/generation
+updated_at: '2026-10-27'
+task_ids: [DEV-21]
+keywords: [扫描PDF, 原创性, OCR, TEMPLATE_CONTEXT_INVALID, 空文本层]
+symptom: 云南卷28组在作者调用前失败，任务无run_refs、无题目结果；保存的OCR没有被原创性检查读取。
+reproduction:
+- job366c2bec-f7cc-4d89-92f7-93bad7fb53a3的28个题槽在00:42记录相同TEMPLATE_CONTEXT_INVALID异常。
+- 直接调用reference_text_for_originality返回无法读取受信原创性校验文本。
+root_cause: get_reference_text_for_originality仅重新提取上传PDF文本层，没有使用已保存且完整的扫描OCR源包。
+resolution: 文本层为空时读取按原件SHA核对的受信OCR源包，逐页要求非空并核对完整性。该原文仅供服务端原创性检查，不进入命题输入。
+affected_files:
+- services/template_search/generation.py
+- services/template_search/originality_ocr.py
+- tests/test_originality_ocr.py
+regression:
+- SHA不匹配、页面无OCR时继续拒绝；7项相关回归通过。
+- 云南同一任务恢复后已实际保存前4组新题，确认越过原失败点；旧28个预检失败和全部历史UNKNOWN保留。
+verified_at: '2026-10-27'
+verification: PASS，限扫描源文本读取缺陷；不代表学生成卷或六组产品验收。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/scanned-originality-bug-search.json
+- acceptance-runs/dev21-repair-20261026/yunnan-originality-preflight-trace.txt
+- acceptance-runs/dev21-repair-20261026/yunnan-preflight-recovery-receipt.json
+events:
+- 2026-10-27 复现28次调用前失败，修复受信OCR读取并在同一job追加恢复事件；无模型旧运行重发。
+source_hashes: {}

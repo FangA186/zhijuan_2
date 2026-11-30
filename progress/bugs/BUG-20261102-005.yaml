@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261102-005
+title: 要求理解交替报错绕过停滞计数而持续修复
+status: FIXED
+module: requirements/worker
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- 新建流程
+- draft-first
+- requirements/worker
+symptom: 真实任务9605d28a多次在题型、必填字段、题号等错误间切换，用户页面持续等待。
+reproduction:
+- 真实任务9605d28a多次在题型、必填字段、题号等错误间切换，用户页面持续等待。
+root_cause: 停滞计数仅检查相同错误和完全相同候选，未限制总修复次数；格式错误没有返回缺失路径。
+resolution: 自动修复最多三次；来源未知题型直接暂停且提示；必填字段错误带路径和缺失字段，UNKNOWN不重发。
+affected_files:
+- services/requirements/worker.py
+- services/requirements/validation.py
+regression:
+- acceptance-runs/new-session-entry-20261102/tests.log
+verified_at: '2026-11-02'
+verification: 见新入口报告，逐层记录，未完成真实正向验证不标整体通过。
+evidence_refs:
+- acceptance-runs/new-session-entry-20261102/REPORT.md
+- acceptance-runs/new-session-entry-20261102/change-impact.md
+- acceptance-runs/new-session-entry-20261102/tests.log
+events:
+- 2026-11-02：按用户真实页面反馈复现并修复，保留原任务与历史内容。
+source_hashes: {}

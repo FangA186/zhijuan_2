@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261116-006
+title: 原卷未改首行标题的独立学科行被错误拒绝
+status: FIXED
+module: draft-first/word-preview
+updated_at: '2026-11-16'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- 预览
+- '422'
+- subquestion
+- title_suffix
+symptom: 原卷未改首行标题的独立学科行被错误拒绝
+reproduction:
+- 原会话e5b9cb5e首次layout-jobs422；修复后真实链路依次发现子题和分行标题拒绝，失败任务保留。
+root_cause: 标题后缀检查只允许新title字符串包含原第二行，无法识别首行完全未变的分行标题。
+resolution: 仅首行完全未改且第二行为标准学科标签时保留；未知短句继续拒绝；升级renderer。
+affected_files:
+- services/draft_first/word_inplace/values.py
+- services/draft_first/word_inplace/compile.py
+- tests/test_word_inplace_separate_title.py
+regression:
+- 64项测试、8子测试、构建/200行通过；真实PC教师Word下载及刷新复用通过。
+verified_at: '2026-11-16'
+verification: 预览下载子链PASS；WPS逐页、PDF、其他角色、教学未测，质量仍REVIEW。
+evidence_refs:
+- acceptance-runs/deferred-word-preview-20261116/report.md
+- acceptance-runs/deferred-word-preview-20261116/tests-final.log
+- acceptance-runs/deferred-word-preview-20261116/browser.json
+events:
+- 2026-11-16 用户反馈打印预览错误；无模型修复后真实下载成功，未发布。
+source_hashes:
+  services/draft_first/word_inplace/values.py: 75e79ae842adff75971904491ba3ca88274b2fe461b014df94d494dddc704cb7
+  services/draft_first/word_inplace/compile.py: c69a4ce64b13bd86940ba1212f1474b1ad533f6ba7e1817a68ab1b788ba53424
+  tests/test_word_inplace_separate_title.py: 83947001a0af49a061309cdc97974d0642252c354c5230cb9382db333e38ce00

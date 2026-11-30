@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261026-003
+title: 圆符号字体回退导致相邻中文重叠及缺字
+status: FIXED
+module: reference-layout/native-text
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- NATIVE_PUBLIC_TEXT_MISSING_IN_PDF
+- U2299
+- PingFang
+symptom: 九数最终PDF的一个题组开头出现中文重叠，正文字符守恒校验拒绝文件。
+reproduction:
+- 按本轮冻结会话、现有题目与实际文件复现；详见关联验收证据。
+root_cause: 同一PingFang排字跨度内的U+2299触发字体回退问题；仅拆run无效，单独为该符号指定Arial后文字和排布恢复。
+resolution: 只对圆符号建立独立字体跨度，保留相邻中文的原字体、字号、字符间距和完整文本；继续执行完整PDF字符与版式门禁。
+affected_files:
+- services/reference_layout/native_symbol_runs.py
+- services/reference_layout/native_text.py
+- tests/test_native_symbol_runs.py
+regression:
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: '2026-10-26'
+verification: PASS：地理v36、九数v39的适用修复范围经当前文件、逐页及真实网页核验；不表示其余四组完成。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/math9-missing-glyphs.json
+- acceptance-runs/dev21-repair-20261026/math9-render-report.json
+- acceptance-runs/dev21-repair-20261026/latest-unit-tests.log
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 独立验收后按用户授权持续修复，保留冻结结构、蓝图、已保存题目和旧UNKNOWN。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+source_hashes: {}

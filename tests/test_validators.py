@@ -18,7 +18,7 @@ class ValidatorTests(unittest.TestCase):
     def test_review_without_math_proof(self):
         result = validate_candidate(self.candidate(), {"slot_id": "s1", "kind": "single_choice", "score_x100": 200}, {})
         self.assertEqual(result["overall_status"], "REVIEW")
-        self.assertEqual([r["status"] for r in result["rule_checks"]], ["PASS", "PASS", "PASS", "PASS", "PASS", "REVIEW", "REVIEW"])
+        self.assertEqual([r["status"] for r in result["rule_checks"]], ["PASS", "PASS", "PASS", "PASS", "REVIEW", "PASS", "REVIEW", "REVIEW", "REVIEW"])
         self.assertEqual(next(r["status"] for r in result["rule_checks"] if r["check_code"] == "ASSET_INTEGRITY"), "PASS")
         self.assertEqual(len(result["content_hash"]), 64)
 

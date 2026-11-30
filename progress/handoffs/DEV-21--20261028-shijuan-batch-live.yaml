@@ -1,0 +1,138 @@
+schema_version: 1
+task_id: DEV-21
+session_id: shijuan-batch-live-20261028
+slug: shijuan-batch-live
+created_at: '2026-10-28T00:15:00+08:00'
+status: PARTIAL
+bug_ids:
+- BUG-20261027-005
+- BUG-20261027-012
+- BUG-20261027-013
+- BUG-20261027-014
+- BUG-20261027-015
+- BUG-20261027-016
+- BUG-20261027-017
+- BUG-20261028-001
+- BUG-20261028-002
+- BUG-20261028-003
+- BUG-20261028-004
+- BUG-20261028-005
+- BUG-20261028-006
+- BUG-20261028-007
+- BUG-20261028-008
+- BUG-20261028-009
+- BUG-20261028-010
+- BUG-20261028-011
+- BUG-20261028-012
+- BUG-20261028-013
+summary: shijuan/ 6 份样本真实跑通上传与结构解析（6/6，含 2 份旧版 .doc）与要求确认（6/6）。 通用缺陷按根因修复：.doc 内容嗅探与隔离转换、DOCX
+  覆盖率不再硬阻断、重复大题 ID/材料组父题/分值不一致的确定性归一化、 整册范围超出 ExamSpec 上限、渲染越框改为按显示宽度收缩兜底。云南卷在不重调模型的情况下重渲染为
+  8 页学生卷（0 issues）。 其余五份因版式不可锁定或未授权生成，没有成卷文件；未用标准排版替代原版式（遵循 2026-10-22 决策）。
+next_action: 先做 DOCX 版式锚定（正文块/字号/分页，当前三数 57 块无法唯一锚定），再对 3 份 docx 逐份 prepare→lock→生成；
+  旧式对象卷（高新）需要图片理解/原生绑定；扫描 PDF 仍无入口。生成按单份授权，重试不要复用旧会话。
+completed:
+- id: six-paper-parse
+  detail: 6/6 解析成功：湖南 4/28、英语 2/12+45、三数 .doc 6/29+6、云南 2/28+8、长郡 6/22+5、高新 .doc 4/8+11；
+    标题/总分/时长与来源页数均记录在 parse-results.json。失败重试均保留旧会话与费用。
+- id: requirements-confirm
+  detail: 6/6 提交要求并确认（省市/教材/册次/范围/用途/时长/总分），教材按目录自动解析并回写全名； 整册 33 个知识点的册次不再触发 ExamSpec
+    30 项上限。
+- id: generic-defect-fixes
+  detail: BUG-012 .doc 嗅探/转换与明确拒收；013 覆盖率 <50% 才硬失败、其余记警告；014 重复大题 ID 改名； 015 材料组父题入组；016
+    分值均分/置空待补；017 大题 topics 限 30 且完整范围留在 taught_scope； 005 生成侧宽度预算 + 渲染侧 0.8 倍收缩兜底（REVIEW
+    记录）。
+- id: yunnan-render-proof
+  detail: 会话 4b2e0aa7 不重调模型重新生成文件：8 页 PDF/DOCX READY、fit issues 0、19 处收缩； 第 5 页三张卡片无越框；33
+    题仍标教师复核。
+- id: native-binding-probe
+  detail: 对 PENDING 的两份卷各授权一次原生绑定侦察：湖南（英语）job f2637ac7 终态 FAILED/HERMES_NATIVE_BINDING_REJECTED，且该卷还缺“英语词表页选择”；长郡（语文）job
+    3429483e 在 39 页版式上RUNNING/parsing 超过 10 分钟，未宣告成功。旧结构与原件均保留，没有生成文件。
+- id: docx-block-anchors
+  detail: docx_block_anchors：整行精确匹配 → 连续多行拼段 → 选项/题注分段（A/B/C/D、（第N题图））→ 文档顺序游标消歧；歧义短标签留空。EXTRACTION_VERSION
+    升到 reference-layout-ocr-v5。已实测：三数 57→35、湖南 122→35（v5 前的 v4 数据为 38/39；分段匹配后 65/100、271/306），单测
+    9 项。v5 版式重建已排队，需在新 worker 上复核最终计数。
+- id: changjun-native-binding
+  detail: '长郡重试绑定先用已存候选做本地重编译验证：放宽 native_headers 对旧 r: 关系的拒绝（重建的是全新极简页眉，旧链接/旧图片 id
+    不可能残留），已存候选从 NATIVE_HEADER_RELATION_UNSUPPORTED 变为可编译。随后用 authorize_model=False
+    + revalidate_job_id 走本地重校验 job e8f92982，COMPLETED，native_template 已保存；没有新增模型调用。'
+- id: native-width-budget
+  detail: 新增原生段落显示宽度预算：语义档案写入 source_display_units（CJK=2），public_semantics 暴露并校验，作者指令与
+    semantic_diagnostics 增加 NATIVE_TEXT_DISPLAY_WIDTH_EXCEEDED。回测长郡本次生成：0 个组件超宽，说明本次排版失败不是宽度问题；仍保留该约束防另一类溢出。4
+    项单测。
+- id: native-blank-skip
+  detail: 修复解析版答案段的容量误判：action=blank 的段落不再参与 QUESTION_REGION_CAPACITY 比较；长郡同一候选 failures
+    35→5。新增 native_flow_diagnose.py 与 native-flow-diagnostic.json 证据。
+pending:
+- id: docx-layout-anchor
+  detail: DOCX 版式抽取仍 REVIEW_REQUIRED：三数 57 个正文块无法唯一锚定、字号/分页/非文本元素待核， 0 页可锁定。没有它，docx
+    样本不能进入原版式生成。
+- id: legacy-object-layout
+  detail: 高新 .doc 含旧式内嵌对象/矢量图，LAYOUT_UNAVAILABLE；需要图片理解/原生绑定或明确的换卷路径。
+- id: scanned-pdf
+  detail: 扫描 PDF/横版双栏仍无 API/UI 入口，未实测。
+- id: remaining-generations
+  detail: 湖南/英语/三数/长郡未授权生成；版式可锁定后按单份授权逐份跑，不复用旧会话。
+- id: notion-sync
+  detail: 本轮新增/更新 7 条 Bug 记录未同步 Notion；无可用 MCP 回写证据。
+- id: changjun-generation
+  detail: 长郡最终 21 页文件：标题正确、全文 CLEAN、短段落 88→66。审计 50 个 passage 文本块后，问题从“分段碎片”收敛为“解析版评点段被当成学生材料”（10/50
+    偏短，含合法短句）。下一步是解析段识别/排除（原文 vs 解析），不是继续调长度阈值。
+- id: native-line-budget
+  detail: 长郡排版 failures=2（BUG-20261028-005 OPEN）。逐字段比对：剩余两段的源/候选段落 spacing 与 run 显式字号完全一致，行高却
+    31.2 vs 46.8，差异只能来自渲染时的字体度量/样式继承。下一步从 native_render 的字体解析/样式继承入手；此前“按高度差补白”“放宽高度一致”都会引发
+    92 项下游位移，已回滚。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- acceptance-runs/dev21-six-paper-live-20261027/parse-results.json
+- acceptance-runs/dev21-six-paper-live-20261027/requirements-results.json
+- acceptance-runs/dev21-six-paper-live-20261027/evidence.json
+- acceptance-runs/dev21-six-paper-live-20261027/render/yunnan-report.json
+- acceptance-runs/dev21-six-paper-live-20261027/render/yunnan-page5.png
+- docs/plans/2026-10-27-shijuan-batch-robustness.md
+- docs/plans/2026-10-28-shijuan-six-paper-verdict.md
+- acceptance-runs/dev21-live-word-preview-20261028/README.md
+- docs/decisions/2026-10-28-english-vocabulary-pages-disabled.md
+- acceptance-runs/dev21-model-switch-deepseek-20261028/README.md
+- docs/decisions/2026-10-28-model-switch-deepseek-flash.md
+environment:
+  services: API 8000、Web 3002、worker/scheduler 由 tools/local_runtime.py start-generation
+    启动；doctor 全绿； dev08 隔离 worker 使用独立库与 vhost，不影响本队列。
+  sessions: 4b2e0aa7 云南（已完成 8 页）；高新的 blocked 会话为版式门禁，非崩溃；湖南/英语/三数/长郡停在要求确认。
+notes:
+- 未进行“标准排版”降级；2026-10-22 决策明确用户拒绝替代原版式。
+- 批量 6 份费用较高；本轮只为 2 份触发生成，其余按单份授权。
+- 旧版 .doc 转换依赖本地 LibreOffice；上传时转换失败会 422 并提示另存为 .docx。
+- 上传格式兜底新增离线用例：大写扩展名、OLE2 冒充 docx、RTF 冒充 doc、无扩展名、PDF 冒充 docx；test_legacy_document_admission
+  共 11 项。
+- 长郡绑定重试 job 99b22870（run a36e2833）仍在 RUNNING/parsing；本轮到点未拿终态，下轮读取，不当作成功。
+- v5 版式重建任务在三数/湖南已排队（job c67cfec4 之后的 v5 批次）；worker 需重启后才会用 v5 代码，复核计数前先重启。
+- 本地重启曾遗留一个 RUNNING/预处理中的绑定 job 31b24fe5（无 run_id、未调模型），已如实置为 FAILED/LOCAL_WORKER_RESTARTED_NO_MODEL_CALL
+  并同步会话。
+- 新增 native_flow_diagnose.py：对失败的原生渲染输出每段原文与 flow 事实，避免再靠猜。
+- native_flow_diagnose.py 现在同时输出 region 的 net_empty_flow_points/blank_lines/blank_padding。
+- 教师已明确授权“版式待复核”的降级文件（2026-10-28 02:15）：沿用原模板、允许重新分页，文件必须标注待复核。
+- 长郡已重置 workflow 并以新提示重新规划/生成（plan job f0765576），用于验证命题者用语是否消失；旧 21 页文件保留为证据并已标记。
+- 新增 verify_paper.py：对任意会话下载最新学生卷并做全文禁用词扫描，输出 verify-paper.json。
+- 长郡第三次重生成（plan 2b0dc73c）用于验证：标题取原卷卷头、材料按完整段落生成、PASSAGE_BLOCK_TOO_FRAGMENTED 校验；后台
+  watcher 已启动。
+- 长郡第三次规划首轮因“规划难度题数不符合教师配置”失败（模型输出难度配额与 skeleton 不等）；改用 32/48/20 后重试成功进入生成。说明这是规划模型对配额的服从问题，不是分值/结构缺陷。
+- guidance 现会对“解析/答案/教师版/详解”文件名给出提示：学生卷可能混入解析文字，请核对材料或改传学生空白版（长郡会话已显示）。
+- 更正：云南 8 页只是本地渲染实验证据，未登记到任何工作会话；批次会话 8da922d8 仍停在确认模板，不能算已交付。当前六份里真正有 READY 文件登记的只有长郡（21
+  页、授权重排）。
+- 宽回归：tests/test_workbench*/native*/student*/structure*/guidance* 共 784 通过、4 项既有失败；既有失败为
+  http_runner.py 已修改导致 structure_local_closeout 指纹校验失败，以及两个新增 workbench 测试的 fake repo
+  缺 get_by_job_id；均非本轮改动引入，未修改它们换取绿灯。
+- 测试维护：test_workbench_argument_envelope / test_workbench_message_admission 的桩已按现行接口更新（settle_interruption
+  需要 job_id、路由新增 require_background），两文件现通过；wide 回归 786 通过、2 项 structure_local_closeout
+  仍失败，原因是 http_runner.py 在本仓库已修改、closeout 的精确 runner 指纹校验按设计拒绝旧事件——不改指纹换取绿灯。
+- 云南版式阻塞已量化：15 页共 367 个未分类元素，guidance 直接显示该数字；不做自动分类锁定（会把未核对几何当可信版式）。
+- 已实现生成中实时 Word 预览：GET /v1/workbench/sessions/{id}/live-document（真实 DOCX、ETag/304），前端
+  ConversationLivePaper 动态加载 docx-preview、面板可折叠/响应式；浏览器实测截图见 acceptance-runs/dev21-live-word-preview-20261028/。
+- 词表页上传/选择已前后端关闭：POST /vocab/upload 返回 410；英语规格不再构建 english_constraints；guidance 提示“词表页功能已关闭”；决策记录
+  docs/decisions/2026-10-28-english-vocabulary-pages-disabled.md。
+- 实时预览的增量刷新（每完成一题自动出现）尚未在真实生成中观测；截图时临时置 stage=planning，验证后已恢复。
+- 未实现：第三方中转站/网络搜索；后续换 DeepSeek 或接搜索时再评估词汇范围能力。
+- 模型已整体切换为 deepseek-flash（官方 DeepSeek-V4.1-Flash），上游 api.deepseek.com/responses；GPT
+  中转下线。费用代理对 DeepSeek 放宽 anyOf/oneOf union，仍用严格 json_schema，本地校验不变。
+- 验证：网关探针成功；模板解析任务 aa9e0419 用 DeepSeek 完成（此前 51a2edae 为 GPT 中转流失败）。旧工作会话 6529879a
+  仍无结构，需要重传或结构修复；未用新模型跑完整卷。

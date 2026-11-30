@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261112-008
+title: 15页参考卷被固定12页视觉限制拒绝
+status: FIXED
+module: workbench/reference-vision
+updated_at: '2026-11-12'
+task_ids:
+- DEV-11
+keywords:
+- 12页
+- 参考卷
+- 视觉
+- page_inputs
+symptom: 15页且低于字节容量的参考卷在发送模型前失败
+reproduction:
+- 实际任务17333fd6-97c0-45e4-8772-27453451a9d5：15页、3355044字节，原page_inputs拒绝超过12页
+root_cause: 整页输入沿用独立图片的12张上限，发送层另有重复数量检查。
+resolution: 经用户明确授权取消整页准备及结构解析/修复发送层数量限制，保留字节、像素、来源、完整性和逐页覆盖校验。
+affected_files:
+- services/workbench/reference_page_vision.py
+- services/agent_runtime/dsh/prompt.py
+- services/hermes_adapter/vision_input.py
+- tests/test_reference_page_capacity.py
+regression:
+- 40项定向测试通过；真实15页原件两个发送适配器完整请求组装通过，0模型调用
+verified_at: '2026-11-12'
+verification: OFFLINE_PASS；浏览器和真实模型未验证
+evidence_refs:
+- acceptance-runs/reference-page-limit-20261112/report.md
+- acceptance-runs/reference-page-limit-20261112/real-input.json
+- acceptance-runs/reference-page-limit-20261112/tests-verified.log
+events:
+- 2026-11-12 用户要求去除页数限制；本地worker已加载修复，旧任务未重发。
+source_hashes: {}

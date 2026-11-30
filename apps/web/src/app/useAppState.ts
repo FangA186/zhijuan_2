@@ -2,12 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { GeneratedCandidate } from '../types/candidate';
 import { ExamSpec } from '../types/spec';
+import { TERMINAL_STATUSES } from '../pages/job-progress/jobProgressHelpers';
 import { GenerationRuntimeState } from '../types/job';
+import { AppView, UserRole } from '../types/workbench';
 
 export function useAppState() {
-  const [appView, setAppView] = useState<'setup' | 'paper'>('setup');
+  const getInitialView = (): AppView => {
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get('view') as AppView;
+    if (['setup', 'paper', 'history', 'review', 'debug', 'project'].includes(v)) return v;
+    if (window.location.pathname.startsWith('/project')) return 'project';
+    return 'setup';
+  };
+
+  const [appView, setAppViewRaw] = useState<AppView>(getInitialView);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [currentRole, setCurrentRole] = useState<'teacher' | 'reviewer' | 'admin'>('teacher');
+  const [currentRole, setCurrentRole] = useState<UserRole>('teacher');
   const [draft, setDraft] = useState<ExamSpec | null>(null);
   const [candidates, setCandidates] = useState<GeneratedCandidate[]>([]);
   const [draftError, setDraftError] = useState('');
@@ -16,6 +26,23 @@ export function useAppState() {
   const [etagConflict, setEtagConflict] = useState<string | null>(null);
   const [draftReloadNonce, setDraftReloadNonce] = useState(0);
   const disposedRef = useRef(false);
+
+  const setAppView = (view: AppView) => {
+    setAppViewRaw(view);
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', view);
+    window.history.pushState({ view }, '', url.toString());
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const v = (params.get('view') as AppView) || 'setup';
+      setAppViewRaw(v);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const reportDraftFailure = (err: unknown) => {
     const e = err as { status?: number; errorType?: string; message?: string };
@@ -29,7 +56,10 @@ export function useAppState() {
   const loadDraftSpec = async (force = false) => {
     try {
       const spec = await api.getExamSpec();
-      if (!disposedRef.current) setDraft(current => (force || !current) ? spec : current);
+      if (!disposedRef.current) {
+        setDraft((current) => (force || !current ? spec : current));
+        setDraftError('');
+      }
     } catch (err: unknown) {
       console.error(err);
       if (!disposedRef.current) reportDraftFailure(err);
@@ -40,7 +70,8 @@ export function useAppState() {
     try {
       const spec = await api.getExamSpec();
       if (disposedRef.current) return;
-      setDraft(current => current ?? spec);
+      setDraft((current) => current ?? spec);
+      setDraftError('');
     } catch (err: unknown) {
       console.error(err);
       if (!disposedRef.current) reportDraftFailure(err);
@@ -50,7 +81,7 @@ export function useAppState() {
       const fresh = await api.getCandidates();
       if (!disposedRef.current) setCandidates(fresh);
     } catch (err) {
-      console.error('读取候选失败（不影响草稿编辑）', err);
+      console.error('读取候选失败', err);
     }
   };
 
@@ -58,11 +89,11 @@ export function useAppState() {
     try {
       const job = await api.getCurrentJob('current');
       if (disposedRef.current || !job) return;
-      setIsGenerating(true);
-      setAppView('paper');
-    } catch {
-      // 读取失败按无任务处理，避免阻塞草稿编辑。
-    }
+      if (!TERMINAL_STATUSES.includes(job.status)) {
+        setIsGenerating(true);
+        setAppView('paper');
+      }
+    } catch {}
   };
 
   const refreshGeneration = async () => {
@@ -86,31 +117,28 @@ export function useAppState() {
     };
   }, []);
 
-  useEffect(() => {
-    if (appView !== 'setup') return;
-    const timer = window.setInterval(() => { void loadDraftSpec(true); }, 10000);
-    return () => window.clearInterval(timer);
-  }, [appView]);
-
   const handleReloadDraft = () => {
     setEtagConflict(null);
-    setDraftReloadNonce(nonce => nonce + 1);
+    setDraftReloadNonce((nonce) => nonce + 1);
     void loadDraftSpec(true);
   };
+
   const handleStartGeneration = (spec: ExamSpec) => {
     setDraft(spec);
     setIsGenerating(true);
     setAppView('paper');
   };
+
   const handleNewExam = () => {
     setAppView('setup');
     void loadDraftSpec(true);
   };
+
   const handleResetData = () => {
-    if (!window.confirm('确定要重置当前工作台数据为初始样例（九年级数学）吗？')) return;
     api.resetMockData();
     window.location.reload();
   };
+
   const handleCandidatesUpdated = (fresh: GeneratedCandidate[]) => {
     setCandidates(fresh);
     setIsGenerating(false);
@@ -122,7 +150,7 @@ export function useAppState() {
     : undefined;
 
   return {
-    appView, isGenerating, currentRole, setCurrentRole, draft, candidates,
+    appView, setAppView, isGenerating, currentRole, setCurrentRole, draft, candidates,
     setCandidates, draftError, generationState, generationChecking,
     draftReloadNonce, etagConflict, setEtagConflict, handleReloadDraft,
     handleStartGeneration, handleNewExam, handleResetData,

@@ -1,0 +1,175 @@
+.wb-sheet-with-binding {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+
+.wb-sheet-binding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-right: 1px dashed #cfd4d0;
+  padding-right: 5px;
+}
+
+.wb-sheet-binding-line {
+  width: 1px;
+  flex: 1;
+  border-left: 1px dashed #d6dad7;
+}
+
+.wb-sheet-binding-text {
+  writing-mode: vertical-rl;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  color: #8c9298;
+  white-space: nowrap;
+}
+
+.wb-sheet-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.wb-sheet-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.wb-sheet-term {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #4d5359;
+  letter-spacing: 0.04em;
+}
+
+.wb-sheet-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3f454b;
+  letter-spacing: 0.08em;
+  margin-top: 1px;
+}
+
+.wb-sheet-meta {
+  font-size: 7.5px;
+  color: #838990;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-sheet-sec {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #4d5359;
+  margin: 6px 0 4px;
+}
+
+.wb-sheet-line {
+  font-size: 7.5px;
+  line-height: 1.6;
+  color: #777d84;
+  margin: 0 0 2px;
+}
+
+.wb-sheet-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
+  font-size: 7.5px;
+  color: #7d838a;
+  margin: 2px 0 6px 6px;
+}
+
+.wb-sheet-score {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2px 0 6px;
+  font-size: 7px;
+  color: #7c8289;
+  text-align: center;
+}
+
+.wb-sheet-score td {
+  border: 1px solid #d5d9d6;
+  height: 13px;
+  padding: 0 2px;
+}
+
+.wb-sheet-geo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+  margin: 2px 0 8px;
+}
+
+.wb-sheet-geo-item {
+  position: relative;
+}
+
+.wb-sheet-fig-num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 7.5px;
+  color: #7a8087;
+}
+
+.wb-sheet-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  stroke: #7a8087;
+  stroke-width: 1.1;
+  fill: none;
+}
+
+.wb-sheet-svg-fill {
+  fill: #fcfcfa;
+}
+
+.wb-sheet-svg text {
+  fill: #72787f;
+  stroke: none;
+  font-size: 7.5px;
+  font-family: Inter, sans-serif;
+}
+
+.wb-sheet-essay-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d3d7d3;
+  border-radius: 1px;
+  overflow: hidden;
+  background: #fdfdfb;
+}
+
+.wb-sheet-essay-label {
+  font-size: 8px;
+  color: #7c8289;
+  padding: 2px 5px;
+  border-bottom: 1px solid #dde1dd;
+}
+
+.wb-sheet-essay-grid {
+  flex: 1;
+  background-image:
+    linear-gradient(to right, #e2e5e1 1px, transparent 1px),
+    linear-gradient(to bottom, #e2e5e1 1px, transparent 1px);
+  background-size: 13px 15px;
+}
+
+.wb-sheet-physics-figs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 4px 0 6px;
+}

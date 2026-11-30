@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftSpecV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "exam_id",
+    "mode",
+    "revision",
+    "title",
+    "region",
+    "duration_minutes",
+    "purpose",
+    "curriculum_selection",
+    "source_snapshot_id",
+    "requirements_revision",
+    "scope_confirmed",
+    "content_outline",
+    "scoring_intent",
+    "layout_preferences",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "exam_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "mode": {
+      "const": "draft_first_v1"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "region": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "duration_minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440
+    },
+    "difficulty_level": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard",
+        "competition",
+        "custom"
+      ]
+    },
+    "difficulty_distribution": {
+      "type": "object",
+      "description": "Whole-paper percentages by question count, totaling 100. Optional for older frozen specs.",
+      "additionalProperties": false,
+      "required": ["basic", "medium", "advanced"],
+      "properties": {
+        "basic": {"type": "integer", "minimum": 0, "maximum": 100},
+        "medium": {"type": "integer", "minimum": 0, "maximum": 100},
+        "advanced": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "purpose": {
+      "enum": [
+        "diagnosis",
+        "formal",
+        "practice",
+        "review"
+      ]
+    },
+    "curriculum_selection": {
+      "type": "object"
+    },
+    "source_snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "requirements_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scope_confirmed": {
+      "const": true
+    },
+    "content_outline": {
+      "type": "object"
+    },
+    "scoring_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_total_score_x100",
+        "deferred_issues"
+      ],
+      "properties": {
+        "target_total_score_x100": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "deferred_issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "layout_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "paper_size",
+        "columns"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "standard_draft_v1",
+            "reference_major_layout_v1"
+          ]
+        },
+        "paper_size": {
+          "enum": [
+            "A4",
+            "A3",
+            null
+          ]
+        },
+        "columns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2
+        },
+        "layout_status": {
+          "enum": [
+            "READY",
+            "PARTIAL",
+            "NOT_DETERMINED",
+            "STANDARD_SELECTED",
+            "NATIVE_UNSUPPORTED",
+            "UNKNOWN",
+            "UNSUPPORTED",
+            "READ_FAILED"
+          ]
+        },
+        "layout_profile": {
+          "type": "object"
+        },
+        "reference_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "layout_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "binding_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "binding_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "font_profile_version": {
+          "type": "string"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "question_styles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "items"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "exclusive"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "style",
+              "percent"
+            ],
+            "properties": {
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "percent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "paper_delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "combined_reference_id",
+        "answer_template"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "separate",
+            "combined",
+            "paper_only"
+          ]
+        },
+        "combined_reference_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer_template": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

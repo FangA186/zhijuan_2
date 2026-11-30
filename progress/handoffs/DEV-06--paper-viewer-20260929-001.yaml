@@ -1,0 +1,55 @@
+schema_version: 1
+task_id: DEV-06
+session_id: paper-viewer-20260929-001
+created_at: '2026-09-29T14:14:39+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - docs/local-development.md
+  - docs/plans/2026-09-29-exam-structure-template-library.md
+  - reference-papers/catalog.json
+  - tests/test_paper_viewer.py
+  - tools/paper_viewer.py
+  - tools/paper_viewer_static/app.js
+  - tools/paper_viewer_static/index.html
+  - tools/paper_viewer_static/style.css
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 83
+summary: 本地只读试卷资料查看器完成，采集未启动
+next_action: 后续按试卷采集计划更新目录和结构模板
+completed:
+- 本地8089只读页面已接入已有catalog；可筛选教材、查看来源及预览PDF/逐页图片，Word通过下载在本机打开。
+- 已在现存10条记录上完成1440px及390px Chrome浏览器核验，控制台0错误；目录逃逸、缺失文件、PDF/Word/图片由单元测试验证。
+pending:
+- 试卷采集、教材匹配复核及结构模板套用属于后续任务，本次未执行。
+decisions:
+- 复用现有reference-papers目录和JSON元数据，不新增爬虫或数据库；查看器绑定127.0.0.1且无写入路由。
+failed_approaches:
+- 首次浏览器检查发现favicon 404及切换PDF时客户端断开日志；添加内嵌图标并处理连接断开，复测通过。
+evidence_refs:
+- acceptance-runs/paper-viewer-20260929/report.md
+scope_patterns:
+- AGENTS.md
+- docs/local-development.md
+- docs/plans/2026-09-29-exam-structure-template-library.md
+- reference-papers/catalog.json
+- tests/test_paper_viewer.py
+- tools/paper_viewer.py
+- tools/paper_viewer_static/app.js
+- tools/paper_viewer_static/index.html
+- tools/paper_viewer_static/style.css
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  docs/local-development.md: 611bb3b1c50ec75902894c48e2bb0d22050710c51b8aaaa932a0fef2792d9847
+  docs/plans/2026-09-29-exam-structure-template-library.md: 353e0b468e1b3ea5449d1339bf51ceddcafba879f434619ae81bd764d33c1412
+  reference-papers/catalog.json: 61c20db0de61a7413804f6588fd341cc42576873acc301a7240534c940613a2f
+  tests/test_paper_viewer.py: bb505f32ae97007f070fc6f3c0563669b1816af59a3d7f440edc736fa4ec4d0e
+  tools/paper_viewer.py: eecd7c59fcab120166ba4047054150a16f07b972adc26f40486d98711669f936
+  tools/paper_viewer_static/app.js: 143397bd712351285b63959856274d240ba7b64f4b16029a49c8fd6bc7ce70bf
+  tools/paper_viewer_static/index.html: 3b4f791d9ef660824364d0759eed23ddc3831d50e5c616e0f12655391c365ddf
+  tools/paper_viewer_static/style.css: cacc0c1992466f8a8938fac25403c589eb8d73ea77b0774f64deeac6585b796b
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。

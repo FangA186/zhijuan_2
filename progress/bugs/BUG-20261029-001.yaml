@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261029-001
+title: dsh轮次结束和运行事件未完整接入导致出卷停在运行或待核对
+status: FIXED
+module: agent_runtime/dsh
+updated_at: '2026-10-29'
+task_ids:
+- DEV-23
+- DEV-24
+keywords:
+- dsh
+- turn/end
+- session/wait
+- Unsupported run event
+- completion
+symptom: 已保存turn/end但业务规划仍RUNNING；出题新运行事件被旧合同拒绝；并发状态事件可冲突完成回执。
+reproduction:
+- 当前会话规划原运行已完成但数分钟未入库，学生生成在模型派发前报Unsupported run event。
+root_cause: 等待session/wait替代本轮终态；事件名称未归一化；异步通知与主线程回执共用未加锁版本栅栏。
+resolution: 按本轮turn/end等待，归一化事件及usage，串行提交，保留已完成状态；从原运行记录恢复结果而非重发。
+affected_files:
+- services/agent_runtime/dsh/turn_wait.py
+- services/agent_runtime/dsh/adapter.py
+- services/exam/generation_context.py
+- services/api/job_run_events.py
+regression:
+- .venv/bin/python -m unittest tests.test_generation_event_bridge tests.test_dsh_adapter
+  tests.test_dsh_session
+verified_at: '2026-10-29'
+verification: 当前真实试卷19单元61叶题完成；学生Word/PDF端点200且浏览器下载字节一致，9页PDF机械检查PASS；翻译任务明确保留。题目正确性及教师签收仍REVIEW。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/targeted-tests.log
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/downloads.json
+events:
+- 保留历史未知运行与旧调用用量，当前规划从持久终态恢复。
+source_hashes: {}

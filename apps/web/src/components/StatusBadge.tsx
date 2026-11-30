@@ -13,8 +13,8 @@ interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showIcon = true, size = 'sm' }) => {
   let colorCls = 'bg-slate-100 text-slate-700 border-slate-200';
-  let label = status as string;
-  let Icon = CheckCircle2;
+  let label = '状态未知，未通过';
+  let Icon = Hourglass;
 
   switch (status) {
     case 'PASS':

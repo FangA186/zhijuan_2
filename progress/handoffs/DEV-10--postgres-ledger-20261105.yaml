@@ -1,0 +1,248 @@
+schema_version: 1
+task_id: DEV-10
+session_id: postgres-ledger-20261105
+created_at: '2026-11-05T07:48:43+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - AGENTS.md
+  - acceptance-runs/gpt-relay-trial-20261011/report.md
+  - apps/web/package-lock.json
+  - apps/web/package.json
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/draft-container-binding-v1.schema.json
+  - contracts/draft-generation-v1.schema.json
+  - contracts/draft-layout-binding-v1.schema.json
+  - contracts/draft-layout-v1.schema.json
+  - contracts/draft-native-question-v1.schema.json
+  - contracts/draft-spec-v1.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/layout-fidelity.yaml
+  - contracts/listening-material-v1.schema.json
+  - contracts/native-semantic-rebind-v1.schema.json
+  - contracts/native-template-bindings-v1.schema.json
+  - contracts/paper-content-v1.schema.json
+  - contracts/paper-operation-v1.schema.json
+  - contracts/paper-review-v1.schema.json
+  - contracts/planner-repair-v1.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/requirements-proposal-v1.schema.json
+  - contracts/requirements-review-v1.schema.json
+  - contracts/scope-prefill-v1.schema.json
+  - contracts/scoring-plan-v1.schema.json
+  - contracts/student-candidate.schema.json
+  - contracts/teacher-answers-v1.schema.json
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/validation-record.schema.json
+  - contracts/workbench-api.yaml
+  - contracts/workbench-command-v1.schema.json
+  - contracts/workbench-generation-display.yaml
+  - docs/decisions/DEV-030-gpt-responses-relay.md
+  - infra/hermes-solver/apply_gpt_responses_no_replay.py
+  - reference_code/adapter_contract.py
+  - reference_code/runtime_policy.py
+  - requirements-test.txt
+  - services/api/health.py
+  - services/worker/heartbeat.py
+  - tests/test_gpt_business_run_contract.py
+  - tests/test_hermes_model_replay_overlay.py
+  - tests/test_live_budget_responses_contract.py
+  - tests/test_solver_gateway_proxy_prepare.py
+  - tools/live_budget_proxy.py
+  - tools/live_budget_receipts.py
+  - tools/live_budget_responses.py
+  - tools/live_budget_stream.py
+  - tools/live_budget_upstream.py
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 3322
+summary: 调用账本迁PG并恢复后台READY；87项专项通过；无模型调用，浏览器未验证
+next_action: 当前页面重新读取状态；保留旧协议测试缺口
+completed:
+- PG账本、专用角色、代理镜像及本地迁移上线
+- 87项针对性检查通过；实际readyz与会话READY；Notion同步已回读
+pending:
+- 浏览器未验证
+- 旧Chat Completions及output_chunks测试与现行Responses不兼容，广泛测试未全通过
+decisions:
+- 用户明确批准弃用SQLite与丢失旧账本，不迁移旧数据，不重发业务旧任务
+failed_approaches:
+- 旧账本备份不可寻；用户改变范围批准PG新账本
+- CUA连接超时；没有宣称APP-E2E
+evidence_refs:
+- acceptance-runs/postgres-ledger-20261105/report.md
+scope_patterns:
+- AGENTS.md
+- apps/web/package-lock.json
+- apps/web/package.json
+- configs/
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/draft-container-binding-v1.schema.json
+- contracts/draft-generation-v1.schema.json
+- contracts/draft-layout-binding-v1.schema.json
+- contracts/draft-layout-v1.schema.json
+- contracts/draft-native-question-v1.schema.json
+- contracts/draft-spec-v1.schema.json
+- contracts/exam-spec.schema.json
+- contracts/layout-fidelity.yaml
+- contracts/listening-material-v1.schema.json
+- contracts/native-semantic-rebind-v1.schema.json
+- contracts/native-template-bindings-v1.schema.json
+- contracts/paper-content-v1.schema.json
+- contracts/paper-operation-v1.schema.json
+- contracts/paper-review-v1.schema.json
+- contracts/planner-repair-v1.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/requirements-proposal-v1.schema.json
+- contracts/requirements-review-v1.schema.json
+- contracts/scope-prefill-v1.schema.json
+- contracts/scoring-plan-v1.schema.json
+- contracts/student-candidate.schema.json
+- contracts/teacher-answers-v1.schema.json
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/validation-record.schema.json
+- contracts/workbench-api.yaml
+- contracts/workbench-command-v1.schema.json
+- contracts/workbench-generation-display.yaml
+- docs/decisions/DEV-030-gpt-responses-relay.md
+- infra/hermes-solver/
+- infra/hermes-solver/apply_gpt_responses_no_replay.py
+- infra/workflow-acceptance/
+- reference_code/adapter_contract.py
+- reference_code/runtime_policy.py
+- requirements-test.txt
+- services/api/health.py
+- services/hermes_adapter/
+- services/worker/heartbeat.py
+- tests/test_gpt_business_run_contract.py
+- tests/test_hermes_model_replay_overlay.py
+- tests/test_live_budget_responses_contract.py
+- tests/test_solver_gateway_proxy_prepare.py
+- tools/live_budget_proxy.py
+- tools/live_budget_receipts.py
+- tools/live_budget_responses.py
+- tools/live_budget_stream.py
+- tools/live_budget_upstream.py
+files:
+  AGENTS.md: edd44d3a574d1abd32ab8ccff7c88db2b516cd60edae898ea21cc4036ed2b5b2
+  apps/web/package-lock.json: e43777679f1ca3969863d198dacebf5557077ad67e2343f2a70cc789d60d89ad
+  apps/web/package.json: 7993988ee0a2aa5d0ef6762879e56e78f9d2056f4a1ad53ee2aa0744ee2d3556
+  configs/business-policy.example.yaml: c20e59759dc85101f345f9b4e79adbe20a0e550caf63b7463dd95b5aef4b601c
+  configs/deepseek.env.example: 26d4983116eff15d772b963eb0e49c0c3106941604e2c55cc00fdb2206f09bcc
+  configs/hermes-reviewed-fragment.yaml: 965ef5b4cadd63ff6103cda809dbdee5ff0a289478558ee59d2531a6adb6d459
+  configs/hermes-template-parser.profile.yaml.example: e53325a5245f8a3eb22e24cbf09f9dc43c9ed1b9be8e6b06ddb1fe82d6265e19
+  configs/hermes-template-search.profile.yaml.example: 0e6e32a98f167af98bd810feca0b9cbf59a2d184d01d2f4937a04b0a750ef4b9
+  configs/local-runtime.env.example: 88c7b9875a1231401b1b86600f55eebe43c5e36694698e189a36e449e778b422
+  configs/skill-bundle.example.yaml: a0118efd49cdcb37d1baeeaac945dcffaec1a6930a92e1c37c360dab32c836f8
+  configs/template-topic-labels.json: bf3e3825a81e07b634f92d46c5a2349f1902f00c488257710c614f1e62202ba4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 55dd7706cd00157d49883e17b1e542d64a4d6f6f8054db2f89d9d770750c670a
+  contracts/candidate.schema.json: ead0597918f57c52848bacf88965c9f4034fb81f8d33760aa3c3497d03e83d2b
+  contracts/draft-container-binding-v1.schema.json: dab9f2304e0b74ef02dff1b2ab15b5d0f4aa104ecb072b0117e1a672dd2d9efe
+  contracts/draft-generation-v1.schema.json: 1eb941269ba4513dd0062bae8d61d59c1d7eecf79e78de65c9e90c7588673d33
+  contracts/draft-layout-binding-v1.schema.json: 3a76e36a79168178b0c14a39052e903b496fd3ea66880f313859350ba7d61972
+  contracts/draft-layout-v1.schema.json: 63fee9a3351eadb7f78fc09ed5afc9d8994022130be282acb5c9abaf5f62e5dd
+  contracts/draft-native-question-v1.schema.json: 90972eaad922298834a7d74090fff0bcc8892e900b41b513de33eee09ffdf0ed
+  contracts/draft-spec-v1.schema.json: 1a54ff836b15da3a2ad00060c144474296e3081d56c9d64d5c4bb84cfe7e9e22
+  contracts/exam-spec.schema.json: 8298be4a259452bdcb4f04fb1502891cd72749ec911718398aef0a6632a9161d
+  contracts/layout-fidelity.yaml: 82d62bda59b65e40f4f365f235412f57513b8ae0d07f7a1b8319764bf82d511d
+  contracts/listening-material-v1.schema.json: 06bb460a2336838e45ce2e3016434dc6a6b2ba1592f8e1aac9dbec0a297ea0f5
+  contracts/native-semantic-rebind-v1.schema.json: 3ab65d2ac6dabb9974ae127ecb2aedd4d38c191de91ee4d97f59c72a04bae2bd
+  contracts/native-template-bindings-v1.schema.json: 483e828840bad1b57f534eb6d7b9ce8316d27df54022788bb57710d9cc8e2ef3
+  contracts/paper-content-v1.schema.json: c33b13590ac80d9c80e68efaf7155cfff0681182706cf0a05e982a185db7ffb3
+  contracts/paper-operation-v1.schema.json: 171e5198e695a391e7e24c4355c5288ce98521dda2edfd02eb9743618bf05ca3
+  contracts/paper-review-v1.schema.json: 40712bae1d5ea1f5397d59b8f731f6738bea0eb86a1148fc901d8bae9dc22791
+  contracts/planner-repair-v1.schema.json: 4cb08644bf868d7d35431c398806ff4e66a7b6c86fda5942ccec5b4b4849811a
+  contracts/public-question.schema.json: c80e5e31b61a839f0b7f74699006f323141f8eb7a71f2bd79b2f5304ea4e964c
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/requirements-proposal-v1.schema.json: 76b40473923f9bbfe9a038a8bf01f2783add1b2dce9748de446f34b8872f369a
+  contracts/requirements-review-v1.schema.json: 354f367b46c47800ea24fa40f91b70a021d61d863ff472e81e64a82d55100447
+  contracts/scope-prefill-v1.schema.json: 64d0939485eada9365cc8d9406f885b1ac04697f7e42d69bc0fe3900239ed842
+  contracts/scoring-plan-v1.schema.json: 281d66e215908b5da497b0adc72a5419317c9aaf418b5e856bedfdebd96974a6
+  contracts/student-candidate.schema.json: 668fdbc405d87f07032d98d6872229f7a45e5ea93f6190a1d8bf9db28cd6e1b9
+  contracts/teacher-answers-v1.schema.json: 516029027f8ed407333ef55d5c36e23359d2a963d3976e1acc3bc2957346587b
+  contracts/template-document-api.yaml: 8fbff5810334eec71a0d82562f5204eb6d9af74abd9dec707d92f0295a0bd5bc
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: ea40b861e935f14dc2a1c38c79486a3b13857562690ad05ceb35053c2784aa32
+  contracts/validation-record.schema.json: 6c633d8b92c35482e2550d523d8d64bbfd05cea19847f5fd86031162fb3574a7
+  contracts/workbench-api.yaml: eda8666352ea11c539934460c314dea97adba20c9cb1446150b1c2235a3a4845
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  contracts/workbench-generation-display.yaml: 224a7de7bb1ea2291fed12de299eb7909270054f48c287ff3bf81f4f4b4545b3
+  docs/decisions/DEV-030-gpt-responses-relay.md: 9809128ec7db103e14bd7b2ec73730f738602574a3523eb789647249d22178c8
+  infra/hermes-solver/Dockerfile: 52d871e41625998cef5e663eaba971aeadfcc17c1416a2191184040a535530e8
+  infra/hermes-solver/README.md: 834d0296f5a393e074650ffafa75033ae9f801b2d8235257120f9058c6da36a6
+  infra/hermes-solver/apply_gpt_responses_no_replay.py: 650d04e54a00dee14d73be2b788d410e6d45a4bcd881e2363d0f57afa2b1af65
+  infra/hermes-solver/compose.yaml: bf892180644086f8563e7925f4cdb7f55930f881fc2ad2d2c39b1922d8e1e7b8
+  infra/hermes-solver/config.yaml: aa798462be1d7996ac6ca8d88e3a25090d3f79063cd3343f7736bcbdbb5d86ae
+  infra/hermes-solver/start.sh: 8b8bcea707c67e9713380a5a70c06fe4526a0c3617c14112dd7b7043b86bc2c9
+  infra/workflow-acceptance/Dockerfile.budget-proxy: 3aad8770ee7a6882e3e52ec8356a0b8f418bd074008c01324e93e1cb1ba91c6c
+  infra/workflow-acceptance/compose.local-override.yaml: 61db1d422b5a106e44a1eecdcec0591eac106b716b381b191ae489fed6318606
+  infra/workflow-acceptance/compose.yaml: 20de8f7fe3ccc986e45addf3dd8da5198b2cdc8f3e9fb9ba6b5f384b12ba14ba
+  infra/workflow-acceptance/profile.yaml: d1c9dd13258b741712b267695f49392c7d3e1ed9d6619d96abdbf8e01303737d
+  reference_code/adapter_contract.py: 31c5bd6dd9b25ff27f0bc92adb8bff0f5e67a8b20243538a17b62a6e3272150c
+  reference_code/runtime_policy.py: 44c75d70f6ead037c2f3cbfcf6120af9168131f13db50bb186ad8520881c135f
+  requirements-test.txt: e3a4105df80479a589b5a0df2e041c70a4a9dc90f0bb9940cde9b3c325e9e68c
+  services/api/health.py: 50e8709426f6aba40877e70ca8b9a57dd697497cbb292f5c5e41b23fef45e129
+  services/hermes_adapter/__init__.py: d8ad0d8d41e626aa21007e1410c1dd51978f358134dfac84ad81fe62feed50cd
+  services/hermes_adapter/adapter.py: 61a1ed0108398c0d8fc4f7e0e80bbd4ee3ea4d06e3e40bf50dd5318215c0bea2
+  services/hermes_adapter/author_output.py: b8a71ec6e2c6dea9caee58dfffff1c9e587598754481c9b349f013e40dcfd72f
+  services/hermes_adapter/blind_runtime.py: 43b15d117047cff1a9fa104850719aae4ae889cea4fc6600aa0f4acda1c64337
+  services/hermes_adapter/budget_receipt.py: 10f56b7abe3980e68c7a3bdd5e2333d6af6b31bc29f3a812d732471c86ff2f71
+  services/hermes_adapter/comparator.py: 890e9c2d11bb4db3e67210172dacf7092ea3e7d923308a74079194f5886e9e3f
+  services/hermes_adapter/final_payload.py: 427d7c063bb8f6442f4070150985336dd6dcd23c4db38a7aa7e924ea284a3fdc
+  services/hermes_adapter/http_adapter.py: 6e97947a020aea58e8569f539312d6cf49db6e2aeed228a542c1cfaca2232533
+  services/hermes_adapter/http_runner.py: e7ec3e2495dc2195de4dc2101c5b5524142aa588a31ab275045dba6b3d9ea02c
+  services/hermes_adapter/isolation_gateway.py: bc4e70ab2159fe4912903218b3a48ad944649928877c0af06d97ea795f1a77c1
+  services/hermes_adapter/run_request.py: 2f3674bd443548c01f1ea70b123ceee0f39c6b34a557e11b45c5fce935642b9c
+  services/hermes_adapter/run_stream.py: c24974e4ffcffb1e0f8caa2b379b57f39ea6814c2ba13ba53510e2146de2feb8
+  services/hermes_adapter/runtime_factory.py: 5cf815521502bc01f00dbe5a9009414aa5cd8aacb1c835a507b6ce48765cb916
+  services/hermes_adapter/schema_validator.py: dccb288911279873480deb8426c485ea49f3fd48533243f04afe968727a6bdac
+  services/hermes_adapter/skills_loader.py: fe041df217cde0fd3c0752f09944119a3fdd8f79c0f9421efaef455f93dc7429
+  services/hermes_adapter/solver_output.py: 34b13276d0717f1a725410e977a93cc9884c5a256f12b796030a5a764c70055c
+  services/hermes_adapter/status_map.py: a212b5b1ae3bbd01447755b06e28e7d7565d3cf2e7874d126afcc194828b3bec
+  services/hermes_adapter/vision_input.py: 48994b26e0bce4287952f5f4251a8c1d3914c2dfdfc233fb94a25dfe23a097ab
+  services/hermes_adapter/workbench_arguments.py: a8743d7303ffb3a107cf0d6b9b09ccf4eb4a3c63d1a55751155e16703b2fa058
+  services/worker/heartbeat.py: ea7df3c7a9aaef2df5ba35ece1b3f5325bdbbe15f9b0341f3561b6fba0de4653
+  tests/test_gpt_business_run_contract.py: e3f73e9241f23de81fa747078e3c0ebff784a3162205f2cf92b0d91185155cfb
+  tests/test_hermes_model_replay_overlay.py: fcee6194b191c6e7a8fd08d7aeeab9f65356814157095af5369e5abae1adeb13
+  tests/test_live_budget_responses_contract.py: e7b9f50fb1b43681e4cbfa69c114a429b25cb85d9becbac22002962c1304c3a9
+  tests/test_solver_gateway_proxy_prepare.py: 68ecc22c9a27647cac2eb21cb8d27f113a3134b8932db4530c4c680e028b7f96
+  tools/live_budget_proxy.py: 85d4148a61025b5556a55189e2a3728e9f0056fa620c7330e6d265ede603285d
+  tools/live_budget_receipts.py: 7708928df22278d1f01677315e95284e9ef6a4edc57be9e498e6b4516d00ba60
+  tools/live_budget_responses.py: a6474f4da266051518ad2810ac458d854ef97e94dfb6c4d482206de4fce62140
+  tools/live_budget_stream.py: 4fdc25570ca78c347668db8b6c38c1775860bf2efab5cf02b06c9013260f7d64
+  tools/live_budget_upstream.py: d24d2f86b8379c48cf7f4a5c9e3e5f6608a28eb246baf3e5969efba7a7d830dc
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+bug_ids:
+- BUG-20261105-002

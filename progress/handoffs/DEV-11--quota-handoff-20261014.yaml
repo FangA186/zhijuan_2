@@ -1,0 +1,266 @@
+schema_version: 1
+task_id: DEV-11
+session_id: quota-handoff-20261014
+created_at: '2026-10-14T10:22:03+00:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - apps/web/src/pages/ConversationalWorkbench.tsx
+  - configs/business-policy.example.yaml
+  - configs/deepseek.env.example
+  - configs/hermes-reviewed-fragment.yaml
+  - configs/hermes-template-parser.profile.yaml.example
+  - configs/hermes-template-search.profile.yaml.example
+  - configs/local-runtime.env.example
+  - contracts/blind-input.schema.json
+  - contracts/blueprint-design.schema.json
+  - contracts/candidate.schema.json
+  - contracts/exam-spec.schema.json
+  - contracts/public-question.schema.json
+  - contracts/regional-template-api.yaml
+  - contracts/template-document-api.yaml
+  - contracts/template-document-v2.schema.json
+  - contracts/template-parse-map-v1.schema.json
+  - contracts/template-parse-result-v2.schema.json
+  - contracts/template-structure-v1.schema.json
+  - contracts/workbench-command-v1.schema.json
+  - docs/decisions/DEV-034-reference-layout-fidelity.md
+  - docs/plans/2026-10-14-reference-layout-fidelity.md
+  - services/api/main.py
+  - services/api/routes/workbench_layout_routes.py
+  - services/template_documents/source_bundle.py
+  - services/worker/workbench_dispatch.py
+  - tests/test_reference_layout_admission.py
+  - tests/test_reference_layout_content.py
+  - tests/test_reference_layout_docx_source.py
+  - tests/test_reference_layout_extract.py
+  - tests/test_reference_layout_pdf_check.py
+  - tests/test_reference_layout_renderer.py
+  - tools/mac_vision_layout.swift
+  hidden_path_count: 0
+  notice: 包含暂存、未暂存与未跟踪路径；有 --base 时加共同祖先到 HEAD 的改动。未读取 diff 正文。
+  outside_task_path_count: 1415
+summary: 额度不足交接：版式实现候选，OCR缺失与真实prepare复验待完成
+next_action: 先读docs/plans/2026-10-14-reference-layout-handoff.md，精准修原图OCR覆盖并重载页面复验
+completed:
+- Luna已实现提取/共享渲染/Word源包路径/工作台版式API与UI/局部适配候选。
+- Astra已独立复核部分具体缺陷修复，尚未整体验收通过。
+- 用户额度不足，开发代理已停止；详细接手文档和实时只读状态已保存。
+pending:
+- 图14颜色过滤OCR遗漏q12/q13：raw103行含目标、filtered59行漏目标，修复尚未实施。
+- 图15第20/21题及句尾缺失：待区分OCR与渲染原因。
+- layout_preview数据库kind和SSE终态代码已修，需重载API/worker后真实Chrome重试本地prepare。
+- 用户要求先原图比例预览，纸张规格待后续确认；不能自动锁打印尺寸。
+- DEV-11计划内剩余实际预览/WordPDF/当前题区填充证据待完成；Bug008未Notion同步。
+decisions:
+- 不扩展测试，不重发计费调用，不重做已有23题。
+- 本轮因用户额度限制停止新工作，保持IN_PROGRESS，不伪造完成。
+failed_approaches:
+- 纯虚线OCR框不是版式复原；源文字预览曾出现半字裁切已修，但仍缺内容。
+- 新layout_preview文件kind违反现有DB CHECK；已改私有参考asset，修后未实测。
+evidence_refs:
+- docs/plans/2026-10-14-reference-layout-handoff.md
+scope_patterns:
+- AGENTS.md
+- apps/web/src/lib/
+- apps/web/src/pages/ConversationalWorkbench.tsx
+- apps/web/src/pages/conversation/
+- apps/web/src/types/
+- configs/business-policy.example.yaml
+- configs/deepseek.env.example
+- configs/hermes-reviewed-fragment.yaml
+- configs/hermes-template-parser.profile.yaml.example
+- configs/hermes-template-search.profile.yaml.example
+- configs/local-runtime.env.example
+- contracts/blind-input.schema.json
+- contracts/blueprint-design.schema.json
+- contracts/candidate.schema.json
+- contracts/exam-spec.schema.json
+- contracts/public-question.schema.json
+- contracts/regional-template-api.yaml
+- contracts/template-document-api.yaml
+- contracts/template-document-v2.schema.json
+- contracts/template-parse-map-v1.schema.json
+- contracts/template-parse-result-v2.schema.json
+- contracts/template-structure-v1.schema.json
+- contracts/workbench-command-v1.schema.json
+- docs/decisions/DEV-034-reference-layout-fidelity.md
+- docs/plans/2026-10-14-reference-layout-fidelity.md
+- services/api/main.py
+- services/api/routes/workbench_layout_routes.py
+- services/reference_layout/
+- services/template_documents/source_bundle.py
+- services/workbench/
+- services/worker/workbench_dispatch.py
+- tests/frontend_reference_layout*
+- tests/test_reference_layout*
+- tests/test_reference_layout_admission.py
+- tests/test_reference_layout_content.py
+- tests/test_reference_layout_docx_source.py
+- tests/test_reference_layout_extract.py
+- tests/test_reference_layout_pdf_check.py
+- tests/test_reference_layout_renderer.py
+- tools/mac_vision_layout.swift
+- tools/reference_layout_ocr.py
+files:
+  AGENTS.md: 593be9dc6068685d5f2a5deb88353f6b8fdf8ce7a7e420a0688730fdb2919c5d
+  '[missing-pattern] tests/frontend_reference_layout*': MISSING
+  '[missing-pattern] tools/reference_layout_ocr.py': MISSING
+  apps/web/src/lib/answerScoring.ts: bbf98401d67885fb30d86e50233f66af01aa22c0cd9934ab25a145fce19f391e
+  apps/web/src/lib/api.ts: 75b891be1e52efc74f777d885a2b8680647b91cc6a4019c856642a14951cd86d
+  apps/web/src/lib/apiBase.ts: 3277abc4cd03cfc2fab05e44941144821cb7a7298be6dd90bb9e2e19136dc582
+  apps/web/src/lib/apiBlueprint.ts: df276c8318bb72c9bb5ddaad4860632c2463921d3c07cca42ac4e688abd9d543
+  apps/web/src/lib/apiCandidates.ts: e7e336a64a31ed78aa9a0947c2ba1426da7faccbdb930f38fa0345a978f2dc18
+  apps/web/src/lib/apiCurriculum.ts: 9039dd05adbd6e5daf553cd6188647d84955b8771cf6c49cab796805f01ed213
+  apps/web/src/lib/apiExamFiles.ts: a23c2add9448d9afa6fdbf429c346b99905190ac3a9c17cd199ac2cee8c38eb2
+  apps/web/src/lib/apiGeneration.ts: 5ddadd15624d020bfbb52c957b29983618e29e2b1d0a999f641786086f847575
+  apps/web/src/lib/apiRegionalTemplates.ts: a69e1b5bac36d1fa7254171e4221d92e8239a0472c9846160d2e6d797c771bc7
+  apps/web/src/lib/apiTypes.ts: 638c9fe128f2e56157b7e62c98a1f96b736ba1fd42294f3c21d315d063ebd3ad
+  apps/web/src/lib/apiWorkbench.ts: f33222afa2077b43b8e9e54da89f0c21a11b70b59a296fed670fd734393160cb
+  apps/web/src/lib/events.ts: 19cf9a757ed5d21f98e1d9244ff954b00ac6af0d50fc18982a16dd29dafc3dd5
+  apps/web/src/lib/math.tsx: 3f39c2f460e8488aa02e9e64d423ad65469c8311481b8207008b44b60e9c1028
+  apps/web/src/lib/mockBlueprint.ts: 480c43a78d47b6a9bd7eb536009dc282b160e9ea51ab51a828c5345871b413e7
+  apps/web/src/lib/mockCandidates.ts: 7d80c11e7b8266e96665757294ffc0eae3d2f5a17dbfbac7a14b03299ece405b
+  apps/web/src/lib/mockData.ts: b4f10b2a8b9c5118aa5759dee59e9e736b9d2a476c0e573f92b4eed1ab4eeac1
+  apps/web/src/lib/mockSpec.ts: 66598a3f2f2ef2a2521d887b13cad3e9ff00cbee7807479d9e12a7ba75a8e043
+  apps/web/src/lib/mockValidation.ts: 5c1968ea9905550948931b20a6d02ee5a8b9ec2d894cc25489520bc10bfb74b6
+  apps/web/src/lib/printIsolation.ts: 040f431a89b01217ed9906d375a61e9ef9a2c29479f88eae7a9841b226922ac6
+  apps/web/src/lib/projection.ts: d04b4a115f3d0f4ad3e075da382ba1d3652f9b6e6a555b25c277b8211179234f
+  apps/web/src/lib/runtimeReasons.ts: d83e2d530f4ecabe3a7b2959a4715e8c80113a77d98a3dba2c2b6888814f16eb
+  apps/web/src/lib/scoring.ts: 466db802fb32320bf9c770a273c9d3d7addecdcabdc0f020023bb8f7ebdfd148
+  apps/web/src/lib/sectionScope.ts: df09b506c4fe0b32d91a594c3b08aa7a252af3a4e40decdcb54f184cdf390302
+  apps/web/src/lib/stageYear.ts: e2dbc6996763b550c08243828d575a94d9e5520f802c04d087e96f9ed329ef41
+  apps/web/src/lib/templateDocumentImageOperations.ts: 51c2a8d5b37a9055434390657dcc97cb34d112135ed123cb549f8fbd5bbeb725
+  apps/web/src/lib/templateDocumentOperations.ts: 7ef86c04f9a2ae39c2c66ae1f61b3cf4ffe6e512b8f45a542e3b055cd65dd9a3
+  apps/web/src/lib/templateDocumentSourceHandling.ts: a7b6eea8ecc00bb323ebe6911207a7bbb6a1128ee18f2189b85a90b07985645e
+  apps/web/src/lib/templateParseDisplay.ts: 5c0861fe362af65db409108a2e9fc8281f51bb38f31e827fdfc469df6e2e5266
+  apps/web/src/lib/templateReference.ts: c032b5124ac82b111975779ac4a4fb50bea95bb0cbb6d5a06925f8fe723b4da6
+  apps/web/src/lib/topicPlanning.ts: e213988fa46ce2b01c4abe4b41dc996041e0a2718599e8a4e8095a8eb5cf49d0
+  apps/web/src/lib/validationPresentation.ts: 601c1a3bd9c5e9846fb2f4ac024c9b6e97c1a9ba8e66021341dbb78795e55f00
+  apps/web/src/pages/ConversationalWorkbench.tsx: d5963978d5440b769225e909f09fe0e844b16aa9169019c049d8f6167d9b57b8
+  apps/web/src/pages/conversation/ConversationAgentSteps.tsx: 0734f7e0801fde430388ecbe7d461f540d14560f7ead22e18f2ed4af7d82c4ae
+  apps/web/src/pages/conversation/ConversationComposer.tsx: 6d93653e26a0581806c04e094138deeaeb698d2018644e9d3418d79f0297e7ed
+  apps/web/src/pages/conversation/ConversationFileCapsule.tsx: 483429ccb617514826c50d4ad3912a4e4fec39e498dea1306fc22fb6eb7621c8
+  apps/web/src/pages/conversation/ConversationFiles.tsx: 08b8b6a171ed1c2fc88a1c6d96863509a3b1635cca15de90f487781f20bae835
+  apps/web/src/pages/conversation/ConversationGenerationProgress.tsx: 71c53754412c68e911d34145145bb18e110476e6e2ba59d8901489ca6ef48ef1
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: c31844cf69c45798ef198d83d9f98c6b673836f312868442a2d927b49ed4cc4b
+  apps/web/src/pages/conversation/ConversationHistory.tsx: d13f50efa7b5c1d685a6a9af57444735281c31e5cf9b26244488aadb279d5f90
+  apps/web/src/pages/conversation/ConversationImageGallery.tsx: 853234384ec10f2e9c02ba8fcacbed391b799517cfcaa3576d8750555a5b4d8c
+  apps/web/src/pages/conversation/ConversationMessages.tsx: 3317102c230222fd86b52e7783bab48b21b0a442749ed7c89d92d41347c482a2
+  apps/web/src/pages/conversation/ConversationStructureSummary.tsx: ef8e122a28ba53c7713b9f32a8196aca6ea9f672a99d1711b4baa40d8dfb2cc2
+  apps/web/src/pages/conversation/ConversationTaskFeedback.tsx: e4535e43ff52a5e13a7986c49d1ba8dd5973d50b122d435753b82fd1ff893cf9
+  apps/web/src/pages/conversation/ConversationWorkflowStatus.tsx: 4f0c6944b6bb4a3ed73e4d7d93d088b5b7d315a12064b8404a13a34ca2408662
+  apps/web/src/pages/conversation/FilePreviewModal.tsx: 047d9bb19bc5a08c1342de61bbbedc58e330e9ee74873c90141460fc2c950d6c
+  apps/web/src/pages/conversation/FilePreviewToolbar.tsx: 6d4cb6e335994eed005acd327fd53066989c06bbaad5eb7b06cdae25a2ef0621
+  apps/web/src/pages/conversation/ReferenceLayoutCard.tsx: 8fc854015680c71765f91bcb549426d7daa3b07d79125de54a7d766eebd6e71c
+  apps/web/src/pages/conversation/ReferenceLayoutCorrections.tsx: d57b4e5238fc962c6418a0f9ca804ea6db143ce0614555b5d9efa1e9016722db
+  apps/web/src/pages/conversation/conversationAnimations.css: 7cda9e0c78f8a7be4624c2d49370bfd9b1ed74eff744f04b7bf72c23fe4207e6
+  apps/web/src/pages/conversation/conversationFileSelection.ts: 3179531805a305e010b5e39d2d78c7b8c960c33f442b4e4f6573385c1ffd0844
+  apps/web/src/pages/conversation/guidanceLabels.ts: 6add4399df720f2669bd56d23b9fc9aea0e7d930289e8f22006e64b858c85882
+  apps/web/src/pages/conversation/messageSteps.ts: 1dcd3aaa44f7cd36abb4a06cb0732960dcd354615f177a585e303dec9c54bc40
+  apps/web/src/pages/conversation/useConversation.ts: 0c1e19ade62e7f15048b4f3c1e1a600f193c12d2a17f010e31e38ccc7ad6ed26
+  apps/web/src/types/candidate.ts: b2d5a49e0b16bc6c0024857378d05f22fdcef63152af183f80ef599a2d666190
+  apps/web/src/types/conversation.ts: e4422e1970779aa955923009623335c1b10ef7399b3f11e272ac3ba165fb8938
+  apps/web/src/types/job.ts: 5432fb7b94ba5ae744f5ce009dcfdd582de96f095a588b8b47079464e7959069
+  apps/web/src/types/planning.ts: cf11031511029e94943c6ecf4566a2a80a259f4c6f35d339f211e8fac5256711
+  apps/web/src/types/regionalTemplate.ts: bf65f489373f9853fda30b730a44028e39e1376db61d0aa7fb068ff9b74c0978
+  apps/web/src/types/spec.ts: 1e02a23eae283b4c28bf22e65072a28b0c70e50032c7c31136dbcecb9c730ac0
+  apps/web/src/types/templateDocument.ts: 999dd7a3791461592db138fa47339ecbb7d753263ede7086bee1eba15ba243f2
+  apps/web/src/types/validation.ts: ca35c3938e047379029c8ad2514a31467332ce8e50f107af6f104d265cc9ad9d
+  apps/web/src/types/workbench.ts: e996151b4df6100b4ebbaf30e0d93fdabf25c25e55e5a24fd7d78f84f740b3f2
+  configs/business-policy.example.yaml: a9b74f4f439b3ecba63720fd88445f119953d660326f8a4a9fa6662cb9129257
+  configs/deepseek.env.example: 41f4aee518d758f4a831fb39d56f21364b5f39970343af230fd407adb689722e
+  configs/hermes-reviewed-fragment.yaml: 6d82cab953970265d58b9621703d279df4b70510e50cc07441c47b6a49cb36de
+  configs/hermes-template-parser.profile.yaml.example: 584b7a5162650fbbd851757b79059c0a02bd0a5a3a7473c1a9bad261e5de7f6a
+  configs/hermes-template-search.profile.yaml.example: 19f77fe617194678e654baca38d6fd089900f280212466110d86c28a195c1867
+  configs/local-runtime.env.example: 92b41a97def579f3deb184df44ff9999dc80fe6f5d0761ec24f508e37e3caed4
+  contracts/blind-input.schema.json: 6e58fb78f56aba26e7fedfb108eabdf7d7558f76e64186a95e3b0fd291c00e89
+  contracts/blueprint-design.schema.json: 9d2cd2912e9b93c0632651f7d2e9ed55602dbcd4a74455f5c6dc502a2a331b7c
+  contracts/candidate.schema.json: 22ecc5beb0fa6cc28e527f30a3946693e8fa07b1f960e157fea37f85b81c3ce0
+  contracts/exam-spec.schema.json: 44812ab7eb16fa74dc0e6f376e2b0b1e1291e1ab9b9bf9cb66a8b55990975b27
+  contracts/public-question.schema.json: a24e8ccaf29caac4b9cb184297a56f25ac0c80f462b14266c2851e911339d148
+  contracts/regional-template-api.yaml: 688acff5906817aa0206e53dc36996b4a941b108898903071268b813e0fde4de
+  contracts/template-document-api.yaml: a346503c84e4d1cc9224cb1f2dde8ded3dda263de9468ed22e18f4b5913ea622
+  contracts/template-document-v2.schema.json: 3119ed232774671e10cf8ce898571afb20443552e5f04c5fc2ce094a1a557127
+  contracts/template-parse-map-v1.schema.json: 0bba5611afaa41a3690e3d389171d21486f88833e0ea1f160163dcb5542b085c
+  contracts/template-parse-result-v2.schema.json: 923dc6ddffcb6990b4040130e13826345ef4c0e0c6d675ff2ef8febb8b84c8a1
+  contracts/template-structure-v1.schema.json: 0c1fff12b682c8939d6bbe794b475163ab712d36b0eaea25f883ce48805604b7
+  contracts/workbench-command-v1.schema.json: 9c1295a32e8cd65fe6c5b56460914f76590e5838cca203fbc4ca3c1b8e8c074f
+  docs/decisions/DEV-034-reference-layout-fidelity.md: 05a2ca674527027f4b33ad5eae01d014579625aea09c4ae529a6ec36892eb28f
+  docs/plans/2026-10-14-reference-layout-fidelity.md: 9a47cd2a0005729c3227736490bca668141c3818e644df409462e58ab7421688
+  services/api/main.py: 36a0548bd52b77470c1d75b5a7368ff421ee2c3ce11ea12aac768aaa22f2d9d5
+  services/api/routes/workbench_layout_routes.py: 4037cf152c585fc62e2047190caea8d512526f4f37e2c9f690cc116d5b55108b
+  services/reference_layout/__init__.py: 80abe3e896acff5be4d8b197d89de77f9395bfd0f883cd137bc2916101dfae13
+  services/reference_layout/assemble.py: 04e54a0c622a7bc377d84084582271b2ca4ff6aaa6dc177a9b59299c7bb40f3a
+  services/reference_layout/extract.py: 9289c1285df33e388b8f8d23f0a298501b96bce07c3af5652ae0f1256df09732
+  services/reference_layout/image_geometry.py: b510c1236b4dc4c7834cc44ab1aecb432eb253eb5726093b860464c146beef30
+  services/reference_layout/image_orientation.py: 4de6b90bdff6465b55eba7c1db59ae1dfa40e7a27750b34a8e43e2c383bf17e5
+  services/reference_layout/image_vision.py: b22b00d0c917e2e8728e75b81dec437b6e1a2444c3c108994d0fa2b3c6c04681
+  services/reference_layout/pdf_bbox.py: f41a4f0b400f23c5721c153f68ac202f2f19f03d872c26e78fd4e8c93f74c6b8
+  services/reference_layout/question_labels.py: bb6540f126dd05ce0bffb2852c77b670a763884f3747d2ae3b4c9abb29313d8c
+  services/template_documents/source_bundle.py: 89d7ff8e3149c8bdabd018855abc15f1aa8ed789d8727f521d554cdf8c92051d
+  services/workbench/__init__.py: 2ff53027f48f7e6546430f369805bff46321e2e4f534cc8a5a043ed19a2fcd40
+  services/workbench/blank_template.py: 04aa55cc2896022b4ed211759fb467091a4232f29a0bd96ec5ad995149f3107c
+  services/workbench/capabilities.py: 1c29c637f8492b2af3659d9283edcdc5ea4383c454588ef000b8d496f660a0f7
+  services/workbench/command_runtime.py: 2fcfc21a8134a15f640b0158fea4561f00818adf3882ff0b0c92142c324f5fec
+  services/workbench/command_worker.py: 77e6e6a1a65ca0366efade0b7a1e352e1dca216d323c986d68768da98d2619aa
+  services/workbench/commands.py: 7d176311af7ec9992004d786e69b313118921234ce3b5d9e00565d21e150765f
+  services/workbench/completion_runtime.py: 54e3937ab13fd57394297d9a1498a352ca674d9f3df24f3d13143b36f177b57e
+  services/workbench/completion_worker.py: 50e75ffbf387ad561c5f14b872def15b5c4759682e9a88ca2e359e2db11dea9b
+  services/workbench/context_catalog.py: d15bdadb1bd93b4bff21ab96170d678f80291198a9657bb70f114aa4d07bf3b0
+  services/workbench/drawing.py: e50e226efb4bfc72bb7274d60a4cdda179872674ac72f11852ddd41506cead07
+  services/workbench/generated_paper.py: ef9d32aa7e061dfab155f4c2340616d59065f138a9fdebe7f42fda20c323d516
+  services/workbench/generation_reconcile.py: a294df875aff49c2d6476ae19f3717c619f3dc34302c2aa1db2fa514e96763cc
+  services/workbench/generation_workflow.py: 95c030daeee750e0d7b0b9aee510cbb7d8f897dd4a16af55afec10644f0a3d03
+  services/workbench/guidance.py: afc1cb7d85cdb0e77c4f3725429665c95741e60663c5dcd8bad74c4f34b4724c
+  services/workbench/guidance_submission.py: 110040d21afabf400ef3783a9e10c028e3ad093353e2808406b1562adbc4c922
+  services/workbench/layout_adaptation.py: 08cc9005f990db102ac0cd8f3935dbc33eb4b64587c2ee89462e098844a46ccc
+  services/workbench/layout_admission.py: 6fd17507b0d4421396f63e9dec0928bf53f865b0514403fcfccf77fe21262e04
+  services/workbench/layout_binding_suggestions.py: 6dd2b9126bacf7a5c492f1f62e7286d20e72463385fd4295c2db2d70491ec6d4
+  services/workbench/layout_candidate_review.py: a6471373a755aeacaefb234886dabdfb18aa5cf553eecd17e6ab83c4d9af1be3
+  services/workbench/layout_error_projection.py: 2abbbbb1991d2e08bc00fada15d89425bb6da7635404e373bdf8427ec7322e31
+  services/workbench/layout_jobs.py: 2a11fbb3c5aa88a2433483087c84e86293d2cf058d0533c3c87a1a6c05512853
+  services/workbench/layout_projection.py: 3e1da0fd51b2000d14b73c02a6a847a87b00e87c2c793aea984e6222a8cafb7a
+  services/workbench/layout_workflow.py: 804abf2418ba34cb97eac0235b588bcd6899f2a62d451bb11dcc8f3c832e695a
+  services/workbench/legacy_projection.py: 9762d9b34580742cc5f158515551deb5ae6ed26c26e0d7395979697b33b6ffb1
+  services/workbench/paper_rendering.py: 183041832877e44d4775794ca9d1cd2e2456f64cf2f6c9e7e85d1cc1711bb010
+  services/workbench/progress.py: e4926438fe9acfc24979839e97efe04525f5d4ce20673f9629365d58cb67cf8f
+  services/workbench/reference_layout_content.py: e1b492fd3109f6459d81d259ed0a422bc19ac76d0e2c77fe44285c8eea74ebdc
+  services/workbench/reference_layout_docx.py: 95b92ff748808b581692ef3e84597688d97e98069d21679f30421027f3417d1c
+  services/workbench/reference_layout_docx_expectations.py: b5da918d624caf8413ad01c79fd86b2e363133dc0ff1017781d070eae4c1949d
+  services/workbench/reference_layout_docx_source.py: 258f6861e82155f951d5a991c72d283fd39a9c0e34a45b49c04f569958782c89
+  services/workbench/reference_layout_element_policy.py: 7f1b2f1a875507cb2754f493fd88b4fc42a0014ec404349e2d5de0de8dcf49bf
+  services/workbench/reference_layout_errors.py: 8ce5ec8e325b8cc850a8b48569110641e6f435847f0ca8fb31a7d8333b0735bb
+  services/workbench/reference_layout_geometry.py: dc4b94bce02d23bd2d091f5c71bb0e1cd0ca3a9cede7bdfbff983f24f2ef13ef
+  services/workbench/reference_layout_pdf_check.py: c1aa7419b42fb863cddf5c30d9eacd62f0e88411a901819911bbac46843c90e4
+  services/workbench/reference_layout_preview.py: 7b449db7070846dd25b1e038ce91efe9cc0cf318b453c233ee878439ca380fd5
+  services/workbench/reference_layout_renderer.py: 0c3002fdab5e6f5302e8feaa49c21dc7e4ea2de82ff65debce235a7a0da28eea
+  services/workbench/reference_layout_worker.py: 9a7dad325a2329f74bf1096523c18deb513d8b263827fade0baf76b021f28dbb
+  services/workbench/repository.py: e886c64c9599222f28350f085304f14680216e25f161cfc0782271f3d50f76e5
+  services/workbench/snapshot.py: e222e4f642e412302629ed186e1d880b2633b5a556d08e4d9fc144cc7d305242
+  services/workbench/structure_feedback.py: 6ff9ee49e977c090106a62a5fbeb8d7d171b65e727da778e630299e6d4d8dbb8
+  services/workbench/structure_runtime.py: 4cc56689af4805b673f47720c6ea2b17dc2b90370b779f8cac0385cb2254d144
+  services/workbench/structure_worker.py: dad773475a0374f723fb9193efdaa0f3dc685f9306aade26fcfc88edb782a78b
+  services/workbench/structures.py: d85aa080beace8a309e127611d09579a1db016090b744f27f62a8fc10ae118b5
+  services/workbench/template_binding.py: c8e49b9e089523701b8c7bf0bc4b313d03a6acba01d650c1d467116d617ff3c7
+  services/workbench/template_completion.py: b206952501ad0311d47651de4aa2c298695ad603c3d12612d364a3d107c74854
+  services/workbench/template_upload_link.py: 59f06ce373e8183c4b68204a86aa722d295392f16b909226e533b58fe592738f
+  services/workbench/undo_repository.py: d6a9b5b05156beef4686a25d305fbbacd1e4ea3f97f6d2b75116ac752695d01d
+  services/workbench/upload_repository.py: 6b401e4b5b4e980cc95b4641ebb6b6060776d9f3d9f9a8da43e6d46cf3d3097c
+  services/workbench/uploads.py: 9779e12a50ecd739e076039c839c5179f14a7871a4ac7566588d521c455bc383
+  services/workbench/workflow_policy.py: 343df38180f90e1274686aa58f499c4b24ea0f8f754217e1f63e5d5195aa10cf
+  services/workbench/workflow_sections.py: de0fd64b0a87c00cd7baecf67edf2a9ad73314cce4568867964e8c7db2110755
+  services/worker/workbench_dispatch.py: 1b18a5653be5fe99cba68c20df085383d97c57bf4b7a298ab27a5a5c5c679166
+  tests/test_reference_layout_admission.py: 713ad324144afb7dbe1daf4b2421e472ea5cb4bf07b88333a6364ee838942b86
+  tests/test_reference_layout_content.py: 076eeaa47cf0827a5c4f70f7eb052263eedef0aa8e7c2da79e8ac6bae8163a2e
+  tests/test_reference_layout_docx_source.py: 9926dee0aef0ab268e93af0787aea6307639b2a7c3c742aaa19d1ee9b3750005
+  tests/test_reference_layout_extract.py: 2e29f0146b513e81bf48d297d7fc7b8ffc156d8e44501e7ea2a1697e0e30234c
+  tests/test_reference_layout_pdf_check.py: 23de8acb580cc411dab8dcf023fd0ac15953e286c04e8db083704e9f000faee5
+  tests/test_reference_layout_renderer.py: f3044a111e6a9dd9163cb0900dfabaf110a716d69120578a45d027ccd3864dc4
+  tools/mac_vision_layout.swift: 44cd5617cd136145e31dc3174de486e692ce970f5566ff54662531672f528733
+note: 此命令只创建交接框架和现场快照；completed 等由执行者据实填写，不自动变更任务状态。
+bug_ids:
+- BUG-20261014-008

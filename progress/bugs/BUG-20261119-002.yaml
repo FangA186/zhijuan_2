@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261119-002
+title: 已有新版预览时 AI 版式意见阻断教师定稿
+status: FIXED
+module: draft-first/finalize
+updated_at: '2026-11-19'
+task_ids: [DEV-25]
+keywords: [定稿, 新版预览, 人工确认, 等待预览, 视觉复核]
+symptom: 机械检查通过且 Word/PDF 可读，AI 留下意见后教师无法勾选核对。
+reproduction:
+- 定稿下载打开有 REVIEW 的当前候选，旧版显示等待预览，确认框禁用。
+root_cause: 客户端和采用接口将任务完成、AI 复核通过与可人工确认绑定为同一条件。
+resolution: 服务端单独投影当前正式文件的采用条件。保留复核结果和候选身份，允许教师核对后采用并定稿。
+affected_files:
+- services/draft_first/layout_adoption_guard.py
+- services/draft_first/layout_state.py
+- services/draft_first/repository_layout.py
+- services/draft_first/layout_review_loop.py
+- apps/web/src/pages/conversation/finalizeState.ts
+- apps/web/src/pages/conversation/FinalizeSteps.tsx
+- apps/web/src/lib/referencePrintPreview.ts
+regression:
+- 桌面打开旧候选、勾选、刷新、重读 Word/PDF；回滚事务内采用并定稿。
+- 定向前后端测试覆盖暂停与意见、文件身份、检查失败、版本变化、重试。
+verified_at: '2026-11-19'
+verification: Chrome 实测、真实事务回滚验证，试卷保留未签收。
+evidence_refs:
+- acceptance-runs/teacher-confirm-preview-20261119/report.md
+- acceptance-runs/finalize-gate-20261119/report.md
+events:
+- 2026-11-19 用户确认 AI 意见仅作参考，教师核对定稿；旧候选无需重跑。
+source_hashes: {}

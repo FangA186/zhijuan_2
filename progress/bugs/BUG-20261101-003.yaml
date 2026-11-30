@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261101-003
+title: 评分后选择无分值定稿保留旧评分指针
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 答案
+- 定稿
+- 版本
+symptom: 评分后选择无分值定稿保留旧评分指针
+reproduction:
+- 无分值确认写0但session仍指向旧评分版本，导致文件准入版本冲突。
+root_cause: 无分值确认写0但session仍指向旧评分版本，导致文件准入版本冲突。
+resolution: 追加NOT_APPLICABLE不可变评分版本并共同绑定确认和文件。
+affected_files:
+- services/draft_first/repository_confirmation.py
+regression:
+- 参见acceptance-runs/draft-first-final-verification-20261101/full-regression.log与REPORT.md
+verified_at: '2026-11-01'
+verification: 定向回归与本次验收证据通过；不代教学或外网生产签收。
+evidence_refs:
+- acceptance-runs/draft-first-final-verification-20261101/REPORT.md
+- acceptance-runs/draft-first-final-verification-20261101/full-regression.log
+- acceptance-runs/draft-first-final-verification-20261101/FINAL-STATE.json
+events:
+- 继续网页验收发现并修复，旧失败任务保留。
+source_hashes:
+  services/draft_first/repository_confirmation.py: 517ffdd8a3eedbd3f49d38beba7b36efe69eab80d0ac2dfc85300f7367cf17a7

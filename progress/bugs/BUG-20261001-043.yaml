@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261001-043
+title: 分段每题分值被错误统一为首个分值并标为原件证据
+status: FIXED
+module: template-search/score-evidence
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 分段分值
+- 每题
+- scores_source
+- document
+symptom: 公开排版样卷头部第1-6题每4分、第7-12题每5分，旧解析把12题全填4分并标document；末节14/16/18分同样被统一14分。
+reproduction:
+- 生产secure_fetch只读抓到CTAN示例，parse_structure生成错误均分并出现TOTAL_SCORE_CONFLICT；此为样卷非真实地区考试，未登记候选。
+root_cause: 只用_EACH_SCORE.search首个匹配填充整节，未判断该分值的题号范围或多个分档。
+resolution: 分段或带题号作用域的头部不当作整节统一分值，无逐题明确分值时保留unknown和核对阻塞；逐题明确分值与真正全节均分继续支持。未修改原件、未放宽总分/缺页/正文覆盖门禁。
+affected_files:
+- services/template_search/structure.py
+- tests/test_template_ranged_scores.py
+- services/template_search/score_evidence.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_template_ranged_scores
+  tests.test_template_search_structure tests.test_template_parser tests.test_pdf_scan_ocr
+  -q
+verified_at: '2026-10-01'
+verification: 分档正负对照与旧解析/OCR针对回归通过；生产进程待与BUG044一同reload，实际模板教师修正另验。
+evidence_refs:
+- acceptance-runs/dev-08/search/ranged-score-search-receipt.json
+- acceptance-runs/dev-08/public-sample-source-probe.json
+- acceptance-runs/dev-08/search/ranged-score-tests.log
+- acceptance-runs/dev-08/search/ranged-score-tests-r2.log
+events:
+- 2026-10-01 独立Astra不接受占位地区样卷作为真实地区试卷正例；root只据实际可复现分段误标修共有证据边界，不把样卷或预检冒充搜索候选。
+- 2026-10-01 初次最小修复使structure.py达201行；按评分证据职责抽到score_evidence.py后26项回归与200行门禁通过。
+source_hashes:
+  services/template_search/structure.py: 4b0ae8aa3ad16511716cdf22b7f5e96e3f2eab9b6282386ebc31b0613707cbe7
+  tests/test_template_ranged_scores.py: f0910a140c275e641581854ee5bdff78ea4692a2bf6eabad936fb022c7f8454c
+  services/template_search/score_evidence.py: b561d78e8864d2ccabdbef76f296de433f87db93d9535963716496f193aa0ca9

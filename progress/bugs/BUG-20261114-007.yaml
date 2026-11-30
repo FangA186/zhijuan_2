@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261114-007
+title: dsh页图导入被系统临时目录读取权限阻断
+status: FIXED
+module: agent-runtime/dsh-isolation
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- visual_review
+- 打印
+- dsh
+symptom: 12张视觉输入在session/prompt阶段EPERM，未形成模型终态，任务转RECONCILING。
+reproduction:
+- tests/test_layout_os_isolation.py
+root_cause: dsh导入图片解析系统临时目录及父目录时需要打开目录本身，原sandbox只允许读取隔离工作区。
+resolution: 只增加系统临时路径及祖先literal目录读取，不开放子文件内容或写入；实际sandbox拒绝其他会话文件及原件写入；同输入本地假provider可到达请求。
+affected_files:
+- services/agent_runtime/dsh/process_policy.py
+regression:
+- tests/test_layout_os_isolation.py
+- acceptance-runs/layout-review-completion-20261114/dsh-full-local-probe-before.log
+- acceptance-runs/layout-review-completion-20261114/dsh-full-local-probe.log
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-14 接续交接时复现并修复；真实整体视觉验收另见报告，不据此签收。
+source_hashes: {}

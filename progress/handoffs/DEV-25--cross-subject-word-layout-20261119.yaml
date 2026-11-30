@@ -1,0 +1,55 @@
+schema_version: 1
+task_id: DEV-25
+session_id: cross-subject-word-layout-20261119
+created_at: '2026-11-19T02:20:00+08:00'
+git:
+  state: GIT
+  head: 5dca92dbc0623998aae37f8bffeb4d013e104879
+  branch: main
+  base: null
+  changed_paths:
+  - services/draft_first/adaptive_options.py
+  - services/draft_first/choice_layout.py
+  - services/draft_first/answer_lines.py
+  - services/draft_first/pinyin_text.py
+  - services/draft_first/blank_space_contract.py
+  - services/draft_first/source_typography.py
+  - services/draft_first/render_student.py
+  - services/draft_first/template_answer_space.py
+  - services/draft_first/layout_versions.py
+  - services/draft_first/word_inplace/render.py
+  - services/draft_first/word_inplace/compile.py
+  - services/draft_first/word_inplace/preview_v2/__init__.py
+  - services/draft_first/word_inplace/preview_v2/styles.py
+  - services/draft_first/word_inplace/preview_v2/blocks.py
+  - tests/test_layout_adaptive_options.py
+  - tests/test_draft_answer_lines.py
+  - tests/test_draft_pinyin.py
+  - tests/test_word_preview_v2.py
+  - tests/test_word_preview_v2_roles.py
+  - acceptance-runs/cross-subject-word-layout-20261119/report.md
+summary: 跨学科学生卷三处排版修复：选项溢出整组单列（不再试两列）、作答横线满宽到右界、拼音声调音节改用西文字体；三处渲染器版本号已升
+next_action: 补 WPS/PDF 逐页视觉对照（拼音字距、音节断行、线端、可写高度）；按音节拆 run 与“字体/断词/对齐方式”对照实验待做；教师用刷新后的新版预览确认
+completed:
+- 选择题：fit_columns 统一“全放得下才保留横排，否则整组单列”，删除 4→2→1 逐档降列
+- 作答横线：long_answer_rows + render_long_answer，标签后起线、续行从左、满宽右制表位下划线前导符，保留行数与书签；短空/混合正文/作答区不重排
+- 拼音：has_pinyin 判定声调音节，set_run_style/_apply/set_paragraph_text 对含拼音运行设西文 ascii/hAnsi、保留 eastAsia
+- 版本：RENDERER_VERSION、word_inplace compile.RENDERER、preview_v2.RENDERER 均升到 20261119.1
+- 测试：新增 18 例、更新 2 例；相关 94 例通过；check_code_lines 与 project_memory check 通过
+pending:
+- WPS 桌面视觉未做（无可读图模型/无 WPS 无头）
+- 拼音按音节拆 run 未做，仅做运行级西文字体
+- 预存在失败 test_blank_space_integrity.test_text_and_rules_not_blank 未动（不属本改动）
+- 未触发付费命题/定稿/发布；教师确认与正式文件字节比对未执行
+decisions:
+- 选项横向组的唯一降级是“整组单列”，不保留两列中间态（教师最明确要求）
+- 长答/短空按“标签+长横线 vs 句中短空（下划线阈值 12）”区分，保持通用、不按本卷特判
+- 拼音先做运行级西文字体修复主因，音节级拆 run 与 WPS 对照留待实验
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/cross-subject-word-layout-20261119/report.md
+scope_patterns:
+- services/draft_first/
+- tests/test_layout_adaptive_options.py
+- tests/test_draft_answer_lines.py
+- tests/test_draft_pinyin.py

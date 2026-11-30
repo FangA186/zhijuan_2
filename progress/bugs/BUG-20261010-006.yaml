@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261010-006
+title: 流式解码仍将新工作台角色函数名判为异常
+status: FIXED
+module: local-runtime/budget-proxy/stream-output
+updated_at: '2026-10-10'
+task_ids: [DEV-09]
+keywords:
+  - provider_stream_incomplete
+  - unexpected_function
+  - streaming
+  - workbench_command
+  - template_structure_parser
+symptom: 严格输出的新工作台角色经流式预算代理时，正确返回其角色函数名也被识别为 unexpected_function，导致 Hermes run 失败。
+reproduction:
+  - job 109021e4-2e2d-4f39-8f46-2363306e03ba 在 2026-10-10T14:33:12Z 创建、14:33:20Z FAILED；流式诊断为 unexpected_function/provider_stream_incomplete。
+  - 终态诊断未见 usage；原请求的费用状态保持未知，不据此宣称免费或重发。
+root_cause: prepare_strict_request 为 template_structure_parser 与 workbench_command 生成不同函数名，但流式 output_chunks 两处仍硬编码旧 FUNCTION_NAME，serve_stream 也未把已准备请求中的期望函数名传入解码器。
+resolution: 将 SSE 解码职责移到 tools/live_budget_stream_decode.py；serve_stream 从经 prepare 校验的请求读取工具函数名并传给 decoder。decoder 仅接受该函数；自定义函数角色必须有函数调用，拒绝裸文本回退。旧 return_exam_json 函数和旧角色文本回退保持兼容。
+affected_files:
+  - tools/live_budget_stream.py
+  - tools/live_budget_stream_decode.py
+  - tests/test_live_budget_stream_functions.py
+  - infra/workflow-acceptance/compose.yaml
+regression:
+  - ZHIJUAN_SKIP_DOTENV=1 .venv/bin/python -m unittest tests.test_live_budget_stream_functions -v
+  - .venv/bin/python -m py_compile tools/live_budget_stream.py tools/live_budget_stream_decode.py tests/test_live_budget_stream_functions.py
+verified_at: '2026-10-10'
+verification: 4项离线合成 SSE 检查通过，覆盖两个新角色经真实 serve_stream 调用的正确函数、错角色函数拒绝、两个新角色裸文本拒绝及旧函数/文本行为兼容。无真实 HTTP、数据库、模型请求或重放旧请求。
+evidence_refs:
+  - progress/generated/bug-search/DEV-09.json
+  - acceptance-runs/conversational-workbench-20261010/stream-function-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/hermes-update-schema-fix/runtime-switch.json
+events:
+  - 2026-10-10：DEV-09检索未命中相同流式函数名根因；安全筛选的代理事件给出 unexpected_function，旧请求费用状态未知。
+  - 2026-10-10：decoder改为按 prepared 请求中的函数名校验；只为自定义新角色强制函数调用；4项本地回归通过。
+source_hashes:
+  tools/live_budget_stream.py: 8b0bb19eec1fc8b8054df365aad633c9c4c2a281cd536b35b5394da35d305234
+  tools/live_budget_stream_decode.py: c1cd6506502a3359595bee525d09c1b1761339041461baba78e50c439bdf28f4
+  tests/test_live_budget_stream_functions.py: 977b7e7f8c502c44f455bb01aa8336a5efc08b11cd0f64686181d69f4cf59917

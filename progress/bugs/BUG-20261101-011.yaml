@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261101-011
+title: 教师答案独立书写细则被当成未知题目阻断导出
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 教师答案
+- 导出
+- 分页
+symptom: 教师答案独立书写细则被当成未知题目阻断导出
+reproduction:
+- 教师渲染器allowed仅含question/subquestion，遗漏当前确认评分计划中的独立评分owner。
+root_cause: 教师渲染器allowed仅含question/subquestion，遗漏当前确认评分计划中的独立评分owner。
+resolution: 仅允许当前内容中且在已冻结评分计划independent项声明的owner；显示独立评分细则，不要求虚假答案；未知、重复、缺答题答案和缺细则仍拒绝。
+affected_files:
+- services/draft_first/render_teacher.py
+- tests/test_draft_teacher_coverage.py
+regression:
+- draft-suite-final.log；六文件真实下载、哈希核对及29页PDF视觉检查
+verified_at: '2026-11-01'
+verification: 真实六文件任务7719ad3f COMPLETED；24可作答项加独立评分细则均导出。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/teacher-source-first.json
+- acceptance-runs/real-paper-browser-20261101/download-check.json
+- acceptance-runs/real-paper-browser-20261101/draft-suite-final.log
+events:
+- 真实整卷发现，保留旧失败与旧渲染，新任务重建通过；没有改写原失败结果。
+source_hashes:
+  services/draft_first/render_teacher.py: 5fcf9475b244cd54db797b8037f5bc5fb32104fc864c4c052d79a9d0eb388cec
+  tests/test_draft_teacher_coverage.py: ada4a2eb1bb68f9ecf65bc0570d0618aa17f06047247469cbf4b27016db53589

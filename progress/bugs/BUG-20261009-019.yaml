@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261009-019
+title: PDF及图片OCR有文字时遗漏矢量图形公式与表格结构仍声明来源完整
+status: FIXED
+module: template-documents/source-preprocessing
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- PDF
+- OCR
+- 扫描
+- 公式
+- 表格
+- 矢量
+- visual_fallback
+symptom: 有文字的PDF、扫描PDF和多图片来源仅传OCR文字，三角形线段、分数线和表格几何未进入解析来源，complete仍为true。
+reproduction:
+- Astra对不含答案的合成PDF、扫描PDF、两张图片执行真实本地预处理；source-format-results.json保留修前结果。
+root_cause: 页预览虽存为资产，但parser只接收segments；仅文字段无法表示矢量绘制，扫描页还跳过内嵌图片。
+resolution: 为PDF每页与每张上传图片保留带稳定source_id和asset_ref的视觉图块；DOCX含物理表格或OMML时也保留逐页视觉图块。受信helper默认加入教师私有未分类内容及阻断确认的待核对项，不让AI将混有答案的整页图像直接放入正文。
+affected_files:
+- services/template_documents/source_bundle.py
+- services/template_documents/source_review.py
+- tests/test_template_source_visual_review.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_template_source_visual_review
+  tests.test_template_source_docx tests.test_template_source_coverage -q
+verified_at: '2026-10-09'
+verification: 四格式真实本地源预处理+private review helper通过；真实AI表格DOCX页图默认私有待核，教师明确排除后确认200。主卷AI草稿亦保留13页视觉核对来源。仅物理来源保留与待核对边界通过，主卷语义另验。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-format-results.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-format-text_pdf.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/change-impact.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/source-format-r019/independent-visual-checks.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/source/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/real-table-before.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/real-table-confirmation.json
+events:
+- 2026-10-09 Astra独立源格式验收发现，root修复物理图块保留，后端与前端子代理接通私有核对路径。
+source_hashes:
+  services/template_documents/source_bundle.py: 2f5e3bec171a5991d98e39d8460dfa8e96954662294c796dd30d5618930f6767
+  services/template_documents/source_review.py: e4f25e245dbc35ff13f5807e746a70e4e5ac2b2b6d5cb4b39e3c196ca69489b0
+  tests/test_template_source_visual_review.py: 51125a378e393547a8d37f753a5615de7e94ea8d94c9217b90bc213cf831df46

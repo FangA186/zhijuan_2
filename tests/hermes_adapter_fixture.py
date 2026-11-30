@@ -67,7 +67,8 @@ class HermesAdapterFixture:
         question = {"local_id": "q1", "kind": "solution", "prompt": [{"type": "text", "text": "x"}],
                     "options": [], "score_x100": 100, "material_ids": [], "children": [],
                     "answer_space_lines": 1}
-        body = {"provider": "deepseek", "model": "deepseek-chat",
+        body = {"provider": "custom:totokens", "model": "gpt-5.6-sol",
+                "model_options": {"reasoning_effort": "xhigh"},
                 "instructions": "Role: solver. Return one JSON object.", "input": json.dumps(
                     {"public_question": question}, ensure_ascii=False)}
         body.update(overrides)

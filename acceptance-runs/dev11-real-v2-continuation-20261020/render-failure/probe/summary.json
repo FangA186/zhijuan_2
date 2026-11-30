@@ -1,0 +1,100 @@
+{
+  "scope": "private probe; no production change or model call",
+  "paragraph_count": 141,
+  "source": {
+    "baseline_pages": [
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1657,
+        "out_of_page_glyphs": 0,
+        "images": 4,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1675,
+        "out_of_page_glyphs": 0,
+        "images": 2,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 192,
+        "out_of_page_glyphs": 0,
+        "images": 0,
+        "out_of_page_images": 0
+      }
+    ],
+    "probe_pages": [
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1657,
+        "out_of_page_glyphs": 0,
+        "images": 4,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1675,
+        "out_of_page_glyphs": 0,
+        "images": 2,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 192,
+        "out_of_page_glyphs": 0,
+        "images": 0,
+        "out_of_page_images": 0
+      }
+    ],
+    "annotation_count": 0,
+    "named_destination_count": 0
+  },
+  "actual": {
+    "baseline_pages": [
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1159,
+        "out_of_page_glyphs": 0,
+        "images": 5,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 977,
+        "out_of_page_glyphs": 0,
+        "images": 1,
+        "out_of_page_images": 0
+      }
+    ],
+    "probe_pages": [
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 1159,
+        "out_of_page_glyphs": 0,
+        "images": 5,
+        "out_of_page_images": 0
+      },
+      {
+        "width": 1190.5511474609375,
+        "height": 841.8897705078125,
+        "visible_chars": 977,
+        "out_of_page_glyphs": 0,
+        "images": 1,
+        "out_of_page_images": 0
+      }
+    ],
+    "annotation_count": 0,
+    "named_destination_count": 0
+  }
+}

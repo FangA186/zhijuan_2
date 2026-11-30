@@ -1,0 +1,130 @@
+@import '../../styles/tokens.scss';
+
+.zj-price-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.zj-price-h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-price-seg {
+  margin-bottom: 12px;
+}
+
+.zj-plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.zj-plan-hot {
+  border: 1.5px solid $ink;
+}
+
+.zj-plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.zj-plan-tag {
+  display: block;
+  margin-top: 2px;
+}
+
+.zj-plan-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: $ink;
+  white-space: nowrap;
+}
+
+.zj-plan-feats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zj-plan-feat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zj-plan-feat-txt {
+  font-size: 12px;
+  color: $ink-soft;
+}
+
+.zj-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.zj-pack-row {
+  display: flex;
+  gap: 8px;
+}
+
+.zj-pack-item {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: $raised;
+  border: 1px solid $line;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.zj-pack-pts {
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-pack-price {
+  font-size: 12px;
+  color: $muted;
+}
+
+.zj-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid $line-soft;
+}
+
+.zj-rate-name {
+  flex: 1;
+  font-size: 12px;
+  color: $ink-soft;
+}
+
+.zj-faq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 6px;
+  border-top: 1px solid $line-soft;
+}
+
+.zj-faq-q {
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}

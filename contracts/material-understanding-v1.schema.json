@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhijuan.local/contracts/material-understanding-v1.schema.json",
+  "title": "Material understanding result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "values",
+    "field_issues",
+    "source_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "NEEDS_FALLBACK"
+      ]
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "region",
+        "duration_minutes",
+        "purpose",
+        "difficulty_level",
+        "difficulty_distribution",
+        "reference_question_policy",
+        "content_requirements",
+        "target_total_score_x100",
+        "paper_delivery"
+      ],
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "完整省市名称；无法确定时null"
+        },
+        "duration_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "purpose": {
+          "enum": [
+            "diagnosis",
+            "formal",
+            "practice",
+            "review",
+            null
+          ]
+        },
+        "difficulty_level": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard",
+            "competition",
+            "custom",
+            null
+          ]
+        },
+        "difficulty_distribution": {
+          "type": ["object", "null"],
+          "description": "明确指定的按题数基础、中档、困难百分比，整数合计100；比例缺失或冲突填null。",
+          "required": ["basic", "medium", "advanced"],
+          "additionalProperties": false,
+          "properties": {
+            "basic": {"type": "integer", "minimum": 0, "maximum": 100},
+            "medium": {"type": "integer", "minimum": 0, "maximum": 100},
+            "advanced": {"type": "integer", "minimum": 0, "maximum": 100}
+          }
+        },
+        "reference_question_policy": {
+          "enum": [
+            "strict",
+            "layout_only",
+            null
+          ]
+        },
+        "content_requirements": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 6000
+        },
+        "target_total_score_x100": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "paper_delivery": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "answer_template_id",
+            "combined_reference_id"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "combined",
+                "separate",
+                "paper_only"
+              ]
+            },
+            "answer_template_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "combined_reference_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "field_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "message",
+          "source_ids"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "source_status": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "unreadable"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "multi_paper_suggestion": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "confidence",
+        "mode",
+        "rows"
+      ],
+      "properties": {
+        "confidence": {
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "parallel_ab",
+            "unit_series"
+          ]
+        },
+        "common_requirements": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 3000
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "variant_label": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 16
+              },
+              "unit_query": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 120
+              },
+              "row_requirements": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "target_total_score_x100": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

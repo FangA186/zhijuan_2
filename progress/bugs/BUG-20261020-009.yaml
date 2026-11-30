@@ -1,0 +1,52 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+source_hashes: {}
+id: BUG-20261020-009
+title: 真实语义提案缺少按owner的角色合同且稀疏表格selector无法闭包
+module: workbench/semantic_rebind_feedback
+keywords:
+- semantic_v2
+- material_owner
+- material_title
+- sparse_selector
+- shape_closure
+- bounded_repair
+symptom: 真实语义重绑提案包含134个组件但将题目owner的标题标为共享材料角色；严格拒绝该角色后，稀疏表格路径又会展开出687个额外公开原子，无法正常采纳。
+reproduction:
+- 生产FAILED任务398e5556-d0a8-4f77-aa75-78f1c0378a3f的原始提案在xml-p124、q19/prompt/2使用material_title，触发NATIVE_SEMANTIC_MATERIAL_OWNER_INVALID。
+- 仅在离线诊断副本定位后续守卫：mg2、q19、q20及q20_1至q20_4的稀疏header/cell路径触发NATIVE_REPAIR_PUBLIC_SHAPE_NOT_CLOSED，0missing、687extra；原生产提案未改写或采用。
+root_cause: 模型只收到全局role枚举，缺少共享材料owner与题目owner分别允许的text/image角色合同；物理Word表格被误表达为不同prompt索引下的单个header/cell，且下一轮没有冻结原拒绝提案及受信边界诊断，导致有效绑定不能按小范围保留修复。
+resolution: 抽取compiler与输入共用的owner角色合同；仅从当前同template/session/source/structure/native冻结上下文的生产FAILED任务读取持久原提案，并以原Hermes GET完成结果精确复核model/run及payload后冻结带hash的受信bounded反馈。仅七个shape
+  owner允许相同源part/atom内同owner的短标量prompt/N修复，text/image统一按源码顺序从0连续编号；仅受信诊断指出的非法role可重选，其他role/label/action/context/原子数量/rId/图形shape冻结。来源无法核验时拒绝本次受限调用，不旁路最终全compiler。真实attempt3经正常Hermes流程完成并严格采纳为结构v4/profile
+  v2。
+affected_files:
+- services/reference_layout/native_semantic_roles.py
+- services/reference_layout/native_semantics.py
+- services/workbench/native_semantic_compiler.py
+- services/workbench/semantic_rebind_feedback.py
+- services/workbench/semantic_rebind_feedback_candidate.py
+- services/workbench/semantic_rebind.py
+- services/workbench/semantic_rebind_runtime.py
+- skills/template-semantic-rebind/SKILL.md
+- tests/test_semantic_rebind_feedback.py
+regression:
+- 定向33项PASS，无跳过；覆盖生产来源绑定、完整compiler合成正例以及角色、selector、context、原子、rId、图形、重复role、未知来源等负例。
+- 生产只读来源核验原398e任务与原run_1e96073e52154010bf2bc4b7a19924e0一致；只保存safe metadata诊断。
+- 真实采纳任务cd57dde8-2ab0-48f8-b7aa-33a464eda5e2 / run_3ed32fd1cd7541f188c9a972f94e9661为COMPLETED，output_draft_version=4；采纳快照session43、structure4、profile2、134components、29numbering、6images。
+- 本条PASS仅证明真实语义采纳及受限修复链；学生卷成品、教学正确性、页面与Word/PDF视觉验收未据此通过，主视觉缺陷BUG-20261020-002仍另行跟踪。
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-semantic-role-feedback-20261020/report.md
+- acceptance-runs/dev11-semantic-role-feedback-20261020/tests.log
+- acceptance-runs/dev11-semantic-role-feedback-20261020/production-feedback-audit.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/attempt2-proposal.json
+- acceptance-runs/dev11-real-v2-continuation-20261020/v2-adopted.json
+- acceptance-runs/dev11-v2-student-shape-20261020/readonly-audit.json
+events:
+- 2026-10-20 从真实398e原提案定位owner角色与稀疏shape两个连续守卫；未修改真实提案、未放宽守卫。
+- 2026-10-20 完成owner合同、可信来源冻结及受限修复输入/输出diff守卫，33项定向离线PASS，独立peer review未发现阻断。
+- 2026-10-20 真实cd57任务经正常模型调用严格采纳v2，结构4/profile2；这是语义采纳证据，不是全卷或视觉验收。

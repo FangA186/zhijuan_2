@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261027-010
+title: 册次短名“上册”导致教材检索为空并提示暂无可用教材
+status: FIXED
+module: curriculum/terms
+affected_files:
+- services/curriculum/service.py
+- services/workbench/guidance.py
+- services/workbench/guidance_submission.py
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [教材, 册次, term, 选择性必修, 上册, 暂无可用教材]
+symptom: >-
+  会话 54d2fb1a v10 要求表单显示“暂无该学科、年级或册次的可用教材，请调整选择。重新读取教材”，
+  册次为“上册”、学科语文、年级高二、目标地区已选。
+reproduction:
+- 提交过一次要求后，规格里的 module 被归一化成“上册”。
+- 重新进入要求确认，guidance 用规格里的“上册”覆盖说明范围推断的“选择性必修 上册”；
+  教材检索按 term 精确匹配，返回 0 本。
+root_cause: >-
+  guidance_submission 把“选择性必修 上册”压缩成“上册”写进规格；课程检索只做 term 精确匹配；
+  guidance 又让规格里的短名优先于说明范围推断的全名，三者叠加导致查不到教材。
+resolution: >-
+  教材检索改为 term_key（去空格并忽略“选择性必修/必修/选修”前缀）匹配；
+  提交保留带前缀的册次；guidance 在册次只有上/下/全册时用说明范围的全名覆盖。
+regression:
+- tests/test_curriculum_domain.py（term_key 短名/全名等价、上下册不等价）
+verified_at: '2026-10-27'
+verification: >-
+  真实会话 54d2fb1a：册次恢复为“选择性必修 上册”，教材自动选中统编版高二选择性必修上册，
+  “暂无可用教材”消失，缺失项为 0、提交按钮可用；term=上册 的接口返回 1 本正确教材。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/term-fixed.png
+events:
+- 2026-10-27 用户再次遇到“暂无可用教材”后定位为短册次 + 精确匹配回归。
+source_hashes:
+  services/curriculum/service.py: 16ed1436eef9a50649bd1fd0ef1f5c5c4a4e2c8f0ece7cd5bb74b79e0fff0651
+  services/workbench/guidance.py: f46d0ca42713d898c6168d06bf5eb6acee590a59aa2171921e40fe0deac9f983
+  services/workbench/guidance_submission.py: 2242e717a555dcb6b41c606cc1717ca9eb23622a91f7b8aea66ee093bddd8b98
+  tests/test_curriculum_domain.py: fb6014cdefb2535672513def4680fcbe9363478dd6591782109d5b58e7f474f8

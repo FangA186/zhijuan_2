@@ -1,0 +1,55 @@
+schema_version: 1
+id: BUG-20261001-033
+title: 规划输入未声明题组难度配额单位导致有效教师约束被当成冲突
+status: FIXED
+module: blueprint/planner
+updated_at: '2026-10-05'
+task_ids:
+- DEV-08
+keywords:
+- difficulty_quotas
+- material_group
+- conflicts
+- 百分比
+symptom: 真实规划把3顶层槽位配额与组内子题数、百分比对比后拒绝，同时将单一允许作品和未知来源属性列为阻断。
+reproduction:
+- 真实中文UI第三轮规划job820f35a9-2e72-48eb-979f-9533f942700f终态FAILED，usage4999tokens。
+root_cause: 规划骨架配额按顶层槽位且子题继承组难度，但模型输入和Skill没有明确计数单位，待人工复核信息与无法满足要求混称冲突。
+resolution: 显式计数政策给出顶层槽位数、叶子题数、配额单位及百分比单位，并明确单作品有效范围与未知来源的复核语义。bind_design保留任何conflicts拒绝及配额/考点强校验，不剔除模型冲突。
+  2026-10-05输入合同强化：planning_input深拷贝SCHEMA，按冻结父槽位限定本次output_schema slots min/max与slot_id
+  enum，提供expected_top_level_slot_ids。此为模型输入软合同明确化，不代表provider强制；Skill、预算、provider通用strict
+  schema与bind_design均不改。
+affected_files:
+- services/blueprint/planner.py
+- skills/exam-planner/SKILL.md
+- tests/test_planner_allowed_knowledge.py
+- tests/test_planner_parent_contract.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_planner_allowed_knowledge
+  tests.test_planner_agent tests.test_dev08_generation_boundaries -q
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_planner_parent_contract
+  tests.test_planner_allowed_knowledge tests.test_planner_agent tests.test_dev08_generation_boundaries
+  tests.test_strict_json_output -v
+verified_at: '2026-10-05'
+verification: 2026-10-05：26项规划父槽位输入、planner、generation边界和strict-output离线回归PASS。只读真实首次modern失败证明模型新增slot而原binder拒绝；本次输入强化后的新真实规划未验收，不扩大历史第四轮成功证据。
+evidence_refs:
+- acceptance-runs/dev-08/planner-counting-search-receipt.json
+- acceptance-runs/dev-08/astra/chinese-planning-round3-terminal.json
+- acceptance-runs/dev-08/generation/planner-counting-tests.log
+- acceptance-runs/dev-08/astra/chinese-planning-round4-verified.json
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+- acceptance-runs/dev-08/review-20261005/backend/modern-planner-diagnostic.json
+- acceptance-runs/dev-08/review-20261005/backend/modern-planner-input-bug-search.json
+- acceptance-runs/dev-08/review-20261005/backend/modern-planner-input-tests.txt
+- acceptance-runs/dev-08/review-20261005/backend/modern-planner-input-impact.md
+events:
+- 2026-10-01 首轮真实结构输出暴露单位歧义，先检索Bug再补充输入合同；不通过过滤conflicts换取成功。
+- 2026-10-01 第四轮真实规划已COMPLETED，Astra10项结构检查通过，但rationale把100/200存储单位当分；同根因补充score_x100单位，原蓝图保留不伪改。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+- 2026-10-05：modern首次真实规划spec7/job a8a2b874-136f-4c94-9408-4be6d04d5244以1父2叶子输入返回2父新增slot_002；只读同native
+  run最终JSON确认无输入构造矛盾，原binder正确拒绝。保留FAILED与4252tokens，不自动重发。
+- 2026-10-05：root明确授权本次父ID/数量输入合同强化，26项离线回归PASS；不是服务端补造输出或provider强制，新的UI主动规划验收待Astra。
+source_hashes:
+  services/blueprint/planner.py: de68efa8596d12c25b6ec92ebd30a266783599454120065e06d1343003b03719
+  tests/test_planner_allowed_knowledge.py: 399011dd867e70eb5ee38320f296552092fe905774ec532aa3884a15e268d8e8
+  tests/test_planner_parent_contract.py: dccca6043caef3c73d42dcf111efca405832cbbfa4995c96d4b9a8b628c2d933

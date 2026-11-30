@@ -1,0 +1,71 @@
+schema_version: 1
+id: BUG-20261118-004
+title: 原 Word 主部件类型声明使正式版式映射在本地读取时失败
+status: FIXED
+module: draft-first/reference-word-layout
+updated_at: '2026-11-18'
+task_ids:
+- DEV-25
+keywords:
+- Word
+- macroEnabled
+- python-docx
+- ValueError
+- 定稿版式
+- word_pdf
+symptom: 已有参考卷的正式 Word/PDF 版式任务在调用模型前失败，页面保留本地处理失败和 ValueError。
+reproduction:
+- 读取原失败任务保存的来源，原件冻结指纹一致，文件以 docx 命名，主文档声明为 macroEnabled。
+- 旧映射前置逻辑直接交给 python-docx，文档类型不受支持，抛出 ValueError。
+root_cause: Word ZIP 的后缀与内部主部件声明不同。旧映射、渲染与质检路径独立打开原包，python-docx 因主部件类型拒读；源卷归属及冻结字节校验本身通过。
+resolution: 安全验证 ZIP、关系和内容类型后，只在工作副本中将已知主文档声明转为普通 Word；冻结指纹与原件继续供身份校验。映射、渲染、预览和质检共用兼容入口，正式与 Word-only 检查历史按格式隔离。
+affected_files:
+- services/draft_first/template_source_safety.py
+- services/draft_first/template_inventory.py
+- services/draft_first/container_binding.py
+- services/draft_first/source_typography.py
+- services/draft_first/render_template.py
+- services/draft_first/template_quality.py
+- services/draft_first/reading_volume.py
+- services/draft_first/layout_word_only.py
+- services/draft_first/layout_state.py
+- services/draft_first/layout_preview.py
+- services/draft_first/layout_review_loop.py
+- services/draft_first/layout_review_history.py
+- services/draft_first/layout_adoption_guard.py
+- services/draft_first/repository_layout.py
+- services/draft_first/word_inplace/render.py
+- services/draft_first/word_inplace/typography.py
+- services/draft_first/word_inplace/preview_v2/layout.py
+- services/draft_first/word_inplace/preview_v2/__init__.py
+regression:
+- 真实失败任务的冻结来源读取成功，识别 103 个块，含 4 个表，进入正式生产映射请求组装。数据库写入和模型调用为零。
+- 桌面教师经现有只读接口渲染当前初稿 v2。刷新后当前初稿再次 GET 200 且指纹一致；原件下载 SHA 与冻结来源一致。
+verified_at: '2026-11-18'
+verification: 原失败点的真实来源读取和映射前置通过。正式任务仍为 FAILED，完整正式版式生成、复核、采用与文件未执行。
+evidence_refs:
+- acceptance-runs/final-reference-preview-20261118/report.md
+- acceptance-runs/final-reference-preview-20261118/mapping-preflight.json
+- acceptance-runs/final-reference-preview-20261118/after.json
+events:
+- BUG-20261116-004 的旧根因为延迟结构未接入来源解析；本次来源已冻结且正确读取到包，失败在主文档 MIME。
+- 2026-11-18 修复真实旧任务本地读档阻断，保留原任务及失败历史，未重发模型。
+source_hashes:
+  services/draft_first/template_source_safety.py: 508d43655f5075e8638a7ef4151fe4e780c295781891c6dd4c331cbdb813413d
+  services/draft_first/template_inventory.py: b76d5b1cb378b04f63f5efe07087d188a32a3f2712f513c483328ed130c723a9
+  services/draft_first/container_binding.py: 645100fa6e7d4709f9b5c95d4bc4bc0a9a1aaae1bf307eb0991e14ebefc42c7b
+  services/draft_first/source_typography.py: 0b95450868ab07ebb2862655927cc16e50223f182f16464d24dd1ac5ffae258d
+  services/draft_first/render_template.py: 651ae252b314ecbc471bd7a344b71460d2f1b88a03a5736214a204714c1b493d
+  services/draft_first/template_quality.py: a214d3572bc471e83667245df7a4eff9177fe23ab56851edc774aad46cd970cf
+  services/draft_first/reading_volume.py: 63b041ca6040432213f659c74d47ec789b500456837a253cc55c7a6456b8c081
+  services/draft_first/layout_word_only.py: a602de8d169e2bdbb1fb86ce162433fa7a38402a97a37e91980ee13a5eb5848e
+  services/draft_first/layout_state.py: 74d52303a3ea1cc32c65495dbabda91e4adb16ce4fe09a1c07cfee703d35683b
+  services/draft_first/layout_preview.py: f799768296e5be6716ec6c07845e317815780c81ea87cb26aab002da81f66816
+  services/draft_first/layout_review_loop.py: d01cc2861380be4ed6f5a6f559576affb684fc76055cb446c232743fc2d1a348
+  services/draft_first/layout_review_history.py: ef11e67c2908b308c860b5fb7ce1ae57d9463acd93c11b657d5fc73c17fb20fa
+  services/draft_first/layout_adoption_guard.py: a9fb36991492ce46368d8c6ace6a08beb1b48a6fee9d73d52799c80b783a6a33
+  services/draft_first/repository_layout.py: b1d72b18be15366cb836c3b7513bd9b2e15fbf37a5b5741856284eebdf5b8a2b
+  services/draft_first/word_inplace/render.py: 8ee2621151855ef3e8388fd58b34d8817fa1d6819ff8f0c8f69e7ebda15ca30d
+  services/draft_first/word_inplace/typography.py: 6955fb0ad637495956b5878dd5b93bb16701e76857c74af29f65518e41a3a321
+  services/draft_first/word_inplace/preview_v2/layout.py: 32cdd53a5b498797c32c78f7c8808485b832845a8cd9412c814dca50cfd773b6
+  services/draft_first/word_inplace/preview_v2/__init__.py: 98f8b27bd880b5f043b9f953d470f2f46aad661d20f6935643cda2eb831ec2bb

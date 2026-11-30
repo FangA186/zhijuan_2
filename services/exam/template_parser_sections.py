@@ -7,6 +7,7 @@ from typing import Any
 def _collect_sections(paragraphs: list[str], parser) -> list[dict[str, Any]]:
     raw_sections: list[dict[str, Any]] = []
     current_section: dict[str, Any] | None = None
+    current_question: dict[str, Any] | None = None
 
     for line in paragraphs:
         line_str = line.strip()
@@ -18,7 +19,7 @@ def _collect_sections(paragraphs: list[str], parser) -> list[dict[str, Any]]:
         if header_match:
             content = header_match.group(2).strip()
             kind = parser._detect_kind(content)
-            if kind or any(kw in line_str for kw in ["题", "部分", "选择", "填空", "解答"]):
+            if kind or any(kw in line_str for kw in ["题", "部分", "选择", "填空", "解答", "阅读", "写作", "运用", "积累", "默写", "作文", "综合"]):
                 if current_section:
                     raw_sections.append(current_section)
                 current_section = {
@@ -26,7 +27,9 @@ def _collect_sections(paragraphs: list[str], parser) -> list[dict[str, Any]]:
                     "content": content,
                     "kind": kind or "solution",
                     "questions": [],
+                    "body_lines": [],
                 }
+                current_question = None
                 continue
         elif alt_match and not any(line_str.startswith(f"{i}.") for i in range(1, 100)):
             kw_type = alt_match.group(1)
@@ -38,17 +41,23 @@ def _collect_sections(paragraphs: list[str], parser) -> list[dict[str, Any]]:
                 "content": line_str,
                 "kind": kind,
                 "questions": [],
+                "body_lines": [],
             }
+            current_question = None
             continue
 
-        # Check if line is a numbered question under current section
         if current_section:
+            current_section["body_lines"].append(line)
             q_match = parser.QUESTION_NUM_REGEX.match(line)
             if q_match:
-                current_section["questions"].append({
+                current_question = {
                     "num": int(q_match.group(1)),
                     "line": line,
-                })
+                    "body_lines": [line],
+                }
+                current_section["questions"].append(current_question)
+            elif current_question:
+                current_question["body_lines"].append(line)
 
     if current_section:
         raw_sections.append(current_section)

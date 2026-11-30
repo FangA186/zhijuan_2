@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261019-005
+title: 学生原生模板任务创建事务错误要求旧版LOCKED版式
+status: FIXED
+module: generation/workbench
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [native, student_only, accept_job, Reference layout changed, transactional_admission]
+symptom: 原生结构和规划蓝图均已完成确认，创建生成任务仍因Reference layout changed before job creation拒绝。
+reproduction:
+- 真实session 90d500d0-2e7a-54d9-b98a-9e1150918887确认蓝图后调用accept_job。
+- create事务把mode=native快照按旧reference_layout LOCKED状态校验，错误拒绝。
+root_cause: 生成事务只实现旧LOCKED几何模板守卫，缺少已在上层准入及渲染路径支持的原生草稿分支。
+resolution: 会话FOR UPDATE和exam身份守卫后仅mode=native分支调用专用验证；job/spec/plan须一致student_only，同事务FOR SHARE读取源bundle，现有freeze_native完整核验hash与manifest及语义/结构指纹并与冻结快照严格相等。旧LOCKED守卫完整保留，不伪造批准。
+affected_files:
+- services/api/job_repository_reads.py
+- services/api/job_native_admission.py
+- tests/test_native_job_admission.py
+regression:
+- 17项定向离线测试通过，无跳过；真实编译Word经过create事务，legacy未锁定继续拒绝。
+- 当前真实源结构v3只读helper通过；四种指纹篡改及full模式均拒绝，rollback无写入。
+- tools/check_code_lines.py通过。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-job-admission-20261019/report.md
+- acceptance-runs/dev11-native-job-admission-20261019/tests.log
+events:
+- 2026-10-19 修复与只读验证完成，真实任务创建和页面恢复由主任务验收。
+source_hashes: {}

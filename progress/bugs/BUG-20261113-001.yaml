@@ -1,0 +1,42 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-11-13'
+task_ids:
+- DEV-25
+verified_at: '2026-11-13'
+source_hashes: {}
+id: BUG-20261113-001
+title: 材料请求受理即跳转设置且未等待当前解析结果
+module: frontend/preparation-flow
+keywords:
+- 下一步
+- 提前跳转
+- QUEUED
+- 全局loading
+symptom: 上传已入队但未处理时下一步及导航直接进入考试设置。
+reproduction:
+- 上传返回QUEUED后onSent直接调用onNext
+- 消息或文件存在即sixStepAvailable(1)=true，旧保存步号也可进入设置
+root_cause: UI把HTTP受理及存在用户消息当作完成信号，没有绑定当前任务终态及结构/栏目结果。
+resolution: 统一完成门禁并持久等待意图；成功才自动进入设置，失败/未知留在材料页。全局黑色SVG线条遮罩和静态错误反馈替代旧处理div，离线不假装运行。
+affected_files:
+- apps/web/src/pages/conversation/preparationState.ts
+- apps/web/src/pages/conversation/usePreparationAdvance.ts
+- apps/web/src/pages/conversation/sixStepState.ts
+- apps/web/src/pages/conversation/PreparationStage.tsx
+- apps/web/src/pages/conversation/WorkbenchTaskOverlay.tsx
+- apps/web/src/pages/conversation/TaskLineAnimation.tsx
+- apps/web/src/pages/conversation/ConversationComposer.tsx
+- apps/web/src/pages/conversation/DraftSixStepFlow.tsx
+- apps/web/src/pages/conversation/useConversation.ts
+regression:
+- 22项前端回归通过
+- 1440/390×正常/减少动态4组浏览器覆盖队列、运行、刷新、离线、失败、未知、缺结果和成功自动跳转
+- 重试请求直接返回已完成结果也自动进入设置，不依赖必须观察到QUEUED。
+verification: UI_BROWSER_PASS；所有浏览器写请求模拟，未重跑真实模型
+evidence_refs:
+- acceptance-runs/preparation-loading-20261113/report.md
+- acceptance-runs/preparation-loading-20261113/frontend-tests-final.log
+- acceptance-runs/preparation-loading-20261113/browser.json
+events:
+- 2026-11-13 用户报告提前跳转；修前检索后定位新六步完成门禁缺失，修复并完成状态回放。

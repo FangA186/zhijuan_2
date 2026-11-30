@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261113-006
+title: PDF垂直符号字体分段提取顺序与视觉顺序不同导致内容检查失败
+status: FIXED
+module: draft-first/pdf-quality
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- PDF
+- 垂直符号
+- 提取顺序
+symptom: q25/q26视觉AE⊥CF/CD被pypdf提取为AECF/CD⊥，完整性检查FAIL。
+reproduction:
+- 读取本轮rebuilt.pdf第5页，比较pdftoppm页面与pypdf提取文本。
+root_cause: PDF字体分段写入顺序与视觉位置顺序不一致；现检查直接拼接提取文本。
+resolution: 按Poppler字词坐标及原生Word栏宽提取阅读顺序，数学符号完整保留；提取失败或不支持的混合分栏仍FAIL。当前27题/6页样卷完整性PASS，非整体视觉签收。
+affected_files:
+- services/draft_first/template_quality.py
+- services/draft_first/pdf_reading_order.py
+regression:
+- 第5页视觉核对及pypdf、pdftotext原始提取对照；未通过完整质量检查
+- tests/test_template_pdf_reading_order.py
+- tests/test_draft_template_quality.py
+- acceptance-runs/layout-review-completion-20261114/offline-quality.json
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/blank-integrity-fix-20261113/report.md
+- acceptance-runs/layout-review-completion-20261114/report.md
+events:
+- 2026-11-13 留白重建通过后发现此独立检查问题。
+- 2026-11-14 接续修复并验证：按Poppler字词坐标及原生Word栏宽提取阅读顺序，数学符号完整保留；提取失败或不支持的混合分栏仍FAIL。当前27题/6页样卷完整性PASS，非整体视觉签收。
+source_hashes: {}

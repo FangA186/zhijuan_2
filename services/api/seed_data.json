@@ -633,7 +633,7 @@
       ],
       "blind_solve": {
         "solver_role": "blind-solver",
-        "model_id": "deepseek-chat",
+        "model_id": "deepseek-flash",
         "is_same_model": true,
         "derived_answer": "A",
         "selected_option_ids": [
@@ -693,7 +693,7 @@
       ],
       "blind_solve": {
         "solver_role": "blind-solver",
-        "model_id": "deepseek-chat",
+        "model_id": "deepseek-flash",
         "is_same_model": true,
         "derived_answer": "C",
         "selected_option_ids": [
@@ -750,7 +750,7 @@
       ],
       "blind_solve": {
         "solver_role": "blind-solver",
-        "model_id": "deepseek-chat",
+        "model_id": "deepseek-flash",
         "is_same_model": true,
         "derived_answer": "B",
         "selected_option_ids": [
@@ -802,7 +802,7 @@
       ],
       "blind_solve": {
         "solver_role": "blind-solver",
-        "model_id": "deepseek-chat",
+        "model_id": "deepseek-flash",
         "is_same_model": true,
         "derived_answer": "(1) Δ=1>0 证明成立; (2) m=2 或 m=-3",
         "steps": [

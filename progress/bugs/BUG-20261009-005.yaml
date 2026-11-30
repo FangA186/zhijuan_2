@@ -1,0 +1,50 @@
+schema_version: 1
+id: BUG-20261009-005
+title: 解析输出可自声明教师决定并绕过来源分类门禁
+status: FIXED
+module: template_documents/source-coverage
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_document_v2
+- source_handling
+- answer
+- unclassified
+- source_coverage
+symptom: 来源账本与答案实际保存位置不一致仍可通过覆盖检查；source ID可被引用但原文缺失，解析输出还可自声明教师内容或教师已确认。
+reproduction:
+- 合成来源s1标记disposition=answer，answers为空，private.unclassified含非空文本。
+- 修复前定向用例失败：预期DocumentUnconfirmable但未抛出；失败输出保存在acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-005-failure-before.txt。
+root_cause: AI入口未严格区分模型识别建议与教师决定；answer分支接受private_unclassified作为覆盖，split_result未拒绝AI自声明教师块，来源校验也只检查source ID。
+resolution: answer来源只允许有实际内容的private.answers覆盖；private.unclassified来源必须逐项与source_handling的unclassified disposition一致；split_result拒绝origin=teacher、teacher_acknowledged及excluded disposition，并按source_id核对文本段全文及asset/page/paragraph锚点。内嵌图像以asset_ref实际保留为准，不要求OCR/技术提示文字重复到画面正文；错误图像asset引用拒绝。教师草稿API仍可创建教师内容和确认排除。
+affected_files:
+- services/template_documents/validation.py
+- services/template_documents/service.py
+- services/template_documents/source_anchors.py
+- services/template_documents/source_content.py
+- tests/test_template_documents.py
+- tests/test_template_document_boundaries.py
+- tests/test_template_document_source_content.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_documents tests.test_template_document_boundaries -v
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check -- services/template_documents/validation.py tests/test_template_documents.py tests/test_template_document_boundaries.py
+verified_at: '2026-10-09'
+verification: 目标测试修前失败、修后通过；解析teacher伪声明、未知私有来源、答案分类、文本全文、图像asset引用和真实anchor绑定测试通过；44项定向回归、专库3项集成及200行门禁通过。真实模型与视觉验收未做。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-005-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+events:
+- 2026-10-09：DEV-08范围回归发现答案来源账本可与实际私有存储分类不一致；保留失败复现后修复严格分类和未归类阻断。
+- 2026-10-09：root review要求阻止AI自声明教师块/确认；扩展同一解析身份边界，教师内容与排除只通过教师草稿API。
+- 2026-10-09：root review要求验证逐source全文保留；worker和proposal采用路径共用该校验，缺内容时失败关闭。
+source_hashes:
+  services/template_documents/validation.py: c8490190037eec6a935ade0c0efc8f75a9fcebe3b056dfbd3110508c778de3be
+  services/template_documents/source_anchors.py: ccfea3abb0b9b88c93cb3b66510fc2c44c6db526ecf2313ae780728802a29723
+  services/template_documents/source_content.py: 287526ef8e3fb3a95075b12697dda6cf0845ae33a09dd64883da6fc372b99fff
+  services/template_documents/service.py: 3871ebe46f2397ea5353012fe2077b7c01d3d35de3bc3422344fd68df10b797b
+  tests/test_template_documents.py: 734bd54b641e1a0f99a5b84962c6a062fc56d6361f492448191ab2b03c7857da
+  tests/test_template_document_boundaries.py: c6bed43c19bb36652706db817d48c55c6935ae29c1e61c86061731331d1d6fff
+  tests/test_template_document_source_content.py: 0440afec3c55b39f21f969d137cc861fb828af17f2975352bb7d0cd6d8009c02

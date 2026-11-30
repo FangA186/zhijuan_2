@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261103-001
+title: PDF上传成功后因Poppler中文映射数据路径失效而解析失败
+status: FIXED
+module: template-search
+updated_at: '2026-11-03'
+task_ids: [DEV-25]
+keywords: [PDF, Adobe-GB1, CMap, Poppler, upload]
+symptom: 34.5MB的PDF上传成功，但预处理7秒失败且接收结构字符为0，页面仅显示泛化失败。
+reproduction:
+- 会话7899d074-2960-579d-b3cd-2267aaa6cd32，任务4e3a1a45-ae82-4731-a3f7-86c34ff20b12。
+- 原渲染器stderr为Missing language pack for Adobe-GB1 mapping，未调用模型。
+root_cause: 打包版Poppler包含构建机器的share/poppler绝对路径，当前主机找不到中文CMap；通用错误投影又隐藏了具体原因。
+resolution: 安装Homebrew Poppler 26.10.0及数据依赖，配置本地ZHIJUAN_PDFTOPPM_PATH；保留严格渲染失败门禁，并增加中文映射缺失诊断及用户可读提示。
+affected_files:
+- services/template_search/preview.py
+- services/workbench/structure_error_codes.py
+- services/workbench/structure_feedback.py
+- apps/web/src/pages/conversation/ConversationTaskFeedback.tsx
+regression:
+- tests/test_template_pdf_preview.py
+- tests/test_pdf_render_environment_feedback.py
+verified_at: '2026-11-03'
+verification: 同一原PDF8页全部渲染成功；实际服务器PNG接口HTTP200，网页点击原件预览显示8页。仅修复预处理，未自动重发模型解析任务。
+evidence_refs:
+- acceptance-runs/upload-50mb-20261103/REPORT.md
+- acceptance-runs/upload-50mb-20261103/actual-pdf-render.json
+- acceptance-runs/upload-50mb-20261103/final-tests.log
+events:
+- POPPLER_DATADIR环境变量试验无效，未绕过缺字检查；改用正确安装的运行器。
+source_hashes: {}

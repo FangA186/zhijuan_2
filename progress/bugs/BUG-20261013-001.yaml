@@ -1,0 +1,57 @@
+schema_version: 1
+status: OPEN
+module: workbench/guidance
+updated_at: '2026-10-13'
+task_ids:
+- DEV-09
+verified_at: ''
+evidence_refs:
+- acceptance-runs/workbench-guidance-20261013/report.md
+- acceptance-runs/workbench-guidance-20261013/live-after.json
+- acceptance-runs/workbench-guidance-20261013/browser-report.json
+events:
+- 2026-10-13 按用户截图检索并定位；隔离回归、实际Chrome和当前会话提前拒绝验证完成；当前原卷仍待教师确认。
+- 2026-10-13 用户明确要求不再测试并注释待核对拒绝逻辑；按DEV-032执行，OPEN表示最终修改待验证，不再请求教师为通过此标记门禁补充信息。
+id: BUG-20261013-001
+title: 确认要求按钮隐藏参考卷阻塞项并将422误提示为同步后重试
+keywords:
+- 确认要求并继续生成
+- guidance
+- '422'
+- blocking_reasons
+- 重试
+symptom: 参考卷题型与分值待核对仍显示可继续，点击后422且错误地提示已自动同步、请重试。
+reproduction:
+- 在含未确定题型的已解析会话点击确认要求并继续生成。
+- 服务端拒绝模板确认，页面不显示具体待核对项，仍建议重复提交。
+root_cause: Guidance卡片忽略blocking_reasons，指导数据只读unresolved原文而未复用实际投影阻塞判定；mutate为所有错误无条件追加已同步重试提示；确认入口直到工作流绑定模板后才拒绝。
+resolution: 按用户最终指令注释模板确认和后续生成读取的review_items阻塞拒绝，撤销新加guidance前置拦截与按钮禁用；保留提示与真实错误。
+affected_files:
+- services/workbench/guidance.py
+- services/workbench/guidance_submission.py
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/guidanceLabels.ts
+- apps/web/src/pages/conversation/useConversation.ts
+- tests/test_workbench_guidance_blockers.py
+- tests/frontend_conversation_ui_steps.test.mjs
+- tests/frontend_conversation_reconnect.test.mjs
+- services/template_search/confirmations.py
+- services/template_search/generation.py
+regression:
+- .venv/bin/python -m unittest tests.test_workbench_guidance_blockers tests.test_workbench_guidance
+  tests.test_workbench_guidance_routes -v
+- node --test tests/frontend_conversation_ui_steps.test.mjs tests/frontend_conversation_reconnect.test.mjs
+  tests/frontend_conversation_guidance.test.mjs
+- node acceptance-runs/workbench-guidance-20261013/browser-check.mjs
+verification: 最终修改NOT_RUN：用户要求停止测试；此前36/6项及浏览器PASS属于已调整方案，不作为最终验收。
+source_hashes:
+  services/workbench/guidance.py: afc1cb7d85cdb0e77c4f3725429665c95741e60663c5dcd8bad74c4f34b4724c
+  services/workbench/guidance_submission.py: 5d0c1580708f7b735e3f37ac90b9332a12a75c0d155bfc661f1c520f73be1551
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 2052742cf0e5e2fbfacf94e108050eb2c04fd8650719bffb75029571af66ad2b
+  apps/web/src/pages/conversation/guidanceLabels.ts: 6add4399df720f2669bd56d23b9fc9aea0e7d930289e8f22006e64b858c85882
+  apps/web/src/pages/conversation/useConversation.ts: 7fd0ddd0a5cd875c1f2a2c3e002d5257cdf3689756674fdc0072d10a34936805
+  tests/test_workbench_guidance_blockers.py: c725390659909c8a3739fe4c55eece45455cdb904e56ec2519e35d95699011e0
+  tests/frontend_conversation_ui_steps.test.mjs: cabf41a79c572371a8839ca6266e01588070dc5d93e60d5ef28af8d188066a7e
+  tests/frontend_conversation_reconnect.test.mjs: 687a67c286cb9baa6864d66bf4e84c31893ed94a428cbd651f73971d2be67ba1
+  services/template_search/confirmations.py: 474734d8255e9a66bdea46ada773f7d7cbad3a3f079b1cf0bc36720ccc7e9849
+  services/template_search/generation.py: a0aeead926874f8bab70a0274d3646a4faa3f4ce1d08be5268b1ba8e4867ba27

@@ -1,0 +1,26 @@
+schema_version: 1
+id: BUG-20261119-006
+title: 明确的难度比例只保存为文本，考试设置误显示中等
+status: FIXED
+module: material-understanding/exam-settings
+updated_at: '2026-11-19'
+task_ids: [DEV-29]
+keywords: [预填, 考试设置, 自定义难度, difficulty_distribution, 空值]
+symptom: 材料理解成功且文字要求含难度比例，设置页仍显示中等50/30/20。
+reproduction: [保存含明确难度比例的要求，完成理解后进入考试设置，读取表单与源结果。]
+root_cause: 材料理解输出协议不含自定义比例，表单把缺少难度的空规格对象当成中等档。
+resolution: 材料理解增加三档结构化比例及校验，旧版已完成结果在教师明确指令与解析结果一致时可恢复；材料缺值留空并保留教师手改优先级。
+affected_files:
+- contracts/material-understanding-v1.schema.json
+- skills/material-understanding/SKILL.md
+- services/material_understanding/runtime.py
+- services/material_understanding/difficulty.py
+- services/material_understanding/sources.py
+- apps/web/src/pages/conversation/guidanceFacts.ts
+- apps/web/src/pages/conversation/ExamSettingsView.tsx
+regression: [桌面教师原会话设置页读取与刷新、自定义比例与总分、手工覆盖、必填提示、拦截保存请求核对值, 离线协议及旧结果迁移投影测试、难度下游与前端回归]
+verified_at: '2026-11-19'
+verification: 原页Chrome、保存请求体、构建及定向回归通过；未重新调用模型或实际保存。
+evidence_refs: [acceptance-runs/material-ratio-prefill-20261119/report.md, acceptance-runs/material-ratio-prefill-20261119/submission.json]
+events: [2026-11-19 核对新卷独立复现并用现有材料结果验证修复。]
+source_hashes: {}

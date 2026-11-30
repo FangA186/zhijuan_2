@@ -1,0 +1,11 @@
+# DEV-11 原生普通作答空间冻结离线报告
+
+日期：2026-10-18。环境：项目 .venv，ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=''。BUG-20261018-011。
+
+修前失败复现：动态Word隔离夹具保留拼音内部2格，父题和拼音子题没有普通blank段，另一子题2段。真实compile_native_manifest确认映射后，旧build_template_slots把short_answer默认6行拷入public_leaf_skeleton，父题也取子题最大6；真实render_native_public抛NATIVE_ANSWER_SPACE_UNMAPPED。测试保留此失败分支。
+
+修后：native_admission通过后按manifest每个owner的普通blank段计数冻结现有answer_space_lines；父/子分别为[0,0,2]。图内拼音格和思维导图留空不计为普通行。group无源owner时冻结0，不能借用子题空间。template context先safe_template_structure再attach，现有作者白名单已允许answer_space_lines，无需扩充私有输入或公开schema；template_snapshot和slots既有哈希输入包含该字段。学生NATIVE_COMPONENT_SHAPE在产物渲染前拒绝增减冻结空间、非整数及递归子题空间漂移。未修改native几何或关闭renderer guard。
+
+验证：unittest.txt记录46项通过，包括manifest/renderer真实调用链、零普通行、材料父子独立空间、作者白名单、字段变化影响冻结输入指纹、旧非native默认兼容、学生生成与隐私、三类图、native全链真实DOCX/PDF转换及过期snapshot拒绝。check_code_lines结果0 maintained files exceed 200 lines。
+
+范围：这是隔离夹具与当前代码的离线证据。未读取或重写真实模型响应，未新调用模型、写数据库、重启服务或执行网页付费生成；真实网页q9/q12需主线程后续复测。未声明APP-E2E或业务验收通过；Notion同步与DEV-11整体finish由主线程处理。

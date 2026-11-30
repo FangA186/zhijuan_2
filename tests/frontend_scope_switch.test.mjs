@@ -15,10 +15,13 @@ test('both switch choices invalidate confirmation and clear never removes manual
   markTopicSources('switch-test', ['手动项'], 'manual');
   const cleared = applyScopeSwitch(scope, 'clear', 'switch-test');
   const kept = applyScopeSwitch(scope, 'keep', 'switch-test');
+  const reset = applyScopeSwitch(scope, 'reset', 'switch-test');
   assert.deepEqual(cleared.topics, ['手动项']);
   assert.deepEqual(kept.topics, scope.topics);
+  assert.deepEqual(reset.topics, []);
   assert.equal(cleared.scope_confirmed, false);
   assert.equal(kept.scope_confirmed, false);
+  assert.equal(reset.scope_confirmed, false);
   assert.equal(scope.scope_confirmed, true);
   assert.equal(scope.topics.length, 3);
 });

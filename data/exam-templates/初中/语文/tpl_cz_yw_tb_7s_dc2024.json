@@ -1,0 +1,102 @@
+{
+  "id": "tpl_cz_yw_tb_7s_dc2024",
+  "template_id": "tpl_cz_yw_tb_7s_dc2024",
+  "name": "统编版七年级语文上册期末结构（东城模式）",
+  "stage": "初中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "七年级",
+  "term": "上册",
+  "purpose": "期末",
+  "material_ids": [
+    "0c0a0241-11f9-4b79-83d9-e8715f9c1573"
+  ],
+  "is_new_edition": false,
+  "total_score": 100,
+  "total_score_x100": 10000,
+  "duration_minutes": 120,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、基础•运用（共 18 分）",
+      "question_type": "solution",
+      "count": 7,
+      "score_each_x100": 200,
+      "total_score_x100": 1800,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        300,
+        300,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、古诗文阅读（共 14 分〉",
+      "question_type": "material_group",
+      "count": 6,
+      "score_each_x100": 200,
+      "total_score_x100": 1400,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、现代文阅读（共 21 分）",
+      "question_type": "material_group",
+      "count": 6,
+      "score_each_x100": 300,
+      "total_score_x100": 2100,
+      "item_scores_x100": [
+        300,
+        300,
+        300,
+        400,
+        400,
+        400
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、名著阅读",
+      "question_type": "material_group",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "五、写作(习作 40 分+提纲 2 分)",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-DC-2024-01",
+    "source_title": "2024北京东城初一（上）期末语文试卷 (2024.1)",
+    "local_path": "reference-papers/初中/语文/统编版/七年级/上册/0c0a0241-11f9-4b79-83d9-e8715f9c1573/期末/SRC-BJ-DC-2024-01/paper.pdf",
+    "verified_pages": "1-9"
+  }
+}

@@ -1,0 +1,113 @@
+schema_version: 1
+id: BUG-20261021-010
+title: 复杂化学参考卷原版式绑定与成卷保真不完整
+status: FIXED
+module: reference-layout/capability
+updated_at: '2026-10-22'
+task_ids:
+- DEV-16
+- DEV-17
+keywords:
+- STRUCTURE_ONLY
+- DOCX_BLOCK_UNLOCATED
+- binding_count0
+symptom: 原版式绑定与原蓝图已恢复，45/45小问完成；已有44问指纹未变。最新学生文件可预览下载且39图物理检查通过，但逐页仍发现题区页栏漂移、表格作答空撑高、双栏页脚丢失，最终原版式尚未通过。
+reproduction:
+- 结构45小问与蓝图已完成，但不能开始学生出卷。
+root_cause: 原件含旧式对象/矢量图/多配图，native能力仅结构；fallback候选319元素缺可信题区绑定且存在分页/非文本定位问题。；后续实际成卷发现严格组件/镜像投影与物理图形可读性问题，既有source
+  linebox保留只覆盖纯文本邻接流，跳过带图/表格/跨栏，题目缩短使配图跨栏漂移；单题展开原只含600字摘要，公开流合并时间停留首段。
+resolution: DEV17原版式学生卷完成45/45，slot015定向修复，其余44问与原蓝图/原件hash保持。源flow/图形物理排版/镜像/双栏页脚已修；按用户授权仅两处局部避让。最终教师页面纯本地重建、两文件实际下载、Word/PDF六页同像素渲染逐页视觉、桌面/390预览刷新和公开流验收通过。学生草稿仍需教师教学复核，答案/盲解/发布未执行。
+affected_files:
+- services/workbench/native_parser_capability.py
+- services/reference_layout/
+- services/workbench/layout_workflow.py
+- services/workbench/native_binding_runtime.py
+- services/workbench/native_binding_compile.py
+- services/workbench/native_system_assets.py
+- services/workbench/native_contact_sheets.py
+- services/workbench/plan_resume.py
+- services/api/routes/workbench_native_binding_routes.py
+- apps/web/src/pages/conversation/NativeBindingActions.tsx
+- services/workbench/generation_replacement.py
+- services/api/student_recovery_guard.py
+- services/api/job_repository_execution.py
+- services/diagram_public_render.py
+- services/scientific_diagrams_render.py
+- tools/live_budget_ledger.py
+- tools/live_budget_proxy.py
+- apps/web/src/pages/conversation/UnknownGenerationReplacement.tsx
+- services/hermes_adapter/run_request.py
+- tools/live_budget_responses.py
+- services/api/native_result_revision.py
+- services/worker/jobs.py
+- services/workbench/generation_display.py
+- services/workbench/public_text_stream.py
+- services/reference_layout/native_lineboxes.py
+- services/reference_layout/native_graphic_renderer.py
+- services/exam/student_native_readability.py
+- apps/web/src/pages/conversation/GenerationLiveFeed.tsx
+- services/reference_layout/native_public_footer.py
+- services/reference_layout/native_public_footer_source.py
+- services/reference_layout/native_source_flow.py
+- services/reference_layout/native_collision_avoidance.py
+- services/workbench/native_file_retry.py
+regression:
+- 真实layout-after.json：6页/319元素/0绑定，5类问题，workflow仍blocked；不是已修复/验收通过。
+- 2026-10-22 原/变体6页机械等价PASS；197段文字与格式保持、10图框外零像素/框内固定1px采样通过；不是新卷验收。
+- 2026-10-22 新绑定与恢复的后端/前端/构建针对检查通过，未知运行保持GET-only；当时页面显示绑定处理中、未重规划，随后候选拒绝见发生历史。
+- 2026-10-22 圈号/Tab/系统前言/小写图片选项/裁剪画框/缓存页界与overlay逐项回归；新模型候选及学生卷产物仍未验收。
+- 2026-10-22 第三次绑定及原蓝图恢复真实页面和数据库核对通过；这不等于最终成卷版式和文件下载验收通过。
+- 2026-10-22 字体/原结果GET恢复/显式替代/旧失败恢复28项针对回归PASS；前端构建和200行门禁PASS。真实第二次页面替代准入已通过，旧未知记录保留。
+verified_at: '2026-10-22'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev16-worker-ui-recovery-20261021/bug-search.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/layout-after.json
+- acceptance-runs/dev16-worker-ui-recovery-20261021/preview-http-final.json
+- acceptance-runs/dev17-chemistry-native-web-20261022/change-impact.md
+- acceptance-runs/dev17-chemistry-native-web-20261022/bootstrap-report.md
+- acceptance-runs/dev17-chemistry-native-web-20261022/normalization-report.md
+- acceptance-runs/dev17-chemistry-native-web-20261022/root-integration-tests.log
+- acceptance-runs/dev17-chemistry-native-web-20261022/binding-first-rejection.txt
+- acceptance-runs/dev17-chemistry-native-web-20261022/third-binding-completed.json
+- acceptance-runs/dev17-chemistry-native-web-20261022/actual-generation-admission.json
+- acceptance-runs/dev17-chemistry-native-web-20261022/third-binding-preflight-final-tests.log
+- acceptance-runs/dev17-chemistry-native-web-20261022/replacement-font-final-tests.log
+- acceptance-runs/dev17-chemistry-native-web-20261022/actual-replacement-admission.json
+- docs/decisions/2026-10-22-explicit-student-attempt-replacement.md
+- acceptance-runs/dev17-final-continuation-20261022/change-impact.md
+- acceptance-runs/dev17-final-continuation-20261022/deployment.md
+- acceptance-runs/dev17-final-continuation-20261022/preflight.json
+- acceptance-runs/dev17-final-continuation-20261022/public-stream-observations.jsonl
+- acceptance-runs/dev17-final-continuation-20261022/completed-generation.json
+- acceptance-runs/dev17-final-continuation-20261022/latest-public-figure-probe.json
+- acceptance-runs/dev17-final-continuation-20261022/first-new-file-visual-review.md
+- acceptance-runs/dev17-final-continuation-20261022/public-output-report.md
+- acceptance-runs/dev17-final-continuation-20261022/response-blank/report.md
+- acceptance-runs/dev17-final-continuation-20261022/source-flow-report.md
+- acceptance-runs/dev17-final-continuation-20261022/footer-fidelity/report.md
+- docs/decisions/2026-10-22-native-source-collision-avoidance.md
+- acceptance-runs/dev17-final-continuation-20261022/final-acceptance-report.md
+- acceptance-runs/dev17-final-continuation-20261022/final-rebuild-verification.json
+- acceptance-runs/dev17-final-continuation-20261022/authorized-avoidance-report.md
+events:
+- 2026-10-21 用户明确要求修复并同步Notion；本记录按已修与未解决事实分别标记。
+- 2026-10-22 用户要求完成原版式网页闭环且拒绝标准排版替代，DEV17接手，当前仍OPEN。
+- 2026-10-22 实际教师网页提交初次绑定，保留已完成蓝图；待真实绑定/成卷/原版式产物验收。
+- 2026-10-22 首次真实绑定返回197bindings/221roles，费用reported，严格编译拒NATIVE_COMPOSITE_SELECTOR_INVALID；没有采纳坏候选或重规划。
+- 2026-10-22 第二次真实候选拒绝空白源绑定；公共父题材料顺序和父stem合并投影检查误判修复，未人工采用候选。
+- 2026-10-22 第三次真实绑定085b0bce-16e3-48ee-9e4d-274f4686be9c已COMPLETED，费用reported，严格编译通过并保存，原件/结构/规格/蓝图保持。
+- 2026-10-22 教师网页点击复用原蓝图继续生成，创建83f88d68-6d52-4852-a499-4bf6285f7bd7，42顶层题槽、45小问、student_only；原plan与spec快照核对相同，正在真实出卷。
+- 2026-10-22 真实学生卷第4/5槽因4096输出上限incomplete、第6槽连接未知进入RECONCILING；用户明确接受放弃旧结果和可能重复计费并授权后续调用。旧UNKNOWN预算行保持。
+- 2026-10-22 新增显式替代、审计和不同resume编号，保留完成题。学生作者上限65536；未降推理强度。科学图字体补完整标签字形选择，U+2082下标不再误拒；原第4槽从原完整输出GET恢复并重新校验，无新调用。
+- 2026-10-22 原版式student_only生成已从教师页继续，保持5个可用槽，正在处理第5槽；最终成卷预览下载仍未验收。
+- 2026-10-22 续修前重新读取：PARTIAL_FAILED/v1335，仅slot015失败，44/45完成；原蓝图hash保持，RESERVED0/outbox空/UNKNOWN27，旧文件不得当最终验收。
+- 2026-10-22 15:20安全空窗精确重载API/worker/scheduler与budget，23项针对测试及build通过；教师页只修slot015，resume6，既有44题保留。
+- 2026-10-22 实际安全snapshot与页面观察到公开题面0→44、后续修正0→61/46字符，未输出私有思考链；完整展开及更新时间修复正在验收。
+- 2026-10-22 重新核对旧失败PDF确认配图由源右栏漂移左栏，六页和图数量一致不能证明原版式；局部source-flow修复及最终逐页验收继续。
+- 2026-10-22 resume6终态原生failed/max_iterations_reached且output存在；只读诊断发现独立题material_group_id空串违反schema，未采纳，UNKNOWN全账本增至28保留。补可选身份字段/小graph指南后新resume7一次通过，45/45完成，其他44问指纹与原件/蓝图均不变。
+- 2026-10-22 新45题Word/PDF实际页面预览、PDF翻到2页、下载已完成，39图新物理检查39/39PASS；全部6页PNG逐页复核仍FAIL，不能将本轮文件当最终合格卷。
+- 2026-10-22 源基准student_source_package无显式student_section_id仍剥节，与成卷不同；已修正并3测PASS。response_blank仅纯下划线恢复冻结源单圈号呈现、候选hash保持，23测PASS；源流和安全原双栏页脚待联测。
+- 2026-10-22 用户明确批准只对源第4页装置图/第5页浮表做局部避让，其余原版式和45题保持。最新本地变体两处离开页脚，1-3页像素相同，称量图恢复源Y；联合源flow/页脚/局部呈现最终实际网页重建验收待完成。
+- 2026-10-22 最终实际教师页仅重建文件完成v37，下载新Word/PDF并逐页视觉通过；两处授权避让clearance及未改机械gate PASS。44问/plan/run_refs保持，预算1148/UNKNOWN28不变，关闭本次原版式缺陷范围，教学审核不代签。
+source_hashes: {}

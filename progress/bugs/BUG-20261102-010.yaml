@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20261102-010
+title: 独立书写分位于习作子节点时评分表合并列并撑高标题
+status: FIXED
+module: draft-first/template_scoreboard
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- 独立评分
+- 书写
+- 总评分表
+- 长标题
+symptom: 新卷书写2分归属习作要求子节点，评分表把作文27和书写2合并成29，且将完整章节说明塞入窄表头，导致首页表格异常拉高。
+reproduction:
+- 真实新卷首次六文件7671d95e，final-render/student-1.png。
+root_cause: 把拥有任何independent后代的根章节当成独立评分章节，使用整段标题，并把独立分累计到章节合计。
+resolution: 评分表章节列仅统计非独立分，独立项单列；无题目的独立评分根不重复出列；表头采用当前简短编号。renderer升至.6，保留历史文件。实际本地新卷5页，作文27、书写2、总分100清楚显示。
+affected_files:
+- services/draft_first/template_scoreboard.py
+- services/draft_first/layout_versions.py
+- tests/test_draft_template_scoreboard.py
+regression:
+- acceptance-runs/new-session-entry-20261102/scoreboard-tests.log
+verified_at: '2026-11-02'
+verification: 真实页面新布局v2/绑定v3，新六文件实际下载；学生5页PDF和WPS首页均明确显示作文27、书写2、总分100。
+evidence_refs:
+- acceptance-runs/new-session-entry-20261102/REPORT.md
+- acceptance-runs/new-session-entry-20261102/scoreboard-fix/page1.png
+- acceptance-runs/new-session-entry-20261102/final-verification-v2.json
+- acceptance-runs/new-session-entry-20261102/wps-final-student-first.png
+events:
+- 2026-11-02实际下载PDF后发现，修复后生成新布局/文件，不覆盖历史版本。
+source_hashes: {}

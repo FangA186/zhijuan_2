@@ -90,14 +90,15 @@ export function scopeSwitchPartition(scope: TaughtScope, fromContextId?: string)
   return { staleTextbook, staleTemplate, manual };
 }
 
-export type ScopeSwitchMode = 'clear' | 'keep';
+export type ScopeSwitchMode = 'clear' | 'keep' | 'reset';
 
 /**
  * 切换后的范围处理（fromContextId=旧教材上下文，toContextId=新上下文）：
+ * - reset：彻底清空全部旧范围项（新教材全新起步，解决未标记项残留死锁）；
  * - clear：清除失效项（旧教材章节 + 模板建议来源），保留手动补充项；
  * - keep：保留全部旧范围项，由教师再次人工确认；
  * 保留项会原样迁移到新上下文，保证后续切回时仍能区分来源。
- * 两种方式都强制 scope_confirmed=false；手动项永远不会被本函数静默删除。
+ * 所有方式都强制 scope_confirmed=false。
  */
 export function applyScopeSwitch(
   scope: TaughtScope,
@@ -105,6 +106,9 @@ export function applyScopeSwitch(
   fromContextId?: string,
   toContextId?: string,
 ): TaughtScope {
+  if (mode === 'reset') {
+    return { ...scope, topics: [], scope_confirmed: false };
+  }
   const partition = scopeSwitchPartition(scope, fromContextId);
   const topics = mode === 'clear' ? partition.manual : scope.topics;
   if (toContextId) {

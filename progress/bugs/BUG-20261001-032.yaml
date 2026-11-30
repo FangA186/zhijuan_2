@@ -1,0 +1,75 @@
+schema_version: 1
+id: BUG-20261001-032
+title: 扫描型 PDF 没有文字层时模板解析不执行本地 OCR
+status: FIXED
+module: template-search/pdf-structure
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- PDF
+- scanned
+- OCR
+- pypdf
+- textless page
+- deadline
+symptom: Image-only scanned PDF pages yield no pypdf text and are counted as unread
+  pages, so an otherwise complete scanned exam cannot be parsed as a usable template.
+reproduction:
+- The user reported a publicly downloadable, fully scanned four-page Shanghai spring-exam
+  math PDF; this implementation turn did not download or store that public source.
+- A temporary four-page synthetic image-only Chinese math PDF previously had no text
+  layer; page text was unavailable to the parser and section coverage remained incomplete.
+root_cause: services/template_search/structure.py extracted PDF text only through
+  pypdf and had no fallback for pages returning empty text; the template-search PDF
+  branch therefore treated every scan as missing content.
+resolution: Added a page-by-page PDF extractor that keeps pypdf text first and invokes
+  local OCR only for textless pages. It caps input at 15 MB/100 pages, limits OCR
+  to four scanned pages, uses the existing local Vision OCR and PDF preview renderer
+  with deadline-limited subprocess timeouts, and propagates the search job deadline
+  through read_tool, TemplateRecords and parse_structure. Any over-limit, unavailable,
+  failed, empty or unread page remains a blocking completeness error and cannot become
+  a candidate_eligible search result. The native OCR verification regenerated a temporary
+  four-page image-only PDF and parsed it complete without storing its text.
+affected_files:
+- services/template_search/pdf_text.py
+- services/template_search/structure.py
+- services/template_search/records.py
+- services/template_search/read_tool.py
+- services/template_search/preview.py
+- services/exam/template_parser_images.py
+- tools/vocab_ocr.py
+- tests/test_pdf_scan_ocr.py
+- tests/test_native_ocr.py
+- docs/local-development.md
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=' .venv/bin/python -m unittest tests.test_pdf_scan_ocr
+  tests.test_native_ocr tests.test_template_parser_boundaries tests.test_template_search_structure
+  tests.test_multi_image_template_parser tests.test_template_pdf_preview tests.test_template_search_read_tool
+  -v (43/43 PASS)
+- .venv/bin/python tools/check_code_lines.py (0 maintained files over 200 lines)
+- git diff --check over owned source, test, and documentation paths (PASS)
+- PYTHONPATH=/Users/fangzengxing/zhijuan_spec_v1_4 .venv/bin/python acceptance-runs/dev-08/generation/verify_pdf_scan_ocr_native.py
+  (4/4 native OCR pages, source_complete=true, template_parse_complete=true)
+verified_at: '2026-10-01'
+verification: Astra实际API三项验证包含无文本层的2页扫描PDF：OCR2/2、完整结构与两页PNG200；缺第2页文字对照明确缺页/不完整。Luna原生4页完整样例与43项离线回归分别保留，非跨平台OCR证明.
+evidence_refs:
+- acceptance-runs/dev-08/generation/pdf-scan-search-observation.json
+- acceptance-runs/dev-08/generation/pdf-scan-ocr-offline.json
+- acceptance-runs/dev-08/generation/pdf-scan-ocr-native.json
+- acceptance-runs/dev-08/generation/verify_pdf_scan_ocr_native.py
+- acceptance-runs/dev-08/astra/api-scan-and-english-astra-r2.json
+events:
+- 2026-10-01 修前执行了DEV-08 Bug检索；输出观察到BUG-20261001-022相邻记录，但其答案边界根因不同。并行DEV-08查询随后覆盖共享生成回执；接受验文件说明此覆盖，不伪造原回执时间或完整结果。
+- 2026-10-01 增加pypdf文本层优先、扫描页本地OCR回退和严格页数/时间限制；保持答案边界、页数和题干覆盖门禁。
+- 2026-10-01 离线parser/OCR/预览/搜索回归43项通过；原生Vision读取并解析临时四页图像PDF全部成功。没有下载上海公开PDF或调用模型。
+source_hashes:
+  services/template_search/pdf_text.py: 12f383bd468130d5637abf58fa2d8e1d52e4fd997b317702cafe93a78dd92150
+  services/template_search/structure.py: a4d7d758a7fa5dc2508c828f2c568ea0997755d112b3ab61273179397c72ec07
+  services/template_search/records.py: 964fd8d26c43c97de19ff166d500735bd72998166776586b9404bdcca7b0085c
+  services/template_search/read_tool.py: c9a8ecfcea803cf8364f09d79328f829bb3484d576135c450e05f9469e0ff5bb
+  services/template_search/preview.py: aa7a1d91b529692787c39d1bc71998373d03252c8999e25a19a3d43f8b0e0773
+  services/exam/template_parser_images.py: 7c7fef76affe512aad3a998c05bd5b4352e48d27283cff472b0cd6739b37e35c
+  tools/vocab_ocr.py: 08d495cee00429b514d8afb32a6e270c4441f027d59b5948ffeb52abc755bf7d
+  tests/test_pdf_scan_ocr.py: f720e09fbb89acbe0179fd7c6b6157a02984a8d20dc771265d705294c12961eb
+  tests/test_native_ocr.py: af627a761208ba39f22cb7562b06fc82bb46668ef07121908e1512eb008b3e7c

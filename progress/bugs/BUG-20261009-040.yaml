@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261009-040
+title: 公共配图误绑到相邻子题后教师无法纠正图片题目归属
+status: OPEN
+module: web/template-document-editor/image-ownership
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- public-image
+- question-ownership
+- source_anchor
+- undo-redo
+symptom: 原卷像素图已完整恢复但落在相邻错误子题；教师只能预览与定位，不能把该公开配图移动到实际所属题目。
+reproduction:
+- Astra在main pro v3审阅中确认原图来源f1-8168a43208-xml-p89-i1归属q10_3，但卷面可视页属于q11；Astra证据main-pro-image-ownership.json和main-pro-misassigned-illustration.png。
+- 修前node --test tests/frontend_template_image_move.test.mjs因移动操作和上下文控件不存在而导入失败，日志保存在BUG-20261009-040-before.log。
+root_cause: TemplateEditorBlock图片分支只有像素预览和原件定位入口；TemplateQuestionNode未把目标题与图像结构操作接线到画布。
+resolution: 仅公开题目/选项内且其来源账本均为document的image block提供“移动到题目”选择控件，目标包含嵌套子题；同一owner block列表另有相邻上移/下移操作。跨题移动在文档树内搬移原block并更新document disposition来源行node_id；同题排序只重排当前blocks数组。两者均保留block ID、asset_id、source_ids、source_anchor和像素不变。private答案、unclassified或excluded原图不获得此入口或被提升公开。整文档change快照由现有undo/redo/autosave机制处理。教师答案标题递归显示实际题号路径，field unresolved按section/question/document定位并映射中文字段名；reference桶和未知节点使用可读fallback，不展示内部ID或enum。
+affected_files:
+- apps/web/src/lib/templateDocumentImageOperations.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplatePaperCanvas.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateQuestionNode.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBlock.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateSourceReview.tsx
+- tests/frontend_template_image_move.test.mjs
+- tests/frontend_template_answer_labels.test.mjs
+- tests/frontend_template_source_issue_labels.test.mjs
+regression:
+- node --test tests/frontend_template_image_move.test.mjs tests/frontend_template_answer_labels.test.mjs tests/frontend_template_source_issue_labels.test.mjs tests/frontend_template_answer_blocks.test.mjs tests/frontend_template_material_reference.test.mjs tests/frontend_template_document.test.mjs tests/frontend_template_editor_layout.test.mjs tests/frontend_template_source_coverage.test.mjs tests/frontend_template_source_deletion.test.mjs tests/frontend_template_numbering.test.mjs tests/frontend_template_block_wrapping.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+verification: 41项合成结构、跨题/同题图片操作、答案header/field定位、共享材料引用、来源、题号及布局测试PASS；Web构建、行数和diff-check PASS。已验证stable ID/asset/source anchor保真、同题owner顺序及source_handling节点语义；真实main pro保存、撤销/重做和autosave仍待Astra验收，保持OPEN。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/main-pro-image-ownership.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/main-pro-misassigned-illustration.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-040-before.log
+- tests/frontend_template_image_move.test.mjs
+- tests/frontend_template_answer_labels.test.mjs
+- tests/frontend_template_source_issue_labels.test.mjs
+- tests/frontend_template_material_reference.test.mjs
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-final.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-final-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-040-after.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-040-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-040-042-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/reports/BUG-20261009-040.json
+events:
+- '2026-10-09：按实际图像误绑定症状检索，命中BUG009材料块复制ID但不等同本症状；保留Astra当前主卷图片归属证据。'
+- '2026-10-09：加入只针对公开题目/选项image block的跨题归属选择和稳定ID/source定位保留操作；browser save/undo/redo/autosave验收待Astra。'
+source_hashes: {}

@@ -38,7 +38,7 @@ export class ApiBlueprint extends ApiBase {
   }
 
   public async getPlanning(): Promise<PlanningJob | null> {
-    const res = await fetch(`${this.baseUrl}/exams/current/planning-jobs/current`);
+    const res = await fetch(`${this.baseUrl}/exams/current/planning-jobs/current`, { signal: AbortSignal.timeout(8000) });
     return this.responseJson<PlanningJob | null>(res);
   }
 

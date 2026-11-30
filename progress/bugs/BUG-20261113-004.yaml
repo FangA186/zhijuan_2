@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261113-004
+title: 打印预览未统一文件来源且刷新后丢失下载与状态
+status: FIXED
+module: frontend/draft-preview
+updated_at: '2026-11-13'
+task_ids:
+- DEV-25
+keywords:
+- 打印预览
+- 下载恢复
+- 刷新
+- 过期
+- PDF
+- Word
+symptom: 已有预览/初稿文件无法在重开弹窗后直接下载，未区分生成中、失败和版本过期。
+reproduction:
+- 当前会话两份初稿READY；旧组件仅用本地ready状态，关闭刷新后没有已有下载入口。
+- 旧预览仅读取layout.job，PDF/图片产物位于artifacts。
+root_cause: 预览入口混用Word版式任务与临时下载状态，未统一读取服务端版本化文件记录。
+resolution: 统一格式状态解析，按最新初稿或有效Word候选恢复下载；显示失败/过期/处理中/待核对；轮询GET并清理定时器；校验内容、评分和绑定过期；保持幂等重试的初始文件集合。
+affected_files:
+- apps/web/src/lib/draftPreviewState.ts
+- apps/web/src/lib/draftPreview.ts
+- apps/web/src/pages/conversation/DraftPreviewFiles.tsx
+- apps/web/src/pages/conversation/DraftPrintPreview.tsx
+- apps/web/src/pages/conversation/useDraftPaper.ts
+regression:
+- node --experimental-strip-types --test tests/frontend_draft_preview*.test.mjs tests/frontend_draft_workspace.test.mjs
+  tests/frontend_draft_layout.test.mjs tests/frontend_draft_panels.test.mjs tests/frontend_finalize_workflow.test.mjs
+- npm run build --prefix apps/web
+- 真实Chrome当前文件下载及桌面/390刷新、角色、失败/过期/完成状态回放
+verified_at: '2026-11-13'
+verification: 41项回归与当前浏览器范围通过；不代签版式/教学或整体APP-E2E
+evidence_refs:
+- acceptance-runs/preview-recovery-20261113/report.md
+events:
+- 2026-11-13 用户要求继续解决前述预览问题；修前检索后核对调用链并修复。
+source_hashes: {}

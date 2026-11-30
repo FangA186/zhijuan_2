@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BlueprintSlot } from '../../types/spec';
 import { GenerationJob, JobEventLog } from '../../types/job';
 import { api } from '../../lib/api';
+import { normalizePublicErrorEventData } from '../../lib/publicError';
 import { ConnState, JOB_STATUS_LABELS, TERMINAL_STATUSES } from './jobProgressHelpers';
 
 export function useJobProgressStream() {
@@ -113,9 +114,10 @@ export function useJobProgressStream() {
         if (isCancelled) return;
         const msgData = (e as MessageEvent).data;
         if (typeof msgData === 'string' && msgData.length > 0) {
+          const publicError = normalizePublicErrorEventData(msgData);
           closeStream();
           setConnState('disconnected');
-          setConnNote('服务端未返回可订阅的任务流，已停止自动重连。请先返回配置页确认计划，或刷新页面重新读取。');
+          setConnNote(publicError.message);
           return;
         }
         closeStream();

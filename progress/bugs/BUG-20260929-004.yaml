@@ -1,0 +1,49 @@
+schema_version: 1
+id: BUG-20260929-004
+title: 本机 API 重载卡在关闭阶段导致命题工作台无限检测与草稿加载
+status: FIXED
+module: local-runtime/frontend-readiness
+updated_at: '2026-09-29'
+task_ids:
+- DEV-07
+keywords:
+- uvicorn reload
+- Shutting down
+- readyz 超时
+- 检测中
+- 正在准备备课出卷工作台
+symptom: 8000 端口有监听进程却不响应 readyz、health 或草稿 GET；3000 页面持续显示“检测中”和“正在准备备课出卷工作台”。
+reproduction:
+- 托管 API 使用 uvicorn --reload；文件变化触发重载后日志停在 Shutting down，旧进程仍有 Vite 代理连接。
+- 修复前 readyz、health 和草稿 GET 在 4–6 秒内均无响应；页面等待 7 秒仍在转圈。
+- 数据库只读核对活动生成/规划任务 0、待投递消息 0。
+root_cause: launchctl 长驻 API 使用 uvicorn --reload，重载等待未结束的连接使旧子进程停在关闭阶段；前端就绪和草稿 GET 没有超时，组件没有失败/重试状态。
+resolution: 取消托管 API 的 --reload；就绪与草稿只读请求加有限超时；草稿加载失败显示错误和重试。核对无活动任务后重启本机 API，恢复真实响应。
+affected_files:
+- tools/start-local.zsh
+- apps/web/src/lib/apiBase.ts
+- apps/web/src/app/useAppState.ts
+- apps/web/src/pages/FoolproofSetup.tsx
+- apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts
+regression:
+- node tests/frontend_readiness_timeout.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+- 桌面及390px浏览器 GET/刷新与服务诊断状态核对
+verified_at: '2026-09-29T22:35:21+08:00'
+verification: 本机API与页面回归通过；未执行计费生成或其他部署环境验证
+evidence_refs:
+- acceptance-runs/dev-07/report.md
+- acceptance-runs/dev-07/before.png
+- acceptance-runs/dev-07/timeout.png
+- acceptance-runs/dev-07/after-1440.png
+- acceptance-runs/dev-07/after-390.png
+events:
+- 2026-09-29 DEV-07修复前检索既有Bug记录，未发现同根因记录；保留检索回执。
+- 2026-09-29 复现API重载关闭卡住及页面无限等待，修复并在本机真实API与浏览器核对。
+source_hashes:
+  tools/start-local.zsh: ac77d6a486682f6ef1fbe14c7dc2361ce9ebe9a7b0e31ede8e7c48a9cca60e37
+  apps/web/src/lib/apiBase.ts: 19cb2331dc199164b1d757a626ebfdef8c363081017f038a6f8550625c6f9f39
+  apps/web/src/app/useAppState.ts: 1f5956887c6abf85d77af7560d44bac5c6acd7333e96f58452ae1de11cabfccc
+  apps/web/src/pages/FoolproofSetup.tsx: 962aa24bb7e12d7bacc5ea6201ac32fde64406905b66b8741a273b86fbe6dbce
+  apps/web/src/pages/foolproof-setup/useFoolproofSetupBase.ts: b1d5de8891d1564427ce67c93b8b13fcb96f4e70d98308c95c7c1e4bf32eb0c0

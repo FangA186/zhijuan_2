@@ -13,7 +13,7 @@ from tools.live_budget_stream import output_chunks
 
 
 class ActivityTests(unittest.TestCase):
-    def test_provider_arguments_stream_before_finish_and_hide_reasoning(self):
+    def test_provider_arguments_are_buffered_until_valid_json_and_hide_reasoning(self):
         def lines():
             for delta, finish in [({'tool_calls': [{'index': 0, 'function': {'name': FUNCTION_NAME, 'arguments': '{"x":'}}]}, None),
                                   ({'reasoning_content': 'PRIVATE', 'tool_calls': [{'index': 0, 'function': {'arguments': '1}'}}]}, None),
@@ -21,15 +21,29 @@ class ActivityTests(unittest.TestCase):
                 yield 'data: ' + json.dumps({'choices': [{'index': 0, 'delta': delta, 'finish_reason': finish}]})
             yield 'data: [DONE]'
         stream = output_chunks(lines())
-        self.assertEqual(next(stream)['choices'][0]['delta']['content'], '{"x":')
-        rest = list(stream)
-        self.assertNotIn('PRIVATE', str(rest))
-        self.assertEqual(rest[-1]['choices'][0]['finish_reason'], 'stop')
+        chunks = list(stream)
+        self.assertEqual(chunks[0]['choices'][0]['delta']['content'], '{"x":1}')
+        self.assertNotIn('PRIVATE', str(chunks))
+        self.assertEqual(chunks[-1]['choices'][0]['finish_reason'], 'stop')
         with self.assertRaises((ValueError, json.JSONDecodeError)):
             list(output_chunks(['data: [DONE]']))
 
+    def test_extra_closing_brace_is_rejected_before_any_content_chunk(self):
+        frames = [
+            'data: ' + json.dumps({'choices': [{'delta': {'tool_calls': [
+                {'index': 0, 'function': {'name': FUNCTION_NAME, 'arguments': '{"x":1}}'}}]},
+                'finish_reason': None}]}),
+            'data: ' + json.dumps({'choices': [{'delta': {}, 'finish_reason': 'tool_calls'}]}),
+            'data: [DONE]',
+        ]
+        emitted = []
+        with self.assertRaisesRegex(ValueError, 'invalid_output'):
+            for item in output_chunks(frames):
+                emitted.append(item)
+        self.assertEqual(emitted, [])
+
     def test_reviewer_has_own_strict_schema(self):
-        prepared = prepare_strict_request({'messages': [{'content': 'Role: reviewer.'}]})
+        prepared = prepare_strict_request({'messages': [{'role': 'system', 'content': 'Role: reviewer.'}]})
         props = prepared['tools'][0]['function']['parameters']['properties']
         self.assertIn('action', props)
         self.assertNotIn('derived_answer', props)

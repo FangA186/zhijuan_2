@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261020-022
+title: 上传用途校验错误阻断无附件的纯文字和已上传文件引用消息
+status: FIXED
+module: frontend/conversation
+updated_at: '2026-10-21'
+task_ids:
+- DEV-12
+keywords:
+- structure_upload_indexes
+- freezeUploadPurpose
+- 纯文字
+- 无附件
+symptom: 引入上传用途后，真实hook无附件仍传空structure_upload_indexes，校验提示至少一份参考卷，普通消息无法发送。
+reproduction:
+- 独立review在真实useConversation.send无附件+空用途调用链复现；修前失败保留text-only-before-failure.log。
+root_cause: 用途校验在判断是否上传之前执行，对无附件的正常消息误用上传的非空参考卷规则；原helper测试未用真实hook调用形状。
+resolution: 无文件且空用途按省略规范化，非空用途仍拒；有文件时仍要求有效主件。新增真实hook消息/已上传@/未知结果保留及同key重试回归。
+affected_files:
+- apps/web/src/pages/conversation/uploadPurposeSelection.ts
+- tests/frontend_conversation_reconnect.test.mjs
+regression:
+- 真实hook纯文字/已上传@/未知响应保草稿同key测试及32前端用例PASS。
+- root实际IAB无pending附件且无@的普通文字已发送，Hermes命令COMPLETED/clarify，上传用途字段未写入消息payload。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev12-mixed-upload-20261020/text-only-before-failure.log
+- acceptance-runs/dev12-mixed-upload-20261020/frontend-tests.log
+- acceptance-runs/dev12-mixed-upload-20261020/text-only-bug-search-receipt.json
+- acceptance-runs/dev12-mixed-upload-20261020/browser-text-message-request.json
+- acceptance-runs/dev12-mixed-upload-20261020/live-final-audit.json
+events:
+- 2026-10-21 独立review发现新回归，修前失败留证后窄修。
+source_hashes: {}

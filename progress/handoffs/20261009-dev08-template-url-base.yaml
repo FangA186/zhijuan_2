@@ -1,0 +1,22 @@
+schema_version: 1
+task_id: DEV-08
+session_id: 20261009-template-url-base
+summary: 共享预览URL相对base兼容修复
+work_type: BUGFIX
+bug_ids:
+- BUG-20261009-046
+completed:
+- 一行根因修复
+- 兼容性测试、构建
+- Chrome原件第1页与1440/375渲染
+pending:
+- 整体DEV-08历史验收和记录闭环未完成
+decisions:
+- 不触发新的AI调用
+failed_approaches: []
+evidence_refs:
+- acceptance-runs/dev-08/template-url-base-20261009/report.md
+- acceptance-runs/dev-08/template-url-base-20261009/tests.log
+- acceptance-runs/dev-08/template-url-base-20261009/build.log
+- acceptance-runs/dev-08/template-url-base-20261009/bug-search.json
+next_action: 用户继续查看原件；既有AI解析失败不自动重试

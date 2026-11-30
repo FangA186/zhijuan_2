@@ -1,0 +1,34 @@
+schema_version: 1
+id: BUG-20260929-002
+title: 审核页面缺少质检记录时直接兜底为PASS导致未检题目可被发布
+status: FIXED
+module: frontend/review
+updated_at: '2026-09-29'
+task_ids:
+- DEV-05
+keywords:
+- 质检
+- 审核
+- PASS
+- 默认兜底
+- 发布门禁
+symptom: 题目尚未产生质检记录时，审核页面默认判定其为 PASS 并计入通过统计，导致未经过受信质检服务检验的题目可直接被定稿发布。
+reproduction:
+- 访问审核页面，清空或不传入 validationRecords
+- 观察通过题目数与 canPublish 状态，发现未质检题目被计为通过且发布按钮可用
+root_cause: Review.tsx 中 validationRecords[candidate.public.local_id]?.overall_status || 'PASS' 将缺失质检直接兜底为 PASS，违反了“任务成功不等于题目正确，检查由受信服务产生，不得默认通过”的不变量。
+resolution: 缺失质检记录时明确标记为 PENDING（待质检/未知），计入待处理项，在所有题目完成受信质检且通过前，严格禁用发布并展示具体阻塞原因。
+affected_files:
+- apps/web/src/pages/Review.tsx
+- apps/web/src/pages/review/ReviewChecklist.tsx
+regression:
+- node scripts/verify_frontend_browser.mjs
+verified_at: '2026-09-29T11:35:00+08:00'
+verification: OFFLINE_PASS；真实浏览器核验通过，未质检题目显示 PENDING 且拦截发布
+evidence_refs:
+- acceptance-runs/dev-05/report.md
+- acceptance-runs/dev-05/screenshots/07_desktop_review.png
+events:
+- 2026-09-29 DEV-05重构中核查发现Review.tsx存在兜底PASS缺陷，按Bug流程登记立案
+- 2026-09-29 修复完成，明确待质检状态与发布门禁拦截，并通过多分辨率真实浏览器核验
+source_hashes: {}

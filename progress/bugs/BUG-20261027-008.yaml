@@ -1,0 +1,54 @@
+schema_version: 1
+id: BUG-20261027-008
+title: 出卷要求确认按钮不可用且不确定缺什么，流程按钮过多
+status: FIXED
+module: workbench/conversation-ui
+affected_files:
+- services/workbench/guidance_facts.py
+- services/workbench/guidance.py
+- apps/web/src/pages/conversation/useTextbookSelection.ts
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/WorkbenchStatusCard.tsx
+- apps/web/src/pages/conversation/WorkbenchRail.tsx
+- apps/web/src/pages/conversation/WorkbenchRailFiles.tsx
+- apps/web/src/pages/conversation/NativeBindingActions.tsx
+task_ids: [DEV-21]
+updated_at: '2026-10-27'
+keywords: [确认要求, 禁用按钮, 表单预填, 按钮过多, 流程简化, 教材, 地区, 用途]
+symptom: >-
+  解析完成后“确认要求并继续生成”一直禁用，页面只显示“请填写全部出卷要求”；
+  同时出现“完善并确认要求/更多操作/分析参考卷版式/完成原生版式绑定/读取原生任务状态”等入口，
+  用户不知道先点哪个，也不知道缺哪几项。
+reproduction:
+- 会话 54d2fb1a v6：结构已就绪，但 学科/册次/用途/教材 为空，按钮禁用。
+- 表单有 10 个字段，服务端 missing_fields 列出 10 项（含年级序号、课程标准等用户看不到的派生项）。
+root_cause: >-
+  确认表单只从标题推断学科/年级，未利用附件文件名与《试卷说明》范围；教材未自动匹配；
+  服务端 missing 用原始 draft 计算，与实际预填值不一致；多个尚未到时机的版式/绑定入口提前展示。
+resolution: >-
+  从附件文件名推断学科、从标题推断年级与用途、从说明范围推断册次、唯一匹配时自动确定教材并写入 material_id；
+  missing 改为按合并后的已知值计算并去掉派生项；确认卡只保留一个“补全 N 项并开始生成”，
+  去掉“更多操作”，隐藏未到条件的原生绑定/参考版式入口与无数据的调试图标；表单直接提示“请补全：目标地区、核对参考卷页数”。
+regression:
+- tests/test_workbench_guidance_facts.py（文件名学科、标题用途推断）
+- tests/frontend_textbook_selection.test.mjs（唯一教材自动选中）
+- tests/frontend_native_binding_actions.test.mjs（要求未确认时隐藏原生绑定）
+- tests/frontend_workbench_rail.test.mjs（默认 4 个图标，有原始事件时 5 个）
+verified_at: '2026-10-27'
+verification: >-
+  真实会话 54d2fb1a：表单预填 语文/高二/选择性必修 上册/练习/统编版教材，仅剩目标地区与页数核对；
+  卡片按钮变为“补全 2 项并开始生成”，页面无“更多操作”；前端 316/318 通过（2 项既有失败），行数门禁 0 超限。
+evidence_refs:
+- acceptance-runs/dev21-upload-purpose-20261027/status-card-simplified.png
+- acceptance-runs/dev21-upload-purpose-20261027/requirements-prefilled-v2.png
+events:
+- 2026-10-27 用户反馈“按钮太多、不知道该点哪个、确认按钮不可用”后收敛。
+source_hashes:
+  services/workbench/guidance_facts.py: ab5e8eff72b4952ebd3ab41a68971ebfc90bc0c426e2382267dd049b2bf4c808
+  services/workbench/guidance.py: c88649da1c2c07fe00a12a308bb628451d221a606d5da188d5ee53c06d079ead
+  apps/web/src/pages/conversation/useTextbookSelection.ts: 30ccad4ae6434cebd455baeb44d8ae9eaec21d1bc7f17548376ccb3f4e8e5bf5
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 122b505ae8cf023d4090d76068cc9dc0710f6da2e2bb4cd523123dd08cd6f6ee
+  apps/web/src/pages/conversation/WorkbenchStatusCard.tsx: 4adce363755c0195322b814f56dd8dedd6a27b22330adca7352cf5ded6312dd9
+  apps/web/src/pages/conversation/WorkbenchRail.tsx: 52c6835968f24f7571d650b2bbaab3ad2e38f43b0959e698820d577ca12ab3ea
+  apps/web/src/pages/conversation/WorkbenchRailFiles.tsx: aaa106fe72c67b4379f907b472102ede427b12fd1aed6e8023e160ec867ee5be
+  apps/web/src/pages/conversation/NativeBindingActions.tsx: de6c8e264c00cd6cf9d56549ffcee9b19716e3374e7065f207cb2eb354cbefef

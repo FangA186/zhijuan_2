@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261026-008
+title: 原生图片框未变但精确行高遮挡新题图上方标签
+status: FIXED
+module: reference-layout/native-image-window
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- exact-line
+- w:position
+- visible-window
+- option-caption
+symptom: Word图片框的完整PDF边界通过检查，但放大实际纸面发现部分新坐标标签被原行高与负基线位置遮住。
+reproduction:
+- 对比实际PDF图片框裁剪与嵌入PNG；图框上方叠有前一题文字，原PNG中的标签未完整显示。
+root_cause: 字体/图片几何核对只覆盖整幅图片框，未为原件精确行高及负基线偏移预留可见区域；选项字幕再缩放又降低图内文字的最终物理字号。
+resolution: 依据原件精确行高和基线偏移预留透明顶部；新内容适配剩余可见区域，按最终显示尺寸保证最小6pt标签；过大遮挡拒绝，不改变源图片框、字号门槛或来源校验。
+affected_files:
+- services/reference_layout/native_image_window.py
+- services/reference_layout/native_visible_figure.py
+- services/reference_layout/native_option_caption.py
+- services/reference_layout/native_option_group_render.py
+- services/workbench/native_figure_layout.py
+regression:
+- visible-image-tests.log：12项通过，含超大遮挡拒绝、可见窗口为空、画布与最终字号保留。
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: '2026-10-26'
+verification: PASS：地理v36、九数v39的适用修复范围经当前文件、逐页及真实网页核验；不表示其余四组完成。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/visible-image-tests.log
+- acceptance-runs/dev21-repair-20261026/math9-old-printed-q9.png
+- acceptance-runs/dev21-repair-20261026/math9-visible-xml-p26.png
+- acceptance-runs/dev21-repair-20261026/math9-window-label-preview.png
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 逐页放大检查暴露整框检查不能证明内部未遮挡；修复并保留原失败图和所有旧资产。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+source_hashes: {}

@@ -22,10 +22,11 @@ def resolved():
 class RuntimePolicyTests(unittest.TestCase):
     def test_resolved_same_model_policy(self):
         result = validate_runtime_policy(resolved())
-        self.assertEqual(result, {"provider": "deepseek", "model_id": "offline-test-only-model", "verification_label": "SAME_MODEL"})
+        self.assertEqual(result, {"provider": "custom:totokens", "model_id": "offline-test-only-model", "verification_label": "SAME_MODEL"})
 
-    def test_shipped_placeholder_cannot_deploy(self):
-        with self.assertRaises(ValueError): validate_runtime_policy(example())
+    def test_model_placeholder_cannot_deploy(self):
+        p = resolved(); p["models"]["author"]["model_id"] = "REPLACE_WITH_MODEL_ID"
+        with self.assertRaises(ValueError): validate_runtime_policy(p)
 
     def test_other_framework_rejected(self):
         p=resolved(); p["ai_runtime"]["agent_framework"]="langgraph"
@@ -65,7 +66,8 @@ class RuntimePolicyTests(unittest.TestCase):
 
     def test_hermes_native_fragment(self):
         native=yaml.safe_load((ROOT/"configs/hermes-reviewed-fragment.yaml").read_text())
-        self.assertEqual(native["model"]["provider"],"deepseek")
+        self.assertEqual(native["model"]["provider"],"custom:totokens")
+        self.assertEqual(native["providers"]["totokens"]["transport"],"responses")
         self.assertNotIn("models",native)
         self.assertNotIn("api_key",native["model"])
 
@@ -78,7 +80,8 @@ class RuntimePolicyTests(unittest.TestCase):
 
     def test_secret_template_has_no_key(self):
         env=(ROOT/"configs/deepseek.env.example").read_text()
-        self.assertIn("DEEPSEEK_API_KEY=\n",env)
+        self.assertIn("ZHIJUAN_GPT_MODEL_ID=gpt-5.6-sol",env)
+        self.assertNotIn("DEEPSEEK_API_KEY",env)
 
     def test_api_metadata_runtime_and_paths(self):
         api=yaml.safe_load((ROOT/"contracts/openapi.yaml").read_text())

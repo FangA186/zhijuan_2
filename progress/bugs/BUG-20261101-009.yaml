@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261101-009
+title: 整卷修改空选区导致模型反复重试仍被拒
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 整卷
+- MODIFY
+- targets
+symptom: 页面提示不点选可修改整卷，但服务端把空目标传入严格节点编辑校验，三次模型调用后暂停。
+reproduction:
+- 内容版本4不点选节点，提交指定七处修改，失败MODIFY requires targets and operations。
+root_cause: 入口没有将UI的整卷语义转换为版本绑定的明确节点范围。
+resolution: 入队时将空MODIFY目标冻结为当前版本全部节点；明确选区和ASK/SCORING保持原值；既有严格编辑边界不变。
+affected_files:
+- services/draft_first/operation_scope.py
+- services/draft_first/repository_operations.py
+- tests/test_draft_operation_scope.py
+regression:
+- tests/test_draft_operation_scope.py：空范围冻结、不修改调用者、选区和只读不扩大
+verified_at: '2026-11-01'
+verification: 整卷修改真实任务成功应用到内容v5；精确改变指定七节点，其他节点不变。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/whole-edit-freeze.json
+events:
+- 旧失败任务保留；通过页面创建新任务验证，不修改原结果
+source_hashes:
+  services/draft_first/operation_scope.py: ba32504f2dfe0eba36b2c3e5d82585942f62028da8be6e7a688d7acae481cab9
+  services/draft_first/repository_operations.py: 11039f02cb5012e54b8bb58e8846945a2c375a6eddf05292d7512bcdd65ac9a1
+  tests/test_draft_operation_scope.py: 7ba19dd7ea958433305eefcf13c34575f61db5e902fa3d0f229d10677519917d

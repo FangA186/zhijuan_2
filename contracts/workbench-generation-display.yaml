@@ -1,0 +1,52 @@
+contract: workbench-student-generation-display-v1
+scope: authenticated_local_teacher_workbench
+read_endpoints:
+  - GET /v1/workbench/sessions/{session_id}
+  - GET /v1/workbench/sessions/{session_id}/events
+snapshot_optional_field: generation_display
+student_only: true
+completed:
+  source: committed_generation_job_results_validated_public_only_schema
+  fields: [number, slot_id, excerpt, review_required, question, context, public_asset_previews]
+  excerpt_limit_characters: 600
+  question: complete_validated_QuestionPublic_leaf_without_truncation
+  context: ordered_QuestionPublic_ancestors_with_children_removed_to_exclude_siblings
+  private_contaminated_candidates: rejected_not_stripped
+  public_asset_previews:
+    references: only_assets_in_this_leaf_and_ancestor_public_prompt_or_options
+    validation: diagram_asset_matches_trusted_renderer_and_load_diagram_content_sha256
+    values: base64_data_uri_image_png_or_image_svg_xml_only
+    source_images_or_arbitrary_paths: never_resolved
+    missing_corrupt_or_unsupported_assets: omitted_with_explicit_frontend_unavailable_label
+    cache: bounded_128_entries_keyed_by_asset_id_alt_exact_bytes_and_metadata_sha256
+    cache_hit_guard: current_asset_bytes_reloaded_and_sha256_checked_and_metadata_hash_recomputed
+    scope: image_preview_only_not_validation_or_business_acceptance
+  frontend:
+    collapsed: numbered_short_excerpt
+    expanded: full_question_options_math_tables_shared_material_and_verified_images
+    legacy_snapshot: excerpt_fallback_when_optional_details_absent
+  numbering: frozen_slot_leaf_order
+  excluded_statuses: [FAIL, AUTHORING, PENDING]
+failed_numbers: separate_from_completed
+stream:
+  source: exact_current_author_run_message_delta_events_only
+  fields: [number, slot_id, repair_attempt, status, updated_at, started_at, public_chars, preview, events, notice]
+  max_input_characters: 250000
+  preview_limit_characters: 1200
+  public_text_paths:
+    - public.prompt[].text
+    - public.options[].content[].text
+    - public.children[].prompt[].text
+    - public.children[].options[].content[].text
+  recursive_children: true
+  block_type_required: text
+  incomplete_string_values: excluded
+  old_resume_or_repair_runs: excluded
+  raw_json: excluded
+  private_answers_reasoning_tools: excluded
+  authority: unvalidated_draft_preview_only
+  merged_delta_timestamp: updated_to_actual_last_persisted_delta_time
+sse:
+  existing_snapshot_notifications: retained
+  raw_model_events_or_reasoning: never_exposed
+  no_simulated_token_progress: true

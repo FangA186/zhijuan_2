@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261028-019
+title: 自然语言范围经程序提取后可能将排除内容当作包含范围
+status: OPEN
+module: workbench/guidance
+updated_at: '2026-10-28'
+task_ids: [DEV-22]
+keywords: [范围, 排除, AI理解, 规划冲突]
+symptom: 教师表达排除某单元时，旧范围提取可能将被排除单元当成允许范围，后续规划报告冲突。
+reproduction:
+- 既有失败会话保留；合成回归以“第四单元除外”验证包含与排除的方向。
+root_cause: 旧流程以自然语言规则抽取范围并直接进入确认，不能可靠表达否定、跨句要求及完整补充材料。
+resolution: 引入独立Hermes需求理解候选、原文溯源和教材节点集合校验，由教师确认后传入规划；规划候选冲突可修复并重新校验。
+affected_files:
+- services/requirements/
+- services/workbench/guidance_submission.py
+- services/worker/planning.py
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+regression:
+- .venv/bin/python -m unittest tests.test_requirements_validation tests.test_requirements_worker tests.test_requirements_planning_repair
+- node acceptance-runs/dev22-requirements/browser-mock.mjs
+verified_at: '2026-10-28'
+verification: 合成数据及模拟浏览器通过；真实模型、实际会话与最终成卷尚未验收，故保持 OPEN。
+evidence_refs:
+- acceptance-runs/dev22-requirements/report.md
+- acceptance-runs/dev22-requirements/browser-report.json
+events:
+- 用户要求AI理解原话并在教师确认后规划；保留历史失败及未知运行，不自动重发。
+source_hashes: {}

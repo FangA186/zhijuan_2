@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261023-006
+title: Word选项字母与标点间的空格导致合法组合选项绑定被拒
+status: FIXED
+module: workbench/structure-parser
+updated_at: '2026-10-23'
+task_ids:
+- DEV-12
+keywords:
+- NATIVE_COMPOSITE_SOURCE_LABELS_INVALID
+- spaced-option-label
+symptom: 九年级数学复测三个文本块报告NATIVE_COMPOSITE_SOURCE_LABELS_INVALID。
+reproduction:
+- 原件xml-p11、xml-p22、xml-p28为A ．到D ．，每组选项以五个空格隔开；旧LABEL匹配为空。
+root_cause: 有限选项标签正则只识别A．，未覆盖原Word实际A ．；组合选择器逐标签校验因此拒绝合法A-D顺序。
+resolution: 仅允许字母与既有标点间的横向空白，保留原标签和选项间距；仍拒绝无标点、换行、顺序错和分隔不明。
+affected_files:
+- services/reference_layout/native_selectors.py
+- tests/test_native_spaced_option_labels.py
+regression:
+- .venv/bin/python -m unittest tests.test_native_spaced_option_labels tests.test_native_composite_selectors
+  tests.test_native_lowercase_options -q
+verified_at: '2026-10-23'
+verification: 11项选项绑定/原生渲染回归PASS，无skip；真实复测响应已越过该检查，后续仍因分节锚点缺失失败，整体未通过。
+evidence_refs:
+- acceptance-runs/dev12-multi-paper-20261023/change-impact.md
+- acceptance-runs/dev12-multi-paper-20261023/regression.log
+- acceptance-runs/dev12-multi-paper-20261023/observations.json
+events:
+- 2026-10-23 用户要求四份根目录卷及两组PDF材料独立测试，95%为目标；不重放旧UNKNOWN。
+source_hashes: {}

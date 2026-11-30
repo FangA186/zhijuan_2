@@ -10,13 +10,33 @@ Uses fastapi TestClient with a fake repository.
 from __future__ import annotations
 
 import copy
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from services.api.main import app
 from services.exam.job_service import GenerationJobService
+from services.exam.template_generation import generation_template
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _generation_context():
+    spec = json.loads((FIXTURES / "dev08-chinese-spec.json").read_text(encoding="utf-8"))
+    template = json.loads((FIXTURES / "dev08-template-snapshot.json").read_text(encoding="utf-8"))
+    selected = {**template["confirmed_template"], "source_kind": "upload", "curriculum": template["curriculum"],
+                "match": template["template_match"], "structure": template["structure"],
+                "policy": {"original_questions_to_author": False, "answer_visibility": "teacher_only"},
+                "corrections_version": 1}
+    with patch("services.curriculum.search_context.validate_search_context",
+               return_value=template["curriculum"]), \
+         patch("services.curriculum.search_context.validate_search_purpose", side_effect=lambda value: value), \
+         patch("services.template_search.service.TemplateService.get_for_generation", return_value=selected):
+        snapshot = generation_template(spec)
+    return spec, template["curriculum"], selected, snapshot
 
 
 def _ready_blueprint(spec_revision: int = 3, plan_hash: str = "plan-hash-1",
@@ -70,6 +90,8 @@ class GenerationAcceptConfig:
     def __init__(self, testcase, bp, spec_revision=3, ready=None):
         self.testcase = testcase
         self.repo = FakeRepo()
+        self.spec, curriculum, selected, snapshot = _generation_context()
+        bp["template_snapshot"] = snapshot
         self.patches = [
             patch.object(GenerationJobService, "_repository", self.repo),
             patch("services.api.routes.exams.generation_configuration",
@@ -79,7 +101,10 @@ class GenerationAcceptConfig:
             patch("services.exam.job_service.store.get_spec_revision",
                   return_value=spec_revision, create=True),
             patch("services.exam.job_service.store.get_canonical_spec",
-                  return_value={"subject": "math"}, create=True),
+                  return_value=self.spec, create=True),
+            patch("services.curriculum.search_context.validate_search_context", return_value=curriculum),
+            patch("services.curriculum.search_context.validate_search_purpose", side_effect=lambda value: value),
+            patch("services.template_search.service.TemplateService.get_for_generation", return_value=selected),
         ]
         if ready is not None:
             self.patches.append(patch.object(GenerationJobService, "runtime_readiness",

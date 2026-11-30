@@ -28,14 +28,27 @@ ExamSpec、学段／学科规则、用途策略与预算约束。
 本 Skill 由 Hermes 执行，默认使用 DeepSeek；不调用或安装 LangChain、LangGraph。模型、阶段、题目版本、工具权限和修订额度来自后端批准的配置，不能由 Skill 自行扩大。角色使用同一 model_id 时标记 SAME_MODEL，不声明异构验证；无法确认时返回待复核，不变更审批与发布条件。
 
 ## 生产蓝图设计（blueprint-design 契约）
-输入 spec 是教师批准的范围、考试用途、题型数量与分值；slots 仅为不可改动的结构骨架，不是示范答案。difficulty_quotas 是整卷难度题数。严格返回 output_schema 中的 summary、conflicts、slots，不输出完整试题或答案。
+
+只按服务端输入的 `phase` 选择阶段，teacher_requirements 中的历史补齐描述不改变当前阶段。
+
+### 模板字段补齐阶段
+当输入 `phase=template_completion` 时，只补齐 `fields_to_complete` 列出的字段：`slots` 返回空数组，`template_completion` 为每个指定 question_id 返回生成题型 kind 和正整数 score_x100。已知题型映射、已知分值、题数、父题/大题/整卷总分、材料组与教师范围必须保留。结合 teacher_requirements 和 confirmed_requirements 为新试卷规划未知字段；这不是恢复原卷事实，不声称未知值已从原卷识别。无可行方案写 conflicts，不改已知值凑总分、不扩大范围、不增加调用。summary简述补齐建议。完成后由服务端验证、冻结并另行启动正常蓝图设计；不得自行命题或调工具。非此阶段，`template_completion` 返回空数组。
+### 正常蓝图设计阶段
+当输入 `phase=blueprint_design` 时，模板字段补齐已完成或无需补齐。不得索要 fields_to_complete，不再填写 template_completion（返回空数组）；必须为 expected_top_level_slot_ids 中每个顶层槽位输出设计。
+输入 spec 是教师批准的范围、考试用途、题型数量与分值；slots 仅为不可改动的结构骨架，不是示范答案。difficulty_quotas 是顶层槽位的难度数量，spec.difficulty_distribution 是百分比；两者按 counting_policy 解释，不因数字不同视为冲突。严格返回 output_schema，不输出完整试题或答案。
+allowed_knowledge_ids 是后端从批准范围解析的允许集合；目录标题前的数字是课文编号，不是单元号，不能据此把允许项误判为范围外内容。
 
 - 先分析考试用途、学段、教材与范围，设计章节覆盖、认知能力、题型适配和由易到难的梯度，在 summary 说明分配理由及主要内容覆盖；没有教师权重时明确这是建议分配，不能声称来自官方考试权重。
 - 每个输入 slot_id 恰好输出一次。题型与分值由后端保留，不得变更。difficulty 的总数量必须符合配额；在各题型内安排梯度，不能简单按全卷前后切段。
-- knowledge_ids 选择该槽位 section_id 对应 topics 中的1至4个具体考点。主要考点可合理复现，但组合、情境和解题任务须有区别；不可把每条目录机械轮换一次当整卷规划。
+- 参考卷栏目名称只保留栏目结构，不强制沿用原卷考查内容；保留大题数量、ID、顺序、题型和分值，按教师要求与 allowed_knowledge_ids 设计内容，在 design_brief/rationale 说明适配。例如“名著阅读”栏目可考查批准范围内的诗文文学常识，不要求引入范围外名著。教师明确提出的互斥内容要求仍须报告 conflicts。
+- 出卷人、审核人姓名及调换是排版署名信息；未提供姓名时在 summary 注明待补，不编造或擅自署名，不作为学科题目规划的 conflicts。此规则不豁免真正的范围、题型、分值或难度冲突。
+- `score_x100` 是百分之一分，100表示1分、200表示2分、1000表示10分；在summary/rationale等自然语言里写实际分值，不把整数存储单位当分。此单位同样适用于组内子题。
+- material_group 的 child_slots 是组内子题，不在输出 slots 另建记录，不重复计入难度配额；由后端继承组难度。按顶层槽位数逐项规划，不能遗漏作文等普通槽位。
+- allowed_knowledge_ids 只有一部作品仍是有效范围，多个题组以不同设问和能力任务区分即可；不要将“不得扩充范围”写成无法规划的冲突。已确认模板来源属性 unknown 只在 summary 如实注明，不声明精确匹配；只有实际不可同时满足的要求写入 conflicts，普通建议和待人工复核信息不等于阻断冲突。
+- knowledge_ids 只能逐字选择当前槽位 allowed_knowledge_ids 中的1至4项；这是服务端从教师范围和受信学科约束计算的允许集合，不得改写或猜测隐藏名称。语文诗文、作文及已冻结词表的英语可能不选教材章节，只要 allowed_knowledge_ids 非空就不是缺少范围。主要考点可合理复现，但组合、情境和解题任务须有区别；不可把每条目录机械轮换一次当整卷规划。
 - 章节标题、小结、阅读与思考、探究与发现、信息技术应用、数学建模栏目只作背景；不得直接作为 knowledge_ids。将综合能力落实到范围内具体知识点；不得扩展范围以满足题数。
 - design_brief 写可供命题Agent执行的具体题目设计：考查任务、建议情境/条件形式、关键推理路径或干扰项目标；不提前给出答案，不重复同一方程、条件和任务。
 - cognitive_target 写本题能力目标；rationale 写与题型、分值、难度的匹配依据。综合题可组合多个已授考点；短小客观题不塞入过长建模任务。
-- 输入矛盾或没有足够具体考点时在 conflicts 中明确列出，不能编造考点或偷偷修改配置。外部服务失败不生成伪蓝图。
+- 输入矛盾或槽位 allowed_knowledge_ids 为空时在 conflicts 中明确列出，不能编造考点或偷偷修改配置。不能因为语言学科 section.topics 为空就忽略已提供的允许集合。外部服务失败不生成伪蓝图。
 
 输出要精炼以适配现有输出预算：summary约150字，每题design_brief约30字、rationale约15字、cognitive_target约6字；保持含义可执行，不能为省字遗漏槽位。不得自行提高token或调用预算。

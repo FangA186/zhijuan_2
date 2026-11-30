@@ -1,0 +1,39 @@
+schema_version: 1
+id: BUG-20261001-023
+title: 规格序列化将模板异分大题拆开导致规划拒绝
+status: FIXED
+module: frontend/spec-serialization
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- canonicalSections
+- part
+- 逐题分值
+- 大题身份
+- '409'
+symptom: 实际页面保存模板规格时把sec_1四个异分子题拆成sec_1_part_1至part_4，规划因与确认模板大题身份不符返回409。
+reproduction:
+- Astra从真实UI启动规划，PUT200保存拆分规格ETag5，随后POST planning409；未创建规划任务也未调用模型。
+root_cause: saveExamSpec仍无条件使用旧兼容序列化，将异分小题编码成多条均分section，与新模板保留真实大题身份的合同冲突。
+resolution: 已确认模板路径只规范化字段并保留原大题ID、count、完整逐题分值和total，不进行part拆分；未绑定模板的旧规格显式保持兼容行为，重复ID和分值不一致仍拒绝。
+affected_files:
+- apps/web/src/lib/scoring.ts
+- apps/web/src/lib/apiBase.ts
+- tests/frontend_template_scoring_wire.test.mjs
+regression:
+- node --test tests/frontend_template_scoring_wire.test.mjs
+- 从真实页面保存16分模板规格，检查大题仍为sec_1/sec_2并进入真实规划。
+verified_at: '2026-10-01'
+verification: 代码及针对性序列化回归准备，实际UI规划待独立复验。
+evidence_refs:
+- acceptance-runs/dev-08/section-wire-search-receipt.json
+- acceptance-runs/dev-08/astra/ui-planning-section-mismatch-initial.json
+- acceptance-runs/dev-08/astra/ui-live-planning-admission-r2.json
+events:
+- 2026-10-01 Astra首次UI真实规划暴露旧序列化；根代理先Bug检索，再修共同保存边界，没有放宽后端模板约束。
+- 2026-10-01 Astra真实UI复测PUT200保留五字段确认引用及两大题逐题分值，POST规划202；后续预算缺schema是另BUG025，无上游请求。
+source_hashes:
+  apps/web/src/lib/scoring.ts: 466db802fb32320bf9c770a273c9d3d7addecdcabdc0f020023bb8f7ebdfd148
+  apps/web/src/lib/apiBase.ts: 6e7bd3c926515fa41ed194654efa9b1c1fe9880f77870dda30c7429fb94b7ef1
+  tests/frontend_template_scoring_wire.test.mjs: 5f95634340dc169038ecbb56bbaee8782a53188ef529640ebcb5cb769da1e0ab

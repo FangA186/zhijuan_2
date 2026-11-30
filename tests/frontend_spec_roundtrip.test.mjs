@@ -27,9 +27,11 @@ test('student projection excludes new private grading fields and correct options
   const built=await build({entryPoints:['apps/web/src/lib/projection.ts'],bundle:true,write:false,
     format:'esm',platform:'node',logLevel:'silent'});
   const {makePublicProjection}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
-  const projected=makePublicProjection({public:{local_id:'q',children:[]},private:{answers:[{
+  const publicQuestion={local_id:'q',kind:'short_answer',prompt:[{type:'text',text:'题面'}],options:[],
+    children:[],score_x100:100,material_ids:[],answer_space_lines:1};
+  const projected=makePublicProjection({public:publicQuestion,private:{answers:[{
     scoring_mode:'exclusive',partial_score_x100:200,correct_option_ids:['C'],rubric:[],
   }]}});
-  assert.deepEqual(projected,{local_id:'q',children:[]});
+  assert.deepEqual(projected,publicQuestion);
   assert.doesNotMatch(JSON.stringify(projected),/scoring_mode|partial_score|correct_option|private/);
 });

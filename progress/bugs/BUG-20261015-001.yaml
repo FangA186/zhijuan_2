@@ -1,0 +1,44 @@
+{
+ "schema_version": 1,
+ "id": "BUG-20261015-001",
+ "title": "docx/pdf参考卷上传结构解析失败：缺ZHIJUAN_PDFTOPPM_PATH",
+ "status": "FIXED",
+ "module": "template-upload/preprocessing",
+ "updated_at": "2026-10-15",
+ "task_ids": [
+  "DEV-11"
+ ],
+ "keywords": [
+  "上传",
+  "docx",
+  "PDF预览",
+  "Poppler",
+  "pdftoppm",
+  "SOURCE_PREPROCESS_FAILED",
+  "结构解析失败"
+ ],
+ "symptom": "教师上传docx参考卷后结构解析失败：'参考卷结构解析失败；原件和命题要求已保留，未生成空白卷'；parse任务error='原件隔离预处理未能确认完整性；未调用模型'，bundle错误SOURCE_PREPROCESS_FAILED 'PDF预览需要已安装的Poppler渲染器'。",
+ "reproduction": [
+  "会话69f653ae-03f4-5281-8e2b-f4aa5a3f71fb上传3年级语文周测卷10.15.docx，v3执行中断。",
+  "根目录docx同因：.env只有ZHIJUAN_PDFTOTEXT_PATH，无ZHIJUAN_PDFTOPPM_PATH，页面预览光栅化失败使bundle complete=false。"
+ ],
+ "root_cause": ".env缺ZHIJUAN_PDFTOPPM_PATH；template_search/preview.py按该变量或PATH找pdftoppm，找不到时prepare_source_bundle把bundle标记complete=false，结构解析硬校验失败。图片上传不受影响（PIL预览）。",
+ "resolution": ".env补ZHIJUAN_PDFTOPPM_PATH指向与pdftotext同目录的pdftoppm(26.05.0)，.env.example补两条Poppler工具文档行；安全重启API/worker/scheduler。",
+ "affected_files": [
+  ".env.example",
+  "services/template_search/preview.py"
+ ],
+ "regression": [
+  "用原失败docx字节重跑prepare_source_bundle：complete=true、5页预览、158段落、0错误",
+  "render_pdf_page对真实PDF渲染183KB PNG成功"
+ ],
+ "verified_at": "2026-10-15",
+ "verification": "PASS",
+ "evidence_refs": [
+  "acceptance-runs/reference-layout-20261014-word-sample/validation-summary.json"
+ ],
+ "events": [
+  "2026-10-15 用户测试docx上传失败，定位到缺pdftoppm环境变量；补env+example并重启后，原文件本地预处理完整通过。结构解析的模型调用由用户自行重试触发。"
+ ],
+ "source_hashes": {}
+}

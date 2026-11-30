@@ -1,0 +1,48 @@
+schema_version: 1
+id: BUG-20261009-035
+title: 长下划线答题线在390px挤出试卷画布并产生横向页面滚动
+status: FIXED
+module: web/template-document-editor/content-block-layout
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- TemplateEditorBlock
+- overflow-wrap
+- min-w-0
+- 390px
+symptom: 原卷题干中的连续下划线答题线在390px预览中扩张flex最小内容宽度，导致画布横向溢出、题号/左边界被遮挡并出现页面横向滚动。
+reproduction:
+- Astra真实浏览器证据`acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-answer-line-overflow.json`记录390px长行文本和画布宽度；截图`browser-answer-line-overflow.png`可见横向滚动条与右侧溢出。
+- 修前运行`node --test tests/frontend_template_block_wrapping.test.mjs`，text block未设置可收缩及任意位置换行断言失败，日志见BUG-20261009-035-before.log。
+root_cause: TemplateEditorBlock文本容器和button作为flex item保持默认min-content宽度；长下划线串没有可换行策略，撑大父级布局。
+resolution: text/source block容器与button增加min-w-0/max-w-full及overflow-wrap:anywhere，保留原始字符和可编辑行为。公式不启用此换行样式，表格仍使用原有overflow-x-auto专属滚动。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBlock.tsx
+- tests/frontend_template_block_wrapping.test.mjs
+regression:
+- node --test tests/frontend_template_block_wrapping.test.mjs tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+- .venv/bin/python tools/check_code_lines.py
+verified_at: '2026-10-09'
+verification: 8项合成DOM与既有布局测试PASS；27项BUG034/035/036及相邻模板回归、Web构建、行数检查和diff-check通过。Astra在真实AI table页390和1440复验长原文完整、主体无横向overflow/scrollLeft、桌面单行正常；截图及布局证据归档。
+evidence_refs:
+- progress/generated/bug-search/DEV-08.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-answer-line-overflow.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/browser-answer-line-overflow.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r035-answer-line-evidence.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r035-answer-line-mobile.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/r035-answer-line-desktop.png
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-035-before.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-20261009-035-after.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-035-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-035-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-regression.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/BUG-034-036-build.log
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/reports/BUG-20261009-035.json
+- tests/frontend_template_block_wrapping.test.mjs
+events:
+- '2026-10-09：按长下划线与窄屏溢出症状完成Bug检索，未命中已有同类记录；保留Astra原始浏览器证据与修前断言失败。'
+- '2026-10-09：仅text/source内容块增加收缩和任意位置换行；公式/表格路径保持原专属展示策略，浏览器复验待Astra完成。'
+- '2026-10-09：Astra真实AI table页390+1440复验PASS，题干完整换行、左侧题号可见、正文无横向溢出；桌面长线保持单行。'
+source_hashes: {}

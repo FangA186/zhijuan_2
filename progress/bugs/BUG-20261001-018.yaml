@@ -1,0 +1,52 @@
+schema_version: 1
+id: BUG-20261001-018
+title: 旧版macOS OCR二进制无法稳定识别合成中文试卷
+status: FIXED
+module: tools/vocab-ocr
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- macOS Vision
+- 中文OCR
+- Swift
+- xcrun
+- 多页图片
+symptom: 两张清晰有序的合成中文PNG经旧OCR产物识别成拉丁乱码，模板解析未识别出应有大题。
+reproduction:
+- Astra修前文本见acceptance-runs/dev-08/astra/multi-image-native-ocr.json；修前API响应见multi-image-api-initial.json。
+- 使用Apple Vision本地识别合成的两页中文PNG，并核对各页题干、页码和识别顺序。
+root_cause: 现有tools/bin/mac_vision_ocr是无对应源码、版本或构建参数记录的旧Mach-O产物；证据只能确认该产物误识别当前清晰中文夹具，无法从二进制反推出具体识别flag或唯一技术原因。
+resolution: 新增可复现的mac_vision_ocr.swift，显式使用Vision revision 3、accurate、zh-Hans/zh-Hant/en-US并关闭自动语言检测；Python按源码SHA-256编译到.runtime/native-ocr缓存，子进程只继承PATH/HOME/TMPDIR，设置90秒编译与45秒单页识别上限。保留旧二进制但不再调用；缺少macOS
+  Vision或xcrun时明确失败。
+affected_files:
+- tools/vocab_ocr.py
+- tools/mac_vision_ocr.swift
+- tests/test_native_ocr.py
+- docs/local-development.md
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_native_ocr
+  tests.test_multi_image_template_parser -v
+- 本地Vision两页识别结果及单页耗时见acceptance-runs/dev-08/native-ocr-fixed.json和native-ocr-timing.json。
+verified_at: '2026-10-01'
+verification: 本地相关单测9项PASS；实际原生Vision合成两页识别均PASS，冷启动23.06秒、后续单页约0.35秒。未执行模型调用；API重载后的实际模板解析由后续Astra验收确认。
+evidence_refs:
+- acceptance-runs/dev-08/native-ocr-search-receipt.json
+- acceptance-runs/dev-08/astra/multi-image-native-ocr.json
+- acceptance-runs/dev-08/astra/multi-image-api-initial.json
+- acceptance-runs/dev-08/native-ocr-fixed.json
+- acceptance-runs/dev-08/native-ocr-timing.json
+- docs/local-development.md
+- acceptance-runs/dev-08/astra/multi-image-api-r3.json
+- acceptance-runs/dev-08/astra/multi-image-native-ocr-r3.json
+- acceptance-runs/dev-08/astra/chrome-multi-image-preview-r3.txt
+- acceptance-runs/dev-08/checkpoint-quality-r3/report.json
+events:
+- 2026-10-01：修前检索无历史命中；以两张有序合成PNG复现乱码与模板未识别大题。
+- 2026-10-01：由维护源码构建版本化Vision识别器；测试及原生两页夹具通过。未推断旧二进制内部配置。
+- 2026-10-01 Astra独立实际两PNG OCR/API复验complete=true，原件顺序/hash均正确，并在Chrome切换查看两页。
+- 2026-10-01 当前源码653项离线回归、契约、行数与记录检查通过后刷新代码指纹；旧浏览器/真实调用证据仍只覆盖各自报告，不扩大为当前整链路验收。
+source_hashes:
+  tools/vocab_ocr.py: 08d495cee00429b514d8afb32a6e270c4441f027d59b5948ffeb52abc755bf7d
+  tools/mac_vision_ocr.swift: dbe1311b408f2497c2628f4d4d20c0080b2ec91a98274f7cb95fbec6246662b4
+  tests/test_native_ocr.py: af627a761208ba39f22cb7562b06fc82bb46668ef07121908e1512eb008b3e7c

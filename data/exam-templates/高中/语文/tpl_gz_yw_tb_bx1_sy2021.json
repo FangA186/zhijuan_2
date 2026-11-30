@@ -1,0 +1,136 @@
+{
+  "id": "tpl_gz_yw_tb_bx1_sy2021",
+  "template_id": "tpl_gz_yw_tb_bx1_sy2021",
+  "name": "统编版高一语文必修上册期末结构（顺义模式）",
+  "stage": "高中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "高一",
+  "term": "必修 上册",
+  "purpose": "期末",
+  "material_ids": [
+    "5f325e4e-50ac-4bf0-948d-00e1adf9b69d"
+  ],
+  "is_new_edition": false,
+  "total_score": 150,
+  "total_score_x100": 15000,
+  "duration_minutes": 150,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、本大题共 7 小题，共 21 分。",
+      "question_type": "solution",
+      "count": 7,
+      "score_each_x100": 300,
+      "total_score_x100": 2100,
+      "item_scores_x100": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、本大题共 8 小题，共 25 分。",
+      "question_type": "solution",
+      "count": 8,
+      "score_each_x100": 300,
+      "total_score_x100": 2500,
+      "item_scores_x100": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        400
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、本大题共 5 小题，共 23 分。",
+      "question_type": "solution",
+      "count": 5,
+      "score_each_x100": 400,
+      "total_score_x100": 2300,
+      "item_scores_x100": [
+        400,
+        400,
+        500,
+        500,
+        500
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、本大题共 3 小题，共 7 分。",
+      "question_type": "solution",
+      "count": 3,
+      "score_each_x100": 200,
+      "total_score_x100": 700,
+      "item_scores_x100": [
+        200,
+        200,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "五、本大题共 4 小题，共 14 分。",
+      "question_type": "solution",
+      "count": 4,
+      "score_each_x100": 300,
+      "total_score_x100": 1400,
+      "item_scores_x100": [
+        300,
+        300,
+        400,
+        400
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_6",
+      "title": "六、本大题共 2 小题，共 60 分。",
+      "question_type": "solution",
+      "count": 2,
+      "score_each_x100": 3000,
+      "total_score_x100": 6000,
+      "item_scores_x100": [
+        3000,
+        3000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_7",
+      "title": "作文（50 分）从下面两个题目中任选一题，按要求作答。",
+      "question_type": "essay",
+      "count": 4,
+      "score_each_x100": 1000,
+      "total_score_x100": 4000,
+      "item_scores_x100": [
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-SY-2021-01",
+    "source_title": "2021北京顺义高一（上）期末语文试卷 (2021.1)",
+    "local_path": "reference-papers/高中/语文/统编版/高一/必修 上册/5f325e4e-50ac-4bf0-948d-00e1adf9b69d/期末/SRC-BJ-SY-2021-01/paper.pdf",
+    "verified_pages": "1-26"
+  }
+}

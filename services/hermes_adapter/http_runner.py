@@ -12,7 +12,8 @@ import httpx
 
 from reference_code.adapter_contract import RunRequest, RunResult
 from .run_stream import RunStream, safe_text, terminal_failure
-from .schema_validator import validate_candidate
+from .final_payload import decode_final_payload
+from .run_request import PROVIDER, build_run_body
 
 
 def get_capture(request_meta: dict | None = None):
@@ -46,7 +47,7 @@ def execute_stage(
         return RunResult("UNKNOWN", None, (), {}, "HERMES_CANCEL_CHECK_UNKNOWN")
     if initial_cancel:
         return RunResult("CANCELLED", None, (), {}, "TASK_CANCELLED_BEFORE_START")
-    if request.provider != "deepseek":
+    if request.provider != PROVIDER:
         return RunResult("FAILED", None, (), {}, "UNSUPPORTED_PROVIDER")
     if not adapter.base_url or not adapter.api_key:
         return RunResult("FAILED", None, (), {}, "HERMES_GATEWAY_NOT_CONFIGURED")
@@ -57,16 +58,7 @@ def execute_stage(
     if deadline <= time.time():
         return RunResult("TIMED_OUT", None, (), {}, "DEADLINE_EXPIRED_BEFORE_ADMISSION")
 
-    body = {
-        "provider": "deepseek",
-        "model": request.model_id,
-        "instructions": (
-            str(request.input_payload.get("skill_instructions", "")) + "\n"
-            f"Role: {request.role}. Return one JSON object matching {request.schema_name}. "
-            "Use only the input supplied for this run."
-        ),
-        "input": json.dumps(request.input_payload.get("input", request.input_payload), ensure_ascii=False),
-    }
+    body = build_run_body(request)
     capture = get_capture({
         "model": request.model_id, "role": request.role,
         "schema": request.schema_name, "provider": request.provider,
@@ -105,14 +97,18 @@ def execute_stage(
                          "HERMES_CANCEL_CHECK_UNKNOWN" if state is None else "HERMES_STOP_PENDING")
 
     try:
-        emit_event({"event": "hermes_run_admitted", "task_ref": request.task_ref, "run_id": run_id})
+        emit_event({"event": "hermes_run_admitted", "task_ref": request.task_ref, "run_id": run_id,
+                    "deadline_utc": request.deadline_utc})
     except Exception:
         try:
             adapter.cancel(request.task_ref)
         except Exception:
             pass
         return RunResult("UNKNOWN", None, (), {}, "HERMES_ADMISSION_EVENT_UNKNOWN")
-    if request.capability_grant_ref == 'isolated-local-generation':
+    template_structure_events = (request.role in {"template_structure_parser", "template_structure_repair", "template_semantic_rebind"} and
+        request.capability_grant_ref == "isolated-local-template-parser-no-tools")
+    if request.capability_grant_ref in {'isolated-local-generation', 'isolated-local-template-search'} \
+            or template_structure_events:
         stream.start(run_id)
 
     while True:
@@ -172,22 +168,23 @@ def execute_stage(
             return terminal_failure(state, usage)
         if status != "completed" or state.get("completed") is not True:
             return RunResult("UNKNOWN", None, (), usage, "HERMES_TERMINAL_UNKNOWN")
-        payload = None
-        try:
-            payload = json.loads(state["output"])
-            if not isinstance(payload, dict):
-                raise ValueError("output is not a JSON object")
-            if request.role == "author":
-                validate_candidate(payload)
-        except (ValueError, KeyError, TypeError) as exc:
-            detail = getattr(exc, 'diagnostic_code', type(exc).__name__)
-            if isinstance(exc, json.JSONDecodeError):
-                detail += f":L{exc.lineno}:C{exc.colno}"
-            return RunResult("FAILED", payload if isinstance(payload, dict) else {"rejected_output": safe_text(state.get("output"))}, (), usage, f"HERMES_OUTPUT_INVALID:{detail}")
+        payload, error_code = decode_final_payload(request, state)
+        if error_code:
+            try:
+                emit_event({"event": "hermes_run_completed", "task_ref": request.task_ref, "run_id": run_id,
+                    "usage": usage, "native_status": status, "native_completed": True,
+                    "partial": False, "output_valid": False,
+                    "decode_error_code": error_code})
+            except Exception:
+                return RunResult("UNKNOWN", None, (), usage, "HERMES_COMPLETION_EVENT_UNKNOWN")
+            return RunResult("FAILED", payload, (), usage, error_code)
         if stop_result := stop_if_needed(usage):
             return stop_result
         try:
-            emit_event({"event": "hermes_run_completed", "task_ref": request.task_ref, "run_id": run_id, "usage": usage})
+            # This event records native Hermes completion, not business-output success.
+            emit_event({"event": "hermes_run_completed", "task_ref": request.task_ref,
+                "run_id": run_id, "usage": usage, "native_status": status, "native_completed": True,
+                "partial": False, "output_valid": True})
         except Exception:
             try:
                 adapter.cancel(request.task_ref)

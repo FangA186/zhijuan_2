@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261009-038
+title: source label净化后hydrate仍使用旧映射节点
+status: FIXED
+module: template_documents/parse-mapping-label-sanitization
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- hydrate_mapping
+- sanitize_labels
+- answer-only-label
+- privacy
+symptom: compact parser返回只属于答案来源的短字符串作为卷面标题或section/question/option label时，document.title来自净化副本，但hydrate节点仍从净化前node字典取值，可能把私有答案短句写入教师公开草稿。
+reproduction:
+- 使用合成source：一个公开题干段和一个仅answer_sources引用的“答案专用内容”段；将私有段文本重复放入document_title、section.title、question.label与option.label。
+- 修前调用链先check_mapping取nodes，再由_sanitize_labels返回mapping副本，之后容器仍从旧nodes读取section.title、number_label和option.label；修前安全复现与实际调用数据流说明见acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-038-failure-before-safe.json。
+root_cause: hydrate_mapping在结构与来源校验时缓存了原mapping的nodes；_sanitize_labels使用copy.deepcopy并只返回新mapping，document metadata读取新副本，而递归hydrate节点仍使用旧node引用。
+resolution: 结构与来源校验保留原始mapping结果；label净化后根据净化mapping重建nodes索引，并以同一净化mapping hydration。公开section/question/option label不再使用答案来源文字；service不放宽原文归属检查。
+affected_files:
+- services/template_documents/parse_mapping.py
+- tests/test_template_parse_map_safety.py
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-038-failure-before-safe.json
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_parse_map_safety -q
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: 合成答案专用marker用于document.title、section.title、question.label和option.label；全部公开结构文本无marker，私有answer仍精确保留。定向单测通过。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search-hydrate-sanitization-038.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-038-failure-before-safe.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-038-041-initial-snapshot-checkpoint.md
+events:
+- '2026-10-09：root分配BUG-20261009-038；核对hydrate_mapping调用次序，定位sanitized mapping与hydration nodes引用分叉。'
+source_hashes: {}

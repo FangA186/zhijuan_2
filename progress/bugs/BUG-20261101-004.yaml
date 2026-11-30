@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261101-004
+title: 教师文件纯渲染失败重建重复调用模型
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 答案
+- 定稿
+- 版本
+symptom: 教师文件纯渲染失败重建重复调用模型
+reproduction:
+- 新文件任务没有复用相同输入已保存的答案来源。
+root_cause: 新文件任务没有复用相同输入已保存的答案来源。
+resolution: 只对同会话全部冻结输入一致且通过答案覆盖校验的来源复用。
+affected_files:
+- services/draft_first/cached_teacher_source.py
+regression:
+- 参见acceptance-runs/draft-first-final-verification-20261101/full-regression.log与REPORT.md
+verified_at: '2026-11-01'
+verification: 定向回归与本次验收证据通过；不代教学或外网生产签收。
+evidence_refs:
+- acceptance-runs/draft-first-final-verification-20261101/REPORT.md
+- acceptance-runs/draft-first-final-verification-20261101/full-regression.log
+- acceptance-runs/draft-first-final-verification-20261101/FINAL-STATE.json
+events:
+- 继续网页验收发现并修复，旧失败任务保留。
+source_hashes:
+  services/draft_first/cached_teacher_source.py: 3191b0c1135b91a6f15a66b037c1de05c65557d52a6a81ab7a9fb9904ec4f27a

@@ -34,7 +34,7 @@ def instance_id() -> str:
 
 def _model_id() -> str:
     from services.api.settings import settings
-    return os.getenv("ZHIJUAN_DEEPSEEK_MODEL_ID") or settings.deepseek_model_id
+    return os.getenv("ZHIJUAN_GPT_MODEL_ID") or settings.deepseek_model_id
 
 
 def _host_port(url: str) -> str:

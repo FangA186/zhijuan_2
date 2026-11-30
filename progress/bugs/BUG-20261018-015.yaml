@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261018-015
+title: 已绑定混合题干遗漏图片时受限修复入口错误拒绝
+status: FIXED
+module: workbench
+updated_at: '2026-10-18'
+task_ids: [DEV-11]
+keywords: [NATIVE_IMAGE_BINDING_REQUIRED, replace, image_stem_scope, pinyin_word_writing]
+symptom: 已完成模型解析的混合题干为replace但images为空，原生编译失败后repair_plan仍以该错误不允许局部绑定修复拒绝。
+reproduction:
+- job ca1e9fac-1550-47f4-9f51-95848b76512f 的最终输出xml-p36为replace，缺四个真实图片关系绑定；原解析已完成且用量已报告。
+- 旧repair_plan拒绝NATIVE_IMAGE_BINDING_REQUIRED；仅扩错误码后旧image_stem_scope仍不识别replace及冻结题型pinyin_word_writing。
+root_cause: 修复准入仅接收题目覆盖缺失；图片范围只接收错误blank分类，没有覆盖同源可证的已replace缺图题干。
+resolution: 将缺图错误纳入受限预检并要求同节唯一相邻题号、源结构所有者一致及支持的冻结题型；允许无缺题但有受限图片范围的修复。原图语义冻结，关系精确覆盖，新增结果仍经过完整manifest及公开形状校验。
+affected_files:
+- services/workbench/structure_repair.py
+- services/workbench/structure_repair_scope.py
+- services/workbench/structure_repair_observations.py
+- services/workbench/structure_repair_runtime.py
+- tests/test_structure_repair_images.py
+- tests/test_structure_repair_protocol.py
+- tests/test_structure_repair_missing_images.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_structure_repair_missing_images tests.test_structure_repair_images tests.test_structure_repair tests.test_structure_repair_composite tests.test_structure_repair_protocol tests.test_structure_repair_admission tests.test_native_answer_space tests.test_structure_repair_policy -q
+- 30项离线通过；check_code_lines.py通过；当前真实已完成输出经只读decode和repair_plan成功。
+verified_at: '2026-10-18'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-missing-image-repair-20261018/report.md
+- acceptance-runs/dev11-missing-image-repair-20261018/tests.log
+events:
+- 2026-10-18 FIXED为入口与源范围；真实修复调用、浏览器与最终学生卷仍待验收，Notion待同步。
+source_hashes: {}

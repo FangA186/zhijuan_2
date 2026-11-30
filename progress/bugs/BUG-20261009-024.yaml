@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261009-024
+title: 移动或删除大题后卷面题号没有按新顺序更新
+status: FIXED
+module: apps/web/template-document-operations
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- moveSection
+- deleteSection
+- question-numbering
+symptom: 大题上移后小题内容顺序变化但number_label仍沿用旧编号；删除大题后剩余题目编号也可能留有缺号。
+reproduction:
+- Astra实际合成UI报告`astra/synthetic-section-order.json`：保存版本22中sec2先显示，题号仍为2、3；sec1随后却仍显示1。
+- 新增frontend_template_document.test.mjs用两大题三小题复现移动后按显示顺序应为1、2、3，删除一大题后剩余题从1开始。
+root_cause: moveSection与deleteSection直接返回改变后的sections，没有调用其他结构变更使用的renumberDocument。
+resolution: 大题移动与删除成功后共用renumberDocument按显示顺序更新题号；无效移动/删除保持原对象不变。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- tests/frontend_template_document.test.mjs
+regression:
+- node --test tests/frontend_template_document.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 9项结构回归PASS，构建通过。保留题目ID不变；真实浏览器复验待Astra。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/astra/synthetic-section-order.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-024.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：Astra合成UI以v22重排后复现题号错序并撤回到v23；moveSection/deleteSection接入共享重编号逻辑，定向单测通过。
+source_hashes: {}

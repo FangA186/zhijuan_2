@@ -1,0 +1,13 @@
+# DEV-11 原生学生卷事务准入
+
+状态：OFFLINE_PASS + 当前真实原生绑定只读核对PASS。未创建任务、未写运行时数据、未重启服务、未调用模型。
+
+复现：已有蓝图20681tokens完成并确认，GenerationJobService.accept_job进入create事务后仍要求旧reference_layout为LOCKED，合法mode=native DRAFT_ONLY_READY快照被拒绝Reference layout changed before job creation。
+
+改动：create保持会话FOR UPDATE和exam身份校验，新增仅mode=native专用分支。调用validate_job_mode要求job/spec/plan一致student_only；同一事务FOR SHARE读取不可变源bundle；现有freeze_native重验完整源hash、manifest source_validation、renderer、semantics、structure digest与question slot映射；派生快照必须与job的frozen snapshot完全相等。旧LOCKED分支完整保留，未知模式仍走旧guard，蓝图与规格版本、active job、outbox事务守卫不变。
+
+17项测试通过：真实编译的合成Word经create事务进入原有outbox路径；full或不一致模式拒绝且无INSERT；冻结指纹及额外键、manifest/renderer/sourcevalidation/structure变化拒绝；legacy未锁定继续拒绝。
+
+当前真实session 90d500d0-2e7a-54d9-b98a-9e1150918887结构v3，使用现有不可变原卷，直接运行新helper只读PASS；manifest_digest、semantic_digest、source_sha256、structure_digest分别篡改后REJECTED；full模式REJECTED；连接rollback。此检查不代表任务创建或出卷完成。
+
+Bug BUG-20261019-005。页面恢复与实际生成由主任务执行。200行检查通过。

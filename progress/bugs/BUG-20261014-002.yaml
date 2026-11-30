@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261014-002
+title: 确认要求未保存试卷标题导致成卷默认原创试卷
+status: FIXED
+module: workbench/guidance
+updated_at: '2026-10-14'
+task_ids:
+- DEV-09
+keywords:
+- 试卷标题
+- 纠错4
+- title
+symptom: 原要求纠错4没有进入spec.title。
+reproduction:
+- 原要求纠错4没有进入spec.title。
+root_cause: 表单与guidance未透传title，_build_spec使用默认原创试卷。
+resolution: 增加显式标题输入并在服务端校验1至100字符，写入既有changes链路。
+affected_files:
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- services/workbench/guidance_submission.py
+- tests/test_workbench_guidance_title.py
+- tests/frontend_conversation_ui_steps.test.mjs
+regression:
+- 后端12项、前端4项及build通过；独立审查；实际入队标题纠错4。窄屏及最终成卷未验收。
+verified_at: '2026-10-14'
+verification: 后端12项、前端4项及build通过；独立审查；实际入队标题纠错4。窄屏及最终成卷未验收。
+evidence_refs:
+- acceptance-runs/full-paper-page-20261013/checkpoint.md
+- acceptance-runs/full-paper-page-20261013/admitted-requirements.json
+events:
+- 2026-10-14用户完整出卷授权下由定向测试/修复代理完成；未扩大到外围功能。
+source_hashes:
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: c31844cf69c45798ef198d83d9f98c6b673836f312868442a2d927b49ed4cc4b
+  services/workbench/guidance_submission.py: b7f16ee96c9dac630fa2310790a1a1de61c9a33dc5a489221d1b4c757853524f
+  tests/test_workbench_guidance_title.py: c48c287fca02dd126ce573695e72fa2065961be03624a1a466417aca4ba9da18
+  tests/frontend_conversation_ui_steps.test.mjs: 001dd0c81e42ca52fec54d0a9307f5784943221e23a2bad7f10a8c68a38cf99c

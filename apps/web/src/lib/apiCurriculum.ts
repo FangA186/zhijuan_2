@@ -43,8 +43,7 @@ export class ApiCurriculum extends ApiCandidates {
   public async getCurriculumMaterial(materialId: string): Promise<{ summary: TextbookSummary; details: any } | null> {
     try {
       const res = await fetch(`${this.baseUrl}/curriculum/materials/${materialId}`);
-      if (!res.ok) throw new Error('Failed to fetch material');
-      return await res.json();
+      return await this.responseJson(res);
     } catch (e) {
       console.error('Failed to load material', e);
       return null;
@@ -54,11 +53,10 @@ export class ApiCurriculum extends ApiCandidates {
   /**
    * 获取单本教材的完整章节目录树
    */
-  public async getMaterialChapterTree(materialId: string): Promise<{ material_id: string; chapters: ChapterTreeNode[] } | null> {
+  public async getMaterialChapterTree(materialId: string): Promise<{ material_id: string; chapters: ChapterTreeNode[]; catalogue_hash?: string } | null> {
     try {
       const res = await fetch(`${this.baseUrl}/curriculum/materials/${materialId}/tree`);
-      if (!res.ok) throw new Error('Failed to fetch chapter tree');
-      return await res.json();
+      return await this.responseJson(res);
     } catch (e) {
       console.error('Failed to load chapter tree', e);
       return null;
@@ -71,8 +69,8 @@ export class ApiCurriculum extends ApiCandidates {
   public async getMaterialVocab(materialId: string): Promise<TextbookVocabData | null> {
     try {
       const res = await fetch(`${this.baseUrl}/curriculum/materials/${materialId}/vocab`);
-      if (!res.ok) return null;
-      return await res.json();
+      if (!res.ok) { await this.responseJson(res); return null; }
+      return await this.responseJson(res);
     } catch (e) {
       console.warn('Failed to load textbook vocab data', e);
       return null;
@@ -99,12 +97,7 @@ export class ApiCurriculum extends ApiCandidates {
       }),
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: 'Upload failed' }));
-      throw new Error(err.detail || 'Upload failed');
-    }
-
-    const data = await res.json();
+    const data = await this.responseJson<any>(res);
     return {
       filename: data.filename,
       page_num: data.page_num || 1,

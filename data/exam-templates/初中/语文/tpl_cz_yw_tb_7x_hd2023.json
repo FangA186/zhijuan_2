@@ -1,0 +1,104 @@
+{
+  "id": "tpl_cz_yw_tb_7x_hd2023",
+  "template_id": "tpl_cz_yw_tb_7x_hd2023",
+  "name": "统编版七年级语文下册期末结构（海淀模式）",
+  "stage": "初中",
+  "subject": "语文",
+  "edition": "统编版",
+  "grade": "七年级",
+  "term": "下册",
+  "purpose": "期末",
+  "material_ids": [
+    "94046fb8-7c74-428c-b23b-c8641a1f3331"
+  ],
+  "is_new_edition": false,
+  "total_score": 100,
+  "total_score_x100": 10000,
+  "duration_minutes": 120,
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "一、基础运用(共 14 分)",
+      "question_type": "solution",
+      "count": 3,
+      "score_each_x100": 400,
+      "total_score_x100": 1400,
+      "item_scores_x100": [
+        400,
+        500,
+        500
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_2",
+      "title": "二、古诗文阅读(共 19 分)",
+      "question_type": "material_group",
+      "count": 9,
+      "score_each_x100": 200,
+      "total_score_x100": 1900,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_3",
+      "title": "三、名著阅读(5 分)",
+      "question_type": "material_group",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_4",
+      "title": "四、现代文阅读(共 22 分)",
+      "question_type": "material_group",
+      "count": 9,
+      "score_each_x100": 200,
+      "total_score_x100": 2200,
+      "item_scores_x100": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        300,
+        300,
+        300,
+        300
+      ],
+      "topics": []
+    },
+    {
+      "id": "sec_5",
+      "title": "五、写作(40 分)",
+      "question_type": "essay",
+      "count": 1,
+      "score_each_x100": 1000,
+      "total_score_x100": 1000,
+      "item_scores_x100": [
+        1000
+      ],
+      "topics": []
+    }
+  ],
+  "source_ref": {
+    "source_id": "SRC-BJ-HD-2023-07",
+    "source_title": "2023北京海淀初一（下）期末语文试卷 (2023.7)",
+    "local_path": "reference-papers/初中/语文/统编版/七年级/下册/94046fb8-7c74-428c-b23b-c8641a1f3331/期末/SRC-BJ-HD-2023-07/paper.pdf",
+    "verified_pages": "1-10"
+  }
+}

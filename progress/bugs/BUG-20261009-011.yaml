@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261009-011
+title: 原卷逐页核对把同一物理页重复计为多张
+status: FIXED
+module: apps/web/template-source-coverage
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- source-completeness
+- preview_asset_id
+- duplicate-page
+symptom: 一份13页DOCX同时有original、derived document_pdf和page_preview详情；完整性确认要求39个预览键，重复要求核对同一批物理页面。
+reproduction:
+- 修前运行 frontend/reproduce-011-012.mjs，输出physical_source_pages=13、original_confirmation_keys_before=39。
+- 修后 frontend_template_source_coverage.test.mjs验证同一页的原件/派生PDF/预览共用preview_asset_id key，13页只需13个key；embedded_image不进入必核页。
+root_cause: 页面覆盖键把全部page_preview各计一次，并分别为原件与派生PDF分页生成key，没有按可信来源关联合并。
+resolution: 只从role=original的file_ref/page_urls生成必核物理页集合；按preview_asset_id建立跨原件/派生PDF/预览的同页key，嵌入图片和派生页面资产不另计原卷页。缺preview id时用可信source_asset_id与页码关联。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateOriginalPanel.tsx
+- apps/web/src/pages/foolproof-setup/wizard/templateSourceCoverage.ts
+- apps/web/src/types/templateDocument.ts
+- tests/frontend_template_source_coverage.test.mjs
+regression:
+- node --test tests/frontend_template_source_coverage.test.mjs tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 去重和DOCX分页组件回归6/6 PASS，构建通过。未连接真实浏览器或数据库验收原卷内容。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/failure-before-011-012.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-011.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：静态可运行probe复现39次重复核对；按原件role与preview_asset_id去重并新增source_asset_id回退关联。
+source_hashes: {}

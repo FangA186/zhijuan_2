@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "reply", "arguments_json"],
+  "properties": {
+    "operation": {"type": "string", "enum": ["clarify", "advance_workflow", "update_spec", "update_question", "update_structure", "plan", "confirm_plan", "generate", "review", "history_search", "history_restore", "export", "undo"]},
+    "reply": {"type": "string", "maxLength": 1200},
+    "arguments_json": {"type": "string", "maxLength": 60000}
+  }
+}

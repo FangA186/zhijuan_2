@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261114-012
+title: 视觉复核重复转换已有页图耗尽工具请求上限
+status: FIXED
+module: agent-runtime/layout-review-tools
+updated_at: '2026-11-14'
+task_ids:
+- DEV-25
+keywords:
+- layout
+- 原卷
+- 视觉复核
+- 分页
+symptom: 真实复核重复Office转码后达到12次代理上限，未提交结论。
+reproduction: &id001
+- tests/test_layout_reviewer_tools.py
+- acceptance-runs/layout-review-final-20261114/repair-fixture-result.json
+root_cause: 暴露Office与shell工具使已提供页图被重复转换。
+resolution: 视觉角色仅保留原生文件读写和看图；按页数+4设置8至20步的有界模型交互上限，覆盖逐页放大、写清单与最终回复。自动修复轮数仍2且不自动续费；真实样卷与1轮实际修复样例通过。
+affected_files:
+- services/agent_runtime/dsh/tool_policy.py
+- services/agent_runtime/dsh/prompt.py
+- skills/layout-visual-reviewer/SKILL.md
+- services/draft_first/runtime.py
+regression: *id001
+verified_at: '2026-11-14'
+verification: PASS
+evidence_refs:
+- acceptance-runs/layout-review-final-20261114/report.md
+events:
+- 2026-11-14持续开发验证，历史失败证据保留。
+source_hashes: {}

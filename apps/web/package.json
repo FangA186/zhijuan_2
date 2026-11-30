@@ -9,6 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
+    "@hugeicons/core-free-icons": "4.3.3",
+    "@hugeicons/react": "1.1.10",
+    "docx-preview": "^0.4.1",
+    "gsap": "3.13.0",
     "katex": "^0.16.11",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",

@@ -1,0 +1,42 @@
+schema_version: 1
+id: BUG-20261028-005
+title: 解析版原生排版仍有 5 处页面级 flow 位移，整卷被拒
+status: OPEN
+module: reference_layout/native_source_flow
+affected_files:
+- services/reference_layout/native_source_flow.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 解析版
+- 原生排版
+- flow
+- 位移
+- QUESTION_REGION_CAPACITY
+- page
+symptom: 修复答案段容量误判后，长郡解析版仍有 5 项 QUESTION_REGION_CAPACITY；修好合并链接框的行数估计后降到 2 项：mg_reading_i(124.8pt)、q17_3。
+reproduction:
+- 长郡会话 1087af28，job 7dcfc95c
+- PYTHONPATH=. .venv/bin/python acceptance-runs/dev21-six-paper-live-20261027/native_flow_diagnose.py
+  1087af28-de05-5df6-bd6f-6c7993ad34d3 7dcfc95c-c0f3-4af3-a454-bcffc7ec0fb0
+root_cause: 1) 合并链接框导致行数只能记 1（已用估计值仅在补白时使用）；2) 剩余两段的候选行高 46.8pt、源 31.2pt，但两边的段落 spacing（line=360,auto）与
+  run 显式字号完全一致（均无 w:sz，继承样式），说明差异来自渲染时的字体度量/样式继承，而不是段落属性；在未定位字号来源前补白或放宽高度都会引发下游位移。
+resolution: 已做：合并框 estimated_line_count（仅补白用）、候选更短且行高一致时补白，failures 35→2；行高不等时的补白与“放宽高度一致”两种做法均导致
+  92 项下游位移，已回滚。未做：候选段落实际字号/字体度量定位与归一。
+regression:
+- .venv/bin/python -m pytest tests/test_native_source_flow.py -q
+verification: 诊断 failures=2（mg_reading_i 124.8pt、q17_3）；源/候选段落 spacing 与 run 字号逐项比对一致；native
+  source flow 12 项单测通过；未生成文件。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/native-flow-diagnostic.json
+- acceptance-runs/dev21-six-paper-live-20261027/native_flow_diagnose.py
+events:
+- 2026-10-28 修复答案段容量误判后仍余 5 项，定位到页级位移。
+- 2026-10-28 复查 region 事实：mg_reading_i 三个 region 净空 124.8/202.8/140.4pt，但 blank_lines=0
+  且 unsupported 命中，确认补白判定的行数语义需先修正。
+- 2026-10-28 合并框估计+短候选补白后 5→2；行高不一致场景回滚，留待样式归一。
+- 2026-10-28 逐字段比对源/候选段落：spacing 与显式字号一致，差异只能来自字体度量/样式继承，下一轮需从渲染侧字体解析入手。
+source_hashes:
+  services/reference_layout/native_source_flow.py: 3d06f1a455429a122d8805dee98e6acb11f0ad057f25ca745ab51cb2709043bc
+  services/reference_layout/native_source_flow_probe.py: 0cfc44062863ec84e9fad8c885274165946081d33d744de4927f6e590ee58c86

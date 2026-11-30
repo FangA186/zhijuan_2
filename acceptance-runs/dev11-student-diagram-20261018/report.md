@@ -1,0 +1,13 @@
+# DEV-11 学生作者原生图形合同
+
+2026-10-18；无网络模型调用、无provider变更、无重启或迁移。
+
+原生上传流程已提供经验证的diagram_kind/diagram_shape，但student author白名单丢弃它们且骨架固定dialogue。现将安全语义传入作者，pinyin按音节/空格数量、dialogue按双人话语、mind_map按节点/留空/拓扑构造公开骨架。源文字、答案和额外shape字段不被纳入。
+
+物化后从通过renderer复现和hash完整性校验的资产metadata核对冻结类别与形状。错误类别、数量、拓扑、篡改元数据均拒绝；不依赖alt猜测。缺少语义的原生asset明确拒绝。
+
+35项定向离线测试通过，含worker student模式、UNKNOWN不重试、修订不泄漏答案、输出schema拒绝private、三类图及元数据失败用例。实际HermesDeepSeekAdapter和RuntimeFactory调用路径通过本地Mock transport检查；student_author strict schema对象required/additionalProperties及array items递归检查通过。维护代码200行检查通过。
+
+证据：unittest.txt。测试使用独立临时资产目录；外部模型与Hermes原生任务未执行，运行用量不能作真实证据；网页未实测，教学正确性/答案/盲解/解答reviewer均NOT_RUN。DEV-11仍IN_PROGRESS。
+
+容器部署合同：budget-proxy compose补齐student-candidate与public-question两个只读schema挂载。新增测试仅复制compose声明的精确/app文件集，在隔离临时目录执行真实output_schema(student_author) fallback读取，并检查author skill挂载。应用侧student_native_diagrams由本机worker导入，无需装入模型/代理容器。现运行中容器是否已有临时文件不能替代重建配置；本轮未执行recreate，author新增skill须由主线程按授权部署。

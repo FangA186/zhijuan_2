@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261101-013
+title: 原生桥接遗漏材料和作答空间
+status: FIXED
+module: draft-first
+updated_at: '2026-11-02'
+task_ids:
+- DEV-25
+keywords:
+- reference-layout
+- native_bridge
+- F2
+symptom: 原生桥接遗漏材料和作答空间
+reproduction:
+- 见独立报告F2与reproduction.json
+root_cause: 仅投影question和直接image，未保存共享材料；按节点数计算空间
+resolution: 生产改用完整PaperContent树递归渲染，8段阅读、24可作答项、24行作文格与76节点书签均有实际文件证据；图文跨样本已查看，WPS待验。；最终页面验收已补齐：原会话内容v6/评分v9/布局v3/绑定v3六文件READY，内容/实际分值/答案/旧spec/旧文件字节未变。恢复、显式标准和无分值确认在独立副本实测。
+affected_files:
+- services/draft_first/native_bridge.py
+- services/draft_first/native_projection.py
+- services/draft_first/render_template.py
+- services/draft_first/template_grid.py
+- services/draft_first/template_bookmarks.py
+- services/draft_first/template_quality.py
+regression:
+- 90 passed, 15 subtests passed；生产原版式未通过
+- acceptance-runs/draft-reference-layout-production-20261102/final-regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/isolated-db/layout-tests.log
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+verified_at: '2026-11-02'
+verification: 本样卷生产、Chrome页面/390点击/六文件下载和WPS对照通过，详见20261102新报告；教学终审不代签。
+evidence_refs:
+- acceptance-runs/draft-reference-layout-repair-20261101/REPORT.md
+- acceptance-runs/draft-reference-layout-repair-20261101/regression.log
+- acceptance-runs/draft-reference-layout-production-20261102/CHECKPOINT.md
+- acceptance-runs/draft-reference-layout-production-20261102/version-2/download-verification.json
+- acceptance-runs/draft-reference-layout-production-20261102/REPORT.md
+- acceptance-runs/draft-reference-layout-production-20261102/browser-final/browser-download-verification.json
+events:
+- 本轮仅部分修复，未关闭缺陷；历史冻结数据未改
+- 2026-11-02：实现与HTTP/文件层推进，完整GUI/WPS因系统锁屏未签收，保持OPEN。
+- 2026-11-02：系统解锁后已补实际页面与WPS验证；此前待验说明保留为历史检查点，以本报告为当前结论。
+source_hashes: {}

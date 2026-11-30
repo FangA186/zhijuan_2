@@ -1,0 +1,28 @@
+# Deploy as a distinct Hermes service using the same trusted relay and parser-only scope.
+model:
+  provider: custom:totokens
+  default: deepseek-flash
+  streaming: true
+  supports_vision: true
+providers:
+  totokens:
+    api: http://budget-proxy:8650/v1
+    key_env: ZHIJUAN_BUDGET_PROXY_TOKEN
+    transport: responses
+    extra_body:
+      store: false
+agent:
+  image_input_mode: native
+  api_max_retries: 1
+  reasoning_effort: xhigh
+mcp_servers: []
+builtin_tools: []
+filesystem:
+  read_only_inputs: true
+  writable_paths: []
+network: false
+skills:
+  - template-parser
+strict_output: template_parse_result_v2
+
+strict_output: template_parse_map_v1

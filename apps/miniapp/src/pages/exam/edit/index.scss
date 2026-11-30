@@ -1,0 +1,203 @@
+@import '../../../styles/tokens.scss';
+
+.zj-outline-bar {
+  position: relative;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid $line;
+  white-space: nowrap;
+}
+
+.zj-outline-row {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 14px;
+}
+
+.zj-outline-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid $line;
+  background: $panel;
+  font-size: 12px;
+  color: $ink-soft;
+}
+
+.zj-outline-active {
+  background: $ink;
+  border-color: $ink;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.zj-edit-content {
+  padding-bottom: 245px;
+}
+
+.zj-paper-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zj-paper-head {
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid $line-soft;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zj-paper-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.zj-q-block {
+  position: relative;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zj-q-selected {
+  border: 1.5px solid $ink;
+  background: #fafafa;
+}
+
+.zj-q-tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: $ink;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.zj-q-sec {
+  font-size: 11px;
+  color: $muted;
+  font-weight: 600;
+}
+
+.zj-q-text {
+  font-size: 13px;
+  color: $ink;
+  line-height: 1.6;
+}
+
+.zj-q-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.zj-q-opt {
+  font-size: 12px;
+  color: $ink-soft;
+}
+
+.zj-q-diagram {
+  width: 170px;
+  height: 112px;
+  align-self: center;
+}
+
+.zj-ai-drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  background: #ffffff;
+  border-top: 1px solid $line;
+  border-radius: 18px 18px 0 0;
+  box-shadow: $shadow-sheet;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.zj-ai-handle {
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d5d9de;
+  align-self: center;
+}
+
+.zj-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zj-ai-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zj-ai-toggle {
+  font-size: 12px;
+  color: $ink;
+  text-decoration: underline;
+}
+
+.zj-ai-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.zj-ai-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: $raised;
+  border: 1px solid $line;
+  font-size: 11px;
+  color: $ink-soft;
+}
+
+.zj-ai-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.zj-ai-input {
+  flex: 1;
+  min-height: 38px;
+  max-height: 76px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid $line;
+  background: $base;
+  font-size: 13px;
+}
+
+.zj-ai-send {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.zj-ai-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid $line-soft;
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}

@@ -1,0 +1,41 @@
+schema_version: 1
+status: FIXED
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+verified_at: '2026-10-20'
+source_hashes: {}
+id: BUG-20261020-006
+title: 语义运行已失败但费用未明时缺少显式新尝试入口
+module: workbench/semantic_retry
+keywords:
+- semantic_retry
+- UNKNOWN
+- business_superseded
+- native_failed
+- idempotency
+symptom: 旧native明确failed无输出，预算未知令原会话永久禁止继续语义校正。
+reproduction:
+- 原f35/1025RECONCILING且无可采纳输出，页面普通校正禁用。
+root_cause: 业务结果放弃与费用对账没有独立状态/显式授权入口，既有全模板活动闸无法区分已放弃旧业务。
+resolution: 新增本机教师显式retry端点与费用风险提示；可信GET失败空输出+freeze/session/job/CAS核验后原子新job/outbox，旧job和费用保持未知，记录双向授权链。仅完整审计的已替代semantic祖先豁免活动闸；旧对账cost-only且fail_task按expected_task_id隔离迟到状态。
+affected_files:
+- services/workbench/semantic_retry.py
+- services/workbench/semantic_retry_repository.py
+- services/workbench/semantic_retry_evidence.py
+- services/workbench/semantic_retry_projection.py
+- services/template_documents/structure_reconciliation.py
+- services/workbench/upload_repository.py
+- apps/web/src/pages/conversation/SemanticRetryAction.tsx
+- apps/web/src/pages/conversation/semanticRetryRequest.ts
+regression:
+- 后端42项、独立22项、前端16项直接回归通过（重叠不相加）。
+- 真实页面已启用资格/费用说明，点击一次新job c1d10855，旧f35仍RECONCILING/usage unknown/费用pending_unknown，新旧id不同；正常后续call398e可继续，不被已替代祖先卡死。
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-semantic-explicit-retry-20261020/report.md
+- acceptance-runs/dev11-semantic-retry-ui-20261020/report.md
+- acceptance-runs/dev11-real-v2-continuation-20261020/retry-admission.json
+- docs/decisions/DEV-036-explicit-semantic-new-attempt.md
+events:
+- 2026-10-20 三代理实现及独立审查，真实API/数据库/按钮路径验证通过；未修改旧预算记录或原模型结果。

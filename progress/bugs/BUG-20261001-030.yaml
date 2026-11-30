@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261001-030
+title: 语言学科摘要误报缺少章节
+status: FIXED
+module: frontend/wizard-scope
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 语文
+- 英语
+- scope_confirmed
+- 摘要
+- 规划按钮
+symptom: 摘要仍对语文英语要求topics，并显示泛化就绪文案。
+reproduction:
+- 摘要仍对语文英语要求topics，并显示泛化就绪文案。
+root_cause: 摘要未区分学科范围合同。
+resolution: 按语文诗文作文、英语词表及普通学科章节检查待完成项，模板和确认范围对所有学科生效。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/WizardSummarySidebar.tsx
+regression:
+- npm run build --prefix apps/web
+- Astra实际桌面与390px页面改配置、检查确认失效及禁用原因、手动确认后规划。
+verified_at: '2026-10-01'
+verification: 构建通过，Astra真实桌面与390px改作文后确认失效、摘要无错误章节提示、未确认规划禁用；手动确认后PUT200/POST202，规划模型失败另由BUG033记录。
+evidence_refs:
+- acceptance-runs/dev-08/summary-scope-search-receipt.json
+- acceptance-runs/dev-08/astra/chrome-language-scope-unconfirmed.txt
+- acceptance-runs/dev-08/frontend/scope-confirmation-build-r3.log
+- acceptance-runs/dev-08/astra/chrome-language-scope-gate-r2.json
+- acceptance-runs/dev-08/astra/ui-live-planning-admission-r3.json
+events:
+- 2026-10-01 修前检索并核对调用链，保留Astra初次缺陷证据。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/wizard/WizardSummarySidebar.tsx: 5b7be3626405af65f59f755f37fd8b48894432a3423d668e3f5bd1f80e19d490

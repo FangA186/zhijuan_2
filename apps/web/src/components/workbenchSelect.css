@@ -1,0 +1,156 @@
+.wb-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+button.wb-select-trigger,
+.six-stage button.wb-select-trigger,
+.batch-modal-body button.wb-select-trigger,
+.library-dialog button.wb-select-trigger {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #d9dfe5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2328;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.wb-select.is-compact button.wb-select-trigger,
+.six-stage .wb-select.is-compact button.wb-select-trigger {
+  min-height: 30px;
+  padding: 4px 8px 4px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+button.wb-select-trigger:hover:enabled,
+.six-stage button.wb-select-trigger:hover:enabled,
+.batch-modal-body button.wb-select-trigger:hover:enabled {
+  border-color: #bcc5ce;
+  background: #fcfdfd;
+}
+
+button.wb-select-trigger.is-open,
+button.wb-select-trigger:focus-visible,
+.six-stage button.wb-select-trigger.is-open,
+.six-stage button.wb-select-trigger:focus-visible {
+  outline: none;
+  border-color: #3b6150;
+  box-shadow: 0 0 0 2px rgba(59, 97, 80, .14);
+  background: #ffffff;
+}
+
+button.wb-select-trigger:disabled,
+.six-stage button.wb-select-trigger:disabled {
+  background: #f4f5f7;
+  color: #8c959f;
+  border-color: #e4e7eb;
+  cursor: not-allowed;
+}
+
+button.wb-select-trigger.is-placeholder .wb-select-value {
+  color: #85909b;
+}
+
+.wb-select-value {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-select-chevron {
+  flex-shrink: 0;
+  color: #6b7280;
+  transition: transform .16s ease, color .16s ease;
+}
+
+button.wb-select-trigger.is-open .wb-select-chevron {
+  transform: rotate(180deg);
+  color: #3b6150;
+}
+
+.wb-select-menu {
+  z-index: 9999;
+  padding: 4px;
+  border: 1px solid #dfe4e8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .12), 0 2px 6px rgba(15, 23, 42, .05);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+button.wb-select-option,
+.six-stage button.wb-select-option,
+.batch-modal-body button.wb-select-option,
+.library-dialog button.wb-select-option {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #1f2328;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .1s ease, color .1s ease;
+}
+
+button.wb-select-option:hover:enabled,
+button.wb-select-option.is-active:enabled,
+.six-stage button.wb-select-option:hover:enabled,
+.six-stage button.wb-select-option.is-active:enabled {
+  background: #f3f5f7;
+  color: #1f2328;
+}
+
+button.wb-select-option.is-selected,
+button.wb-select-option.is-selected:hover:enabled,
+.six-stage button.wb-select-option.is-selected,
+.six-stage button.wb-select-option.is-selected:hover:enabled {
+  background: #edf3ef;
+  color: #274437;
+  font-weight: 600;
+}
+
+button.wb-select-option:disabled,
+.six-stage button.wb-select-option:disabled {
+  color: #9aa3ad;
+  cursor: not-allowed;
+}
+
+.wb-select-option-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-select-check {
+  flex-shrink: 0;
+  color: #3b6150;
+}

@@ -1,0 +1,166 @@
+{
+  "confirmed_template": {
+    "template_id": "tpl-dev08",
+    "template_version": 2,
+    "structure_version": 2,
+    "confirmation_id": "confirm-dev08",
+    "target_region": {
+      "province_code": "110000",
+      "city_code": "110100",
+      "data_version": "cn-mainland-2023-06-30-v1"
+    }
+  },
+  "purpose": "review",
+  "curriculum": {
+    "textbook_id": "textbook-tongbian-junior-7-first",
+    "stage": "初中",
+    "stage_code": "junior",
+    "subject_code": "zh",
+    "subject": "语文",
+    "grade_id": "junior-7",
+    "grade": "七年级",
+    "edition_id": "tongbian",
+    "edition": "统编版",
+    "volume_id": "first",
+    "volume": "上册",
+    "new_edition": false,
+    "grade_match": "exact",
+    "warnings": []
+  },
+  "template_match": {
+    "matched": [
+      "subject",
+      "textbook_grade",
+      "edition",
+      "volume",
+      "textbook_generation",
+      "purpose",
+      "province",
+      "city"
+    ],
+    "mismatched": [],
+    "unknown": [],
+    "evidence": {
+      "subject": "语文",
+      "textbook_grade": "七年级",
+      "edition": "统编版",
+      "volume": "上册",
+      "textbook_generation": "新版"
+    },
+    "warnings": []
+  },
+  "structure": {
+    "schema_version": 1,
+    "title": "七年级上册期末结构",
+    "title_source": "document",
+    "duration_minutes": 90,
+    "duration_source": "document",
+    "total_score_x100": 1600,
+    "total_score_source": "teacher",
+    "answer_visibility": "teacher_only",
+    "sections": [
+      {
+        "section_id": "sec_read",
+        "order": 2,
+        "title": "二、古诗文阅读",
+        "question_type": "material_group",
+        "count": 4,
+        "count_source": "teacher",
+        "total_score_x100": 600,
+        "item_scores_x100": [
+          100,
+          200,
+          100,
+          200
+        ],
+        "scores_source": "teacher",
+        "slots": [
+          {
+            "slot_id": "sec_read:slot:1",
+            "order": 1,
+            "question_type": "short_answer",
+            "score_x100": 100,
+            "material_group_id": "mg_sec_read_1"
+          },
+          {
+            "slot_id": "sec_read:slot:2",
+            "order": 2,
+            "question_type": "fill_blank",
+            "score_x100": 200,
+            "material_group_id": "mg_sec_read_1"
+          },
+          {
+            "slot_id": "sec_read:slot:3",
+            "order": 3,
+            "question_type": "short_answer",
+            "score_x100": 100,
+            "material_group_id": "mg_sec_read_2"
+          },
+          {
+            "slot_id": "sec_read:slot:4",
+            "order": 4,
+            "question_type": "fill_blank",
+            "score_x100": 200,
+            "material_group_id": "mg_sec_read_2"
+          }
+        ],
+        "material_groups": [
+          {
+            "group_id": "mg_sec_read_1",
+            "slot_ids": [
+              "sec_read:slot:1",
+              "sec_read:slot:2"
+            ]
+          },
+          {
+            "group_id": "mg_sec_read_2",
+            "slot_ids": [
+              "sec_read:slot:3",
+              "sec_read:slot:4"
+            ]
+          }
+        ]
+      },
+      {
+        "section_id": "sec_essay",
+        "order": 5,
+        "title": "五、写作",
+        "question_type": "essay",
+        "count": 1,
+        "count_source": "teacher",
+        "total_score_x100": 1000,
+        "item_scores_x100": [
+          1000
+        ],
+        "scores_source": "teacher",
+        "slots": [
+          {
+            "slot_id": "sec_essay:slot:1",
+            "order": 1,
+            "question_type": "essay",
+            "score_x100": 1000,
+            "material_group_id": null
+          }
+        ],
+        "material_groups": []
+      }
+    ]
+  },
+  "template_policy": {
+    "use": "order_type_score_difficulty_only",
+    "answer_visibility": "teacher_only",
+    "copy_source_content": false,
+    "curriculum_match": {
+      "stage_id": "junior",
+      "stage_code": "junior",
+      "subject_id": "zh",
+      "grade_id": "junior-7",
+      "grade_match": "exact",
+      "edition_id": "tongbian",
+      "volume_id": "first",
+      "textbook_generation": "新版",
+      "match_warnings": []
+    }
+  },
+  "source_kind": "upload"
+}

@@ -1,0 +1,7 @@
+# DEV-14 变更影响
+
+用户授权安装最新目录快照并增加完整分类与目录查看。新增catalog_snapshot数据路径适配、textbookCascade筛选和TextbookDirectoryDialog目录弹窗；修改repository_loading、TextbookSummary类型和InlineTextbookSelector。没有覆盖旧数据、改教材ID、猜测目录、调用出卷模型或迁移历史任务。
+
+直接调用方：curriculum materials/tree API、第二步教材选择和既有需求目录映射。新响应字段只增加目录可用性、节点数和快照版本，旧接口调用兼容。分类查询仍采用全可见清单后客户端过滤；排序/目录树来自实际标签，不给每本教材臆造分类。
+
+风险和恢复：快照缺失启动报错；缺目录不回退到旧数据。切换或移除active_catalog.json后重启相关进程可恢复旧目录。数据目录未纳入Git交付，部署需同步快照和指针。验证结果及未测项见同目录report.md。

@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261027-005
+title: 材料组题生成块与冻结卡片组件错位，整卷渲染被机械门禁拒绝
+status: FIXED
+module: workbench/pdf_component_renderer
+affected_files:
+- services/workbench/pdf_component_content.py
+- services/exam/student_generation_skeleton.py
+- services/exam/student_generation_checks.py
+- services/reference_layout/native_semantics_public.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 材料组
+- 卡片
+- component_path
+- 渲染
+- PDF_COMPONENT_INK_OUTSIDE_FRAME
+- 容量
+symptom: 云南卷升版后 28 题全部 REVIEW，但整卷渲染报 14 项：第25题三张卡片文字挤出错位（c223/c226）， 第27题题头被整句题干覆盖（c244），第28题题头/材料块错位（c266/c273）；另有
+  c44/c106/c107/c126/c172 按字符数合规但 CJK 显示宽度超出源框。文件未登记，工作流停在 failed/rendering。
+reproduction:
+- 会话 4b2e0aa7…，job 6e70063f…，28 个结果 REVIEW。
+- 运行 acceptance-runs/dev21-revision-20261027/render_yunnan_revision.py，得到 OVERFLOW
+  与 14 项 issues。
+- 对比 component-mismatches.json：c244 的 role=question_stem 却填入了整句题干，c223 的 passage 块被顺序错填。
+root_cause: 1) 材料组父题的公开 prompt 未按冻结组件的 component_path/role 逐块生成，渲染器按顺序取块导致卡片标题、 正文与问句错位；2)
+  生成侧容量按字符数（max_characters）校验，渲染按实际字形宽度校验，纯 CJK 文本在 相同字符数下更宽，仍会超出源框。
+resolution: 渲染侧新增“按显示宽度收缩到冻结框”的兜底：changed 文本按 CJK=1em/Latin=0.55em 估算行数，超框时把该组件字号按半磅阶梯缩到最小
+  0.8 倍（记录 fit_adjustments，报告仍为 REVIEW），不再整卷拒绝；生成侧同时下发 native_text_frame（框宽/框高/字号/行高）并新增
+  NATIVE_TEXT_OVERFLOW 校验与重试反馈，把“写不下”提前到命题阶段修复，而不是等整卷渲染失败。
+regression:
+- .venv/bin/python -m pytest tests/test_pdf_component_renderer.py tests/test_pdf_component_workflow.py
+  -q
+- .venv/bin/python -m pytest tests/test_native_text_capacity.py -q
+verification: 云 南 4b2e0aa7 会话在不重调模型的情况下重新生成文件：8 页学生卷 PDF/DOCX READY，fit report issues=0、fit_adjustments=19（最大收缩到
+  0.88），第 5 页三张卡片文字完整、无越框；会话 summary 明确“33 道题仍需教师复核”，未把 REVIEW 当成通过。
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/render/yunnan-report.json
+- acceptance-runs/dev21-six-paper-live-20261027/render/yunnan-page5.png
+- tests/test_native_text_capacity.py
+- tests/test_pdf_component_renderer.py
+events:
+- 2026-10-27 云南升版首次真实渲染时发现；28 题内容与单选择题型已生成，仅版式落位失败。
+- 2026-10-28 修复：宽度预算 + 收缩兜底；云南会话重渲染 8 页 0 issues，文件 READY。
+source_hashes:
+  services/workbench/pdf_component_renderer.py: dea675bb7de54f7e2849f8c2b8c34870b96d9ae28bc2ef56f3f1af31a4f9816d
+  services/workbench/pdf_component_fit.py: 66514c532145d916bf559b9b6e53f61516d76565d2b7807df8ba667ecd3a9d2f
+  services/reference_layout/native_text_capacity.py: 57a8a777f6a03a45ba0f6577087389186934322b71e4692198caa6f3a0b998b6
+  services/workbench/pdf_component_requirements.py: 070318253ad5efa5d68d3f3a74f2ed6d3039f57db0bf156f95852f3ae734771b
+  services/reference_layout/native_semantics_diagnostics.py: 8e03960608e9ec12bd00e9e1950dc6114db6d2135f27eef6e0911a2e2d9ce3b3
+verified_at: '2026-10-28'

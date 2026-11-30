@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261026-007
+title: 完成的生成任务显示模型未开始或文件失败仍显示运行
+status: FIXED
+module: workbench/stage-projection
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- run_refs
+- rendering
+- COMPLETED
+- NOT_STARTED
+symptom: 六组只读验收发现题目已完成却显示模型未开始；九数文件失败时session task仍显示RUNNING。
+reproduction:
+- 按本轮冻结会话、现有题目与实际文件复现；详见关联验收证据。
+root_cause: 模型阶段只读取单次run字段，遗漏逐槽run_refs；文件失败保存workflow时未同步独立文件阶段task。
+resolution: 投影读取受信逐槽run标识；仅在仓库确认题目任务COMPLETED时投影本地rendering失败，不更改未知或运行中的作业；移除不必要的来源摘要投影。
+affected_files:
+- services/workbench/processing_stages.py
+- services/workbench/render_failure_projection.py
+- services/workbench/generation_reconcile.py
+- services/workbench/native_projection.py
+regression:
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: '2026-10-26'
+verification: PASS：地理v36、九数v39的适用修复范围经当前文件、逐页及真实网页核验；不表示其余四组完成。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/projection-tests.log
+- acceptance-runs/dev21-repair-20261026/stage-tests.log
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 独立验收后按用户授权持续修复，保留冻结结构、蓝图、已保存题目和旧UNKNOWN。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+source_hashes: {}

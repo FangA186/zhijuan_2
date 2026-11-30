@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261024-009
+title: 地理学生卷 preserve_question_flow 分页整体提前一页（换行段落被静默记为 1 行）
+status: FIXED
+module: reference-layout/native-source-flow
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+keywords:
+- QUESTION_REGION_FLOW_CHANGED
+- SOURCE_TABLE_CELL_FLOW_CHANGED
+- SOURCE_IMAGE_PAGE_CHANGED
+- flow_line_facts
+- grid_lineboxes
+- 换行
+- 分页漂移
+symptom: DEV-21 地理卷 preserve_question_flow 最终 measure 后报 6×QUESTION_REGION_FLOW_CHANGED + 8×SOURCE_TABLE_CELL_FLOW_CHANGED + 2×SOURCE_IMAGE_PAGE_CHANGED，候选文档每区依次比源提前一页（如 xml-p36 源 [1,0]→候选 [0,0]）；逐区域 net_empty_flow_points 全为 0，看似内容完全对齐。
+reproduction:
+- 用捕获输入 /tmp/geo-flow-inputs.pkl（source 146661B、candidate 116667B、manifest 253 条）调 preserve_question_flow(source,candidate,manifest,ids,docx_to_pdf) 抛 SourceFlowError。
+- 逐段 flow 对比：源 xml-p8（一、选择题标题 51 字）换行为 2 行，候选渲染为“一、选择题”仅 1 行；p8→p9 锚点间距源 46.8pt、候选 25.4pt，恰差一行 21.4pt。
+- flow_line_facts 对源 p8 返回 line_count=1、uniform_height=False：grid_lineboxes 因下伸部（descender）注记框超出精确行格而返回 reason，旧代码静默按每 flow 1 行兜底，2 行与 1 行被误判相等，区域容量填充永不触发，21.4pt 缺口层层上移造成整体提前一页。
+root_cause: native_source_flow_probe.flow_line_facts 在 grid_lineboxes 校验失败时以 grid.get('line_count',1) 静默兜底，把自动行距下换行段落记为 1 行；LibreOffice 每行一个链接注记、行框连续堆叠且含下伸字符的行向下超出格底，顶部仍精确落在 min 框高栅格上，该可证明的行数被丢弃。
+resolution: flow_line_facts 增加 _top_grid_rows 兜底证明——以 min 注记框高为 pitch，要求每个注记框顶点吸附栅格（GRID_TOLERANCE_PT）、行连续、框高≤2×pitch 且≥2 行才认定成立；成立时 line_count=行数、uniform_height=True、height 仍取 min 框高（与单行基准一致）。无法证明时保持原 1 行+uniform_height=False 保守事实。检查全部收紧未放松：行数差异从此可见，区域容量与最终 measure 门禁照常拦截。
+affected_files:
+- services/reference_layout/native_source_flow_probe.py
+regression:
+- preserve_question_flow(捕获输入) 返回 (output,report)，report['status']='APPLIED'、failures 为空；输出 8 页与源一致；唯一填充 mg_1_3 区域在 xml-p9 补 1 空行（18.65pt），60 表格行零填充。
+- tests/test_native_source_flow.py 新增 SourceFlowLineFactTests：下伸框两行记 2、超大合并框保持 unproven（1 行+False）、同行双框仍 1 行、间隙/坏 pitch 拒证；test_native_source_flow*、test_native_linebox_grid、test_native_source_flow_frames、test_native_source_flow_glyphs 31 例通过。
+verified_at: '2026-10-24'
+verification: PASS（捕获输入 APPLIED 且 failures 为空；相关单测通过；证据 acceptance-runs/dev21-six-paper-repair-20261024/geo-flow-fix.log）
+evidence_refs:
+- acceptance-runs/dev21-six-paper-repair-20261024/geo-flow-fix.log
+- services/reference_layout/native_source_flow_probe.py
+- tests/test_native_source_flow.py
+events:
+- 2026-10-24 检索 progress/bugs/*.yaml 未见同症状记录（bug_memory search 因他人记录含越界路径暂不可用，改直接检索）；PDF 页级与逐段 flow 对比定位 xml-p8 换行少计 1 行。
+- 2026-10-24 修复 flow_line_facts 静默 1 行兜底，捕获输入复验 APPLIED；补栅格兜底单测与负例。
+source_hashes: {}

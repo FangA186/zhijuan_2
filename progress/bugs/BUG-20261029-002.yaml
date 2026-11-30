@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261029-002
+title: 原生绑定不能表达共享短文中的编号空格及字母选项库
+status: FIXED
+module: reference_layout/native
+updated_at: '2026-10-29'
+task_ids:
+- DEV-24
+keywords:
+- cloze
+- embedded_gap
+- shared_choices
+- NATIVE_QUESTION_COVERAGE_INCOMPLETE
+symptom: 原文已完整绑定到材料，14个嵌入空格仍被报成漏题；cloze选项被错误拒绝。
+reproduction:
+- 原卷候选321段本地编译报覆盖不全，原source明确含连续编号空格及共享A-E选项。
+root_cause: 内容表示只支持独立题块；初始选项校验没有复用模板投影的题型别名；共享选项只支持圈号图片题。
+resolution: 使用唯一原件编号和冻结材料组成员建立嵌入空格投影，允许源证明的字母共享库；继续完整校验、拒绝重复编号、未知成员及内容丢失。
+affected_files:
+- services/reference_layout/native_embedded_gaps.py
+- services/workbench/native_gap_binding.py
+- services/workbench/native_letter_banks.py
+- services/workbench/native_initial_choices.py
+regression:
+- .venv/bin/python -m pytest tests/test_native_gap_binding.py tests/test_native_embedded_gaps.py
+  tests/test_native_shared_choices.py tests/test_native_initial_choices.py
+verified_at: '2026-10-29'
+verification: 当前真实试卷19单元61叶题完成；学生Word/PDF端点200且浏览器下载字节一致，9页PDF机械检查PASS；翻译任务明确保留。题目正确性及教师签收仍REVIEW。
+evidence_refs:
+- acceptance-runs/dev24-paper-20261029/pytest.log
+- acceptance-runs/dev24-paper-20261029/fit-report.json
+- acceptance-runs/dev24-paper-20261029/downloads.json
+events:
+- 不重跑全卷绑定模型，采用已保存且终态已知候选重新校验。
+source_hashes: {}

@@ -1,0 +1,45 @@
+schema_version: 1
+id: BUG-20261001-040
+title: 语言材料组子题沿用数学运算认知目标
+status: FIXED
+module: blueprint/cognitive-target
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- cognitive_target
+- 语文
+- 英语
+- 直接运算
+- 题槽
+symptom: 真实中文填空子题的冻结cognitive_target为概念辨析与直接运算，复核据此质疑语言任务。
+reproduction:
+- Astra检查首轮中文材料组子题元数据及复核意见，发现数学认知目标污染。
+root_cause: 共享resolve_cognitive_target只看题型和位置，不接收学科；模板子题直接保留其数学默认输出。
+resolution: 共享函数增加兼容可选学科参数；语言按文本理解识记表达与教师指定文体给目标，模板、普通生成和legacy builder统一调用；数学默认不变，不改旧蓝图。
+affected_files:
+- services/blueprint/rules.py
+- services/blueprint/template_slots.py
+- services/blueprint/generator.py
+- services/blueprint/slot_builder.py
+- tests/test_planner_allowed_knowledge.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL= .venv/bin/python -m unittest tests.test_blueprint_engine
+  tests.test_dev08_generation tests.test_english_generation_integration tests.test_planner_allowed_knowledge
+  -q
+verified_at: '2026-10-01'
+verification: Astra第五轮真实规划10项及第二轮真实生成内容绑定9项功能检查通过：原文篇目、约600字、3/3/10分及语言子题目标正确；没有合同误用/100倍分值。整卷COMPLETED且均待教师复核，教学准确性/设问/评分仍REVIEW，不表示正式审批或出版通过。
+evidence_refs:
+- acceptance-runs/dev-08/generation/language-cognitive-search-receipt.json
+- acceptance-runs/dev-08/generation/chinese-slot2-review-diagnostic.json
+- acceptance-runs/dev-08/generation/language-cognitive-tests.log
+- acceptance-runs/dev-08/astra/chinese-generation-02-content-and-binding.json
+- acceptance-runs/dev-08/astra/chinese-planning-round5-verified.json
+events:
+- 2026-10-01 根据真实复核意见追踪所有resolve_cognitive_target调用方，先检索后修共享入口。
+source_hashes:
+  services/blueprint/rules.py: 7a16e63ad6fb36f0d3aaa8451c6bc3e99997e8cc91edc6dbf5c4864dafdba66d
+  services/blueprint/template_slots.py: 8625a478d81474253ea4d55c961be8cc556907e99b2e6e38919dd4c3ebe3af24
+  services/blueprint/generator.py: b549b8fdb977cb60939c39466b65742c5fab79b798945aaa30b644a1d2b0e10b
+  services/blueprint/slot_builder.py: f12ffc549280deb0437e6ea3e37ad97124600a348ea66bd8878024f1e5d0a36f
+  tests/test_planner_allowed_knowledge.py: 399011dd867e70eb5ee38320f296552092fe905774ec532aa3884a15e268d8e8

@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261024-007
+title: 预算收据 UNKNOWN 折叠压制运行终态，绑定对账永久死锁
+status: OPEN
+module: hermes-adapter/budget-receipt
+updated_at: '2026-10-24'
+task_ids:
+- DEV-21
+keywords:
+- HERMES_UPSTREAM_RESULT_UNKNOWN
+- run_not_found
+- reconcile-deadlock
+- receipt-fold
+symptom: 一年级语文绑定 job e339176b（run_0358f8f3）RECONCILING 卡死，can_retry=false；GET reconcile=true 反复执行仍 RECONCILING，无任何收敛路径。
+reproduction:
+- 预留 1248 status=UNKNOWN（无 finish_reason、无 provider_error，流断开无终态回执）。
+- 运行注册表（template_parser Hermes 8645）上 run_0358f8f3 status=failed 终态；author Hermes 8644 无此 run（跨服务查询造成初始 404 误判）。
+- structure_runtime.reconcile 正确返回 FAILED(HERMES_RECONCILED_TERMINAL)，但 attach_budget_receipt 在收据 UNKNOWN 分支把 FAILED 压回 UNKNOWN，worker 将 job 永久置 RECONCILING。
+root_cause: 收据 UNKNOWN 只证明费用未知，运行注册表却证明调用已终态失败；两者是不同事实。折叠逻辑用前者覆盖后者，且 retry_feedback 重试门不认 RECONCILED 终态码，形成死锁。
+resolution: 三处窄口径修复：①attach_budget_receipt 在收据 UNKNOWN/RESERVED 且运行层已返回无载荷的 RECONCILED 终态 FAILED 时保留 FAILED（仅折叠受信用量，费用仍未知）；②reconcile 对 Hermes 结构化 404 run_not_found 判终态失败（其他非 200 仍 UNKNOWN）；③retry_feedback 把 HERMES_RECONCILED_TERMINAL/RUN_NOT_FOUND 并入 confirmed_provider_terminal 重试路径（usage_status=unknown，旧费用记录不改写）。
+affected_files:
+- services/hermes_adapter/budget_receipt.py
+- services/workbench/structure_runtime.py
+- services/workbench/native_binding_retry.py
+regression:
+- 离线判定单测：404+run_not_found→终态；404+其他→UNKNOWN；404 非 JSON→UNKNOWN。
+- 修复后单步对账返回 FAILED/HERMES_RECONCILED_TERMINAL 且 usage 为空；一语重试 admission 成功（job e2735cca 排队）。
+- tests/test_workbench_structure_unknown、test_terminal_cost_separation、test_budget_fence_boundaries、test_live_budget_admission_fences 单文件运行全过；后两组合跑存在与本次修改无关的既有测试间污染（基线复现相同）。
+verified_at: ''
+verification: NOT_PASS（一语/八数新绑定与页面验收未完成）
+evidence_refs:
+- progress/bugs/BUG-20261024-007.yaml
+events:
+- 2026-10-26 独立验收发现验证日期为空且实际验收NOT_PASS，恢复OPEN等待补齐真实证据；保留已有实现和历史事件。
+- 2026-10-24 一语绑定卡 RECONCILING 发现；先误判为 404 死锁，复测确认 run 在 parser Hermes 为终态 failed，真正根因是收据折叠；三处修复后重试放行。
+source_hashes: {}

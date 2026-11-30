@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261009-007
+title: 模板文档资产投影字段与v2 schema不一致
+status: FIXED
+module: template_documents/assets
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- template_document_v2
+- document_assets
+- asset_id
+- schema
+- parsing
+symptom: 初始空草稿和解析后文档将存储资产asset_id原样写入document.assets，而v2 schema只接受id，导致schema校验拒绝草稿/解析结果。
+reproduction:
+- 使用合成原件资产调用TemplateDocumentService._empty_document并按v2合同校验。
+- 修复前jsonschema失败：additionalProperties asset_id unexpected；失败输出保存在acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-007-failure-before.txt。
+root_cause: source asset引用与TemplateDocument v2公开资产对象是不同的合同，初始草稿与worker结果组装没有做字段投影。
+resolution: 在contracts.document_assets集中映射asset_id到document asset id，并只复制filename、media_type、role；初始草稿和worker解析输出共用该helper，不暴露storage_key。
+affected_files:
+- services/template_documents/contracts.py
+- services/template_documents/service.py
+- services/template_documents/worker.py
+- tests/test_template_documents.py
+- tests/test_template_document_boundaries.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL='' .venv/bin/python -m unittest tests.test_template_documents -v
+- .venv/bin/python tools/check_code_lines.py
+- git diff --check
+verified_at: '2026-10-09'
+verification: 合成空草稿按JSON Schema校验通过；35项后端定向测试和专用PG/API/worker集成3/3通过，含DOCX派生PDF及分页路由读取；200行门禁通过。FakeParser不代表真实模型验收。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/bug-search.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/BUG-20261009-007-failure-before.txt
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/postgres-integration.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/backend/report.md
+events:
+- 2026-10-09：按root分配BUG-20261009-007，保留source bundle的asset_id合同，仅修正文档资产视图投影。
+source_hashes:
+  services/template_documents/contracts.py: 202a19f0127b2c60d8d50000387e0f77e415065832d7e457de5ba62be029e3eb
+  services/template_documents/service.py: 3871ebe46f2397ea5353012fe2077b7c01d3d35de3bc3422344fd68df10b797b
+  services/template_documents/worker.py: 07a07935b7d137a1825293bf0d023f9d9a723aa9d1796290a4fd297f2e9d8bef
+  tests/test_template_document_boundaries.py: c6bed43c19bb36652706db817d48c55c6935ae29c1e61c86061731331d1d6fff

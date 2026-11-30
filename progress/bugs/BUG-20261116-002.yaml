@@ -1,0 +1,44 @@
+schema_version: 1
+id: BUG-20261116-002
+title: 托管API和worker漏读.env.local导致原模型凭据缺失与401
+status: FIXED
+module: runtime/configuration
+updated_at: '2026-11-16'
+task_ids:
+- DEV-29
+keywords:
+- 认证
+- '401'
+- .env.local
+- 托管
+- 配置加载
+symptom: 材料理解Office启动已通过，模型请求401，页面通用报错；原凭据实际保存在.env.local。
+reproduction:
+- 修前API settings不加载.env.local，本地工具加载，两个入口布尔结果不同。
+- 原失败任务cf9ee86a…错误DSH_PROVIDER_AUTH_FAILED，原密钥未显示或写入证据。
+root_cause: API settings与工具dotenv重复实现，服务入口只读取.env，未与工具的私有配置加载同步。
+resolution: 共享数据型dotenv解析及双文件加载，保持已有环境优先；保留已知AUTH错误码和明确提示，免AI错误解释。
+affected_files:
+- services/runtime_env.py
+- services/api/settings.py
+- tools/local_runtime_config.py
+- services/material_understanding/repository.py
+- services/public_errors/jobs.py
+- tests/test_runtime_env_loading.py
+regression:
+- 33项回归及200行通过
+- 原凭据GET /models HTTP200且配置模型可用，无生成请求；新进程API/worker入口均能读取配置
+- 1440/390浏览器GET错误回放验证，无POST
+verified_at: '2026-11-16'
+verification: CONFIG_AND_READ_ONLY_AUTH_PASS；原任务模型重试未执行
+evidence_refs:
+- acceptance-runs/runtime-env-auth-20261116/report.md
+events:
+- 2026-11-16用户授权修复原认证方式；无活动任务后重载托管服务，原失败历史保留。
+source_hashes:
+  services/runtime_env.py: 32519f36078ad62cd1bfcbe4d43434f6fb9fea33f553f5d036a9fc49e79ec21d
+  services/api/settings.py: 16284621ec9ad4892dabccba4faf4fc729409d970cadfb1fe578f36a11fbdcf1
+  tools/local_runtime_config.py: 8fbb0ab1f131fd31fc88677521dd6855b8a46918658c822fdc9f177a1fb1449b
+  services/material_understanding/repository.py: 2dd41409edb880f515724eb7edd0d9ac08fff27951d3922441af8294f1a5b666
+  services/public_errors/jobs.py: 76936fc488745b3e43d40a8d0e1059ec9574dc9ea44a50050d4d9d1086f69464
+  tests/test_runtime_env_loading.py: e776d7a56bbd0be237e0312b1f626edff88d3ba9df62d09ae0dcd419a2459a85

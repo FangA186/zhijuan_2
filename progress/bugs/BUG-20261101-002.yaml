@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261101-002
+title: 过期文件投影READY但下载返回404
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 答案
+- 定稿
+- 版本
+symptom: 过期文件投影READY但下载返回404
+reproduction:
+- 确认或修订改变评分版本后，旧文件状态与下载版本门禁不同步。
+root_cause: 确认或修订改变评分版本后，旧文件状态与下载版本门禁不同步。
+resolution: 确认分值版本变化时失效旧文件；读取投影同样按当前内容/评分版本派生STALE。
+affected_files:
+- services/draft_first/repository_read.py
+regression:
+- 参见acceptance-runs/draft-first-final-verification-20261101/full-regression.log与REPORT.md
+verified_at: '2026-11-01'
+verification: 定向回归与本次验收证据通过；不代教学或外网生产签收。
+evidence_refs:
+- acceptance-runs/draft-first-final-verification-20261101/REPORT.md
+- acceptance-runs/draft-first-final-verification-20261101/full-regression.log
+- acceptance-runs/draft-first-final-verification-20261101/FINAL-STATE.json
+events:
+- 继续网页验收发现并修复，旧失败任务保留。
+source_hashes:
+  services/draft_first/repository_read.py: d45e27ea2f10358b81199670c592a53039689029c1939b028f4f4b29517e13e3

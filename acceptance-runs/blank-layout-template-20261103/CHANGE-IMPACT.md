@@ -1,0 +1,7 @@
+# DEV-25 空白模板用途影响
+
+main@5dca92dbc0623998aae37f8bffeb4d013e104879；保留既有未提交修改。本次直接改变DraftGuidanceCard、draft_first input/reference_policy/layout_only_input/worker及draft-author Skill。
+
+新增reference_question_policy=layout_only与可选content_requirements；服务端验证类型、长度及用途，冻结来源和content_outline。没有数据库schema迁移。旧冻结合同与历史内容不变；只有新生成明确选用空白模板时移除占位题量约束。布局继续读取原Word，未读页面门禁保留。
+
+批准依据：用户明确该文件没有实际试题，并确认25单选+6主观与3+3分组。一次实际新稿生成完成，相关前端/后端检查和真实浏览器桌面/窄屏通过。未覆盖官方素材、答案、评分及打印版式质量；恢复时可选择已有试题模式，旧版本仍在历史中。

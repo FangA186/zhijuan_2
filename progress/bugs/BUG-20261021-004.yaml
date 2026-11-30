@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261021-004
+title: 发送后的文件引用脱离原句且处理状态在用户侧缺少真实阶段更新
+status: FIXED
+module: frontend/conversation
+updated_at: '2026-10-21'
+task_ids:
+- DEV-13
+keywords:
+- inline mention
+- mention_name
+- 左侧分析
+- SSE
+- GET fallback
+- 角色badge
+symptom: 发送后@文件引用变成独立大卡且原始文件名位置丢失，用户气泡下显示执行状态和重复附件；角色与引擎badge增加噪声，SSE中断后状态无法持续读取。
+reproduction:
+- 真实待处理会话只有右侧用户PENDING，未见左侧独立分析进度。
+- 原正文与独立引用/附件gallery重复呈现；事件连接中断后需要手动读取。
+root_cause: 消息渲染未按原mention_name重建原句内引用，附件与引用分别渲染产生重复；执行状态混进用户消息，进度缺少真实投影与GET读取兜底。
+resolution: 仅按本条真实refs精确原名最长匹配内联chip，React安全文本，重复引用保留位置、同名多asset不猜；仅当前original READY身份可开预览下载，未@附件末尾小chip。去可见角色和引擎badge保留aria；执行结果移左，真实进度单节点只显示可信阶段/时间/页数/字数，不估百分比。SSE失效使用只读GET兜底，不自动重发指令或模型。
+affected_files:
+- apps/web/src/pages/conversation/ConversationMessages.tsx
+- apps/web/src/pages/conversation/MessageFileReferences.tsx
+- apps/web/src/pages/conversation/messageInlineFiles.ts
+- apps/web/src/pages/conversation/MessageExecution.tsx
+- apps/web/src/pages/conversation/ConversationAnalysisProgress.tsx
+- apps/web/src/pages/conversation/analysisProgress.ts
+- apps/web/src/pages/conversation/useConversation.ts
+- tests/frontend_inline_message_files.test.mjs
+- tests/frontend_chat_message_layout.test.mjs
+- tests/frontend_analysis_progress.test.mjs
+- tests/frontend_conversation_reconnect.test.mjs
+regression:
+- 7内联与布局专项、33相关保留行为回归通过；root最终17前端专项通过，当前TypeScript/Vite build通过。
+- 真实浏览器原句内联/左侧分析与完成截图；下载1443581bytes与原件SHA完全一致；新smoke已COMPLETED。
+- 限本轮实际教师浏览器操作；不签整卷正确性、原生图绑定或最终验收。
+verified_at: '2026-10-21'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev12-chat-ui-progress-20261021/bug-search-receipt.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/inline-files-report.md
+- acceptance-runs/dev12-chat-ui-progress-20261021/inline-files-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/preserved-behaviors-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/final-frontend-tests.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/frontend-build.log
+- acceptance-runs/dev12-chat-ui-progress-20261021/browser-inline-and-left.png
+- acceptance-runs/dev12-chat-ui-progress-20261021/browser-progress-completed.png
+- acceptance-runs/dev12-chat-ui-progress-20261021/browser-download-check.json
+- acceptance-runs/dev12-chat-ui-progress-20261021/live-smoke-completed.json
+events:
+- 2026-10-21 根据本轮修前检索、直接回归与实际运行证据记录当前修复边界；旧未知任务和费用保留，不冒充最终验收。
+source_hashes: {}

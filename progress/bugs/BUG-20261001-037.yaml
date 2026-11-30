@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261001-037
+title: 工作台异步刷新恢复停在零进度且终态候选为空
+status: FIXED
+module: frontend/workbench
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- 工作台异步刷新恢复停在零进度
+- 终态候选为空
+symptom: 实际API已PARTIAL_FAILED且有2候选，正常reload仍0/0生成中、空白预览。
+reproduction:
+- 实际API已PARTIAL_FAILED且有2候选，正常reload仍0/0生成中、空白预览。
+root_cause: Workbench只初始化异步props，stream又被初始false挡住；仅COMPLETED拉候选，App把任何旧终态标为运行中。
+resolution: 挂载先GET当前任务，终态读取已有候选并保持失败警示；同步异步props，App仅活动任务强制恢复，刷新无启动调用。蓝图文案明确生成单元和叶子题数。
+affected_files:
+- apps/web/src/pages/ExamPaperWorkbench.tsx
+- apps/web/src/pages/exam-paper/useExamPaperStream.ts
+- apps/web/src/app/useAppState.ts
+- apps/web/src/pages/foolproof-setup/wizard/WizardStepBlueprint.tsx
+- tests/frontend_workbench_resume.test.mjs
+regression:
+- node --test tests/frontend_workbench_resume.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-01'
+verification: Astra实际刷新PASS：2候选/3叶子与真实大题恢复，监控3/3、1失败2待复核，所有视图保留部分失败，停止重连。
+evidence_refs:
+- acceptance-runs/dev-08/frontend/workbench-hydration-search-receipt.json
+- acceptance-runs/dev-08/astra/chrome-generation-rehydrate-initial.txt
+- acceptance-runs/dev-08/frontend/workbench-hydration-build.log
+- acceptance-runs/dev-08/astra/chrome-generation-rehydrate-r2.json
+events:
+- 2026-10-01 实际验收失败后先检索Bug并核对生产调用链；保留旧失败输出和费用状态，不改为通过。
+source_hashes:
+  apps/web/src/pages/ExamPaperWorkbench.tsx: 3786fb4f4283707e7d605c6453849458f09132975fca6b16c2e164cf35860a75
+  apps/web/src/pages/exam-paper/useExamPaperStream.ts: a11d5d037b97754c7db26413da83917829e45813e25967299df43929d00fb47c
+  apps/web/src/app/useAppState.ts: 018306ba46b8dea3f68294674018b7aa0974d1c12e277a3eb07abacff85d7316
+  apps/web/src/pages/foolproof-setup/wizard/WizardStepBlueprint.tsx: 998678199e4ffcc554ea1d67e818d98a3ac858ac3b45def0f223e70d6343a204
+  tests/frontend_workbench_resume.test.mjs: e3b87a445c005e43b35969d8c82434f6749ccaec2b478a254b86c1367b291615

@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261103-003
+title: 初稿未受参考题型层级及作答形式约束
+status: FIXED
+module: draft-first
+updated_at: '2026-11-03'
+task_ids:
+- DEV-25
+keywords:
+- reference contract
+- 题型
+- 短语词库
+- 编号
+symptom: 旧生成将参考大题拆平且未约束完整题量；首轮新稿的短语词库仍错误生成为单词。
+reproduction:
+- 旧生成将参考大题拆平且未约束完整题量；首轮新稿的短语词库仍错误生成为单词。
+root_cause: 缺少可执行的参考题号覆盖、材料组和response_format约束；提示不足以保证模型遵守。
+resolution: 新增参考合同与服务端校验，显式题量策略、planned槽位、短语多词和逐词留空门禁；页面提供教师选择。
+affected_files:
+- services/draft_first/reference_contract.py
+- services/draft_first/reference_policy.py
+- services/draft_first/reference_integrity.py
+- services/draft_first/input.py
+- services/draft_first/worker.py
+- contracts/template-structure-v1.schema.json
+- skills/draft-author/SKILL.md
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+regression:
+- tests/test_pdf_composite_repair.py
+- tests/test_draft_render.py
+- tests/test_draft_text_tables.py
+verified_at: '2026-11-03'
+verification: 真实新稿6主大题、编号1–85+作文；页面应用合格短语提案，5节点变化，其余327节点不变；不含教学正确性签收。
+evidence_refs:
+- acceptance-runs/pdf-composite-repair-20261103/REPORT.md
+- acceptance-runs/pdf-composite-repair-20261103/final-verification.json
+- acceptance-runs/pdf-composite-repair-20261103/regression.log
+events:
+- 检索旧记录BUG-20261001-006、022后确认根因不同；保留旧记录。
+source_hashes: {}

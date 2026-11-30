@@ -1,0 +1,33 @@
+schema_version: 1
+id: BUG-20261009-016
+title: 最新解析失败时只能重新解析而无法打开已有草稿
+status: FIXED
+module: apps/web/template-record-summary
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- parse-failed
+- existing-draft
+- explicit-reparse
+symptom: TemplateRecordSummary在parse_status为FAILED时只显示可能计费的重新解析按钮，隐藏已保存原件与草稿入口。
+reproduction:
+- 修前TemplateRecordSummary将FAILED归入reparse分支，且没有打开已有草稿按钮。
+- 修后frontend_upload_required.test.mjs以FAILED latest job和hasDraft=true验证独立“查看原件与已有草稿”和“主动重新解析”两个操作。
+root_cause: 失败状态被错误当作没有可读草稿；查看草稿与重新解析由互斥分支渲染。
+resolution: 只要已有草稿就保留原件/草稿打开入口；FAILED消息与重新解析入口单独显示。打开时恢复真实失败job以呈现原因，重新解析仍需单独点击；source/地区/教材门禁继续阻止确认。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateRecordSummary.tsx
+- apps/web/src/pages/foolproof-setup/wizard/RegionalTemplatePanel.tsx
+- tests/frontend_upload_required.test.mjs
+regression:
+- node --test tests/frontend_upload_required.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: FAILED草稿双入口与最新失败job回放通过定向前端测试；没有触发重新解析。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-016.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：失败摘要互斥隐藏查看入口；拆分为草稿查看与主动重新解析两种独立动作。
+source_hashes: {}

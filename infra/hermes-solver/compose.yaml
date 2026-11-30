@@ -4,14 +4,17 @@ services:
     build:
       context: ../..
       dockerfile: infra/hermes-solver/Dockerfile
+      args:
+        HERMES_REVISION: f925b01791fe052e7d55dc975750c0bd985aff91
     environment:
       HOME: /home/solver
       HERMES_HOME: /state
       API_SERVER_HOST: 0.0.0.0
       API_SERVER_PORT: 8642
       API_SERVER_KEY: ${HERMES_SOLVER_UPSTREAM_KEY:?Set a distinct Hermes upstream key}
-      HERMES_SOLVER_MODEL_ID: ${HERMES_SOLVER_MODEL_ID:?Set the approved DeepSeek model ID}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?Set the approved provider key}
+      HERMES_SOLVER_MODEL_ID: ${HERMES_SOLVER_MODEL_ID:-deepseek-flash}
+      ZHIJUAN_BUDGET_PROXY_TOKEN: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?Set the local proxy token}
+      ZHIJUAN_DISABLE_MODEL_REPLAY: "1"
     volumes:
       - solver-state:/state
       - ../../skills/blind-solver:/state/skills/blind-solver:ro
@@ -22,18 +25,22 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
-    networks: [solver-internal]
+    networks: [solver-internal, budget-proxy]
   solver-entry:
     image: python:3.12-slim
     command: ["python", "/app/isolation_gateway.py"]
     environment:
       HERMES_SOLVER_API_KEY: ${HERMES_SOLVER_API_KEY:?Set the solver client key}
-      HERMES_SOLVER_MODEL_ID: ${HERMES_SOLVER_MODEL_ID:?Set the approved DeepSeek model ID}
+      HERMES_SOLVER_MODEL_ID: ${HERMES_SOLVER_MODEL_ID:-deepseek-flash}
       HERMES_SOLVER_UPSTREAM_KEY: ${HERMES_SOLVER_UPSTREAM_KEY:?Set the Hermes upstream key}
       HERMES_SOLVER_UPSTREAM_URL: http://solver-hermes:8642
+      PYTHONPATH: /app
     volumes:
       - ../../services/hermes_adapter/isolation_gateway.py:/app/isolation_gateway.py:ro
       - ../../services/hermes_adapter/solver_output.py:/app/solver_output.py:ro
+      # services/hermes_adapter/solver_output.py 是兼容 shim，会导入 services.agent_runtime.validation.solver_output；
+      # 容器内需要同时挂载该模块并把 /app 加入 PYTHONPATH，否则 solver-entry 启动即 ModuleNotFoundError。
+      - ../../services/agent_runtime/validation/solver_output.py:/app/services/agent_runtime/validation/solver_output.py:ro
       - ../../skills/blind-solver:/app/blind-solver:ro
     read_only: true
     cap_drop: [ALL]
@@ -44,5 +51,8 @@ services:
 networks:
   solver-internal:
     internal: false
+  budget-proxy:
+    external: true
+    name: ${ZHIJUAN_BUDGET_PROXY_NETWORK:?Set the existing budget proxy network}
 volumes:
   solver-state:

@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261112-005
+title: 文件任务中断后晚到产物仍可能覆盖为完成
+status: FIXED
+module: draft-first/artifacts
+updated_at: '2026-11-12'
+task_ids:
+- DEV-25
+keywords:
+- 答题卡
+- 导出
+- 中断
+- 晚到结果
+- READY
+symptom: 文件任务取消或中断后，迟到的模型/渲染结果缺少保存事务护栏，可能继续发布READY。
+reproduction:
+- 合成文件任务运行中设置CANCELLED/control_interrupt，再提交迟到save_artifact。
+root_cause: 产物保存方法没有在锁定任务后检查当前状态，直接_set_job可绕过运行适配器的控制围栏。
+resolution: 模型回包后、写文件前以及保存事务内核对活动任务；停止结果不覆盖终态。
+affected_files:
+- services/draft_first/artifact_fence.py
+- services/draft_first/answer_template_render.py
+- services/draft_first/artifact_worker.py
+- services/draft_first/repository_artifacts.py
+regression:
+- 取消后模型成功回包不保存绑定
+- 真实SQL取消任务晚到save_artifact不改变任务和产物状态
+- 56项后端回归及16subtests
+verified_at: '2026-11-12'
+verification: 合成运行与真实SQL回滚事务通过，未发起真实模型调用
+evidence_refs:
+- acceptance-runs/paper-setup-options-20261112/report.md
+- acceptance-runs/paper-setup-options-20261112/render-upload.log
+events:
+- 2026-11-12 新功能独立审查发现，修复并补做既有Bug检索；未命中相同产物保存根因。
+source_hashes: {}

@@ -1,0 +1,43 @@
+schema_version: 1
+id: BUG-20261009-045
+title: 已完成的历史规划任务仍被向导每1.5秒轮询
+status: FIXED
+module: web/planning-polling
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- usePlanner
+- COMPLETED
+- 轮询
+- planning-jobs/current
+- 重复请求
+symptom: 教师在教材配置页发现数百个planning-jobs/current读取，返回10月5日已完成的旧任务。
+reproduction:
+- 用户Network截图显示559/742请求、约522024ms录制；响应job acd71bcc为COMPLETED。
+- 源码usePlanner在每次读取后无条件1500ms再读，未检查终态。
+root_cause: 定时查询生命周期只与组件挂载绑定，没有以任务状态停止；新任务启动也没有单独的查询代际。
+resolution: 首次恢复只读一次，仅QUEUED/RUNNING/RECONCILING继续查。完成/失败/取消/无任务停止；隐藏页暂停网络读取；读取失败指数退避、最多5次；GET超时8秒；新任务及取消操作重启查询并隔离旧响应。
+affected_files:
+- apps/web/src/pages/foolproof-setup/usePlanner.ts
+- apps/web/src/lib/apiBlueprint.ts
+- tests/frontend_planner_polling.test.mjs
+regression:
+- node --test tests/frontend_planner_polling.test.mjs tests/frontend_template_parse_display.test.mjs
+  tests/frontend_template_editor_layout.test.mjs
+- npm run build --prefix apps/web
+- 实际浏览器真实COMPLETED任务读取次数观察
+verified_at: '2026-10-09'
+verification: 15项定向前端测试/build/200行/diff通过；真实IAB工作台启动两次GET（开发StrictMode），随后观察不再周期请求；无AI
+  POST。
+evidence_refs:
+- acceptance-runs/dev-08/parse-progress-polling-20261009/tests.log
+- acceptance-runs/dev-08/parse-progress-polling-20261009/build.log
+- acceptance-runs/dev-08/parse-progress-polling-20261009/live-status.json
+- acceptance-runs/dev-08/parse-progress-polling-20261009/report.md
+events:
+- 2026-10-09 按用户截图修轮询及解析阶段进度，不修或重发已失败解析。
+source_hashes:
+  apps/web/src/pages/foolproof-setup/usePlanner.ts: fecaca4d2be921596159ee17c80ae50493420d2b34d617c122f3ef3cced418ff
+  apps/web/src/lib/apiBlueprint.ts: df276c8318bb72c9bb5ddaad4860632c2463921d3c07cca42ac4e688abd9d543
+  tests/frontend_planner_polling.test.mjs: 2a855b620a37e0ef8a4e55d07568a03a32852e3652ab81de202724c3e0ff186e

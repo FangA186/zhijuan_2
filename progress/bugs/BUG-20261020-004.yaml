@@ -1,0 +1,50 @@
+schema_version: 1
+id: BUG-20261020-004
+title: 参考卷语义重绑本地预检失败无回执导致业务任务永久对账
+status: FIXED
+module: hermes_adapter
+updated_at: '2026-10-20'
+task_ids:
+- DEV-11
+keywords:
+- semantic_rebind
+- strict_schema_unavailable
+- NOT_DISPATCHED
+- RECONCILING
+- admission_fence
+symptom: 旧语义任务原生GET已failed且没有输出，本地503发生在预算reserve前无回执，业务一直RECONCILING阻塞新任务。
+reproduction:
+- 正常GET旧run确认failed、精确strict_schema_unavailable、completed/partial/interrupted均false、无output或usage。
+- receipt按task_ref精确查询404，显式原对账75次仍RECONCILING，页面重绑禁用。
+root_cause: 预检拒绝没有持久准入证据；业务失败与费用核对混为一态。半成品用calls==rows和无记录推断未派发，无法证明历史或避免重放。
+resolution: 新认证请求在同一既有预算账本持久CLAIMED/REJECTED/DISPATCH_INTENT fence，严格绑定task/role/model/请求摘要和部署覆盖，重复/正向/未归属/无证据保持未知。历史不补造负向回执；仅显式单call
+  semantic精确原生schema拒绝，在源/session/task冻结与版本CAS核对后将业务FAILED，费用pending_unknown，保留原run/error/usage。GET任务投影按真实job，不递增session冻结版本。
+affected_files:
+- tools/live_budget_admission.py
+- tools/live_budget_evidence.py
+- tools/live_budget_proxy.py
+- tools/live_budget_stream.py
+- tools/live_budget_status.py
+- tools/live_budget_proxy_http.py
+- services/hermes_adapter/budget_receipt.py
+- services/workbench/semantic_terminal.py
+- services/workbench/structure_feedback.py
+- services/template_documents/reconciliation.py
+- services/template_documents/structure_reconciliation.py
+regression:
+- 41项当前预算负向/Responses/EOF/receipt定向离线通过，见targeted.log。
+- 49项adapter/结构对账/冻结CAS/semantic流程定向离线通过，见reconciliation-tests.log。
+- 实际显式正常对账：6dead88a业务FAILED，原run/error及usage_status unknown保留，cost_reconciliation
+  pending_unknown。
+- 实际部署预算容器schema/模型/负向接口可读，历史NO_ADMISSION_PROOF保留。
+verified_at: '2026-10-20'
+verification: PASS
+evidence_refs:
+- acceptance-runs/dev11-budget-negative-20261020/report.md
+- acceptance-runs/dev11-reconcile-negative-20261020/reconciliation-report.md
+- acceptance-runs/dev11-development-continuation-20261020/historical-business-closeout.json
+- acceptance-runs/dev11-development-continuation-20261020/model-switch.json
+- docs/decisions/DEV-035-semantic-rebind-admission-evidence.md
+events:
+- 2026-10-20 三个gpt-6.1-sol开发代理交叉审查与离线测试；主线程正常显式对账原历史run，无重发、无零费用断言。
+source_hashes: {}

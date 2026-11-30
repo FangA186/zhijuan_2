@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftLayoutBindingV1",
+  "description": "Append-only binding that maps a frozen DraftLayoutProfile and PaperContent revision onto the reference template regions. Produced by a trusted semantic step, never by an untrusted author; a FAIL/NEEDS_REVIEW result never silently renders as success.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "strategy", "layout_revision", "content_revision", "structure_version", "template_hashes", "mapping", "check_result", "render_assets"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "strategy": {"enum": ["reference_major_layout_v1"]},
+    "layout_revision": {"type": "integer", "minimum": 1},
+    "content_revision": {"type": "integer", "minimum": 1},
+    "structure_version": {"type": "integer", "minimum": 1},
+    "template_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout_profile_hash", "original_template_sha256", "converted_template_sha256"],
+      "properties": {
+        "layout_profile_hash": {"type": "string", "minLength": 1},
+        "original_template_sha256": {"type": ["string", "null"]},
+        "converted_template_sha256": {"type": ["string", "null"]},
+        "font_profile_version": {"type": ["string", "null"]},
+        "renderer_version": {"type": ["string", "null"]}
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regions", "question_nodes", "scoring_fields"],
+      "properties": {
+        "regions": {"type": "array", "items": {"type": "object"}},
+        "question_nodes": {"type": "array", "items": {"type": "object"}},
+        "scoring_fields": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "check_result": {"enum": ["PASS", "FAIL", "NEEDS_REVIEW", "STALE"]},
+    "issues": {"type": "array", "items": {"type": "string", "maxLength": 1000}},
+    "render_assets": {"type": "array", "items": {"type": "object"}},
+    "binding_hash": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"}
+  }
+}

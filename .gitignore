@@ -8,8 +8,14 @@ node_modules/
 .env.*
 !.env.example
 !.env.template
+!.env.*.example
 *.pem
 *.key
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.pytest_cache/
+.ruff_cache/
 progress/generated/
 acceptance-runs/ci/
 acceptance-runs/devtools/local-*/
@@ -36,6 +42,11 @@ vendor/hermes-agent/
 /教材单词图片/
 /教材单词图片_非课程教学备份/
 /uploads/
+/reference-papers/**/paper.*
+/reference-papers/**/*.[pP][dD][fF]
+/reference-papers/**/*.[dD][oO][cC]*
+/reference-papers/**/*.[jJ][pP][gG]
+/reference-papers/**/*.[pP][nN][gG]
 /.zcode/workflow-drafts/
 /tools/bin/mac_vision_ocr
 /tools/crawler/smartedu_preview.html
@@ -56,3 +67,17 @@ vendor/hermes-agent/
 
 # Database dumps and copied originals are runtime artifacts, never report source.
 /acceptance-runs/**/backup/
+
+# Local build outputs, compiler caches, scratch artifacts, and sample/generated files
+/test_*-work/
+/.impeccable/
+/PLAN (4).md
+/shijuan/
+/deliverables/*-2026*/
+/deliverables/wechat-miniprogram/
+/apps/miniapp/dist/
+/apps/miniapp/.swc/
+/apps/miniapp/project.private.config.json
+/apps/web/public/vendor/pdfjs/**/*.map
+/apps/web/public/vendor/pdfjs/web/compressed.tracemonkey-pldi-09.pdf
+/deploy/secrets/

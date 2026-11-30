@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261026-002
+title: 原版式学生卷丢失卷首指标和印刷分值
+status: FIXED
+module: workbench/native-public-metadata
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- full_exam_metrics
+- printed_score
+- 两
+- prelude-v2
+symptom: 地理学生卷卷首被材料提示替代；地理和九数的题组或小题分值未输出。
+reproduction:
+- 按本轮冻结会话、现有题目与实际文件复现；详见关联验收证据。
+root_cause: 源指标词法未包含“两”等有效形式；渲染用简短章节标题替代计分说明，题面公开字段没有恢复原件中独立的分值标记。
+resolution: 恢复经有限语法证明且与冻结指标一致的元数据；用公开叶题分值汇总原题组分值并核对印刷标记。新增v2来源识别，v1冻结凭据仍按v1重建，不改写旧结构。
+affected_files:
+- services/reference_layout/native_public_metadata.py
+- services/reference_layout/native_score_labels.py
+- services/reference_layout/native_render.py
+- services/workbench/native_exam_prelude.py
+- services/workbench/native_prelude_facts.py
+- services/workbench/native_prelude_context.py
+regression:
+- first-two-acceptance.md：当前文件和逐页/网页验收通过，完整回归431项；Word配对预览追加16项。
+verified_at: '2026-10-26'
+verification: PASS：地理v36、九数v39的适用修复范围经当前文件、逐页及真实网页核验；不表示其余四组完成。
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/metadata-tests.log
+- acceptance-runs/dev21-repair-20261026/prelude-tests.log
+- acceptance-runs/dev21-repair-20261026/geo-browser-page6.png
+- acceptance-runs/dev21-repair-20261026/first-two-acceptance.md
+events:
+- 2026-10-26 独立验收后按用户授权持续修复，保留冻结结构、蓝图、已保存题目和旧UNKNOWN。
+- 2026-10-26 已通过适用的地理、九数当前产物与网页回归；按缺陷范围关闭，DEV-21六组任务继续。
+source_hashes: {}

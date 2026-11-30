@@ -1,0 +1,13 @@
+# Native parser capability routing — development check
+
+OFFLINE_PASS, not live parsing or product acceptance. The immutable Word source has 31 DrawingML image anchors, 9 VML image anchors, 39 distinct image relationships, 9 embedded objects and 2 pict nodes. Trusted capability reports STRUCTURE_ONLY / REVIEW, with legacy-object, over-12-images and unsupported-image-format reasons. Ten referenced image payloads are outside PNG/JPEG. No source wording or image bytes are included in this report.
+
+`native_parser_capability.parser_native_capability(bundle)` reads the trusted immutable main source through existing source hash checks; `source_native_capability(bytes)` is the pure inspector. It reuses original ZIP path/size/duplicate-entry checks, requires valid document/body XML, validates image/object relationships and existing internal target paths, and hard-fails missing/external references and corrupt raster data. Mechanical support is not semantic approval. Chemistry diagram meaning is never inferred from extension or subject.
+
+The runtime retains every existing non-context source segment. Unsupported sources receive trusted native_capability plus explicit structure-only instructions: proposal must be null, uncertainty remains unresolved, and complete image understanding/native refill are not established. No truncated image subset is sent. Supported input still uses the original native inventory/OCR join and vision protocol. Repair attempts cannot silently discard a previous proposal by this route. The original schema and compiler are unchanged; non-null legacy bindings still reject. Worker-side persistence and visible REVIEW projection are root-owned integration.
+
+26 direct offline regressions PASS (capability, original image joining, mixed-source input and reference runtime). Cases include supported small Word, excess anchors, VML deduplicated relationship count, unsupported format, missing/external relationship, invalid ZIP/XML, all source segments preserved, no partial vision, supported legacy behavior, and original compiler rejecting unsupported non-null bindings. Evidence: native-capability-tests.log, native-capability-real.json, native-capability-analysis.json, native-capability-bug-search.json.
+
+No model, API write, database, worker, service, frontend, browser or commit action was performed. Native manifest/compiler/render guards and protocol limits remain unchanged.
+
+Capability reports bind schema_version=1 and validator=native-parser-capability.v1, including non-Word input. A valid no-image DOCX without a relationship part remains supported; an image-bearing DOCX missing that part fails closed.

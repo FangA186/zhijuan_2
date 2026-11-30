@@ -1,30 +1,58 @@
 services:
   budget-proxy:
-    image: python:3.12-slim
-    command: [python, /app/live_budget_proxy.py, --ledger, /ledger/acceptance.sqlite, --bind, 0.0.0.0, --port, '8650']
+    build:
+      context: ../..
+      dockerfile: infra/workflow-acceptance/Dockerfile.budget-proxy
+    command: [python, -m, tools.live_budget_proxy, --bind, 0.0.0.0, --port, '8650']
     environment:
+      ZHIJUAN_BUDGET_DATABASE_URL: ${ZHIJUAN_BUDGET_DATABASE_URL:?PostgreSQL ledger DSN required}
       ZHIJUAN_RAW_API_DIR: ${ZHIJUAN_RAW_API_DIR:-}
       ZHIJUAN_DIAGNOSTIC_THINKING: ${ZHIJUAN_DIAGNOSTIC_THINKING:-disabled}
       ZHIJUAN_BUDGET_PROXY_TOKEN: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?internal token required}
-      DEEPSEEK_UPSTREAM_API_KEY: ${DEEPSEEK_UPSTREAM_API_KEY:?approved provider key required}
+      ZHIJUAN_GPT_MODEL_ID: ${ZHIJUAN_GPT_MODEL_ID:-deepseek-flash}
+      ZHIJUAN_GPT_RELAY_API_KEY: ${DEEPSEEK_API_KEY:?deepseek key required}
+      ZHIJUAN_UPSTREAM_URL: ${ZHIJUAN_UPSTREAM_URL:-https://api.deepseek.com/responses}
+      ZHIJUAN_OUTPUT_SCHEMA_MODE: ${ZHIJUAN_OUTPUT_SCHEMA_MODE:-json_schema}
+      PYTHONPATH: /app
     volumes:
+      - ../../tools:/app/tools:ro
       - ../../tools/live_budget_proxy.py:/app/live_budget_proxy.py:ro
+      - ../../tools/live_budget_proxy_cli.py:/app/live_budget_proxy_cli.py:ro
+      - ../../tools/live_budget_proxy_http.py:/app/live_budget_proxy_http.py:ro
+      - ../../tools/live_budget_evidence.py:/app/live_budget_evidence.py:ro
+      - ../../tools/live_budget_responses.py:/app/live_budget_responses.py:ro
+      - ../../tools/live_budget_receipts.py:/app/live_budget_receipts.py:ro
+      - ../../tools/live_budget_stream_receipts.py:/app/live_budget_stream_receipts.py:ro
+      - ../../tools/live_budget_upstream.py:/app/live_budget_upstream.py:ro
       - ../../tools/raw_api_capture.py:/app/raw_api_capture.py:ro
       - ../../.runtime/raw-api:/raw-api
       - ../../tools/live_budget_stream.py:/app/live_budget_stream.py:ro
+      - ../../tools/live_budget_stream_decode.py:/app/live_budget_stream_decode.py:ro
       - ../../contracts/question-review.schema.json:/app/contracts/question-review.schema.json:ro
+      - ../../contracts/template-structure-v1.schema.json:/app/contracts/template-structure-v1.schema.json:ro
+      - ../../contracts/template-parse-map-v1.schema.json:/app/contracts/template-parse-map-v1.schema.json:ro
+      - ../../contracts/workbench-command-v1.schema.json:/app/contracts/workbench-command-v1.schema.json:ro
       - ../../contracts/blueprint-design.schema.json:/app/contracts/blueprint-design.schema.json:ro
+      - ../../contracts/requirements-proposal-v1.schema.json:/app/contracts/requirements-proposal-v1.schema.json:ro
+      - ../../contracts/requirements-review-v1.schema.json:/app/contracts/requirements-review-v1.schema.json:ro
+      - ../../contracts/planner-repair-v1.schema.json:/app/contracts/planner-repair-v1.schema.json:ro
       - ../../tools/deepseek_json_contract.py:/app/deepseek_json_contract.py:ro
+      - ../../tools/strict_schema_compile.py:/app/strict_schema_compile.py:ro
+      - ../../tools/strict_schema_conditions.py:/app/strict_schema_conditions.py:ro
+      - ../../tools/scoped_output_schema.py:/app/scoped_output_schema.py:ro
+      - ../../tools/native_student_schema.py:/app/native_student_schema.py:ro
+      - ../../tools/template_parse_mapping_schema.py:/app/template_parse_mapping_schema.py:ro
       - ../../tools/json_format_retry.py:/app/json_format_retry.py:ro
       - ../../contracts/candidate.schema.json:/app/contracts/candidate.schema.json:ro
+      - ../../contracts/student-candidate.schema.json:/app/contracts/student-candidate.schema.json:ro
+      - ../../contracts/public-question.schema.json:/app/contracts/public-question.schema.json:ro
       - ../../tools/live_budget_ledger.py:/app/live_budget_ledger.py:ro
       - ../../tools/live_budget_status.py:/app/live_budget_status.py:ro
-      - /tmp/zhijuan-workflow-20260922/budget:/ledger
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
   author-hermes:
-    image: sha256:25f3374666b543fa94810427215c04b1fd7d570d5216dc61d7574fe39a495bc6
+    image: sha256:43654d26d7270c94812946e94ffc97256171fd55ae84b1ce1a3513327e564b37
     init: true
     environment:
       HOME: /home/solver
@@ -33,19 +61,21 @@ services:
       API_SERVER_PORT: 8642
       API_SERVER_KEY: ${HERMES_API_KEY:?author key required}
       HERMES_SOLVER_MODEL_ID: deepseek-flash
-      DEEPSEEK_BASE_URL: http://budget-proxy:8650/v1
-      DEEPSEEK_API_KEY: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?internal token required}
+      ZHIJUAN_GPT_MODEL_ID: deepseek-flash
+      ZHIJUAN_BUDGET_PROXY_TOKEN: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?internal token required}
+      ZHIJUAN_DISABLE_MODEL_REPLAY: "1"
     volumes:
       - author-state-v20260924:/state
       - ./profile.yaml:/etc/hermes-solver/config.yaml:ro
       - ../../skills/question-author:/state/skills/question-author:ro
+      - ../../skills/student-question-author:/state/skills/student-question-author:ro
     read_only: true
     tmpfs: ['/tmp', '/work:uid=10001,gid=10001']
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     ports: ['127.0.0.1:8644:8642']
   solver-hermes:
-    image: sha256:25f3374666b543fa94810427215c04b1fd7d570d5216dc61d7574fe39a495bc6
+    image: sha256:43654d26d7270c94812946e94ffc97256171fd55ae84b1ce1a3513327e564b37
     init: true
     environment:
       HOME: /home/solver
@@ -54,8 +84,9 @@ services:
       API_SERVER_PORT: 8642
       API_SERVER_KEY: ${HERMES_SOLVER_UPSTREAM_KEY:?upstream key required}
       HERMES_SOLVER_MODEL_ID: deepseek-flash
-      DEEPSEEK_BASE_URL: http://budget-proxy:8650/v1
-      DEEPSEEK_API_KEY: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?internal token required}
+      ZHIJUAN_GPT_MODEL_ID: deepseek-flash
+      ZHIJUAN_BUDGET_PROXY_TOKEN: ${ZHIJUAN_BUDGET_PROXY_TOKEN:?internal token required}
+      ZHIJUAN_DISABLE_MODEL_REPLAY: "1"
     volumes:
       - solver-state-v20260924:/state
       - ./profile.yaml:/etc/hermes-solver/config.yaml:ro
@@ -71,10 +102,14 @@ services:
       HERMES_SOLVER_API_KEY: ${HERMES_SOLVER_API_KEY:?solver key required}
       HERMES_SOLVER_UPSTREAM_KEY: ${HERMES_SOLVER_UPSTREAM_KEY:?upstream key required}
       HERMES_SOLVER_UPSTREAM_URL: http://solver-hermes:8642
+      PYTHONPATH: /app
       HERMES_SOLVER_MODEL_ID: deepseek-flash
     volumes:
       - ../../services/hermes_adapter/isolation_gateway.py:/app/isolation_gateway.py:ro
       - ../../services/hermes_adapter/solver_output.py:/app/solver_output.py:ro
+      # services/hermes_adapter/solver_output.py 是兼容 shim，会导入 services.agent_runtime.validation.solver_output；
+      # 容器内需要同时挂载该模块并把 /app 加入 PYTHONPATH，否则 solver-entry 启动即 ModuleNotFoundError。
+      - ../../services/agent_runtime/validation/solver_output.py:/app/services/agent_runtime/validation/solver_output.py:ro
       - ../../skills/blind-solver:/app/blind-solver:ro
     read_only: true
     cap_drop: [ALL]

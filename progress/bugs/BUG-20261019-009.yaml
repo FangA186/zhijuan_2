@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261019-009
+title: 同一材料组多个源父题映射导致原生组件路径冲突
+status: FIXED
+module: reference_layout/student_generation
+updated_at: '2026-10-19'
+task_ids: [DEV-11]
+keywords: [Duplicate native component selector, material_group, component_projection, q17, q20]
+symptom: 实际学生生成保存11项结果后，slot012构造作者输入在模型调用之前报Duplicate native component selector。
+reproduction:
+- job a25e7f32-d3d9-40c8-9083-a9ebee2ea449的slot012原生根需求为prompt0,1,0,1,2。
+- q17与q20两个源父题共享mg_s4_2，原生要求聚合时丢失源owner维度，后续渲染也错误要求owner与生成ID一一对应。
+root_cause: 模板共享材料组可含多个源父题，但需求聚合和渲染别名模型按一源父题对应一个生成父题设计。
+resolution: 从不可变原生manifest与question_slots导出双射组件投影，以xml-p源锚点顺序按父题块容量分配互不相交offset，保留每个原atom及asset语义；仅允许共享组父题prompt映射。冻结旧任务的原需求必须逐项等于旧源派生值或新投影值，才能在局部副本转换。worker与已完成结果恢复共用派生slot，输入与可信检查一致；渲染严格核对全selector别名覆盖和generated atom双射，保留各源owner打印编号并累计作答空间。持久化计划、manifest、源与11条结果不改动。
+affected_files:
+- services/reference_layout/native_components.py
+- services/reference_layout/native_render.py
+- services/workbench/native_requirements.py
+- services/workbench/native_effective_slot.py
+- services/workbench/native_template_workflow.py
+- services/workbench/native_generated.py
+- services/worker/jobs.py
+- services/exam/student_result_recovery.py
+- tests/test_native_group_projection.py
+- tests/test_student_result_recovery.py
+regression:
+- 53项定向测试通过，无跳过；共享父题文本/asset/table、乱序manifest锚点、完整双射、非同组拒绝、原生成alias、答案空间累计、恢复真native夹具均覆盖。
+- 当前真实job只读检查，原11条候选经新派生slot的组件检查全部通过，slot012作者输入包含5根prompt块和10子题，不再有重复路径。
+- tools/check_code_lines.py通过；实际完整atom探针发现true_false默认option与原生仅prompt不闭合；另记BUG-20261019-010有限可见排版适配，完整atom守卫未放宽。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS
+evidence_refs:
+- acceptance-runs/dev11-native-group-projection-20261019/report.md
+- acceptance-runs/dev11-native-group-projection-20261019/tests.log
+events:
+- 2026-10-19 组件投影实现及只读验证完成；未修改数据库、请求模型或重启。真实后续出卷与true_false表示缺口由主任务处理。
+source_hashes: {}

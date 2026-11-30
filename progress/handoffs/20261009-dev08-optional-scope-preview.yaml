@@ -1,0 +1,29 @@
+schema_version: 1
+task_id: DEV-08
+session_id: 20261009-optional-scope-preview
+summary: 参考卷预览和可选语文配置定向交付，整体DEV-08仍在实施
+work_type: BUGFIX
+bug_ids:
+- BUG-20261009-044
+completed:
+- 本地参考卷预览与DOCX私有转换
+- 古诗文/阅读/作文偏好前后端可选
+- 底部长提示删除
+- 运行服务系统托管
+- 27项Python/10项前端/build/200行门禁；桌面375浏览器
+pending:
+- 未做默认题目真实AI教学验收
+- 整体计划Astra验收与原历史Bug闭环继续未完成
+decisions:
+- 用户2026-10-09明确要求可选；参考卷必填和版本确认不变；本轮无代理无模型调用
+failed_approaches:
+- 临时PTY服务随会话退出
+- launchctl remove后立即submit旧label尚未释放
+- 托管PATH未包含现有转换器，UI预览503，补齐后成功
+evidence_refs:
+- acceptance-runs/dev-08/optional-scope-preview-20261009/report.md
+- acceptance-runs/dev-08/optional-scope-preview-20261009/runtime.json
+- acceptance-runs/dev-08/optional-scope-preview-20261009/backend-tests.log
+- acceptance-runs/dev-08/optional-scope-preview-20261009/frontend-tests.log
+- acceptance-runs/dev-08/optional-scope-preview-20261009/build.log
+next_action: 用户使用新预览和可选配置；不自动发起新的模型验收

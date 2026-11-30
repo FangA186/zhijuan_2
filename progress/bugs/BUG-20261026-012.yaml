@@ -1,0 +1,30 @@
+schema_version: 1
+id: BUG-20261026-012
+title: 单行分栏排版表格被当成数据表格
+status: OPEN
+module: reference-layout/layout-tables
+updated_at: '2026-10-26'
+task_ids:
+- DEV-21
+keywords:
+- reference-layout/layout-tables
+- native binding
+symptom: 表格祖先存在即强制数据单元格角色，整页布局表格中正常题干及选项均被误拒。
+reproduction:
+- 当前冻结一年级语文/八数候选的本地编译重现，见remaining-bindings.log和后续诊断。
+root_cause: 表格祖先存在即强制数据单元格角色，整页布局表格中正常题干及选项均被误拒。
+resolution: 只识别单行、无可见边框、含明确题号长题干及纯配图/留白的布局表格；其他数据表保持原校验。语义v3新增支持，v2按旧规则重建。
+affected_files:
+- services/reference_layout/native_layout_tables.py
+- services/reference_layout/native_semantics.py
+- services/workbench/native_semantic_freeze.py
+- tests/test_native_layout_tables.py
+regression:
+- 局部回归通过；尚待实际学生成卷及网页验收。
+verified_at: ''
+verification: IN_PROGRESS
+evidence_refs:
+- acceptance-runs/dev21-repair-20261026/table-inline-tests.log
+events:
+- 2026-10-26 基于当前原件/候选持续修复，保留旧运行和成功结构。
+source_hashes: {}

@@ -1,0 +1,25 @@
+"""Rebuild a frozen saved student job locally; do not mutate its database record."""
+import json
+import traceback
+from pathlib import Path
+from services.api.settings import settings
+from services.api.repositories import PostgresJobRepository
+from services.workbench.repository import WorkbenchRepository
+from services.workbench.native_template_workflow import native_render_context
+from services.workbench.generated_paper import _student_docx
+out=Path(__file__).parent
+repo=PostgresJobRepository()
+session=WorkbenchRepository(repo).get('f3f83dce-915c-50e5-962d-b1e67967f48b')
+job=repo.get_by_job_id(session['state']['workflow']['generation_job_id'])
+rows=repo.results(job['job_id'])
+try:
+ context,source=native_render_context(session,job,rows)
+ docx,pdf,report=_student_docx(job,rows,context,session['state']['structure'],source)
+ (out/'chinese-student.docx').write_bytes(docx)
+ (out/'chinese-student.pdf').write_bytes(pdf)
+ (out/'chinese-render-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+ print('FILES_READY',report['status'])
+except Exception as error:
+ traceback.print_exc()
+ if hasattr(error,'report'):
+  (out/'chinese-render-failure.json').write_text(json.dumps(error.report,ensure_ascii=False,indent=2))

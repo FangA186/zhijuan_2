@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261101-005
+title: 局部文字修改被误当成整段替换
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 修改
+- 渲染
+- 真实试卷
+symptom: 模型返回old_text片段后，预览只剩new_text，可能删除整题其余正文。
+reproduction:
+- 模型返回old_text片段后，预览只剩new_text，可能删除整题其余正文。
+root_cause: document._apply忽略old_text且允许未知字段，replace_text无条件覆盖整节点。
+resolution: old_text必须唯一精确匹配，保留前后文；未知字段拒绝；应用时核对已展示diff与当前执行diff一致。
+affected_files:
+- services/draft_first/document.py
+- services/draft_first/repository_content.py
+- skills/paper-editor/SKILL.md
+- tests/test_draft_fragment_edit.py
+regression:
+- 本轮定向回归见backend-final.log和frontend-final.log
+verified_at: '2026-11-01'
+verification: 定向回归通过；网页已完成对应交互。最终文件与教学验收单独记录。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/fragment-before.log
+- acceptance-runs/real-paper-browser-20261101/backend-final.log
+- acceptance-runs/real-paper-browser-20261101/frontend-final.log
+events:
+- 真实20题试卷网页验收发现并修复；保留原失败及旧版本
+source_hashes:
+  services/draft_first/document.py: da3859d3b87f745b2118a55005adf43d4983c58634c84906144509f74d4b298c
+  services/draft_first/repository_content.py: 6d7836c1de627f8958434531d30a09ac33a6af977da404f1f960f517c1efcca5
+  tests/test_draft_fragment_edit.py: 21e6d8b8f3dc23720e96be1c45f964a21e897ed2671990836ef52becef47c242

@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261010-005
+title: 工作台上传消息附件 ID 数组与对话附件 DTO 不匹配
+status: FIXED
+module: workbench/uploads
+updated_at: '2026-10-10'
+task_ids:
+  - DEV-09
+keywords:
+  - workbench upload
+  - attachments
+  - asset_id
+  - filename
+symptom: 上传消息保留附件 asset ID 字符串，但对话组件读取附件对象的 name，导致消息只显示“附件：”。
+reproduction:
+  - services.workbench.template_upload_link.link_workbench_upload 将 attachments 保存为 file_refs 的 asset_id 字符串数组。
+  - API 直接返回该消息，ConversationMessages 按 file.name 渲染。
+root_cause: 持久化附件关系使用的字符串数组与前端 ConversationMessage.attachments 对象数组合同不一致。
+resolution: 新消息保存 {asset_id,name} 对象；读取历史字符串 ID 时，按同会话 workbench_files 记录只读投影为相同对象，不修改或迁移已有数据。
+affected_files:
+  - services/workbench/template_upload_link.py
+  - services/workbench/repository.py
+  - apps/web/src/types/conversation.ts
+  - tests/test_workbench_unified_upload.py
+regression:
+  - .venv/bin/python -m unittest tests.test_workbench_unified_upload.UnifiedUploadTests.test_upload_message_is_atomic_and_uses_real_status_when_snapshot_is_stale tests.test_workbench_unified_upload.UnifiedUploadTests.test_legacy_attachment_ids_are_projected_from_session_files_without_writes -v
+verified_at: '2026-10-10'
+verification: 测试从真实上传链接函数捕获持久化 JSON，确认 asset_id/name；旧字符串 ID 经只读 GET 投影为同一 DTO。fake 连接禁止真实数据库访问。
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/unified-send/attachments-contract.md
+  - progress/generated/bug-search/DEV-09.json
+events:
+  - 2026-10-10 Astra 独立验收发现上传消息 attachments 持久化与前端 DTO 不匹配；仅报告静态调用链，本地无真实 API 重现。
+  - 2026-10-10 修复新写入 DTO，并为历史字符串附件 ID 增加只读投影；不迁移、不写回真实会话数据。
+source_hashes: {}

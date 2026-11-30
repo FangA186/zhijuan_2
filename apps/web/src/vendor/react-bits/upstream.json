@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/DavidHDev/react-bits",
+  "commit": "9d9c687dc4f55b23539aa5417b703078047efa74",
+  "variant": "TS-TW",
+  "installed_at": "2026-11-12",
+  "method": "official manual source installation",
+  "files": [
+    {
+      "path": "AnimatedContent.tsx",
+      "source": "src/ts-tailwind/Animations/AnimatedContent/AnimatedContent.tsx",
+      "sha256": "9385c7f26a3358f8b7da1fb97baa3758896f7907782c5e3ec6a88ea7e2cf23cc"
+    },
+    {
+      "path": "Stepper.tsx",
+      "source": "src/ts-tailwind/Components/Stepper/Stepper.tsx",
+      "sha256": "0b089b3c52de27872c01788bc0d4f47aee7412ceae1c70a087387907830bc0dc"
+    },
+    {
+      "path": "SpotlightCard.tsx",
+      "source": "src/ts-tailwind/Components/SpotlightCard/SpotlightCard.tsx",
+      "sha256": "f7b64189ce3c018e5f54103bdf16b3e5f0c97f4a0dba9f6cd62d8793580b8c72"
+    },
+    {
+      "path": "LICENSE.md",
+      "source": "LICENSE.md",
+      "sha256": "4bdd1fa59a6b7d5954bc3b213dbc34e455c635a94bbcecf9293553797d0fad02"
+    }
+  ]
+}

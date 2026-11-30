@@ -1,0 +1,41 @@
+schema_version: 1
+id: BUG-20261012-007
+title: 单题严格输出强制空材料组元数据导致重复修订
+status: FIXED
+module: hermes/author-output-boundary
+updated_at: '2026-10-12'
+task_ids:
+- DEV-09
+keywords:
+- material_group_id
+- minLength
+- strict_schema
+- output_skeleton
+- 空字符串
+- 重复修订
+symptom: 实际单题无共享材料组，原生strict输出仍要求该属性，模型填空字符串，被canonical minLength拒绝并重复两次计费修订。
+reproduction:
+- 当前生成slot002/003/004的初始author与repair1 native completed均HERMES_OUTPUT_INVALID:minLength:properties/public/properties/material_group_id/minLength；记录未伪改通过。
+root_cause: strict provider envelope把canonical optional属性也设required，单题source skeleton无material_group_id，模型以空字符串表示不存在；canonical
+  schema不接受空字符串。
+resolution: 受限规范化仅按author可信output_skeleton唯一local_id删除源不存在且生成值恰为空字符串的material_group_id；所有业务字段、private答案、真实共享parent/child绑定保留，之后原schema与冻结题槽校验仍执行。
+affected_files:
+- services/hermes_adapter/author_output.py
+- services/hermes_adapter/final_payload.py
+- tests/test_author_output_normalization.py
+regression:
+- ZHIJUAN_SKIP_DOTENV=1 DATABASE_URL=empty python -m unittest tests.test_author_output_normalization
+- 只GET已有native输出shape前后校验：只移除该空元数据，private和其他public值完全相等；没有新模型/没有保存候选。
+verified_at: '2026-10-12'
+verification: 6项真正output_skeleton输入形状fake反例/保真回归通过；已有真实completed author仅GET重解码shape通过，private和其他public字段完全保真。Astra独立代码复核无阻断，API/worker/scheduler已加载代码；native未知job、913UNKNOWN及7题保持，没有重新模型调用。此结论不代替学科正确性或整卷验收。
+evidence_refs:
+- progress/generated/bug-search/DEV-09.json
+- acceptance-runs/workbench-full-flow-20261012/author-normalization-readback.json
+- acceptance-runs/workbench-full-flow-20261012/live-reconciling-checkpoint.json
+- acceptance-runs/workbench-full-flow-20261012/astra-review.md
+events:
+- 2026-10-12 完整真实验收暴露旧schema误拒后定位；未知authorrepair2的502调用仍为UNKNOWN，禁止将规范化视为允许重发或预算提升。
+source_hashes:
+  services/hermes_adapter/author_output.py: e1cdd83c3a30b78a61c0ca906fd21d2ffa5d5a685b43b704ceaea4e60e7f58f6
+  services/hermes_adapter/final_payload.py: 4504b6da8c22c7130d2c3adeda9c978756cef256bf2850ffcb27b114cdcba165
+  tests/test_author_output_normalization.py: a658791216f1e24bd8e7a9ea47369c5d86bac1458a8ef30cef0b2d486aaaeda1

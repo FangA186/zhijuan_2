@@ -1,0 +1,35 @@
+schema_version: 1
+id: BUG-20261010-004
+title: 独立 template_parser Hermes profile 未加载导致上传解析前置失败
+status: FIXED
+module: local-runtime/template-parser-profile
+updated_at: '2026-10-10'
+task_ids:
+  - DEV-09
+keywords:
+  - template_parser
+  - Hermes profile
+  - 隔离配置未加载
+  - 上传解析
+symptom: 工作台上传任务失败并报告“独立 template_parser Hermes profile 未配置”。
+reproduction:
+  - 解析 worker 在调用 Hermes 前检查专用 template_parser transport；API/worker 进程未加载独立 profile 配置时检查失败关闭。
+root_cause: 本机独立 parser 服务已运行，但 API/worker 的既有环境加载没有带入专用 profile 配置，故 transport 被识别为未配置。
+resolution: 父代理通过既有环境加载机制使 API/worker 使用独立 template_parser profile，沿用已批准 parser 模型与隔离服务，不复用 author/solver；旧 FAILED 上传任务没有重试。
+affected_files:
+  - services/hermes_adapter/adapter.py
+  - services/template_documents/runtime.py
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/runtime-receipt.json
+regression:
+  - 父代理只读运行回执确认 API health/readiness/session HTTP 200、template_parser gateway configured、worker/dispatcher ready。
+  - parser 认证探测 HTTP 200，启用 toolsets 为空；未提交模型任务或重放解析。
+verified_at: '2026-10-10'
+verification: 独立 parser profile 加载与 readiness 已由父代理运行态回执确认；未验证真实模型解析或 provider 账单，未宣称完整上传解析通过。
+evidence_refs:
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/report.md
+  - acceptance-runs/conversational-workbench-20261010/message-parser-fix/runtime-receipt.json
+events:
+  - 2026-10-10 父代理确认独立 parser 容器原已运行而 API/worker 环境未加载 profile，后使用现有环境加载机制接通；活动任务/待投递为0后重启相关服务。
+  - 2026-10-10 本地 parser access credential 曾被终端输出意外暴露；未记录密钥值，父代理已按相同镜像与隔离配置轮换，旧值拒绝、新值认证探测通过。provider credential 未改，provider 账单未核实。
+  - 2026-10-10 旧 FAILED job 未重试；没有发起模型任务；DEV-09 整体仍未完成。
+source_hashes: {}

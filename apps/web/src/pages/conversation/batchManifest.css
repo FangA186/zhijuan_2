@@ -1,0 +1,57 @@
+.batch-toggle-btn { margin-left: auto; font-size: 12px; min-height: 30px; padding: 4px 10px }
+.batch-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.batch-section-head h3 { margin: 0 }
+.batch-prefill-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 12px }
+.batch-prefill-actions { display: flex; gap: 8px }
+.batch-full-span { grid-column: 1 / -1; min-width: 0 }
+.batch-section { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px }
+.batch-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+.batch-mode-tabs { display: inline-flex; gap: 6px }
+.batch-mode-tabs button.is-active { background: var(--ink); border-color: var(--ink); color: #fff }
+.batch-common-score { display: flex; align-items: center; gap: 8px; font-size: 12px }
+.batch-common-score input { width: 96px; padding: 6px 8px }
+.batch-unit-picker { display: flex; flex-direction: column; gap: 8px; font-size: 12px }
+.batch-unit-label { color: var(--muted) }
+.batch-unit-checks { display: flex; flex-wrap: wrap; gap: 8px }
+.batch-unit-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 12px; cursor: pointer }
+.batch-table { width: 100%; border-collapse: collapse; font-size: 13px }
+.batch-table th, .batch-table td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle }
+.batch-table th { color: var(--muted); font-weight: 500; font-size: 12px; white-space: nowrap }
+.batch-col-title { width: 32% }
+.batch-col-scope { width: 32% }
+.batch-scope-list { display: flex; flex-direction: column; gap: 3px; line-height: 1.45 }
+.batch-scope-line { display: block }
+.batch-col-req { width: 22%; min-width: 120px; color: var(--muted) }
+.batch-col-ops { width: 14%; white-space: nowrap }
+.batch-row-actions { display: flex; gap: 6px; white-space: nowrap }
+.batch-row-actions button { min-height: 28px; padding: 4px 8px; font-size: 12px }
+.batch-row-issue { margin-top: 4px; color: #b91c1c; font-size: 11px }
+.batch-candidates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px }
+.batch-footer-bar { display: flex; align-items: center; justify-content: space-between }
+.batch-muted { color: var(--muted); font-size: 12px }
+.batch-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; z-index: 60 }
+.batch-modal { width: min(520px, 92vw); max-height: 85vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px }
+.batch-modal-head { display: flex; align-items: center; justify-content: space-between }
+.batch-modal-head h3 { margin: 0 }
+.batch-modal-body { display: flex; flex-direction: column; gap: 12px; font-size: 13px }
+.batch-modal-body label { display: flex; flex-direction: column; gap: 4px }
+.batch-override-row { display: flex; align-items: flex-end; gap: 8px }
+.batch-override-row label { flex: 1 }
+.batch-modal-scope { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto }
+.batch-modal-scope legend { font-size: 12px; font-weight: 550; color: var(--muted); padding: 0 4px }
+.batch-modal-body label.batch-unit-row { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid #e6e9ec; border-radius: 8px; background: #ffffff; font-size: 13px; color: var(--ink); cursor: pointer }
+.batch-modal-body label.batch-unit-row.is-checked { border-color: #b8d1c2; background: #f3f8f5; color: #274437; font-weight: 500 }
+.batch-modal-body label.batch-unit-row input { accent-color: #3b6150; margin: 0; flex-shrink: 0 }
+.batch-custom-diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.batch-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line) }
+.batch-run-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px }
+.batch-run-head h3 { margin: 0 }
+.batch-status-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised) }
+.batch-run-actions { display: flex; gap: 10px; align-items: center }
+.history-batch-group { list-style: none }
+.history-batch-children { margin: 2px 0 6px 24px; padding-left: 8px; border-left: 1px solid var(--line); list-style: none }
+.batch-review-wrap { display: flex; flex-direction: column; gap: 14px; margin-top: 14px }
+.batch-cmp-badges { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 8px }
+.batch-findings-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px }
+.batch-finding-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: var(--raised) }
+.batch-art-checks { display: flex; flex-wrap: wrap; gap: 6px }

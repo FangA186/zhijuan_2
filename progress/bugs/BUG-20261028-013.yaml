@@ -1,0 +1,29 @@
+schema_version: 1
+id: BUG-20261028-013
+title: 参考版式锁定需要逐题绑定，后台无自动绑定路径
+status: OPEN
+module: workbench/layout_workflow
+affected_files:
+- services/workbench/layout_workflow.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 版式锁定
+- question_bindings
+- REVIEW_REQUIRED
+- 云南
+symptom: 云南规划完成，但生成前被“参考版式未锁定（REVIEW_REQUIRED）”挡住；版本里 15 页共有 367 个未分类元素，lock 要求逐元素给出
+  role/几何/排除理由，后台没有自动路径。
+reproduction:
+- POST /reference-layout/lock 需要逐题绑定；q22 题干页码为 null
+- workflow summary：“参考版式未锁定（REVIEW_REQUIRED）”
+root_cause: 版式锁定由 UI 的逐题人工绑定驱动，后端没有从候选框自动生成绑定并校验的降级路径。
+resolution: 部分：新增 layout_review_summary，把“为什么锁不了”按元素数量说清楚；未做自动分类/自动锁定（会把未核对几何当成可信版式）。
+regression:
+- .venv/bin/python -m pytest tests/test_layout_blocked_guidance.py -q
+verification: guidance 现在显示“参考版式仍有 未分类元素 367（共 15 页），需要在版式核对页逐项确认后才能锁定与生成”；4 项单测覆盖未分类/不支持类型/排除缺理由；仍未自动锁定。
+evidence_refs:
+- docs/plans/2026-10-28-shijuan-six-paper-verdict.md
+events:
+- 2026-10-28 分值/题型修复后暴露。

@@ -1,0 +1,28 @@
+schema_version: 1
+id: BUG-20261119-004
+title: 连续浮动表的离页锚点导致导出 PDF 中段格线越界
+status: FIXED
+module: draft-first/word-inplace
+updated_at: '2026-11-19'
+task_ids: [DEV-25]
+keywords: [浮动表格, 作文格, 合并单元格, PDF越界, tblpX]
+symptom: 网页和下载 PDF 的作文格中段整体右移，最右列贴到纸边。
+reproduction:
+- 读取已确认 PDF，渲染第七页，比较三个连续表格的左右边线及对应 Word 锚点。
+root_cause: 中间表水平绝对位置完全在纸张外，列宽与同组邻表也不同。排版器继承这些数值后，跨页转换使用不同的回退位置。
+resolution: 学生工作副本按实际节宽识别离页固定浮表，仅在连续邻表有一致定位和列比例证据时同步水平几何。原件及历史确认版本保留。
+affected_files:
+- services/draft_first/word_inplace/floating_tables.py
+- services/draft_first/word_inplace/__init__.py
+- services/draft_first/word_inplace/preview_v2/__init__.py
+- services/draft_first/layout_versions.py
+- tests/test_floating_table_export.py
+regression:
+- 真实冻结输入重建、渲染第七和第八页，横线边界一致，下载文件与只读桌面初稿核对。
+- 实验表格非等宽列与合并宽度、保留有意错开、独立表和不确定组。
+verified_at: '2026-11-19'
+verification: PDF 几何和机械检查、桌面 Chrome、24 项回归均通过。教师自行重新生成正式候选与签收。
+evidence_refs: [acceptance-runs/floating-table-export-20261119/report.md, acceptance-runs/floating-table-export-20261119/geometry.json, acceptance-runs/floating-table-export-20261119/desktop.json]
+events:
+- 2026-11-19 已确认 PDF 中段到达页面边缘。新版三表边界在第七、八页均为 113–764 px。
+source_hashes: {}

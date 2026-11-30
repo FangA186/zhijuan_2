@@ -34,7 +34,7 @@ class BlindIsolationTests(unittest.TestCase):
                                                       httpx.Client(transport=httpx.MockTransport(respond)), 0)
         self.assertEqual(adapter.execute_solver_role(question)["derived_answer"], "x")
         body = json.loads(seen[0].content)
-        with patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "deepseek-chat"}):
+        with patch.dict("os.environ", {"HERMES_SOLVER_MODEL_ID": "gpt-5.6-sol"}):
             self.assertEqual(validate_solver_run(body), question)
             for added in ({"session_id": "author-session"}, {"previous_response_id": "author-run"}):
                 with self.assertRaises(ValueError):

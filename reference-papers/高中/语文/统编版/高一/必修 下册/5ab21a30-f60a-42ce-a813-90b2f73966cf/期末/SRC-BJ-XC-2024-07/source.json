@@ -1,0 +1,29 @@
+{
+  "source_id": "SRC-BJ-XC-2024-07",
+  "source_title": "北京市西城区2023—2024学年度第二学期期末试卷 高一语文 (2024.7)",
+  "publisher": "北京市西城区教育研修学院",
+  "source_platform": "北京高考在线 (gaokzx.com)",
+  "source_url": "https://www.zgkao.com",
+  "download_url": "https://www.zgkao.com",
+  "collected_at": "2026-09-29",
+  "region": "北京西城",
+  "academic_year": "2023-2024",
+  "purpose": "期末",
+  "material_id": "5ab21a30-f60a-42ce-a813-90b2f73966cf",
+  "material_name": "高中语文统编版高一必修 下册",
+  "curriculum_dimensions": {
+    "stage": "高中",
+    "subject": "语文",
+    "edition": "统编版",
+    "grade": "高一",
+    "term": "必修 下册",
+    "is_new_edition": false
+  },
+  "chapter_scope": "全册",
+  "local_path": "reference-papers/高中/语文/统编版/高一/必修 下册/5ab21a30-f60a-42ce-a813-90b2f73966cf/期末/SRC-BJ-XC-2024-07/paper.pdf",
+  "file_format": "pdf",
+  "page_count": 13,
+  "sha256": "fb5d8d44c16b078fb61e9db5a31d14d47b40f8915b9d42eca20736ac3e87d307",
+  "verification_result": "PASS",
+  "has_answer": true
+}

@@ -1,0 +1,37 @@
+schema_version: 1
+id: BUG-20261028-011
+title: 原生渲染缺少题目覆盖校验，存在静默漏题风险
+status: FIXED
+module: workbench/native_generated
+affected_files:
+- services/reference_layout/native_question_coverage.py
+- services/workbench/native_generated.py
+task_ids:
+- DEV-21
+updated_at: '2026-10-28'
+keywords:
+- 漏题
+- 覆盖
+- native
+- render
+- QUESTION_RENDER_INCOMPLETE
+symptom: 长郡卷面题号只到 22、规格却有 25 个叶子节点，一度怀疑漏题；核对后确认子题以 (1)(2)(3) 呈现，未发现实际缺失，但渲染器本身不校验“每个生成题目是否真的放入文档”。
+reproduction:
+- 对比 job 155f0f59 的 25 个叶子节点与 PDF 题号/子题
+- 代码检查：native 渲染没有对未放置题目报错
+root_cause: render_native_public 把题目原子映射到冻结槽位，未放置的原子不会触发错误；一旦绑定缺槽，成卷会静默少题。
+resolution: 新增 native_question_coverage：按题干/选项/表格单元格**逐块**取 10 字窗口（不跨块拼接，避免虚构短语），任一叶子节点找不到匹配即抛
+  QUESTION_RENDER_INCOMPLETE；DOCX 不可读时跳过（后续转换会明确失败）。
+regression:
+- .venv/bin/python -m pytest tests/test_native_question_coverage.py -q
+verification: 6 项单测通过（含只有选项的题、逐块窗口）；长郡 21 页 missing=[]；端到端重渲染 21 页成功；宽回归 784 项通过、4
+  项为既有失败（http_runner 已修改导致 closeout 指纹不符、两个新测试的 fake repo 缺接口），与本改动无关。
+verified_at: '2026-10-28'
+evidence_refs:
+- acceptance-runs/dev21-six-paper-live-20261027/README.md
+- tests/test_native_question_coverage.py
+events:
+- 2026-10-28 由“题号只到 22”的核查引出；确认无漏题后仍补上硬校验。
+source_hashes:
+  services/reference_layout/native_question_coverage.py: 082f5dba667f7a06dff815d7012de168771adbfad9b9258b0b0e0c0816236a26
+  services/workbench/native_generated.py: 63b3335575a0cb2005f916e93841362a73ea29bbb79dc061fdcb652f2b8a070b

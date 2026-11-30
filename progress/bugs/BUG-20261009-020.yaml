@@ -1,0 +1,36 @@
+schema_version: 1
+id: BUG-20261009-020
+title: 教师参考答案忽略图片与表格内容
+status: FIXED
+module: apps/web/template-answer-review
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- TemplateSourceReview
+- answer-blocks
+- latex
+- answer-image
+symptom: 教师答案区对image/table block使用纯文本MathRenderer，导致原DOCX答案图和表格不显示。math的canonical内容字段是text，由KaTeX渲染器解释。
+reproduction:
+- 修前教师答案渲染仅按block.type选择MathRenderer，math取text，image/table正文被忽略。
+- 修后frontend_template_answer_blocks.test.mjs打开教师专用answers响应，验证图片走受信assetUrls、表格单元格显示、math.text进入KaTeX渲染器，并核对未分类图像作为正文时保留image asset及source记录。
+root_cause: 答案区绕过统一内容块renderer，按纯文本/math两种情况手写分支，未传入draft asset URLs。
+resolution: 教师答案blocks复用TemplateEditorBlock disabled只读渲染，传入draft assetUrls；canonical math.text交给KaTeX渲染器。private unclassified支持可选image asset_id/kind，显示图像和含答案警告；教师选择“作为试卷内容”时生成带来源锚点与source_ids的image block，初始仍只在教师答案接口可见。
+affected_files:
+- apps/web/src/pages/foolproof-setup/wizard/TemplateSourceReview.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBlock.tsx
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+- apps/web/src/types/templateDocument.ts
+- tests/frontend_template_answer_blocks.test.mjs
+regression:
+- node --test tests/frontend_template_answer_blocks.test.mjs
+- npm run build --prefix apps/web
+verified_at: '2026-10-09'
+verification: 答案图片/表格/LaTeX及未分类原图保真定向回归2/2 PASS，构建通过；没有执行真实模型或数据库请求。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-020.json
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+events:
+- 2026-10-09：复用正文只读block renderer；答案仍由教师专用API提供，未分类整页图显示核对警示且仅经明确教师操作进入文档。
+source_hashes: {}

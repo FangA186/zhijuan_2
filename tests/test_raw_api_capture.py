@@ -44,7 +44,7 @@ class RawApiTests(unittest.TestCase):
             self.assertEqual(list(read_records(path))[0][1]['raw'], 'x')
 
     def test_thinking_mode_uses_auto_and_remains_explicit(self):
-        body = {'messages': [], 'model': 'test'}
+        body = {'messages': [{'role': 'system', 'content': 'Role: author.'}], 'model': 'test'}
         with patch.dict('os.environ', {'ZHIJUAN_DIAGNOSTIC_THINKING': 'enabled'}):
             apply_diagnostic_thinking(body)
         self.assertEqual(body['thinking'], {'type': 'enabled'})

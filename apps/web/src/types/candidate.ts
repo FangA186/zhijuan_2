@@ -15,6 +15,12 @@ export interface Option {
 export interface QuestionPublic {
   local_id: string;
   kind: QuestionKind;
+  section_id?: string;
+  section_title?: string;
+  section_order?: number;
+  order?: number;
+  template_slot_id?: string;
+  material_group_id?: string;
   prompt: Block[];
   options: Option[];
   score_x100: number;
@@ -47,4 +53,6 @@ export interface QuestionPrivate {
 export interface GeneratedCandidate {
   public: QuestionPublic;
   private: QuestionPrivate;
+  /** Teacher API revision receipt; never part of the model's candidate schema. */
+  edit_revision?: string;
 }

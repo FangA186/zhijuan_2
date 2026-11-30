@@ -1,0 +1,20 @@
+schema_version: 1
+id: BUG-20261107-001
+title: 评分已更新时旧定稿记录仍可令标准排版显示预览就绪
+status: FIXED
+module: frontend/finalize-preview
+updated_at: '2026-11-07'
+task_ids: [DEV-25]
+keywords: [标准排版, 评分版本, 预览失效]
+symptom: 无当前预览文件，内容版本相同但评分已更新，预览步骤显示已完成。
+reproduction:
+- 在标准排版已采用的状态保留旧评分确认记录，增加评分版本并读取页面状态。
+root_cause: 标准排版和 PDF 预览的确认兜底只匹配内容版本，漏查评分版本及确认方式。
+resolution: 复用文件下载使用的当前确认对象，绑定已采用的版式、内容、评分及无分值选择。
+affected_files: [apps/web/src/pages/conversation/finalizeState.ts, tests/frontend_finalize_workflow.test.mjs]
+regression: [node --test tests/frontend_finalize_workflow.test.mjs]
+verified_at: '2026-11-07'
+verification: 构造旧评分记录时修前误判为就绪，修后返回等待当前预览。
+evidence_refs: [acceptance-runs/workbench-dark-20261107/version-before.log, acceptance-runs/workbench-dark-20261107/version-after.log]
+events: [2026-11-07 工作台定稿联调复现并修正评分变化后的旧确认兜底。]
+source_hashes: {}

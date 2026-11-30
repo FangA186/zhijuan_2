@@ -1,0 +1,53 @@
+schema_version: 1
+id: BUG-20261015-005
+title: 参考卷确认卡把未知要求伪造成固定默认并将三年级显示为七年级
+status: FIXED
+module: workbench/guidance
+updated_at: '2026-10-15'
+task_ids:
+- DEV-11
+keywords:
+- 三年级
+- 七年级
+- 确认要求
+- 未知值
+- A4
+- guidance
+- 教材
+- 默认
+symptom: 真实三年级参考卷确认卡默认七年级、90分钟、100分及单栏；后端在来源版式三项为空时仍返回A4/1/12，提交缺失要求时又填入默认教材、地区和范围。
+reproduction:
+- 旧API仍运行时GET原会话10998559-aec7-54a2-81e1-a71858b63860：source_layout.paper_size/columns/font_size_pt均null，而guidance.known_values为A4/1/12；见live-before-restart.json。
+- 修前源码和原聊天界面观察确认年级/时长/分数等硬编码；未另存修前完整源码，不伪造修前测试日志。
+root_cause: 前端组件状态与摘要、后端guidance投影和提交各自写入固定默认；来源事实、会话state.workflow.draft与当前spec缺少统一优先级，教材解析还存在跨年级或任意候选回退。
+resolution: 以受信spec及真实state.workflow.draft合并明确来源事实，限定业务投影字段；未知要求保持空值并允许填写，三学段全部可选，分数只接受两位小数并提交score_x100整数。后端校验年级、教材版本、地区、范围、用途及数值，不以其他教材或地区兜底；仅重启本地API后核对原会话v5不变。
+affected_files:
+- apps/web/src/pages/conversation/ConversationGuidanceCard.tsx
+- apps/web/src/pages/conversation/GuidanceFields.tsx
+- apps/web/src/pages/conversation/guidanceFacts.ts
+- services/workbench/guidance.py
+- services/workbench/guidance_facts.py
+- services/workbench/guidance_submission.py
+- services/workbench/guidance_values.py
+regression:
+- 28项后端定向测试含FastAPI HTTP边界（持久化/派发隔离mock），6项前端测试，TypeScript/Vite构建通过。
+- 真实Chrome教师桌面1440/390px组件表单交互验证；原会话新版API只读GET、刷新与网络检查通过；审核员/管理员视图不显示可提交表单。
+- 资源与全部四库成果不属于此缺陷验收；学生服务端鉴权、真实生成与PG写入未测。
+verified_at: '2026-10-15'
+verification: PASS
+evidence_refs:
+- acceptance-runs/four-library-20261015/guidance/report.md
+- acceptance-runs/four-library-20261015/guidance/live-before-restart.json
+- acceptance-runs/four-library-20261015/guidance/live-after-restart.json
+- acceptance-runs/four-library-20261015/guidance/live-refresh-report.json
+events:
+- 2026-10-15 gpt-6.1-sol实现；gpt-6-astra主代理审查真实调用链后补齐spec、workflow、教材候选选择及数值校验，再读取实际API与浏览器证据。
+- 2026-10-15 当前会话工具列表无Notion MCP，保留待同步；未登记同步指纹或宣称远端回读。
+source_hashes:
+  apps/web/src/pages/conversation/ConversationGuidanceCard.tsx: 8dd3813a50666071efb5997cc876d138d0871212a03f795a2d81f9a3a10ecf87
+  apps/web/src/pages/conversation/GuidanceFields.tsx: 49b02805557b972c9e397b0585a00cf3fa06d2d5449993461edfbb25b1665cf4
+  apps/web/src/pages/conversation/guidanceFacts.ts: 65a1d9c29a1e7de11e1093a6b58480f11b24de330d183bc53c57fff9471e5a86
+  services/workbench/guidance.py: 5d588c0b5d4be350335d95d90175077384d368a82e6848732ed83b9a4801975c
+  services/workbench/guidance_facts.py: 67ac8344c87eb45245646b3f78e71a5d94dda104cdbb46ee6bbffd25e090b97c
+  services/workbench/guidance_submission.py: 695fae230cffb7f7211eff21375d84e978c4180d39456cd0f16a5a72c01482e4
+  services/workbench/guidance_values.py: 0a03ae19adf052c1fcbd175361049f4a6e1f027e52d528d86a621f5063ddfebf

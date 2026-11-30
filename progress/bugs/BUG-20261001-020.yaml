@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261001-020
+title: 模板确认展示字段随规格保存导致服务端拒绝
+status: FIXED
+module: frontend/spec-contract
+updated_at: '2026-10-01'
+task_ids:
+- DEV-08
+keywords:
+- confirmed_template
+- acknowledgement
+- additionalProperties
+- '422'
+- 规格保存
+symptom: UI确认引用含完整性与地区差异展示字段，saveExamSpec原样发送，违反服务端只允许五个引用字段的严格合同。
+reproduction:
+- 将实际16分规格的confirmed_template加入UI两个acknowledgement字段后，validate_spec真实校验拒绝；canonical五字段通过。
+root_cause: UI展示引用与ExamSpec受信引用的结构不同，客户端保存时未投影，早先API准备验收规格只用五字段未触达浏览器序列化。
+resolution: 保存规格时仅序列化模板ID、模板版本、结构版本、确认ID和地区；展示复选框状态仍由服务端确认记录恢复，不放宽服务器合同。
+affected_files:
+- apps/web/src/lib/apiBase.ts
+- apps/web/src/lib/templateReference.ts
+- tests/frontend_template_reference.test.mjs
+regression:
+- node --test tests/frontend_template_reference.test.mjs
+- npm run build --prefix apps/web
+- 从真实页面保存规格并启动规划，确认PUT未携带额外展示字段。
+verified_at: '2026-10-01'
+verification: 真实服务端规格校验复现及纯函数序列化回归通过，build通过；实际UI规划准入待Astra验证。
+evidence_refs:
+- acceptance-runs/dev-08/template-wire-search-receipt.json
+- acceptance-runs/dev-08/template-wire-contract.json
+- acceptance-runs/dev-08/astra/ui-live-planning-admission-r2.json
+events:
+- 2026-10-01 根代理修前检索后核对直接调用链；确认展示字段与canonical schema冲突并修复投影。
+- 2026-10-01 Astra真实UI复测PUT200保留五字段确认引用及两大题逐题分值，POST规划202；后续预算缺schema是另BUG025，无上游请求。
+source_hashes:
+  apps/web/src/lib/apiBase.ts: 6e7bd3c926515fa41ed194654efa9b1c1fe9880f77870dda30c7429fb94b7ef1
+  apps/web/src/lib/templateReference.ts: 8376f85b3b4e7201a8cfc2a88cd96338b204a7a7a6feb6d9b664138dac270d74
+  tests/frontend_template_reference.test.mjs: b18d8f3e6162b40f2ceac2d079a6b7f80656eda3fbe87135964539dcbb8d8956

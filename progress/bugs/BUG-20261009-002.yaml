@@ -1,0 +1,32 @@
+schema_version: 1
+id: BUG-20261009-002
+title: 合并非连续小题会无提示改变题目顺序
+status: FIXED
+module: apps/web/template-document-operations
+updated_at: '2026-10-09'
+task_ids:
+- DEV-08
+keywords:
+- mergeQuestions
+- material-group
+- question-order
+symptom: 在同一大题勾选不连续小题合并时，原实现会把新题组追加到大题末尾，造成未选择题目顺序变化。
+reproduction:
+- 修前合并小题1和小题3，原实现过滤已选项后将题组追加在小题2之后。
+- 修后frontend_template_document.test.mjs验证非连续选择不可合并，原顺序不变；连续题组仍保留稳定小题ID和分值。
+root_cause: 合并实现从章节题目中移除所选项后，把新父题无条件追加到数组末尾。
+resolution: 只允许同一大题内连续的同级小题合并，并将题组插入原起始位置；UI禁用其他选择并说明选择条件。
+affected_files:
+- apps/web/src/lib/templateDocumentOperations.ts
+- apps/web/src/pages/foolproof-setup/wizard/TemplateEditorBody.tsx
+- tests/frontend_template_document.test.mjs
+regression:
+- node --test tests/frontend_template_document.test.mjs
+verified_at: '2026-10-09'
+verification: 定向小题操作测试通过，未执行真实模型或计费请求。
+evidence_refs:
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/report.md
+- acceptance-runs/dev-08/ai-template-editor-20261009/frontend/bug-search/BUG-20261009-002.json
+events:
+- 2026-10-09：修前调用链显示任意选择被合并并追加末尾；新增连续选择门禁和顺序回归。
+source_hashes: {}

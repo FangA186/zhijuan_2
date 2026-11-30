@@ -1,0 +1,38 @@
+schema_version: 1
+id: BUG-20261101-008
+title: 晚到的原卷信息和后台文件状态未及时刷新
+status: FIXED
+module: draft-first
+updated_at: '2026-11-01'
+task_ids:
+- DEV-25
+keywords:
+- 初稿
+- 修改
+- 渲染
+- 真实试卷
+symptom: 解析完成后初稿基本信息仍空白；文件任务中间产物不随任务变化更新。
+reproduction:
+- 解析完成后初稿基本信息仍空白；文件任务中间产物不随任务变化更新。
+root_cause: 表单只在首次挂载初始化，初稿刷新只依赖会话version；任务version类型未声明。
+resolution: 晚到信息仅更新未手动编辑字段；任务version驱动读取，并与服务端类型一致；初稿隐藏参考总分。
+affected_files:
+- apps/web/src/pages/conversation/DraftGuidanceCard.tsx
+- apps/web/src/pages/conversation/useDraftPaper.ts
+- apps/web/src/types/conversation.ts
+- apps/web/src/pages/conversation/WorkbenchStatusCard.tsx
+regression:
+- 本轮定向回归见backend-final.log和frontend-final.log
+verified_at: '2026-11-01'
+verification: 定向回归通过；网页已完成对应交互。最终文件与教学验收单独记录。
+evidence_refs:
+- acceptance-runs/real-paper-browser-20261101/frontend-final.log
+- acceptance-runs/real-paper-browser-20261101/backend-final.log
+- acceptance-runs/real-paper-browser-20261101/frontend-final.log
+events:
+- 真实20题试卷网页验收发现并修复；保留原失败及旧版本
+source_hashes:
+  apps/web/src/pages/conversation/DraftGuidanceCard.tsx: 7ae8d508eaffa08f47d063720176722f2f88d46ba2e5d06a43d4df29b84c69e4
+  apps/web/src/pages/conversation/useDraftPaper.ts: 438c0e3fea68bf9417446484aead4557bac6f9d40aea6628e6e3bd88f7ce313a
+  apps/web/src/types/conversation.ts: a96e167967185d99e0aefdaf2cc4d6e98c6cc757ad456f48b21946c57e639ee2
+  apps/web/src/pages/conversation/WorkbenchStatusCard.tsx: a03d050dce1fbc541996f640bc3ada1731d488f69ec4de7fddc9a3d370b2278b

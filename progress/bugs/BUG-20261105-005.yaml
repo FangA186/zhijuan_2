@@ -1,0 +1,31 @@
+schema_version: 1
+id: BUG-20261105-005
+title: 原Noto字体缺失导致参考预览只有Word且无法采用
+status: FIXED
+module: draft-first/reference-layout
+updated_at: '2026-11-05'
+task_ids:
+- DEV-25
+keywords:
+- 参考版式
+- 卷头
+- 字体
+- Noto
+- 分页
+symptom: 原Noto字体缺失导致参考预览只有Word且无法采用
+reproduction:
+- 对当前源卷生成参考版式预览，对照源Word和实际PDF质量结果。
+root_cause: 服务器未安装原文声明的Noto CJK SC字体；PDF严格核验失败。
+resolution: 安装官方精确字体和专用字库，实际fc-match核验Regular/Bold；保留字体核验门禁。
+affected_files:
+- services/template_documents/source_fonts.py
+- services/template_documents/font_requirements.py
+regression:
+- 42项回归通过；3项加强断言通过；实际当前预览质量PASS
+verified_at: '2026-11-05'
+verification: 本地逐页图像检查与实际重建API通过；WPS/浏览器未独立验证。
+evidence_refs:
+- acceptance-runs/header-font-diagnosis-20261105/report.md
+events:
+- 2026-11-05：复用原映射重建，无新增模型调用；采用与定稿由用户确认。
+source_hashes: {}

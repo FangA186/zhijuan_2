@@ -50,7 +50,10 @@ class ReviewWorkflowTests(unittest.TestCase):
 
     def run_case(self, **kwargs):
         adapter, spec, slot, calls, events, record, job = self.fixture(**kwargs)
-        with patch.object(QuestionService, 'get_adapter', return_value=adapter):
+        with patch.object(QuestionService, 'get_adapter', return_value=adapter), \
+             patch('services.exam.question_generation.frozen_template_context', return_value={}), \
+             patch('services.exam.question_generation.validate_generation_slot'), \
+             patch('services.exam.question_generation.reference_text_for_originality', return_value=[]):
             result = QuestionService.generate_slot_result('q1', spec=spec, slot=slot,
                 task_refs={r: f'job:s1:{r}' for r in ('author', 'solver', 'reviewer')}, run_event=record)
         return result, calls, events, job
@@ -68,6 +71,10 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.assertNotEqual(snapshots[0]['validation']['content_hash'], snapshots[-1]['validation']['content_hash'])
         self.assertNotIn('run_refs', GenerationJobService._public(job))
         self.assertNotIn('activity', GenerationJobService._public(job))
+        review_input = calls[1].input_payload
+        self.assertIn('public', review_input['candidate_schema']['properties'])
+        self.assertNotIn('public', review_input['output_schema']['properties'])
+        self.assertIn('100=1分', review_input['score_unit'])
 
     def test_bad_format_reaches_reviewer_without_promoting_it(self):
         result, calls, _, _ = self.run_case(broken_format=True)
@@ -83,7 +90,10 @@ class ReviewWorkflowTests(unittest.TestCase):
 
     def test_unknown_never_retried(self):
         adapter, spec, slot, calls, _, record, _ = self.fixture(unknown=True)
-        with patch.object(QuestionService, 'get_adapter', return_value=adapter):
+        with patch.object(QuestionService, 'get_adapter', return_value=adapter), \
+             patch('services.exam.question_generation.frozen_template_context', return_value={}), \
+             patch('services.exam.question_generation.validate_generation_slot'), \
+             patch('services.exam.question_generation.reference_text_for_originality', return_value=[]):
             with self.assertRaises(GenerationFailure) as failure:
                 QuestionService.generate_slot_result('q1', spec=spec, slot=slot, run_event=record,
                     task_refs={r: f'job:s1:{r}' for r in ('author', 'solver', 'reviewer')})

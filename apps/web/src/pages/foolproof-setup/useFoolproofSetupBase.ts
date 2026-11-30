@@ -4,13 +4,28 @@ import type { GenerationJob, GenerationRuntimeState } from '../../types/job';
 import { api } from '../../lib/api';
 import { subjectCodeFromLabel } from '../../lib/stageYear';
 
+const LOCAL_DRAFT = 'zhijuan_exam_spec_draft';
+const stableJSON = (value: unknown): string => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
+  ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+
 export function useFoolproofSetupBase() {
-  const [spec, setSpec] = useState<ExamSpec | null>(null);
+  const [spec, setSpecState] = useState<ExamSpec | null>(null);
+  const serverSpecFingerprint = useRef('');
+  const specRef = useRef<ExamSpec | null>(null);
+  const setSpec: typeof setSpecState = update => {
+    const next = typeof update === 'function' ? update(specRef.current) : update;
+    specRef.current = next;
+    setSpecState(next);
+    if (next && serverSpecFingerprint.current) {
+      try { localStorage.setItem(LOCAL_DRAFT, JSON.stringify({ base: serverSpecFingerprint.current, spec: next })); } catch { /* local draft is optional */ }
+    }
+  };
+  const [loadError, setLoadError] = useState('');
   const [isTextbookModalOpen, setIsTextbookModalOpen] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [presetType, setPresetType] = useState<'quiz' | 'monthly' | 'final'>('monthly');
   // 从模板弹窗套用的模板来源：上传=自定义模板、预设=精选模板名；非空时不再高亮预设卡片
-  const [templateApplied, setTemplateApplied] = useState<{ source: 'uploaded' | 'preset'; name: string } | null>(null);
+  const [templateApplied, setTemplateApplied] = useState<{ source: 'uploaded' | 'searched' | 'preset'; name: string } | null>(null);
   const [customTopicInput, setCustomTopicInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [preview, setPreview] = useState<ExamBlueprint | null>(null);
@@ -62,7 +77,14 @@ export function useFoolproofSetupBase() {
   }, []);
 
   const loadSpec = async () => {
-    const s = await api.getExamSpec();
+    setLoadError('');
+    let s: ExamSpec;
+    try {
+      s = await api.getExamSpec();
+    } catch {
+      setLoadError('读取试卷草稿失败。请检查本机 API 服务后重试。');
+      return;
+    }
     const stage: Stage = s.stage || 'junior';
     const normalized: ExamSpec = {
       ...s,
@@ -79,11 +101,23 @@ export function useFoolproofSetupBase() {
       },
       sections: Array.isArray(s.sections) ? s.sections : [],
     };
-    setSpec(current => current ?? normalized);
+    const base = stableJSON(normalized);
+    serverSpecFingerprint.current = base;
+    let restored = normalized;
+    try {
+      const draft = JSON.parse(localStorage.getItem(LOCAL_DRAFT) || 'null');
+      if (draft?.base === base && draft.spec) restored = draft.spec as ExamSpec;
+    } catch { /* discard malformed local draft */ }
+    setSpec(current => current ?? restored);
+  };
+
+  const markSpecSaved = (saved: ExamSpec) => {
+    serverSpecFingerprint.current = stableJSON(saved);
+    setSpec(saved);
   };
 
   return {
-    spec, setSpec, isTextbookModalOpen, setIsTextbookModalOpen,
+    spec, setSpec, markSpecSaved, loadError, reloadSpec: loadSpec, isTextbookModalOpen, setIsTextbookModalOpen,
     isTemplateModalOpen, setIsTemplateModalOpen, presetType, setPresetType,
     templateApplied, setTemplateApplied, customTopicInput, setCustomTopicInput,
     isSubmitting, setIsSubmitting, preview, setPreview, previewSpec, setPreviewSpec,

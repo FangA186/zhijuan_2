@@ -1,0 +1,40 @@
+schema_version: 1
+id: BUG-20261019-004
+title: 整卷规划固定五分钟期限导致已准入调用取消后永久待对账
+status: FIXED
+module: worker/planning
+updated_at: '2026-10-19'
+task_ids:
+- DEV-11
+keywords:
+- planning
+- '300'
+- HERMES_DEADLINE_RECONCILE
+- UNKNOWN
+symptom: 整卷规划在固定300秒到期后native取消，业务任务待对账且无恢复路径。
+reproduction:
+- 真实job38e19e59-edc3-4b1b-8f01-f3fd74f1af29为RECONCILING；GET其run为cancelled且无usage，原蓝图未变。
+root_cause: 规划worker硬编码300秒，adapter到期取消后保守返回UNKNOWN；规划缺少既有结果恢复和费用关联凭据。
+resolution: 新规划期限1800秒。增加显式GET-only reconcile_planning_cancelled，仅同一native调用取消、无输出、配置与baseplan未变时CAS结束业务CANCELLED；保留原run、usage和错误历史，cost_reconciliation=unattributed，不猜测费用归属。下一次必须明确新请求，由既有admit归档旧任务，绝不自动重发。
+affected_files:
+- services/worker/planning.py
+- tests/test_planner_agent.py
+- services/worker/planning_reconciliation.py
+- tests/test_planning_cancel_reconciliation.py
+regression:
+- 14项定向离线测试PASS：tests.test_planning_cancel_reconciliation tests.test_planner_agent；check_code_lines.py
+  PASS
+- 实际只读检查native取消、业务RECONCILING、无result、原blueprint hash未变；未操作预算或重发。
+verified_at: '2026-10-19'
+verification: OFFLINE_PASS：新期限与显式空取消恢复；主任务负责实际服务调用和页面新尝试。费用归属仍未核实，不报零费用。
+evidence_refs:
+- acceptance-runs/dev11-planning-deadline-20261019/report.md
+- acceptance-runs/dev11-planning-deadline-20261019/tests.log
+events:
+- 2026-10-19 新请求期限窄范围修复，当前未知调用保留；不据native取消推断费用或自动重发授权。
+- 2026-10-19 主代理报告reservation1007已SUCCEEDED但缺task绑定，不将其usage归给本job；在明确新尝试授权下增加显式空取消恢复。
+source_hashes:
+  services/worker/planning.py: 37cd0b4f43b2a3090d75e085c3303123e6bc14d7114d0ef10cb0aa50fd4a5889
+  tests/test_planner_agent.py: 3886e7497ad62743e32f23ee6afe36991fdbab45f1a24dee565e7ce9ce0a094b
+  services/worker/planning_reconciliation.py: 030be51686e85e93e08faa547f5b191f0cc03c2495eed754cf7c325d9f34b98d
+  tests/test_planning_cancel_reconciliation.py: 2a5ad38e7fcad316a9edb6ee3edcc86aa727f1cb7886deabcd8213997b1e2b10
