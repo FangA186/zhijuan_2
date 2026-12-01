@@ -112,6 +112,8 @@ from .routes.workbench_batch_review_routes import router as workbench_batch_revi
 app.include_router(workbench_batch_review_router)
 from .routes.workbench_paper_list_routes import router as workbench_paper_list_router
 app.include_router(workbench_paper_list_router)
+from .routes.auth_routes import router as teacher_auth_router
+app.include_router(teacher_auth_router)
 from .routes.wechat_auth_routes import router as wechat_auth_router
 app.include_router(wechat_auth_router)
 from .routes.wechat_avatar_routes import router as wechat_avatar_router

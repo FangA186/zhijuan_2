@@ -1,5 +1,7 @@
 import { ArrowLeft, BookOpen, CreditCard, History, Presentation, RefreshCw, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
+import { syncTeacherSession } from '../../lib/apiAuth';
 import { readPreviewAccount } from '../../lib/authSession';
 import type { useConversation } from './useConversation';
 import { workbenchStatus } from './workbenchStatus';
@@ -12,7 +14,8 @@ export function WorkbenchTopbar({ state, homepage, onHistory }: {
   const status = workbenchStatus(snapshot);
   const working = executionWorking(snapshot, busy);
   const title = snapshot?.title || '新建试卷';
-  const account = readPreviewAccount();
+  const [account, setAccount] = useState(() => readPreviewAccount());
+  useEffect(() => { void syncTeacherSession().then(setAccount); }, []);
   return <header className="wb-topbar">
     {homepage ? (
       <div className="wb-brand"><BookOpen size={23} strokeWidth={1.6} aria-hidden="true" /><span>知卷</span></div>

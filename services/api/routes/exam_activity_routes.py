@@ -7,9 +7,19 @@ from services.exam.job_service import GenerationJobService
 
 
 def local_teacher(request: Request):
-    # This workbench has no production identity yet. Never expose answer-bearing events remotely.
-    if not request.client or request.client.host not in {'127.0.0.1', '::1', 'testclient'}:
-        raise HTTPException(403, '模型输出仅供本机教师工作台访问')
+    # Accept authenticated web or WeChat teachers remotely; preserve direct loopback
+    # access only for local dev/TestClient without reverse-proxy forwarding headers.
+    from services.auth.resolver import resolve_authenticated_teacher
+
+    user = resolve_authenticated_teacher(request)
+    if user:
+        request.state.teacher_owner_id = user['user_id']
+        request.state.teacher_user = user
+        return
+    forwarded = bool((request.headers.get('x-forwarded-for') or '').strip())
+    if not forwarded and request.client and request.client.host in {'127.0.0.1', '::1', 'testclient'}:
+        return
+    raise HTTPException(403, '请先登录教师账号后再访问工作台')
 
 
 router = APIRouter(dependencies=[Depends(local_teacher)])

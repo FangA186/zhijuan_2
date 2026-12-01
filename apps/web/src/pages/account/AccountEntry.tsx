@@ -1,13 +1,8 @@
 import { ArrowLeft, BookOpen, Coins, CreditCard, FileText, Plus, Presentation, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
-import {
-  clearPreviewAccount,
-  createDemoPreviewAccount,
-  readPreviewAccount,
-  savePreviewAccount,
-  type PreviewAccount,
-} from '../../lib/authSession';
+import { logoutTeacherAccount, syncTeacherSession } from '../../lib/apiAuth';
+import { readPreviewAccount, type PreviewAccount } from '../../lib/authSession';
 import { AccountHeaderCard } from './AccountHeaderCard';
 import { AccountCreditsList, AccountPapersList, AccountPptsList } from './AccountWorkLists';
 import { SAMPLE_USAGE_LOGS } from './accountData';
@@ -37,13 +32,13 @@ export default function AccountEntry() {
     return [...own, ...SAMPLE_USAGE_LOGS];
   }, [account]);
 
-  const handleSignOut = () => {
-    clearPreviewAccount();
-    setAccount(null);
-  };
+  useEffect(() => {
+    void syncTeacherSession().then((synced) => setAccount(synced));
+  }, []);
 
-  const handlePreviewSignIn = () => {
-    setAccount(savePreviewAccount(createDemoPreviewAccount()));
+  const handleSignOut = async () => {
+    await logoutTeacherAccount();
+    setAccount(null);
   };
 
   return (
@@ -76,9 +71,6 @@ export default function AccountEntry() {
               <p>登录后可查看剩余知卷点、历史出过的试卷以及制作过的 PPT 课件。</p>
               <div className="acc-guest-actions">
                 <a href="/login" className="acc-primary-btn">前往登录 / 注册</a>
-                <button type="button" className="acc-secondary-btn" onClick={handlePreviewSignIn}>
-                  使用演示教师账号预览
-                </button>
               </div>
             </section>
           ) : (
@@ -87,7 +79,7 @@ export default function AccountEntry() {
                 account={account}
                 paperCount={papers.length}
                 pptCount={ppts.length}
-                onSignOut={handleSignOut}
+                onSignOut={() => void handleSignOut()}
                 onOpenCreditsTab={() => setTab('credits')}
               />
 

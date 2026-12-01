@@ -60,7 +60,7 @@ export function useConversation() {
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('session');
     if (id) void load(id);
-    else void list().catch(()=>setError('历史试卷列表读取失败，请重新读取。'));
+    else void list().catch((err: { status?: number }) => setError(err?.status === 403 || err?.status === 401 ? '请先登录教师账号。' : '历史试卷列表读取失败，请重新读取。'));
     const off = subscribeSessionPopstate(() => { attempt.current += 1; currentId.current = ''; setBusy(false); setError(''); setSnapshot(null); }, s => void load(s));
     return () => { attempt.current += 1; off(); };
   }, [load,list]);

@@ -2,13 +2,12 @@ import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CreditCard, LogOut } fro
 import { useEffect, useState, type FormEvent } from 'react';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import {
-  clearPreviewAccount,
-  isValidMainlandPhone,
-  readPreviewAccount,
-  savePreviewAccount,
-  type PreviewAccount,
-} from '../../lib/authSession';
-import { AuthForgotForm } from './AuthForgotForm';
+  loginTeacherAccount,
+  logoutTeacherAccount,
+  registerTeacherAccount,
+  syncTeacherSession,
+} from '../../lib/apiAuth';
+import { readPreviewAccount, type PreviewAccount } from '../../lib/authSession';
 import { AuthFormFields } from './AuthFormFields';
 import { AuthVisualAside } from './AuthVisualAside';
 import {
@@ -23,27 +22,21 @@ import './authPage.css';
 
 export default function AuthEntry({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
-  const [loginMethod, setLoginMethod] = useState<'sms' | 'password'>('sms');
-  const [forgotMode, setForgotMode] = useState(false);
-  const [resetDone, setResetDone] = useState(false);
   const [values, setValues] = useState<AuthFormValues>(INITIAL_AUTH_VALUES);
   const [errors, setErrors] = useState<AuthFormErrors>({});
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [countdown, setCountdown] = useState(0);
-  const [codeSentHint, setCodeSentHint] = useState(false);
   const [account, setAccount] = useState<PreviewAccount | null>(() => readPreviewAccount());
 
   useEffect(() => {
-    if (countdown <= 0) return;
-    const timer = window.setTimeout(() => setCountdown((c) => Math.max(0, c - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [countdown]);
+    void syncTeacherSession().then((synced) => setAccount(synced));
+  }, []);
 
   const switchMode = (next: 'login' | 'register') => {
     setMode(next);
-    setForgotMode(false);
-    setResetDone(false);
     setErrors({});
+    setServerError('');
     document.title = next === 'login' ? '登录 · 知卷' : '注册 · 知卷';
     window.history.replaceState(null, '', next === 'login' ? '/login' : '/register');
   };
@@ -51,46 +44,38 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: 'lo
   const updateField = <K extends keyof AuthFormValues>(key: K, value: AuthFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
+    setServerError('');
   };
 
-  const handleSendCode = () => {
-    if (!isValidMainlandPhone(values.phone)) {
-      setErrors((prev) => ({ ...prev, phone: '请先输入有效的 11 位手机号' }));
-      return;
-    }
-    setCountdown(60);
-    setCodeSentHint(true);
-    setErrors((prev) => ({ ...prev, phone: undefined, code: undefined }));
-  };
-
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const nextErrors = validateAuthForm(mode, loginMethod, forgotMode, values);
+    const nextErrors = validateAuthForm(mode, values);
     setErrors(nextErrors);
+    setServerError('');
     if (Object.keys(nextErrors).length > 0) return;
-    if (forgotMode) {
-      setResetDone(true);
-      return;
+
+    setSubmitting(true);
+    try {
+      const saved = mode === 'register'
+        ? await registerTeacherAccount({
+            name: values.name,
+            identifier: values.identifier,
+            password: values.password,
+            accountType: values.accountType,
+            schoolName: values.schoolName,
+            stage: values.stage,
+          })
+        : await loginTeacherAccount(values.identifier, values.password);
+      setAccount(saved);
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : '操作失败，请重试。');
+    } finally {
+      setSubmitting(false);
     }
-    const existing = readPreviewAccount();
-    const displayName = mode === 'register'
-      ? values.name.trim()
-      : existing?.name || (values.phone ? `教师 ${values.phone.slice(-4)}` : values.identifier.split('@')[0] || '教师账号');
-    const saved = savePreviewAccount({
-      name: displayName,
-      phone: values.phone || existing?.phone || values.identifier,
-      accountType: mode === 'register' ? values.accountType : existing?.accountType || 'teacher',
-      schoolName: mode === 'register' ? values.schoolName.trim() || undefined : existing?.schoolName,
-      stage: mode === 'register' ? values.stage : existing?.stage || 'junior',
-      planId: existing?.planId || 'free',
-      planLabel: existing?.planLabel || '体验版',
-      credits: existing ? existing.credits : 30,
-    });
-    setAccount(saved);
   };
 
-  const handleSignOut = () => {
-    clearPreviewAccount();
+  const handleSignOut = async () => {
+    await logoutTeacherAccount();
     setAccount(null);
   };
 
@@ -127,28 +112,16 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: 'lo
                   <strong>{account.credits}</strong> 知卷点
                 </p>
                 <div className="auth-signed-actions">
-                  <a href="/account" className="auth-submit-btn">
-                    进入个人中心 <ArrowRight size={16} aria-hidden="true" />
+                  <a href="/" className="auth-submit-btn">
+                    进入出卷工作台 <ArrowRight size={16} aria-hidden="true" />
                   </a>
-                  <a href="/" className="auth-secondary-btn">进入出卷工作台</a>
+                  <a href="/account" className="auth-secondary-btn">进入个人中心</a>
                   <a href="/pricing" className="auth-secondary-btn">查看套餐与点数</a>
-                  <button type="button" className="auth-ghost-btn" onClick={handleSignOut}>
+                  <button type="button" className="auth-ghost-btn" onClick={() => void handleSignOut()}>
                     <LogOut size={15} aria-hidden="true" /> 切换其他账号
                   </button>
                 </div>
               </div>
-            ) : forgotMode ? (
-              <AuthForgotForm
-                values={values}
-                errors={errors}
-                countdown={countdown}
-                codeSentHint={codeSentHint}
-                resetDone={resetDone}
-                onChange={updateField}
-                onSendCode={handleSendCode}
-                onBack={() => { setForgotMode(false); setResetDone(false); setErrors({}); }}
-                onSubmit={handleSubmit}
-              />
             ) : (
               <div className="auth-card-inner">
                 <div className="auth-mode-switch" role="tablist" aria-label="登录或注册">
@@ -163,22 +136,18 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: 'lo
                 </div>
                 <h1>{mode === 'login' ? '登录知卷' : '注册知卷账号'}</h1>
                 <p className="auth-sub">
-                  {mode === 'login' ? '使用手机号验证码或账号密码进入工作台。' : '支持个人教师与学校教研组开通使用。'}
+                  {mode === 'login' ? '使用手机号或邮箱密码登录工作台。' : '支持个人教师与学校教研组开通使用。'}
                 </p>
                 <AuthFormFields
                   mode={mode}
-                  loginMethod={loginMethod}
                   values={values}
                   errors={errors}
+                  serverError={serverError}
+                  submitting={submitting}
                   showPassword={showPassword}
-                  countdown={countdown}
-                  codeSentHint={codeSentHint}
                   onChange={updateField}
-                  onLoginMethodChange={(method) => { setLoginMethod(method); setErrors({}); }}
                   onTogglePassword={() => setShowPassword((prev) => !prev)}
-                  onSendCode={handleSendCode}
-                  onForgotOpen={() => { setForgotMode(true); setErrors({}); }}
-                  onSubmit={handleSubmit}
+                  onSubmit={(e) => void handleSubmit(e)}
                 />
               </div>
             )}

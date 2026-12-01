@@ -1,3 +1,4 @@
+import './lib/randomUuidPolyfill';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { initTheme } from './lib/theme';
